@@ -194,6 +194,7 @@ mchelper_ui <- dashboardPage(
                   #                  , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
                   # )
                   , actionButton("te80ModuleRun", label = "Run 80-80-80 model")
+                  , column(6, "te80Restart", label = "Restart 808080 models")
                 )# end of sidebarPanel for 80-80-80 models
                 , mainPanel = mainPanel(
                   plotlyOutput("te80InputPlot")
@@ -1012,6 +1013,18 @@ mchelper_server <- function(input, output, session) {
   })
   
   # 3 Blastn 80-80-80 module for complete models ----
+  observeEvent(input$te80Restart, {
+    cat("Removing 808080 models for", fileNames$teCompleteModelsLib, "----\n")
+    showModal(modalDialog(
+      title = paste0("Removing 808080 models for ", fileNames$teCompleteModelsLib)
+    ))
+    system2("rm"
+    , args = c(
+      "-rd MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
+      , "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
+      , "MCH_output/Celegans/test/1_MI_MCH/blast808080.log")
+    )
+  })
   observeEvent(input$te80ModuleRun,{
     # req(teLibs$teAutoCuratedTmp)
     if(length(teLibs$teAutoCuratedTmp) != 0){
