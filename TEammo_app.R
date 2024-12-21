@@ -119,7 +119,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Input data"
-            , DTOutput("inputData")
+            , DTOutput("teData")
             , fluidRow(
               column(6,
                      fileInput("teGenomeFile", "Genome fasta:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz")),
@@ -469,7 +469,7 @@ mchelper_server <- function(input, output, session) {
     , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
   ) #initialize the genome file paths
   # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
-  
+  # list.files(path = "./0_raw", pattern = glob2rx("*/*a"), recursive = TRUE, full.names = TRUE)
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
   teTables <- reactiveValues()
@@ -523,53 +523,66 @@ mchelper_server <- function(input, output, session) {
     # strain <- genomeData[selectedRow, "Strain"]
     # # status <- genomeData[selectedRow, "Status"]
     # fileNames$teGenome <- genomeData[selectedRow, "Genome_file"]
+    genomeDir <- fileNames$teGenome %>% strsplit("/", fixed = TRUE) %>% unlist() %>%
+      head(4) %>% paste(collapse = "/")
     rm2Dir <- paste("RM2_output", species, strain, sep = "/")
     rm2Log <- paste0(rm2Dir, "/rm2.log")
     dir.create(rm2Dir, recursive = TRUE)
     if(file.exists(rm2Log)){
       showModal(modalDialog(
-        title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
-        , readLines(rm2Log)
+        title = paste0("Repeat Modeler 2 still running for: ", fileNames$teGenome)
+        , readLines(rm2Log) %>%
+          paste(sep = "\n", collapse = "\n")
       ))
     } else {
       system2(
         "/opt/RepeatModeler-2.0.4/BuildDatabase"
         , args = c(
           " -name"
-          , paste0(rm2Dir, "/", species, "_", strain), " "
+          , paste0(genomeDir, "/", strain)
           , fileNames$teGenome
         )
-        , stdout = rm2Log
-        , stderr = rm2Log
+        # , stdout = rm2Log
+        # , stderr = rm2Log
         , wait = TRUE
       )
       system2(
-        "nohup"
+        "cd"
         , args = c(
-          "/opt/RepeatModeler-2.0.4/RepeatModeler -database"
-          , paste0(rm2Dir, "/", species, "_", strain)
+          genomeDir
+          , "&& /opt/RepeatModeler-2.0.4/RepeatModeler -database"
+          , strain
           , " -threads 20 -LTRStruct -genomeSampleSizeMax 110MB"
-          , "-dir", rm2Dir
-          , "&>>", rm2Log
+          , "-dir RM2 && mv"
+          , paste0(strain, "*")
+          , paste0("../../../", rm2Dir)
+          , "&& mv RM*"
+          , paste0("../../../", rm2Dir)
         )
         # , stdout = rm2Log
         # , stderr = rm2Log
         , wait = FALSE)
+      showModal(modalDialog(
+        title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
+      ))
     }
   })
   
+  #############-
+  # Main for MCHelper pipeline----
+  #############-
   
   observeEvent(input$mchTabs, {
     if(input$mchTabs == "Input data"){
-      #restart the objects
-      fileNames <- reactiveValues(
-        teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
-        , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
-      )#initialize the genome file paths
-      
+      # #restart the objects
+      # fileNames <- reactiveValues(
+      #   teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+      #   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+      # )#initialize the genome file paths
+
       teLibs <- reactiveValues()
-      
-      output$inputData <- renderDT({
+
+      output$teData <- renderDT({
         data_with_progress <- teData()
         data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
         datatable(
@@ -581,7 +594,7 @@ mchelper_server <- function(input, output, session) {
             "  Shiny.setInputValue('row_click', row + 1);", # Enviar fila al servidor (1-indexed)
             "});"
           ),
-          options = list(autoWidth = TRUE, dom = "t"), 
+          options = list(autoWidth = TRUE, dom = "t"),
           selection = "single" # Permitir selección de una sola celda
           , rownames = FALSE
         ) %>%
@@ -593,9 +606,10 @@ mchelper_server <- function(input, output, session) {
       })
     }
   })
+  
   teData <- reactive({
     # rv$teDataRefresh  # React to the trigger value
-    # fileNames$teRm2Files <- list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE) #debugging
+    # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
     data <- data.frame(file_name = fileNames$teRm2Files) %>% 
       mutate(
         Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
@@ -609,12 +623,12 @@ mchelper_server <- function(input, output, session) {
     data
   })
   
-  # Select TE lib to continue analyzing----
+  ## Select TE lib to continue analyzing----
   observeEvent(input$row_click, {
-    # req(input$inputData_cells_selected)
+    # req(input$teData_cells_selected)
     # fileNames <- list() #debugging
-    updateSelectizeInput(session, inputId = "teManualSeq", selected = NULL, choices = NULL)
-    selectedRow <- input$inputData_rows_selected
+    # updateSelectizeInput(session, inputId = "teManualSeq", selected = NULL, choices = NULL)
+    selectedRow <- input$teData_rows_selected
     species <- teData()[selectedRow, "Species"]
     strain <- teData()[selectedRow, "Strain"]
     status <- teData()[selectedRow, "Status"]
@@ -692,7 +706,7 @@ mchelper_server <- function(input, output, session) {
     )
   }, once = FALSE)
   
-  # Upload TE lib data----
+  ## Upload TE lib data----
   observeEvent(input$teSubmit, {
     req(input$teGenomeFile)
     req(input$teRm2File)
@@ -729,9 +743,7 @@ mchelper_server <- function(input, output, session) {
   
   
   # 
-  #############-
-  # Main for MCHelper pipeline----
-  #############-
+  
   
   ## 1 Automatic module against clean families  from RM2----
   observeEvent(input$teAutoModuleRun, {
@@ -2194,7 +2206,7 @@ mchelper_server <- function(input, output, session) {
     tePlotLib(teLibList = list(helLibs$helRawLib))
   })
   observeEvent(input$helRowClick, {
-    # req(input$inputData_cells_selected)
+    # req(input$teData_cells_selected)
     # fileNames <- list() #debugging
     # selectedRow <- input$helitronData_rows_selected
     selectedRow <- input$helRowClick
