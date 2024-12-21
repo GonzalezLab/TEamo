@@ -17,7 +17,7 @@ teClassification <- rbind(
   , c("", "Unclassified", "", "Unclassified")
 )
 #check for MCHelper databases ----
-if
+# if
 
 use_condaenv("MCHelper")
 
