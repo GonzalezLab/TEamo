@@ -560,6 +560,10 @@ mchelper_server <- function(input, output, session) {
     fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
     teLibs$teStandbyLib <- teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib")
     
+    fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
+    fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
+    fileNames$te80MchLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "mchelper_manual.log")
+    
     fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
     fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
     teLibs$te70Lib <- teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib")
@@ -1020,10 +1024,12 @@ mchelper_server <- function(input, output, session) {
     ))
     system2("rm"
     , args = c(
-      "-rd MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
-      , "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-      , "MCH_output/Celegans/test/1_MI_MCH/blast808080.log")
-    )
+      "-rd"
+      , fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
+      , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
+      , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
+      , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
+    ))
   })
   observeEvent(input$te80ModuleRun,{
     # req(teLibs$teAutoCuratedTmp)
@@ -1039,7 +1045,6 @@ mchelper_server <- function(input, output, session) {
   # #     
       strain <- fileNames$teCompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"N2" #input$teStrain
   # #     # species <- fileNames$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist() #"C. elegans"#input$teSpecies
-      fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
       fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
       if(file.exists(fileNames$te80BlastLog)){
         #if blast 808080 outputs are present, raise a warning
@@ -1068,8 +1073,7 @@ mchelper_server <- function(input, output, session) {
         cat("Blast successfully run --------------- \n")
   # #       logFileBlast <- fileNames$te80BlastLog
       }
-  # #     
-      fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
+      
       fileNames$te80Assign <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "")
       if(file.exists(fileNames$te80AssignLog)){
   # #       #if assign_families outputs are present, raise a warning
@@ -1101,7 +1105,7 @@ mchelper_server <- function(input, output, session) {
       }
   # #     
   # #     ### Run MCHelper on non808080.fa
-      fileNames$te80MchLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "mchelper_manual.log")
+      
       output$teNon80Lib <- renderText(fileNames$teNon80Lib)
       if(!file.exists(fileNames$te80MchLog)){# if manual module has not run (does the log file exist?), run it
         cat("Running MCHelper in T mode for non808080 sequence, please be patient...\nInput library:", fileNames$teNon80Lib)
