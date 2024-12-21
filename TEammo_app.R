@@ -9,7 +9,7 @@ for (i in 1:length(pkgs.list)){
     require(pkgs.list[i], character.only = TRUE)
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
-teClassification <- read.table("orozco_classification-2024_mchelper.tsv.csv", sep = ";", header = TRUE)
+teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
 teClassification <- rbind(
