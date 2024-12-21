@@ -1,3 +1,9 @@
+#joe backups
+*~
+#App folders
+0_raw/*
+MCH_output/*
+RM2_output/*
 # History files
 .Rhistory
 .Rapp.history
