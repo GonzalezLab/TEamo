@@ -526,34 +526,36 @@ mchelper_server <- function(input, output, session) {
     rm2Dir <- paste("RM2_output", species, strain, sep = "/")
     rm2Log <- paste0(rm2Dir, "/rm2.log")
     dir.create(rm2Dir, recursive = TRUE)
-    system2(
-      "/opt/RepeatModeler-2.0.4/BuildDatabase"
-      , args = c(
-        " -name"
-        , paste0(rm2Dir, "/", species, "_", strain), " "
-        , fileNames$teGenome
+    if(file.exists(rm2Log)){
+      showModal(modalDialog(
+        title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
+        , readLines(rm2Log)
+      ))
+    } else {
+      system2(
+        "/opt/RepeatModeler-2.0.4/BuildDatabase"
+        , args = c(
+          " -name"
+          , paste0(rm2Dir, "/", species, "_", strain), " "
+          , fileNames$teGenome
+        )
+        , stdout = rm2Log
+        , stderr = rm2Log
+        , wait = TRUE
       )
-      , stdout = rm2Log
-      , stderr = rm2Log
-      , wait = TRUE
-    )
-    system2(
-      "nohup"
-      , args = c(
-        "/opt/RepeatModeler-2.0.4/RepeatModeler -database"
-        , paste0(rm2Dir, "/", species, "_", strain)
-        , " -threads 20 -LTRStruct -genomeSampleSizeMax 110MB"
-        , "-dir", rm2Dir
-        , "&>>", rm2Log
-      )
-      # , stdout = rm2Log
-      # , stderr = rm2Log
-      , wait = FALSE)
-    showModal(modalDialog(
-      title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
-      , readLines(rm2Log)
-    ))
-    
+      system2(
+        "nohup"
+        , args = c(
+          "/opt/RepeatModeler-2.0.4/RepeatModeler -database"
+          , paste0(rm2Dir, "/", species, "_", strain)
+          , " -threads 20 -LTRStruct -genomeSampleSizeMax 110MB"
+          , "-dir", rm2Dir
+          , "&>>", rm2Log
+        )
+        # , stdout = rm2Log
+        # , stderr = rm2Log
+        , wait = FALSE)
+    }
   })
   
   
