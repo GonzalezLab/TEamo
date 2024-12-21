@@ -23,7 +23,7 @@ options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome 
 # #####-
 # # Debug----
 # # #####-
-setwd("~/6_TransposableElements/TEammo_app_v2.1/")
+# setwd("~/6_TransposableElements/TEammo_app_v2.1/")
 # input <- list()
 # input$teBuscoLib <- "BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
@@ -685,7 +685,7 @@ mchelper_server <- function(input, output, session) {
           "-n", "MCHelper",
           "--no-capture-output",
           "python3",
-          "mchelper-ats/MCHelper.py",
+          "MCHelper/MCHelper.py",
           "-r", "A",
           "-a", "F",
           "--input_type", "fasta",
@@ -697,7 +697,7 @@ mchelper_server <- function(input, output, session) {
           "-b", paste0("BUSCO_libs/", input$teBuscoLib)
           , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
           , "&& conda run -n MCHelper --no-capture-output python3",
-          "mchelper-ats/MCHelper.py"
+          "MCHelper/MCHelper.py"
           ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
           , "--input_type", "fasta",
           "-l", fileNames$teAutoCuratedLib,
@@ -910,7 +910,7 @@ mchelper_server <- function(input, output, session) {
       system2(
         "conda"
         , args = c(
-          "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
+          "run -n MCHelper --no-capture-output python3 MCHelper/MCHelper.py"
           ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
           , "--input_type", "fasta",
           "-l", seqFa,
@@ -938,7 +938,7 @@ mchelper_server <- function(input, output, session) {
       clickData$click2 <- NULL
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-      # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
+      # paste("conda run -n MCHelper --no-capture-output python3 MCHelper/MCHelper.py -r T --input_type fasta -l"
       #       , seqFa, "-g", fileNames$teGenome, "-o")
     } else{
       cat("Trimming parameters not met----\n")
@@ -1015,7 +1015,7 @@ mchelper_server <- function(input, output, session) {
             , "--no-capture-output"
             , "blastn"
             ,"-query", fileNames$teCompleteModelsLib
-            ,"-db", "mchelper-ats/db/allDatabases.clustered_rename.fa"
+            ,"-db", "MCHelper/db/allDatabases.clustered_rename.fa"
             , "-num_threads", input$teAutoModuleCores
             , "-outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
             , "-out", fileNames$te80Blast
@@ -1024,7 +1024,7 @@ mchelper_server <- function(input, output, session) {
           , stderr = fileNames$te80BlastLog
           , wait = TRUE
         )
-  # #       # conda run -n MCHelper --no-capture-output blastn -query MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa -db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast
+  # #       # conda run -n MCHelper --no-capture-output blastn -query MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa -db MCHelper/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast
         cat("Blast successfully run --------------- \n")
   # #       logFileBlast <- fileNames$te80BlastLog
       }
@@ -1043,7 +1043,7 @@ mchelper_server <- function(input, output, session) {
             "run"
             , "-n", "MCHelper"
             , "--no-capture-output"
-            , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+            , "python3", "MCHelper/tools/Curation_toolkit/curation_toolkit.py"
             , "assign_families" #curation toolkit module
             , strain #strainID
             , fileNames$teCompleteModelsLib #complete TE library
@@ -1054,7 +1054,7 @@ mchelper_server <- function(input, output, session) {
           , stderr = fileNames$te80AssignLog
           , wait = TRUE
         )
-  # #       # conda run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py assign_families N2-test MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_complete
+  # #       # conda run -n MCHelper --no-capture-output python3 MCHelper/tools/Curation_toolkit/curation_toolkit.py assign_families N2-test MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_complete
         cat("Assign families successfully run --------------- \n")
   # #       # system("# copy 808080.fa file to the 808080_recovered.fa") #let's do it in the mchelper curation_toolkit side
   # #       logFileAssign <- readLines(fileNames$te80AssignLog)
@@ -1072,7 +1072,7 @@ mchelper_server <- function(input, output, session) {
             "-n", "MCHelper",
             "--no-capture-output",
             "python3",
-            "mchelper-ats/MCHelper.py"
+            "MCHelper/MCHelper.py"
             # "-a", "F"
             ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
             , "--input_type", "fasta",
@@ -1375,7 +1375,7 @@ mchelper_server <- function(input, output, session) {
       }else{#if blast 707070 outputs are not present, do the blast
         cat("Adding high confidence models to the original database----\n")
         system(
-          paste0("cat mchelper-ats/db/allDatabases.clustered_rename.fa "
+          paste0("cat MCHelper/db/allDatabases.clustered_rename.fa "
                  , fileNames$te80RecovLib #gsub(pattern = "2_MI_MCH/standby_complete.fa", replacement = "N2-test_808080_recovered.fa", x = fileNames$te70InputLib)#MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_808080_recovered.fa >,
                  , " > "
                  , fileNames$te70InputDb #"MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/allDatabases.clustered_merged.fa"
@@ -1430,7 +1430,7 @@ mchelper_server <- function(input, output, session) {
           "conda"
           , args = c(
             "run -n MCHelper"
-            , "python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
+            , "python3 MCHelper/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
             , fileNames$te70Lib #input lib path
             , fileNames$te70FiltLib#output lib path
           )
@@ -1532,7 +1532,7 @@ mchelper_server <- function(input, output, session) {
             "run"
             , "-n", "MCHelper"
             , "--no-capture-output"
-            , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+            , "python3", "MCHelper/tools/Curation_toolkit/curation_toolkit.py"
             , "assign_families" #curation toolkit module
             , strain #strainID
             , fileNames$teIncompleteModelsLib #complete TE library
@@ -1543,7 +1543,7 @@ mchelper_server <- function(input, output, session) {
           , stderr = fileNames$teIncompleteAssignLog
           , wait = TRUE
         )
-        # conda run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py assign_families N2-test MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_complete
+        # conda run -n MCHelper --no-capture-output python3 MCHelper/tools/Curation_toolkit/curation_toolkit.py assign_families N2-test MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_complete
         cat("Assign families successfully run --------------- \n")
   # #       logFileAssign <- readLines(fileNames$teIncompleteAssignLog)
       }
@@ -1559,7 +1559,7 @@ mchelper_server <- function(input, output, session) {
             "-n", "MCHelper",
             "--no-capture-output",
             "python3",
-            "mchelper-ats/MCHelper.py"
+            "MCHelper/MCHelper.py"
             # "-a", "F"
             ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
             , "--input_type", "fasta",
@@ -1808,7 +1808,7 @@ mchelper_server <- function(input, output, session) {
         system2(
           "conda"
           , args = c(
-            "run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+            "run -n MCHelper --no-capture-output python3 MCHelper/tools/Curation_toolkit/curation_toolkit.py"
             , "rename_duplicates"
             , fileNames$teFinalJoin
             , fileNames$teFinalJoinRename
@@ -1862,7 +1862,7 @@ mchelper_server <- function(input, output, session) {
         system2(
           "conda",
           args = c(
-            "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
+            "run -n MCHelper --no-capture-output python3 MCHelper/MCHelper.py"
             # "-a", "F"
             ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
             , "--input_type", "fasta",
@@ -2180,16 +2180,16 @@ mchelper_server <- function(input, output, session) {
   # "conda run -n MCHelper makeblastdb -in HELIANO/C.elegans/N2/final_curated_NR.fa -dbtype nucl"
   # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db HELIANO/C.elegans/N2/final_curated_NR.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_final-curated-NR.blast
   # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db MCHelper/C.elegans/N2/1_MI_MCH/2_MI_MCH/allDatabases.clustered_merged.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB-merged.blast
-  # cat mchelper-ats/db/allDatabases.clustered_rename.fa HELIANO/C.elegans/N2/final_curated_NR.fa > HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa
+  # cat MCHelper/db/allDatabases.clustered_rename.fa HELIANO/C.elegans/N2/final_curated_NR.fa > HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa
   # conda run -n MCHelper --no-capture-output makeblastdb -in HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa -dbtype nucl
   # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB-final.blast 
-  # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB.blast 
+  # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db MCHelper/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB.blast 
   # sed '/^>/ s/$/#Unclassified/' HELIANO/C.elegans/N2/RC.representative.fa > HELIANO/C.elegans/N2/RC.representative-clean.fa
-  # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r A -a F --input_type fasta -l HELIANO/C.elegans/N2/RC.representative-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_auto -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-automatic.log &
+  # conda run -n MCHelper --no-capture-output python3 MCHelper/MCHelper.py -r A -a F --input_type fasta -l HELIANO/C.elegans/N2/RC.representative-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_auto -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-automatic.log &
   # previous command results in 13 sequences curated automatically, 11 classified as HELITRON, 1 as LTR and 1 as TIR. I am not sure if MCHelper automatic is a good aproach as it removes too many sequences
-  # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r A -a F --input_type fasta -l HELIANO/C.elegans/N2/RC.representative-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_auto -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-automatic.log &
+  # conda run -n MCHelper --no-capture-output python3 MCHelper/MCHelper.py -r A -a F --input_type fasta -l HELIANO/C.elegans/N2/RC.representative-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_auto -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-automatic.log &
   # sed '/^>/ s/$/#Unclassified/' HELIANO/C.elegans/N2/RC.representative_NR.fa > HELIANO/C.elegans/N2/RC.representative_NR-clean.fa
-  # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l HELIANO/C.elegans/N2/RC.representative_NR-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_manual -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-manual.log &
+  # conda run -n MCHelper --no-capture-output python3 MCHelper/MCHelper.py -r T --input_type fasta -l HELIANO/C.elegans/N2/RC.representative_NR-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_manual -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-manual.log &
 }
 
 shinyApp(
