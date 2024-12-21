@@ -75,7 +75,7 @@ mchelper_ui <- dashboardPage(
       menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev")
       , menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
       , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
-      , menuItem("HELIANO", tabName = "teHeliano", selected = TRUE)
+      , menuItem("HELIANO", tabName = "teHeliano", selected = FALSE)
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -93,6 +93,22 @@ mchelper_ui <- dashboardPage(
       )# end of tabItem for teGenomeAssembly
       , tabItem(tabName = "teRepeatModelling"
                 , h1("Space to run either RM2 or any other repeat modeller")
+                # #############-
+                # ## RM2 Input UI----
+                # #############-
+                , DTOutput("genomeData")
+                , fluidRow(
+                  column(6,
+                         fileInput("genomeFile", "Genome file:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz"))
+                         #, fileInput("teRm2File", "Raw library:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz"))
+                  ),
+                  column(6,
+                         textInput("genomeSpecies", "Species:", placeholder = "Enter species name"),
+                         textInput("genomeStrain", "Strain:", placeholder = "Enter strain name")
+                  )
+                ),
+                actionButton("submitGenome", "Upload genome"),
+                verbatimTextOutput("submitGenomeLog", placeholder = TRUE)
       ) # end of tabItem for teRepeatModelling
       , tabItem(
         tabName = "teMchelper"
@@ -449,13 +465,98 @@ mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
-    teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+    teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
     , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
   ) #initialize the genome file paths
-  # fileNames <- list(teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
+  # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
+  
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
   teTables <- reactiveValues()
+  
+  # RM2 output ----
+  ## Upload genome ----
+  observeEvent(input$submitGenome, {
+    req(input$genomeSpecies != "")
+    req(input$genomeStrain != "")
+    req(input$genomeFile)
+    # processGenomeUpload(strain = strain, species = species, shinyInput = input$genomeFile)
+    output$submitGenomeLog <- renderText({
+      processGenomeUpload(strain = input$genomeStrain, species = input$genomeSpecies, shinyInput = input$genomeFile)
+    })
+  })
+  
+  ## Render genomeData table ----
+  genomeData <- reactive({
+    genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
+      mutate(
+        Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
+        , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+      )
+    genomeData
+  })
+  output$genomeData <- renderDT({
+    datatable(
+      genomeData() %>% select(Species, Strain, Genome_file)
+      , escape = FALSE # Permite HTML en la tabla
+      , callback = JS(
+        "table.on('click', 'td', function() {",
+        "  var row = table.row(this).index();", # Obtener índice de la fila
+        "  Shiny.setInputValue('genomeRowClick', row + 1);", # Enviar fila al servidor (1-indexed)
+        "});"
+      ),
+      options = list(autoWidth = TRUE, dom = "t"), 
+      selection = "single" # Permitir selección de una sola celda
+      , rownames = FALSE
+    )
+  })
+  
+  ## Select genomeData ----
+  observeEvent(input$genomeRowClick, {
+    selectedRow <- input$genomeRowClick
+    species <- genomeData()[selectedRow, "Species"]
+    strain <- genomeData()[selectedRow, "Strain"]
+    # status <- genomeData()[selectedRow, "Status"]
+    fileNames$teGenome <- genomeData()[selectedRow, "Genome_file"]
+    # selectedRow <- 1
+    # species <- genomeData[selectedRow, "Species"]
+    # strain <- genomeData[selectedRow, "Strain"]
+    # # status <- genomeData[selectedRow, "Status"]
+    # fileNames$teGenome <- genomeData[selectedRow, "Genome_file"]
+    rm2Dir <- paste("RM2_output", species, strain, sep = "/")
+    rm2Log <- paste0(rm2Dir, "/rm2.log")
+    dir.create(rm2Dir, recursive = TRUE)
+    system2(
+      "/opt/RepeatModeler-2.0.4/BuildDatabase"
+      , args = c(
+        " -name"
+        , paste0(rm2Dir, "/", species, "_", strain), " "
+        , fileNames$teGenome
+      )
+      , stdout = rm2Log
+      , stderr = rm2Log
+      , wait = TRUE
+    )
+    system2(
+      "nohup"
+      , args = c(
+        "/opt/RepeatModeler-2.0.4/RepeatModeler -database"
+        , paste0(rm2Dir, "/", species, "_", strain)
+        , " -threads 20 -LTRStruct -genomeSampleSizeMax 110MB"
+        , "-dir", rm2Dir
+        , "&>>", rm2Log
+      )
+      # , stdout = rm2Log
+      # , stderr = rm2Log
+      , wait = FALSE)
+    showModal(modalDialog(
+      title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
+      , readLines(rm2Log)
+    ))
+    
+  })
+  
+  
   observeEvent(input$mchTabs, {
     if(input$mchTabs == "Input data"){
       #restart the objects
