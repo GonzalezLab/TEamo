@@ -20,6 +20,7 @@ teClassification <- rbind(
 
 #check nematoda BUSCO libs
 if(!file.exists("BUSCO_libs/nematoda_odb10_ALL.hmm")){
+  dir.create("BUSCO_libs")
   cat("BUSCO library for nematode not found, downloading version 10 ----\n")
   # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
   #               , destfile = "BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz", method = "wget")
