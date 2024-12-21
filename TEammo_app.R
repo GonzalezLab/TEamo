@@ -9,6 +9,7 @@ for (i in 1:length(pkgs.list)){
     require(pkgs.list[i], character.only = TRUE)
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
+use_condaenv("MCHelper")
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
@@ -27,13 +28,22 @@ if(!file.exists("BUSCO_libs/nematoda_odb10_ALL.hmm")){
   cat("Cleanning intermediate files ----\n")
   system("rm -rd BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz BUSCO_libs/nematoda_odb10")
 }else{cat("Nematode busco lib already existing")}
-# system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > 4_MCHelper_output/nematoda_odb10.2024-01-08.tar.gz && cd 4_MCHelper_output/ && tar xzvf nematoda_odb10.2024-01-08.tar.gz")
-# concatenate  all .hmm files into a single file
-# system("cat 4_MCHelper_output/nematoda_odb10/hmms/*.hmm > 4_MCHelper_output/nematoda_odb10/nematoda_odb10_ALL.hmm")
-#check for MCHelper databases ----
-# if
 
-use_condaenv("MCHelper")
+#check for MCHelper databases ----
+if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
+  cat("Adding MCHelper databases ----\n")
+  system("unzip -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
+  system("conda run -n MCHelper --no-capture-output makeblastdb -in mchelper-ats/db/allDatabases.clustered_rename.fa -dbtype nucl")
+  cat("MCHelper databases created (only shown first time executed) ----\n")
+}else{cat("MCHelper databases already exist ----\n")}
+
+#adding Repet databases
+if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
+  system("wget https://urgi.versailles.inrae.fr/download/repet/profiles/ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
+  system("tar xvf ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
+  system("mv ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm mchelper-ats/db/Pfam35.0.hmm")
+  system("rm ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
+}else{cat("Pfam database already existing ----\n")}
 
 source("TEammo_functions.R")
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload

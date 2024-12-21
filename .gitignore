@@ -5,6 +5,8 @@
 MCH_output/*
 RM2_output/*
 BUSCO_libs/*
+mchelper-ats/db/*
+
 # History files
 .Rhistory
 .Rapp.history
