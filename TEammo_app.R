@@ -16,6 +16,20 @@ teClassification <- rbind(
   teClassification
   , c("", "Unclassified", "", "Unclassified")
 )
+
+#check nematoda BUSCO libs
+if(!file.exists("BUSCO_libs/nematoda_odb10_ALL.hmm")){
+  cat("BUSCO library for nematode not found, downloading version 10 ----\n")
+  # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
+  #               , destfile = "BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz", method = "wget")
+  system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz && cd BUSCO_libs && tar xzf nematoda_odb10.2024-01-08.tar.gz")
+  system("cat BUSCO_libs/nematoda_odb10/hmms/*.hmm > BUSCO_libs/nematoda_odb10_ALL.hmm")
+  cat("Cleanning intermediate files ----\n")
+  system("rm -rd BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz BUSCO_libs/nematoda_odb10")
+}else{cat("Nematode busco lib already existing")}
+# system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > 4_MCHelper_output/nematoda_odb10.2024-01-08.tar.gz && cd 4_MCHelper_output/ && tar xzvf nematoda_odb10.2024-01-08.tar.gz")
+# concatenate  all .hmm files into a single file
+# system("cat 4_MCHelper_output/nematoda_odb10/hmms/*.hmm > 4_MCHelper_output/nematoda_odb10/nematoda_odb10_ALL.hmm")
 #check for MCHelper databases ----
 # if
 

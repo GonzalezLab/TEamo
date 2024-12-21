@@ -4,6 +4,7 @@
 0_raw/*
 MCH_output/*
 RM2_output/*
+BUSCO_libs/*
 # History files
 .Rhistory
 .Rapp.history
