@@ -221,7 +221,8 @@ mchelper_ui <- dashboardPage(
               )#end of sidebarLayout for 80-80-80 input
             )#end of fluidRow for contain run 808080 models input
             , fluidRow(
-              sidebarLayout(
+              h1("TE Aid plots for curation")
+              , sidebarLayout(
                 sidebarPanel = sidebarPanel(
                   width = 4
                   , h3("Manual reannotation")
@@ -240,12 +241,16 @@ mchelper_ui <- dashboardPage(
                   )
                   , verbatimTextOutput("te80TrimError")
                   , column(3, actionButton("te80Discard", label = "Discard seq")) #deprecated since trimmed library joins curated library
+                  , tableOutput("te80Class")
+                  , h4("TE coding")
+                  , tableOutput("te80Coding")
+                  , h4("TE structure")
+                  , tableOutput("te80Structure")
                   , tableOutput("te80Stats")
                 ) #end sidebarPanel for MCHelper_test
                 , mainPanel = mainPanel(
                   width = 8
-                  , h1("TE Aid plots for curation")
-                  , tableOutput("te80CuratedClass")
+                  # , tableOutput("te80CuratedClass")
                   , fluidRow(
                     column(6, plotOutput("te80ConsDivergence"))
                     , column(6, plotlyOutput("te80ConsCoverage"))
@@ -1274,7 +1279,7 @@ mchelper_server <- function(input, output, session) {
   # #         Biostrings::writeXStringSet(teLibs$teStandbyLib, filepath = fileNames$teStandbyLib, append = FALSE) #append false to ensure a new file is created
           updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
         }
-        teTables$te80CuratedClassif <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
+        # teTables$te80CuratedClassif <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
         # fileNames$te_aid80GenomeBnFiles <- list.files(fileNames$te80OutDir, pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
         # fileNames$te_aid80SelfBnFiles <- list.files(fileNames$te80OutDir, pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
   # #       logFile80 <- readLines(fileNames$te80MchLog)
@@ -1325,14 +1330,29 @@ mchelper_server <- function(input, output, session) {
                       , selected = te80Annotation)
     
     # input$te80Decision <- teAnnotation #for debugging
-    fileNames$te_aid80GenomeBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-    fileNames$te_aid80SelfBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-    teBlastSelf <- fileNames$te_aid80SelfBnFiles
-    teBlastGenome <- fileNames$te_aid80GenomeBnFiles
+    # fileNames$te_aid80GenomeBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+    # fileNames$te_aid80SelfBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+    teTable <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
+    teBlastSelf <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE)
+    teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE)
     
     
     updateNumericInput(inputId = "leftTrim80", value = 1, max = Biostrings::width(teLibs$teNon80TmpLib[input$te80Seq])) # right trim cannot be higher than the length of the sequence
     updateNumericInput(inputId = "rightTrim80", value = Biostrings::width(teLibs$teNon80TmpLib[input$te80Seq]), max = Biostrings::width(teLibs$teNon80TmpLib[input$te80Seq])) # right trim cannot be higher than the length of the sequence
+    
+    
+    output$te80CuratedClass <- renderTable({
+      teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
+    })
+    output$te80Class <- renderTable(
+      teClassOutput(teTable, seqName)$teInfo
+    )
+    output$te80Coding <- renderTable(
+      teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
+    )
+    output$te80Structure <- renderTable(
+      teClassOutput(teTable, seqName)$teStruc
+    )
     output$te80CuratedClass <- renderTable({
       teTables$te80CuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     })
@@ -2352,9 +2372,12 @@ mchelper_server <- function(input, output, session) {
   # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l HELIANO/C.elegans/N2/RC.representative_NR-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_manual -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-manual.log &
 }
 
+
+# Run App ----
+
 shinyApp(
   ui = mchelper_ui,
-  server = mchelper_server, options = list(host="0.0.0.0", port = 3001)
+  server = mchelper_server, options = list(host="0.0.0.0", port = 3002)
 )
 
 
