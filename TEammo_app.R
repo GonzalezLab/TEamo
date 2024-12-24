@@ -147,7 +147,8 @@ mchelper_ui <- dashboardPage(
                   column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25), width = "80%"))
                   , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))#if more libs are needed they could be added to the BUSCO_libs folder, either manually or download throuhg app (this has to be coded)
                 )
-                , actionButton("teAutoModuleRun", label = "Run or load\nautomatic module")
+                , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
+                , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
               )#end of sidebarPanel for automatic tabPanel
               , mainPanel = mainPanel(
                 fluidRow(
@@ -571,6 +572,52 @@ mchelper_server <- function(input, output, session) {
         title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
       ))
     }
+  })
+  
+  #############-
+  # Add BUSCO lib----
+  #############-
+  
+  
+  observeEvent(input$teBuscoAdd, {
+    buscoFiles <- teBuscoLibs()
+    showModal(
+      modalDialog(
+        title = "Download BUSCO lib",
+        
+        textInput(inputId = "teBuscoUrl", label = "BUSCO url", placeholder = "https://busco-data.ezlab.org/v5/data/lineages/")
+        # req(input$teBuscoUrl)
+        # Elemento interactivo para seleccionar archivo
+        # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
+        , selectInput("teBuscoFile", "Archivos disponibles:", choices = buscoFiles),
+        
+        # Botn para ejecutar accin
+        actionButton("teDownloadBusco", "Download BUSCO lib"),
+        
+        footer = tagList(
+          modalButton("Cerrar") # Botn para cerrar el modal
+        )
+      )
+    )
+  })
+  
+  observeEvent(input$teDownloadBusco, {
+    libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
+    if(!file.exists(paste0(libName, "_ALL.hmm"))){
+      dir.create("BUSCO_libs")
+      cat("BUSCO library for nematode not found, downloading version 10 ----\n")
+      # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
+      #               , destfile = "BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz", method = "wget")
+      system(paste0(
+        "wget https://busco-data.ezlab.org/v5/data/lineages/", input$teBuscoFile
+        , " -O - > BUSCO_libs/", input$teBuscoFile
+        , " && cd BUSCO_libs && tar xzf ", input$teBuscoFile)
+      )
+      system(paste0("cat BUSCO_libs/", libName, "/hmms/*.hmm > BUSCO_libs/", libName, "_ALL.hmm"))
+      cat("Cleanning intermediate files ----\n")
+      system(paste0("rm -rd BUSCO_libs/", input$teBuscoFile,  " BUSCO_libs/", libName))
+      updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
+    }else{cat("BUSCO lib already existing")}
   })
   
   #############-

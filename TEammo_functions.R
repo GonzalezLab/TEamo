@@ -513,6 +513,31 @@ processGenomeUpload <- function(species, strain, shinyInput){
     paste0("Genome file uploaded ", genomeSrc, " and moved to ", genomeDest)
   }
 }
+
+library(rvest)
+
+teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineages/"){
+  if(buscoUrl == "" | is.null(buscoUrl)){
+    #use BUSCO v5 if no URL is given
+    buscoUrl <- "https://busco-data.ezlab.org/v5/data/lineages/"
+  }
+  page <- read_html(buscoUrl)
+  
+  # Extraer enlaces (generalmente <a> tags contienen los enlaces)
+  links <- page %>%
+    html_elements("a") %>%
+    html_attr("href")
+  
+  # Filtrar solo archivos relevantes (por ejemplo, .zip, .txt, etc.)
+  file_links <- links[grepl("\\.(tar.gz|gz|)$", links)]
+  file_links
+}
+
+# teBuscoLibs("")
+# teBuscoLibs()
+# Mostrar los archivos
+# print(file_links)
+
 # input <- list()
 # input$genomeFile <- list(datapath = "./GCF_000002985.6_WBcel235_genomic.fna.zip", name = "GCF_000002985.6_WBcel235_genomic.fna.zip")
 # processGenomeUpload(strain = strain, species = species, shinyInput = input$genomeFile)
