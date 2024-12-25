@@ -232,16 +232,18 @@ mchelper_ui <- dashboardPage(
                   , selectizeInput("te80Seq", label = "Select sequence to inspect", choices = NULL)
                   , textOutput("te80Message")
                   , fluidRow(
-                    column(6, selectizeInput("te80Decision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                    , column(6, actionButton("te80Annotate", label = "Re-annotate and Trim TE"))
-                  )
-                  , fluidRow(
                     column(3, numericInput("leftTrim80", "Left trim", value = 0))
                     , column(3, numericInput("rightTrim80", "Right trim", value = 0))
-                    , column(6, actionButton("te80Stand", label = "Stand by seq"))
+                    , column(6, selectizeInput("te80Decision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
                   )
-                  , verbatimTextOutput("te80TrimError")
-                  , column(3, actionButton("te80Discard", label = "Discard seq")) #deprecated since trimmed library joins curated library
+                  , fluidRow(
+                    column(3, actionButton("te80Trim", label = "Trim seq"))
+                    , column(3, actionButton("te80Discard", label = "Discard seq"))
+                    , column(3, actionButton("te80Stand", label = "Stand by seq"))
+                    , column(3, actionButton("te80Annotate", label = "Re-annotate TE"))
+                  )
+                  # , verbatimTextOutput("te80TrimError")
+                  
                   , tableOutput("te80Class")
                   , h4("TE coding")
                   , tableOutput("te80Coding")
@@ -699,7 +701,7 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teGenome <- data[selectedRow, "Genome_file"] #debugging
     # fileNames$teRepeatLib <- data[selectedRow, "file_name"] #debugging
     # # # #
-    
+
     fileNames$teOutDir <- paste("./MCH_output", species, strain, sep = "/")
     # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
     teLibs$teRepeatLib <- teReadLib(fileNames$teRepeatLib, libIdentifier = "Raw lib")
@@ -729,6 +731,7 @@ mchelper_server <- function(input, output, session) {
     teLibs$te80Lib <- teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib")
     
     fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
+    teLibs$teNon80Lib <- teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib")
     fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
     fileNames$teNon80TmpLib <- paste0(fileNames$te80OutDir, "/tmp_non808080.fa")
     fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
@@ -1380,17 +1383,17 @@ mchelper_server <- function(input, output, session) {
     updateSelectInput(session, inputId = "te80Decision"
                       # , choices = c("Hola", "Hola3", "Hols3", teAnnotation)#this should be changed to the full table of annotations (42 entries?)
                       , selected = te80Annotation)
-    
+    teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
     # input$te80Decision <- teAnnotation #for debugging
     # fileNames$te_aid80GenomeBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
     # fileNames$te_aid80SelfBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
     teTable <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-    teBlastSelf <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE)
-    teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE)
+    teBlastSelf <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE)
+    teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE)
     
     
-    updateNumericInput(inputId = "leftTrim80", value = 1, max = Biostrings::width(teLibs$teNon80TmpLib[input$te80Seq])) # right trim cannot be higher than the length of the sequence
-    updateNumericInput(inputId = "rightTrim80", value = Biostrings::width(teLibs$teNon80TmpLib[input$te80Seq]), max = Biostrings::width(teLibs$teNon80TmpLib[input$te80Seq])) # right trim cannot be higher than the length of the sequence
+    updateNumericInput(inputId = "leftTrim80", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+    updateNumericInput(inputId = "rightTrim80", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
     
     
     output$te80CuratedClass <- renderTable({
@@ -1405,9 +1408,6 @@ mchelper_server <- function(input, output, session) {
     output$te80Structure <- renderTable(
       teClassOutput(teTable, seqName)$teStruc
     )
-    output$te80CuratedClass <- renderTable({
-      teTables$te80CuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
-    })
     output$te80ConsDivergence <- renderPlot({
       teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
@@ -1474,32 +1474,18 @@ mchelper_server <- function(input, output, session) {
       )
   #     #re-naming in manual.v2
       names(teSeq) <- newAnnotation
-      # trimming
-      if((input$leftTrim80>=1) & (input$rightTrim80 > input$leftTrim80) & (input$rightTrim80<=Biostrings::width(teLibs$teNon80TmpLib[seqName]))){#if trimming parameters are ok
-        cat("Trimming sequence-----\n")
-        teSeq <- subseq(teSeq[newAnnotation], start = input$leftTrim80, end = input$rightTrim80)
-        clickData$click1 <- NULL
-        clickData$click2 <- NULL
-
-        cat("Writting newfamilies model curated library----\n")
-        Biostrings::writeXStringSet(teSeq, filepath = gsub(fileNames$teNon80TmpLib, pattern = "tmp_non808080.fa", replacement = "complete_newfam.fa"), append = TRUE)
-  #       Biostrings::writeXStringSet(teLibs$non808080Manual, file = gsub(fileNames$te80InputLib, pattern = "complete_models.fa", replacement = "2_MI_MCH/complete_newfam.fa"))
-
-        cat("Appending TE sequence to the recovered library")
-        Biostrings::writeXStringSet(teSeq, filepath = fileNames$te80RecovLib, append = TRUE)#append the non80 sequence to the recovered library
-        # Biostrings::writeXStringSet(teLibs$non808080Manual[newAnnotation], file = gsub(fileNames$te80InputLib, pattern = "complete_models.fa", replacement = paste0(strain, "_808080_recovered.fa")), append = TRUE)
-
-        #remove original seq from automatic annotated lib
-        teLibs$teNon80TmpLib[input$te80Seq] <- NULL
-        cat("Writting temporary analyzed library----\n")
-        Biostrings::writeXStringSet(teLibs$teNon80TmpLib, filepath = fileNames$teNon80TmpLib)
-
-        #update the TE seq to analyze
-        updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-      } else{
-        cat("Trimming parameters not met----\n")
-        output$te80TrimError <- renderText("Trimming parameters are not correct. Please check them")
-      }
+      
+      #remove original seq from automatic annotated lib
+      teLibs$teNon80TmpLib[input$te80Seq] <- NULL
+      cat("Writting temporary analyzed library----\n")
+      Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
+      clickData2$click1 <- NULL
+      clickData2$click2 <- NULL
+      
+      #update the TE seq to analyze
+      updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
+      
+      
       if(length(teLibs$teNon80TmpLib) == 0){
         showModal(modalDialog(
           title = "You finished reviewing the non 80-80-80 TE models!!",
@@ -1514,6 +1500,72 @@ mchelper_server <- function(input, output, session) {
                            , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
                            , server = TRUE)
     }, once = FALSE) #eliminate the observe for the re-annotation button
+    
+    ## Trimming ----
+    observeEvent(input$te80Trim, {
+      fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
+      if(dir.exists(fileNames$te80TrimDir)){
+        cat(fileNames$te80TrimDir, " already existing ----\n")
+      } else{cat(fileNames$te80TrimDir, " created directory ---\n"); dir.create(fileNames$te80TrimDir)}
+      
+      # trimming
+      # input$te80Seq <- names(teLibs$teNon80TmpLib[1])#debugging
+      seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+      # teSeq <- teLibs$teAutoCuratedTmp[input$te80Seq] #we switch to original sequence for being able to trim it again.
+      teSeq <- teLibs$teNon80Lib[input$te80Seq]
+      if((input$leftTrim80>=1) & (input$rightTrim80 > input$leftTrim80) & (input$rightTrim80<=Biostrings::width(teSeq))){#if trimming parameters are ok
+        req(length(teLibs$teNon80TmpLib) != 0)
+        cat("Trimming sequence-----\n")
+        teSeq <- subseq(teSeq, start = input$leftTrim80, end = input$rightTrim80)
+        seqFa <- paste0(fileNames$te80TrimDir, "/", seqName,".fa")
+        if(file.exists(seqFa)){
+          cat(seqFa, " already trimmed ----\n")
+          system(paste0("rm -rd ", seqFa, "*"))}
+        Biostrings::writeXStringSet(teSeq, filepath = seqFa, append = FALSE)
+        cat("Running MCHelper TE-aid for seq", seqName, " ----\n")
+        system2(
+          "conda"
+          , args = c(
+            "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
+            ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
+            , "--input_type", "fasta",
+            "-l", seqFa,
+            "-g", fileNames$teGenome
+            , "-o", paste0(seqFa, "_MCH"),
+            "-t", 1
+          )
+          , wait = FALSE
+        )
+        write.table(data.frame(leftTrim = input$leftTrim80, rightTrim = input$rightTrim80), row.names = FALSE
+                    , file = paste0(seqFa, "_trimPositions.tsv"), sep = "\t")
+        showModal(modalDialog(
+          title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
+          , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
+        ))
+        #remove original seq from automatic annotated lib
+        teLibs$teNon80TmpLib[input$te80Seq] <- NULL
+        cat("Writting temporary analyzed library----\n")
+        Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
+        
+        #append the trimmed seq to the temporary library
+        Biostrings::writeXStringSet(teSeq, filepath = fileNames$teNon80TmpLib, append = TRUE)
+        teLibs$teNon80TmpLib <- c(teLibs$teNon80TmpLib, teSeq)
+        clickData$click1 <- NULL
+        clickData$click2 <- NULL
+        #update the TE seq to analyze
+        updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
+        # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
+        #       , seqFa, "-g", fileNames$teGenome, "-o")
+      } else{
+        cat("Trimming parameters not met----\n")
+        # output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
+        showModal(modalDialog(
+          title = "¡Trimming parameters are not met!",
+          "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
+        ))
+      }
+    })
+    
 
     #### Standby TE model --------
     observeEvent(input$te80Stand, {

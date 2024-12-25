@@ -474,6 +474,7 @@ teCurationStats <- function(teLibList){
                 , "teIncompleteModelsLib" = "Incomplete models"
                 , "teAutoCuratedTmp" = "Remaining to MI"
                 , "te80Lib" = "808080 lib", "teNon80TmpLib" = "Remaining to MI"
+                , "teNon80Lib" = "Non 808080"
                 , "te80RecovLib" = "808080 recovered"
                 , "teStandbyLib" = "Stand by lib"
                 , "te70FiltLib" = "Filtered 707070"
