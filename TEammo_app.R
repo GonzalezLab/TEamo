@@ -1,4 +1,4 @@
-pkgs.list <- c("shiny", "shinyjs","shinydashboard", "reticulate", "plotly", "dplyr", "ggplot2", "BiocParallel", "Biostrings", "ggplot2", "tidyr", "DT")#, "circlize", "BiocManager", 
+pkgs.list <- c("shiny", "shinyjs","shinydashboard", "reticulate", "plotly", "dplyr", "ggplot2", "BiocParallel", "Biostrings", "ggplot2", "tidyr", "DT", "rvest")#, "circlize", "BiocManager", 
 # , "viridis", "ggrepel", "forcats", "shinycssloaders",
 #, "Seurat", "reshape2", "qs")
 
@@ -592,9 +592,11 @@ mchelper_server <- function(input, output, session) {
         , selectInput("teBuscoFile", "Archivos disponibles:", choices = buscoFiles),
         
         # Botn para ejecutar accin
-        actionButton("teDownloadBusco", "Download BUSCO lib"),
+        actionButton("teDownloadBusco", "Download BUSCO lib")
         
-        footer = tagList(
+        , verbatimTextOutput("teBuscoLog")
+        
+        , footer = tagList(
           modalButton("Cerrar") # Botn para cerrar el modal
         )
       )
@@ -603,7 +605,8 @@ mchelper_server <- function(input, output, session) {
   
   observeEvent(input$teDownloadBusco, {
     libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
-    if(!file.exists(paste0(libName, "_ALL.hmm"))){
+    buscoLib <- paste0(libName, "_ALL.hmm")
+    if(!file.exists(buscoLib)){
       dir.create("BUSCO_libs")
       cat("BUSCO library for nematode not found, downloading version 10 ----\n")
       # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
@@ -613,11 +616,14 @@ mchelper_server <- function(input, output, session) {
         , " -O - > BUSCO_libs/", input$teBuscoFile
         , " && cd BUSCO_libs && tar xzf ", input$teBuscoFile)
       )
-      system(paste0("cat BUSCO_libs/", libName, "/hmms/*.hmm > BUSCO_libs/", libName, "_ALL.hmm"))
+      system(paste0("cat BUSCO_libs/", libName, "/hmms/*.hmm > BUSCO_libs/", buscoLib))
       cat("Cleanning intermediate files ----\n")
       system(paste0("rm -rd BUSCO_libs/", input$teBuscoFile,  " BUSCO_libs/", libName))
       updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
-    }else{cat("BUSCO lib already existing")}
+      buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
+    }else{cat("BUSCO lib already existing")
+              buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
+    output$teBuscoLog <- renderText({buscoLog})
   })
   
   #############-
@@ -852,7 +858,6 @@ mchelper_server <- function(input, output, session) {
                      , "\n or please change your input library for Manual Inspection models"
               )
             ))
-            # rv$teDataRefresh <- rv$teDataRefresh + 1
           }
         }
         paste(c("MCHelper automatic seems to have been run\n" #it may be running too
