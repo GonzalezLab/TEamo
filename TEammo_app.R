@@ -475,6 +475,7 @@ mchelper_server <- function(input, output, session) {
   fileNames <- reactiveValues(
     teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
     , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+    , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa"
   ) #initialize the genome file paths
   # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
   # list.files(path = "./0_raw", pattern = glob2rx("*/*a"), recursive = TRUE, full.names = TRUE)
@@ -669,7 +670,9 @@ mchelper_server <- function(input, output, session) {
   
   teData <- reactive({
     # rv$teDataRefresh  # React to the trigger value
-    # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
+    # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+    #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+    #                   , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa") #debugging
     data <- data.frame(file_name = fileNames$teRm2Files) %>% 
       mutate(
         Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
@@ -694,7 +697,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 1 #debugging
+    # selectedRow <- 3 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -760,6 +763,10 @@ mchelper_server <- function(input, output, session) {
     fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
     
     fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
+    fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
+    teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
+    
+    fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
     
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
@@ -2065,7 +2072,6 @@ mchelper_server <- function(input, output, session) {
       fileNames$teFinalJoin <- paste0(x = fileNames$teFinalMchDir, "/final_curated_R_tmp.fa") #gsub(x = fileNames$teRepeatLib, pattern = "clean-families.fa", replacement = "")
       fileNames$teFinalJoinRename <- paste0(fileNames$teFinalMchDir, "/final_curated_R.fa")
       fileNames$teFinalRenameLog <- paste0(fileNames$teFinalMchDir, "/rename_libraries.log")
-      fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
       fileNames$teFinalCdhitLog <- paste0(fileNames$teFinalMchDir, "/cd-hit_final.log")
       fileNames$teFinalMchLog <- paste0(fileNames$teFinalMchDir, "/mchelper_manual_final.log")
       # fileNames$teFinalMchDir <- paste0(fileNames$teRepeatLib, "/MCH_final")
@@ -2275,13 +2281,94 @@ mchelper_server <- function(input, output, session) {
   })
   
   observeEvent(input$teAddLibToDb, {
-    req(teLibs$teFinalNR != 0)
+    req(length(teLibs$teFinalNR) != 0)
+    libLog <- paste0(fileNames$teFinalNR, ".log")
     # if log add db exists, show a modal to prevent adding twice the library
-    # backup the previous db
-    # cat the final library to the previous library
-    # makeblastdb of the merged library
-    # generate a log file to prevent adding the same library twice
+    if(file.exists(libLog)) {
+      showModal(modalDialog(
+        title = "Curated library already merged to database!"
+        , "Be careful not to add same library twice so that curated database is not bigger than needed"
+      ))
+    } else {
+      species <- teLibs$teFinalNR@metadata$species
+      strain <- teLibs$teFinalNR@metadata$strain
+      showModal(modalDialog(
+        title = "Choose your IDs for sequence names"
+        , column(6 , textInput(inputId = "teID1", label = "Lib ID 1",placeholder = species))
+        , column(6, textInput(inputId = "teID2", label = "Lib ID 2", placeholder = strain))
+        , actionButton("teRenameLib", label = "Rename library")
+        # , footer = modalButton()
+      ))
+    }
   })
+  
+  observeEvent(input$teRenameLib, {
+    # teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library") #debugging
+    libLog <- paste0(fileNames$teFinalNR, ".log")
+    if(file.exists(libLog)) {
+      showModal(modalDialog(
+        title = "Curated library already merged to database!"
+        , "Be careful not to add same library twice so that curated database is not bigger than needed"
+      ))
+    }
+    req(!file.exists(libLog))
+    species <- teLibs$teFinalNR@metadata$species
+    strain <- teLibs$teFinalNR@metadata$strain
+    teLog <- paste0(fileNames$teMchDb, ".log")
+    teLibClassifications <- names(teLibs$teFinalNR) %>% strsplit("/", fixed = TRUE) %>% 
+      lapply(., tail, 1) %>% unlist()
+    teClasses <- rep(0, length(teClassification$AppName))
+    names(teClasses) <- teClassification$AppName
+    newNames <- character(length(teLibClassifications))
+    i <- 0
+    for(seqName in names(teLibs$teFinalNR)){
+      # cat(seqName, "\n")
+      teClass <- seqName  %>% strsplit("#", fixed = TRUE) %>% 
+        lapply(., tail, 1) %>% unlist()
+      teClasses[teClass] <- teClasses[teClass] + 1
+      i <- i + 1
+      newName <- paste(input$teID1, input$teID2
+                       , teClass %>% strsplit("/", fixed = TRUE) %>% lapply(., tail, 1) %>% unlist()
+                        ,teClasses[teClass], sep = "_" )
+      # cat(newName, "\n")
+      newNames[i] <- newName
+    }
+    teLibNames <- names(teLibs$teFinalNR) %>% strsplit("#", fixed = TRUE) %>% 
+      lapply(., head, 1) %>% unlist()
+    # newNames <- ifelse(grepl("rnd|ltr", teLibNames)
+    #                    , yes = teLibClassifications
+    #                    , no = teLibNames)
+    newNames <- ifelse(grepl("rnd|ltr", x = teLibNames)
+           , yes = paste(newNames, "newFamily", sep = "|")
+           , no = paste(newNames, teLibNames, sep = "|"))
+    names(teLibs$teFinalNR) <- newNames
+    Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalRenamed)
+    # # backup the previous db
+    # paste0("gzip -k ", fileNames$teMchDb)
+    system2("gzip", args = c("-k", fileNames$teMchDb))
+    fileNames$teMchDbTmp <- paste0(fileNames$teMchDb, "_tmp")
+    file.rename(fileNames$teMchDb, fileNames$teMchDbTmp)
+    system2("echo", args = c("'Adding curated TE library from", species, strain, "to database"
+          , Sys.Date(), "' >>", teLog)
+    )
+    # # cat the final library to the previous library
+    # paste("cat", fileNames$teMchDbTmp, fileNames$teFinalNR, ">", fileNames$teMchDb)
+    system2("cat", args = c(fileNames$teMchDbTmp, fileNames$teFinalRenamed, ">", fileNames$teMchDb))
+    # # makeblastdb of the merged library
+    system2(
+      "conda"
+      , args = c(
+        "run -n MCHelper makeblastdb -in"
+        , fileNames$teMchDb
+        , "-dbtype nucl >>", teLog
+      )
+    )
+    # # generate a log file to prevent adding the same library twice
+    system(paste("echo 'Adding curated TE library from", species, strain, "to database"
+          , Sys.Date(), "' >>", libLog)
+    )
+  })
+  
   # #############-
   # ## End of MCHelper pipeline----
   # #############-
