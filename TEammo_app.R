@@ -9,6 +9,9 @@ for (i in 1:length(pkgs.list)){
     require(pkgs.list[i], character.only = TRUE)
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
+
+source("TEammo_functions.R")
+options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 use_condaenv("MCHelper")
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
@@ -46,8 +49,6 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
   system("rm ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
 }else{cat("Pfam database already existing ----\n")}
 
-source("TEammo_functions.R")
-options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 # #####-
 # # Debug----
 # # #####-
@@ -697,7 +698,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 3 #debugging
+    # selectedRow <- 9 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -2280,6 +2281,11 @@ mchelper_server <- function(input, output, session) {
     updateSelectizeInput(session, inputId = "teFinalSeq", selected = newAnnotation, choices = names(teLibs$teFinalNR))
   })
   
+  
+  # #############-
+  # ## Adding curated TE lib to DB----
+  # #############-
+  
   observeEvent(input$teAddLibToDb, {
     req(length(teLibs$teFinalNR) != 0)
     libLog <- paste0(fileNames$teFinalNR, ".log")
@@ -2315,15 +2321,21 @@ mchelper_server <- function(input, output, session) {
     species <- teLibs$teFinalNR@metadata$species
     strain <- teLibs$teFinalNR@metadata$strain
     teLog <- paste0(fileNames$teMchDb, ".log")
-    teLibClassifications <- names(teLibs$teFinalNR) %>% strsplit("/", fixed = TRUE) %>% 
-      lapply(., tail, 1) %>% unlist()
+    teLibRelations <- data.frame(
+      seqID = teLibs$teFinalNR %>% names()
+      , seqName = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>% 
+          lapply(., head, 1) %>% unlist()
+    )
+    # teLibClassifications <- names(teLibs$teFinalNR) %>% strsplit("/", fixed = TRUE) %>% 
+    #   lapply(., tail, 1) %>% unlist()
     teClasses <- rep(0, length(teClassification$AppName))
     names(teClasses) <- teClassification$AppName
-    newNames <- character(length(teLibClassifications))
+    teLibRelations$dbName <- character(nrow(teLibRelations))
+    # newNames <- character(length(teLibClassifications))
     i <- 0
-    for(seqName in names(teLibs$teFinalNR)){
+    for(seqID in teLibRelations$seqID){
       # cat(seqName, "\n")
-      teClass <- seqName  %>% strsplit("#", fixed = TRUE) %>% 
+      teClass <- seqID  %>% strsplit("#", fixed = TRUE) %>% 
         lapply(., tail, 1) %>% unlist()
       teClasses[teClass] <- teClasses[teClass] + 1
       i <- i + 1
@@ -2331,18 +2343,16 @@ mchelper_server <- function(input, output, session) {
                        , teClass %>% strsplit("/", fixed = TRUE) %>% lapply(., tail, 1) %>% unlist()
                         ,teClasses[teClass], sep = "_" )
       # cat(newName, "\n")
-      newNames[i] <- newName
+      # newNames[i] <- newName
+      teLibRelations$dbName[i] <- newName
     }
-    teLibNames <- names(teLibs$teFinalNR) %>% strsplit("#", fixed = TRUE) %>% 
-      lapply(., head, 1) %>% unlist()
-    # newNames <- ifelse(grepl("rnd|ltr", teLibNames)
-    #                    , yes = teLibClassifications
-    #                    , no = teLibNames)
-    newNames <- ifelse(grepl("rnd|ltr", x = teLibNames)
-           , yes = paste(newNames, "newFamily", sep = "|")
-           , no = paste(newNames, teLibNames, sep = "|"))
-    names(teLibs$teFinalNR) <- newNames
+    teLibRelations$newName <- ifelse(grepl("rnd|ltr", x = teLibRelations$seqName)
+                                            , yes = paste(teLibRelations$dbName, "newFamily", sep = "|")
+                                            , no = paste(teLibRelations$dbName, teLibRelations$seqName, sep = "|"))
+    names(teLibs$teFinalNR) <- teLibRelations$newNames
     Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalRenamed)
+    write.table(teLibRelations, file = paste0(fileNames$teFinalMchDir, "/", species, "_", strain, "_TE-names-relation.tsv")
+                , sep = "\t", row.names = FALSE)
     # # backup the previous db
     # paste0("gzip -k ", fileNames$teMchDb)
     system2("gzip", args = c("-k", fileNames$teMchDb))
