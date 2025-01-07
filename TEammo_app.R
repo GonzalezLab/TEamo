@@ -2350,8 +2350,8 @@ mchelper_server <- function(input, output, session) {
       teLibRelations$dbName[i] <- newName
     }
     teLibRelations$newNames <- ifelse(grepl("rnd|ltr", x = teLibRelations$seqName)
-                                            , yes = paste(teLibRelations$dbName, "newFamily", sep = "|")
-                                            , no = paste(teLibRelations$dbName, teLibRelations$seqName, sep = "|"))
+                                            , yes = paste(teLibRelations$dbName, "newFamily", sep = "--")
+                                            , no = paste(teLibRelations$dbName, teLibRelations$seqName, sep = "--"))
     names(teLibs$teFinalNR) <- teLibRelations$newNames
     Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalRenamed)
     write.table(teLibRelations, file = paste0(fileNames$teFinalMchDir, "/", species, "_", strain, "_TE-names-relation.tsv")
