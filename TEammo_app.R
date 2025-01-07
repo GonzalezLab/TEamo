@@ -2358,7 +2358,7 @@ mchelper_server <- function(input, output, session) {
                 , sep = "\t", row.names = FALSE)
     # # backup the previous db
     # paste0("gzip -k ", fileNames$teMchDb)
-    system2("gzip", args = c("-k", fileNames$teMchDb))
+    system2("gzip", args = c("-kf", fileNames$teMchDb))
     fileNames$teMchDbTmp <- paste0(fileNames$teMchDb, "_tmp")
     file.rename(fileNames$teMchDb, fileNames$teMchDbTmp)
     system2("echo", args = c("'Adding curated TE library from", species, strain, "to database"
