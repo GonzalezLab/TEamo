@@ -698,7 +698,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 9 #debugging
+    # selectedRow <- 3 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -2009,7 +2009,7 @@ mchelper_server <- function(input, output, session) {
 
       if(length(teLibs$teIncompleteNon80Tmp) == 0){
         showModal(modalDialog(
-          title = "You finished reviewing the non 80-80-80 TE models!!",
+          title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
           paste0("There are sequences to analyze in selected library: "
                  , fileNames$teIncompleteNon80Tmp
                  , "\nPlease change your input library for 80-80-80 models"
@@ -2032,7 +2032,7 @@ mchelper_server <- function(input, output, session) {
       updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
       if(length(teLibs$teIncompleteNon80Tmp) == 0){
         showModal(modalDialog(
-          title = "You finished reviewing the non 80-80-80 TE models!!",
+          title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
           paste0("There are sequences to analyze in selected library: "
                  , fileNames$teIncompleteNon80Tmp
                  , "\nPlease change your input library for 80-80-80 models"
@@ -2150,6 +2150,9 @@ mchelper_server <- function(input, output, session) {
 
       } else {
         cat("Running MCHelper manual inspection for ", fileNames$teFinalNR, "----\n")
+        # Reinitialize teIndex for final Manual inspection
+        teIndex(1)
+        write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
         system2(
           "conda",
           args = c(
@@ -2346,7 +2349,7 @@ mchelper_server <- function(input, output, session) {
       # newNames[i] <- newName
       teLibRelations$dbName[i] <- newName
     }
-    teLibRelations$newName <- ifelse(grepl("rnd|ltr", x = teLibRelations$seqName)
+    teLibRelations$newNames <- ifelse(grepl("rnd|ltr", x = teLibRelations$seqName)
                                             , yes = paste(teLibRelations$dbName, "newFamily", sep = "|")
                                             , no = paste(teLibRelations$dbName, teLibRelations$seqName, sep = "|"))
     names(teLibs$teFinalNR) <- teLibRelations$newNames
