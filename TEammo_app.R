@@ -300,9 +300,8 @@ mchelper_ui <- dashboardPage(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
                   width = 4
-                  , selectizeInput(inputId = "teIncompleteInputLib", label = "Inomplete sequences Input"
-                                   , choices = list.files(pattern = "^incomplete_models.fa", recursive = TRUE, full.names = TRUE)
-                  )
+                  , h5("Incomplete TE library")
+                  , verbatimTextOutput("teIncompleteInputLib", placeholder = TRUE)
                   , actionButton("teIncompleteModuleRun", label = "Run Incomplete module")
                 )# end of sidebarPanel for Incomplete-Incomplete-Incomplete models
                 , mainPanel = mainPanel(
@@ -1200,7 +1199,7 @@ mchelper_server <- function(input, output, session) {
     tePlotLib(teLibList = list(teLibs$teAutoCuratedLib, teLibs$teCompleteModelsLib, teLibs$te80Lib))
   })
   
-  # 3 Blastn 80-80-80 module for complete models ----
+  ## 3 Blastn 80-80-80 module for complete models ----
   observeEvent(input$te80Restart, {
     cat("Removing 808080 models for", fileNames$teCompleteModelsLib, "----\n")
     showModal(modalDialog(
@@ -1754,9 +1753,10 @@ mchelper_server <- function(input, output, session) {
   output$teIncompleteInputPlot <- renderPlotly({
     tePlotLib(list(teLibs$teAutoCuratedLib, teLibs$teIncompleteModelsLib, teLibs$teIncompleteRecovLib))
   })
+  ## 5 Blastn Incomplete module for complete models ----
   output$teIncompleteNon80InputLib <- renderText(fileNames$teIncompleteNon80)
+  output$teIncompleteInputLib <- renderText(fileNames$teIncompleteModelsLib)
   observeEvent(input$teIncompleteModuleRun,{
-      ### 5 Blastn Incomplete module for complete models ----
       strain <- fileNames$teIncompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"N2" #input$teStrain
       fileNames$teIncompleteBlast <- gsub(x = fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_models_vs_allDBs.blast")
       fileNames$teIncompleteBlastLog <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "blast808080_incomplete.log")
