@@ -312,7 +312,8 @@ mchelper_ui <- dashboardPage(
               )#end of sidebarLayout for Incomplete-Incomplete-Incomplete input
             )#end of fluidRow for contain run IncompleteIncompleteIncomplete models
             , fluidRow(
-              sidebarLayout(
+              h1("TE Aid plots for curation")
+              , sidebarLayout(
                 sidebarPanel = sidebarPanel(
                   width = 4
                   , h3("Manual reannotation")
@@ -321,23 +322,26 @@ mchelper_ui <- dashboardPage(
                   , selectizeInput("teIncompleteSeq", label = "Select sequence to inspect", choices = NULL)
                   , textOutput("teIncompleteMessage")
                   , fluidRow(
-                    column(6, selectizeInput("teIncompleteDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                    # , column(3, numericInput("leftTrimIncomplete", "Left trim", value = 0))
-                    # , column(3, numericInput("rightTrimIncomplete", "Right trim", value = 0))
-                    , column(6, checkboxGroupInput(inputId = "teIncompleteType", label = "Elements to review", choices = c("MAVERICK" = "MAVERICK", "TIR/MITE" = "TIR|MITE")))
+                    column(3, numericInput("leftTrimIncomplete", "Left trim", value = 0))
+                    , column(3, numericInput("rightTrimIncomplete", "Right trim", value = 0))
+                    , column(6, selectizeInput("teIncompleteDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
                   )
                   , fluidRow(
-                    column(6, actionButton("teIncompleteAnnotate", label = "Re-annotate and Trim TE"))
-                    # , column(3, actionButton("teIncompleteStand", label = "Stand by seq"))
+                    column(3, actionButton("teIncompleteTrim", label = "Trim seq"))
                     , column(3, actionButton("teIncompleteDiscard", label = "Discard seq"))
+                    # , column(3, actionButton("teIncompleteStand", label = "Stand by seq"))
+                    , column(3, actionButton("teIncompleteAnnotate", label = "Re-annotate TE"))
                   )
+                  , tableOutput("teIncompleteClass")
+                  , h4("TE coding")
+                  , tableOutput("teIncompleteCoding")
+                  , h4("TE structure")
+                  , tableOutput("teIncompleteStructure")
                   , verbatimTextOutput("teIncompleteTrimError")
                   , tableOutput("teIncompleteStats")
                 ) #end sidebarPanel for MCHelper_test
                 , mainPanel = mainPanel(
                   width = 8
-                  , h1("TE Aid plots for curation")
-                  , tableOutput("teIncompleteCuratedClass")
                   , fluidRow(
                     column(6, plotOutput("teIncompleteConsDivergence"))
                     , column(6, plotlyOutput("teIncompleteConsCoverage"))
@@ -697,7 +701,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 3 #debugging
+    # selectedRow <- 4 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -1467,7 +1471,7 @@ mchelper_server <- function(input, output, session) {
         clickData2$click1 <- NULL
       }
     })
-    #### Reannotating and Trim TE ------
+    #### Reannotating TE ------
     observeEvent(input$te80Annotate, {#if no change annotation, new annotation == old annotation
       req(length(teLibs$teNon80TmpLib) > 0)
       seqName <- input$te80Seq
@@ -1893,7 +1897,7 @@ mchelper_server <- function(input, output, session) {
   # #         # Biostrings::writeXStringSet(teLibs$non808080IncompleteManual, file = fileNames$teIncompleteNewfam, append = FALSE) # append false to ensure a new file is created
           updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
         }
-        teTables$teIncompleteCuratedClassif <- read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
+        # teTables$teIncompleteCuratedClassif <- read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
   # #       # teLibs$non808080 <- Biostrings::readDNAStringSet(fileNames$te80InputLib)
         # fileNames$te_aidIncompleteGenomeBnFiles <- list.files(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = ""), pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
         # fileNames$te_aidIncompleteSelfBnFiles <- list.files(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = ""), pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
@@ -1937,111 +1941,217 @@ mchelper_server <- function(input, output, session) {
     observeEvent(input$teIncompleteSeq, {
       # input$teIncompleteSeq <- names(teLibs$teIncompleteNon80Tmp)[1] #for debugging
       req(input$teIncompleteSeq)
+      teSeq <- teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq]
       seqName <- input$teIncompleteSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teIncompleteAnnotation <- input$teIncompleteSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
       updateSelectInput(session, inputId = "teIncompleteDecision"
                         # , choices = c("Hola", "Hola3", "Hols3", teAnnotation)#this should be changed to the full table of annotations (42 entries?)
                         , selected = teIncompleteAnnotation)
-      # input$teIncompleteDecision <- teAnnotation #for debugging
-      # fileNames$te_aidIncompleteGenomeBnFiles <- list.files(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = ""), pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
-      # fileNames$te_aidIncompleteSelfBnFiles <- list.files(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = ""), pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
       
-      teBlastGenome <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-      teBlastSelf <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*self.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+      updateNumericInput(inputId = "leftTrimIncomplete", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+      updateNumericInput(inputId = "rightTrimIncomplete", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+      
+      teTable <- read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
+      teBlastGenome <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
+      teBlastSelf <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*self.blast*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
       
       output$teIncompleteCuratedClass <- renderTable({
-        teTables$teIncompleteCuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
+        teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
       })
+      
+      output$teIncompleteClass <- renderTable(
+        teClassOutput(teTable, seqName)$teInfo
+      )
+      output$teIncompleteCoding <- renderTable(
+        teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
+      )
+      output$teIncompleteStructure <- renderTable(
+        teClassOutput(teTable, seqName)$teStruc
+      )
+      
       output$teIncompleteConsDivergence <- renderPlot({
-        teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
+        teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
       output$teIncompleteConsCoverage <- renderPlotly({
-        teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "C")
+        teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete, source = "C")
       })
       output$teIncompleteConsSelf <- renderPlot({
-        teConsSelfPlot(seqName, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+        teConsSelfPlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
       output$teIncompleteConsStructure <- renderPlot({
-        teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+        teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
 
     }) #end of observeEvent for Incomplete input sequence
-    #### Reannotating and Trim TE ------
-    observeEvent(input$teIncompleteAnnotate, {#if no change annotation, new annotation == old annotation
-      req(length(teLibs$teIncompleteNon80Tmp) > 0)
-      seqName <- input$teIncompleteSeq
-      teSeq <- teLibs$teIncompleteNon80Tmp[seqName]
-      # input$teIncompleteDecision <- "CLASSI/Prueba" # debugging
-      newAnnotation <- paste(
-        seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
-        , input$teIncompleteDecision
-        , sep = "#"
-      )
-      #     #re-naming in manual.v2
-      names(teSeq) <- newAnnotation
-      cat("Writting TE into the recovered library -----\n")
-      Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncomopleteRecovLib, append = TRUE)
-
-      cat("Writting TE into the newfamilies library -----\n")
-      Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNewfam, append = TRUE)
-
-      #remove original seq from automatic annotated lib
-      teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, filepath = fileNames$teIncompleteNon80Tmp, append = FALSE) #append false to ensure we save this file in a destructive way
-
-      #update the TE seq to analyze
-      updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
-
-      # # trimming
-      # if((input$leftTrimIncomplete>=1) & (input$rightTrimIncomplete > input$leftTrimIncomplete) & (input$rightTrimIncomplete<=Biostrings::width(teLibs$teNon80TmpLib[seqName]))){#if trimming parameters are ok
-      #   cat("Trimming sequence-----\n")
-      #   teSeq <- subseq(teSeq[newAnnotation], start = input$leftTrimIncomplete, end = input$rightTrimIncomplete)
-      #   clickData$click1 <- NULL
-      #   clickData$click2 <- NULL
-      #
-      #
-      #
-      # } else{
-      #   cat("Trimming parameters not met----\n")
-      #   output$teIncompleteTrimError <- renderText("Trimming parameters are not correct. Please check them")
-      # }
-
-      if(length(teLibs$teIncompleteNon80Tmp) == 0){
-        showModal(modalDialog(
-          title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
-          paste0("There are sequences to analyze in selected library: "
-                 , fileNames$teIncompleteNon80Tmp
-                 , "\nPlease change your input library for 80-80-80 models"
-          )
-        ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+  
+  ######-
+  #### Capture for trimming sequences-------
+  ######-
+  clickDataIncomplete <- reactiveValues(
+    click1 = NULL,
+    click2 = NULL
+  )
+  # clickData$click1 <- list(x = 1, y = 2) #debugging
+  # clickData$click2 <- list(x = 20, y = 2) #debugging
+  # Capturar clics del grafico
+  observeEvent(event_data("plotly_click", source = "C"), {
+    click <- event_data("plotly_click", source = "C")
+    
+    if (is.null(clickDataIncomplete$click1)) {
+      # Primer clic
+      clickDataIncomplete$click1 <- list(x = click$x, y = click$y)
+      # Actualiza los valores de los numericInput
+      if(is.null(clickDataIncomplete$click2)){#this is if it is the first click
+        #initially we assign the click to the right trim, just because we need to assign it to any position, if not the plot will not show the line.
+        updateNumericInput(session, "rightTrimIncomplete", value = max(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
+      } else{
+        updateNumericInput(session, "rightTrimIncomplete", value = max(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
+        updateNumericInput(session, "leftTrimIncomplete", value = min(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
       }
-    })
-
-    #### Discard TE model --------
-    observeEvent(input$teIncompleteDiscard, {
-      req(length(teLibs$teIncompleteNon80Tmp) > 0)
+      
+      # nulificamos el segundo click para que escuche de nuevo el click
+      clickDataIncomplete$click2 <- NULL
+      # Actualiza los valores de los numericInput
+    } else if (is.null(clickDataIncomplete$click2)) {
+      # Segundo clic
+      clickDataIncomplete$click2 <- list(x = click$x, y = click$y)
+      # nulificamos el primer click para que escuche de nuevo el click
+      # Actualiza los valores de los numericInput
+      updateNumericInput(session, "rightTrimIncomplete", value = max(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
+      updateNumericInput(session, "leftTrimIncomplete", value = min(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
+      clickDataIncomplete$click1 <- NULL
+    }
+  })
+  
+  #### Trmming TE ------
+  observeEvent(input$teIncompleteTrim, {
+    fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
+    if(dir.exists(fileNames$teIncompleteTrimDir)){
+      cat(fileNames$teIncompleteTrimDir, " already existing ----\n")
+    } else{cat(fileNames$teIncompleteTrimDir, " created directory ---\n"); dir.create(fileNames$teIncompleteTrimDir)}
+    
+    # trimming
+    # teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib) #debugging
+    # input$teIncompleteSeq <- names(teLibs$teAutoCuratedTmp[1])#debugging
+    seqName <- input$teIncompleteSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+    teSeq <- teLibs$teIncompleteModelsLib[input$teIncompleteSeq]
+    if((input$leftTrimIncomplete>=1) & (input$rightTrimIncomplete > input$leftTrimIncomplete) & (input$rightTrimIncomplete<=Biostrings::width(teSeq))){#if trimming parameters are ok
+      req(length(teLibs$teIncompleteNon80Tmp) != 0)
+      cat("Trimming sequence-----\n")
+      teSeq <- subseq(teSeq, start = input$leftTrim, end = input$rightTrim)
+      seqFa <- paste0(fileNames$teIncompleteTrimDir, "/", seqName,".fa")
+      if(file.exists(seqFa)){
+        cat(seqFa, " already trimmed ----\n")
+        system(paste0("rm -rd ", seqFa, "*"))
+        }
+      Biostrings::writeXStringSet(teSeq, filepath = seqFa, append = FALSE)
+      cat("Running MCHelper TE-aid for seq", seqName, " ----\n")
+      system2(
+        "conda"
+        , args = c(
+          "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
+          ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
+          , "--input_type", "fasta",
+          "-l", seqFa,
+          "-g", fileNames$teGenome
+          , "-o", paste0(seqFa, "_MCH"),
+          "-t", 1
+        )
+        , wait = FALSE
+      )
+      write.table(data.frame(leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete), row.names = FALSE
+                  , file = paste0(seqFa, "_trimPositions.tsv"), sep = "\t")
+      showModal(modalDialog(
+        title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
+        , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
+      ))
       #remove original seq from automatic annotated lib
-      cat("Discarding the sequence and sending it to discarded fasta----- \n")
-      Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq], filepath = gsub(fileNames$teIncompleteNon80Tmp, pattern = "tmp_incomplete_non808080.fa", replacement = "discarded_non808080.fa"), append = TRUE)
       teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, file = fileNames$teIncompleteNon80Tmp)
-
+      
+      #append the trimmed seq to the temporary library
+      Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNon80Tmp, append = TRUE)
+      teLibs$teIncompleteNon80Tmp <- c(teLibs$teIncompleteNon80Tmp, teSeq)
+      # clickData$click1 <- NULL
+      # clickData$click2 <- NULL
+      #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
-      if(length(teLibs$teIncompleteNon80Tmp) == 0){
-        showModal(modalDialog(
-          title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
-          paste0("There are sequences to analyze in selected library: "
-                 , fileNames$teIncompleteNon80Tmp
-                 , "\nPlease change your input library for 80-80-80 models"
-          )
-        ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
-      }
-    })
+      # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
+      #       , seqFa, "-g", fileNames$teGenome, "-o")
+    } else{
+      cat("Trimming parameters not met----\n")
+      output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
+      showModal(modalDialog(
+        title = "¡Trimming parameters are not met!",
+        "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
+      ))
+    }
+  })
+  #### Reannotating TE ------
+  observeEvent(input$teIncompleteAnnotate, {#if no change annotation, new annotation == old annotation
+    req(length(teLibs$teIncompleteNon80Tmp) > 0)
+    seqName <- input$teIncompleteSeq
+    teSeq <- teLibs$teIncompleteNon80Tmp[seqName]
+    # input$teIncompleteDecision <- "CLASSI/Prueba" # debugging
+    newAnnotation <- paste(
+      seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+      , input$teIncompleteDecision
+      , sep = "#"
+    )
+    #     #re-naming in manual.v2
+    names(teSeq) <- newAnnotation
+    cat("Writting TE into the recovered library -----\n")
+    Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncomopleteRecovLib, append = TRUE)
+    
+    cat("Writting TE into the newfamilies library -----\n")
+    Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNewfam, append = TRUE)
+    
+    #remove original seq from temporal annotated lib
+    teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
+    cat("Writting temporary analyzed library----\n")
+    Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, filepath = fileNames$teIncompleteNon80Tmp, append = FALSE) #append false to ensure we save this file in a destructive way
+    
+    #update the TE seq to analyze
+    updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
+    
+    if(length(teLibs$teIncompleteNon80Tmp) == 0){
+      showModal(modalDialog(
+        title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
+        paste0("There are sequences to analyze in selected library: "
+               , fileNames$teIncompleteNon80Tmp
+               , "\nPlease change your input library for 80-80-80 models"
+        )
+      ))
+      updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+    }
+  })
   
+  #### Discard TE model --------
+  observeEvent(input$teIncompleteDiscard, {
+    req(length(teLibs$teIncompleteNon80Tmp) > 0)
+    #remove original seq from automatic annotated lib
+    cat("Discarding the sequence and sending it to discarded fasta----- \n")
+    Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq]
+                                , filepath = gsub(fileNames$teIncompleteNon80Tmp, pattern = "tmp_incomplete_non808080.fa", replacement = "discarded_non808080.fa")
+                                , append = TRUE)
+    teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
+    cat("Writting temporary analyzed library----\n")
+    Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, file = fileNames$teIncompleteNon80Tmp)
+    
+    updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
+    if(length(teLibs$teIncompleteNon80Tmp) == 0){
+      showModal(modalDialog(
+        title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
+        paste0("There are sequences to analyze in selected library: "
+               , fileNames$teIncompleteNon80Tmp
+               , "\nPlease change your input library for 80-80-80 models"
+        )
+      ))
+      updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+    }
+  })
+
   #############-
   ## 6 Final MCHelper module----
   #############-
