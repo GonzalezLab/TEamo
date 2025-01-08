@@ -944,7 +944,6 @@ mchelper_server <- function(input, output, session) {
     clickData$click2 <- NULL
     teAnnotation <- input$teManualSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
     updateSelectInput(session, inputId = "teDecision"
-                      # , choices = c("Hola", "Hola3", "Hols3", teAnnotation)#this should be changed to the full table of annotations (42 entries?)
                       , selected = teAnnotation)
     seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
     teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
@@ -1392,7 +1391,6 @@ mchelper_server <- function(input, output, session) {
     seqName <- input$te80Seq %>% strsplit("#") %>% unlist() %>% head(1)
     te80Annotation <- input$te80Seq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
     updateSelectInput(session, inputId = "te80Decision"
-                      # , choices = c("Hola", "Hola3", "Hols3", teAnnotation)#this should be changed to the full table of annotations (42 entries?)
                       , selected = te80Annotation)
     teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
     # input$te80Decision <- teAnnotation #for debugging
@@ -1640,127 +1638,127 @@ mchelper_server <- function(input, output, session) {
       updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
       })
   
-  output$te70InputPlot <- renderPlotly({
-    tePlotLib(teLibList = list(teLibs$teStandbyLib, teLibs$te70Lib, teLibs$te70FiltLib))
-  })
-  output$te70InputLib <- renderText(fileNames$teStandbyLib)
-  
-  observeEvent(input$te70ModuleRun,{
-    if(length(teLibs$teNon80TmpLib) != 0){
-      cat("Please finish with the manual inspection of non 808080 models", fileNames$teNon80TmpLib)
-      showModal(modalDialog(
-        title = "Please finish with the Manual Inspection of 808080 models before proceeding!"
-        , paste0("You must have reviewed all the sequences before going to 70-70-70 model. There are still sequences in the non808080 library to review manually: \n"
-                 , gsub(pattern = "standby_complete.fa", replacement = "tmp_non808080.fa", fileNames$te70InputLib)
-        )
-      ))
-    } else{#if the curated library has been completely reviewed
-      cat("The temporary curated library is empty, executing the 707070 module\n")
-      # #       req(file.exists(fileNames$teStandbyLib))
-      # 4 Blastn 70-70-70 module for complete models ----
-      # # #       strain <- fileNames$te70InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"N2" #input$teStrain
-      # # #       species <- fileNames$te70InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist() #"C. elegans"#input$teSpecies
-      fileNames$teStandBlast <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = paste0("standby", "_vs_allDBs.blast"))
-      fileNames$teStandBlastLog <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = "blast707070.log")
-      
-      if(file.exists(fileNames$teStandBlastLog)){
-        #if blast 707070 outputs are present, raise a warning
-        warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teStandbyLib, ", please check\n"))
-        # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
-      }else{#if blast 707070 outputs are not present, do the blast
-        cat("Adding high confidence models to the original database----\n")
-        system(
-          paste0("cat mchelper-ats/db/allDatabases.clustered_rename.fa "
-                 , fileNames$te80RecovLib #gsub(pattern = "2_MI_MCH/standby_complete.fa", replacement = "N2-test_808080_recovered.fa", x = fileNames$te70InputLib)#MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_808080_recovered.fa >,
-                 , " > "
-                 , fileNames$te70InputDb #"MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/allDatabases.clustered_merged.fa"
+    
+    ## 4 Blastn 70-70-70 module for complete models ----
+    output$te70InputPlot <- renderPlotly({
+      tePlotLib(teLibList = list(teLibs$teStandbyLib, teLibs$te70Lib, teLibs$te70FiltLib))
+    })
+    output$te70InputLib <- renderText(fileNames$teStandbyLib)
+    
+    observeEvent(input$te70ModuleRun,{
+      if(length(teLibs$teNon80TmpLib) != 0){
+        cat("Please finish with the manual inspection of non 808080 models", fileNames$teNon80TmpLib)
+        showModal(modalDialog(
+          title = "Please finish with the Manual Inspection of 808080 models before proceeding!"
+          , paste0("You must have reviewed all the sequences before going to 70-70-70 model. There are still sequences in the non808080 library to review manually: \n"
+                   , gsub(pattern = "standby_complete.fa", replacement = "tmp_non808080.fa", fileNames$te70InputLib)
           )
-        )
-        cat("Creating database index----\n")
-        system2(
-          "conda"
-          , args = c(
-            "run -n MCHelper makeblastdb -in"
-            , fileNames$te70InputDb
-            , "-dbtype nucl"
+        ))
+      } else{#if the curated library has been completely reviewed
+        cat("The temporary curated library is empty, executing the 707070 module\n")
+        # #       req(file.exists(fileNames$teStandbyLib))
+        
+        fileNames$teStandBlast <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = paste0("standby", "_vs_allDBs.blast"))
+        fileNames$teStandBlastLog <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = "blast707070.log")
+        
+        if(file.exists(fileNames$teStandBlastLog)){
+          #if blast 707070 outputs are present, raise a warning
+          warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teStandbyLib, ", please check\n"))
+          # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
+        }else{#if blast 707070 outputs are not present, do the blast
+          cat("Adding high confidence models to the original database----\n")
+          system(
+            paste0("cat mchelper-ats/db/allDatabases.clustered_rename.fa "
+                   , fileNames$te80RecovLib #gsub(pattern = "2_MI_MCH/standby_complete.fa", replacement = "N2-test_808080_recovered.fa", x = fileNames$te70InputLib)#MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_808080_recovered.fa >,
+                   , " > "
+                   , fileNames$te70InputDb #"MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/allDatabases.clustered_merged.fa"
+            )
           )
-        )
-        cat("Performing the blast --------------- \n")
-        system2(
-          "conda",
-          args = c(
-            "run"
-            , "-n", "MCHelper"
-            , "--no-capture-output"
-            , "blastn"
-            ,"-query", fileNames$teStandbyLib
-            ,"-db", fileNames$te70InputDb
-            , "-num_threads", input$teAutoModuleCores
-            , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
-            , "-out", fileNames$teStandBlast
+          cat("Creating database index----\n")
+          system2(
+            "conda"
+            , args = c(
+              "run -n MCHelper makeblastdb -in"
+              , fileNames$te70InputDb
+              , "-dbtype nucl"
+            )
           )
-          , stdout = fileNames$teStandBlastLog
-          , stderr = fileNames$teStandBlastLog
-          , wait = TRUE
-        )
-                # conda run -n MCHelper --no-capture-output blastn -query  MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/2_MI_MCH/standby_complete.fa  -db ${species}/curation/complete_models/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -out ${species}/curation/complete_models/${species}_standBy_vs_allDBs.blast -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1
-        #
-        cat("Blast successfully run --------------- \n")
-        # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
-      }#end of 707070 blast
-      # # #       
-      #write stand by models with 707070 hits to a fasta file for cross match test
-      teTables$teStandBlast <- read.table(file = fileNames$teStandBlast, sep = "\t", comment.char = ""
-                                          , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")
-      )
-      Biostrings::writeXStringSet(teLibs$teStandbyLib[teTables$teStandBlast$qseqid], filepath = fileNames$te70Lib)
-      # # 
-      # #       #run 707070 filtering
-      if(file.exists(fileNames$te70FilterLog)){
-        warning("Looks like 707070 filtering has been run")
-        # #         te70FilterLog <- readLines(fileNames$te70FilterLog)
-      } else{
-        cat("Running 707070 filtering ------ \n")
-        system2(
-          "conda"
-          , args = c(
-            "run -n MCHelper"
-            , "python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
-            , fileNames$te70Lib #input lib path
-            , fileNames$te70FiltLib#output lib path
+          cat("Performing the blast --------------- \n")
+          system2(
+            "conda",
+            args = c(
+              "run"
+              , "-n", "MCHelper"
+              , "--no-capture-output"
+              , "blastn"
+              ,"-query", fileNames$teStandbyLib
+              ,"-db", fileNames$te70InputDb
+              , "-num_threads", input$teAutoModuleCores
+              , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
+              , "-out", fileNames$teStandBlast
+            )
+            , stdout = fileNames$teStandBlastLog
+            , stderr = fileNames$teStandBlastLog
+            , wait = TRUE
           )
-          , stdout = fileNames$te70FilterLog
-          , stderr = fileNames$te70FilterLog
-          , wait = TRUE
+          # conda run -n MCHelper --no-capture-output blastn -query  MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/2_MI_MCH/standby_complete.fa  -db ${species}/curation/complete_models/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -out ${species}/curation/complete_models/${species}_standBy_vs_allDBs.blast -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1
+          #
+          cat("Blast successfully run --------------- \n")
+          # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
+        }#end of 707070 blast
+        # # #       
+        #write stand by models with 707070 hits to a fasta file for cross match test
+        teTables$teStandBlast <- read.table(file = fileNames$teStandBlast, sep = "\t", comment.char = ""
+                                            , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")
         )
-        te70FilterLog <- readLines(fileNames$te70FilterLog)
+        Biostrings::writeXStringSet(teLibs$teStandbyLib[teTables$teStandBlast$qseqid], filepath = fileNames$te70Lib)
+        # # 
+        # #       #run 707070 filtering
+        if(file.exists(fileNames$te70FilterLog)){
+          warning("Looks like 707070 filtering has been run")
+          # #         te70FilterLog <- readLines(fileNames$te70FilterLog)
+        } else{
+          cat("Running 707070 filtering ------ \n")
+          system2(
+            "conda"
+            , args = c(
+              "run -n MCHelper"
+              , "python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
+              , fileNames$te70Lib #input lib path
+              , fileNames$te70FiltLib#output lib path
+            )
+            , stdout = fileNames$te70FilterLog
+            , stderr = fileNames$te70FilterLog
+            , wait = TRUE
+          )
+          te70FilterLog <- readLines(fileNames$te70FilterLog)
+        }
       }
-    }
-    if(file.exists(fileNames$te70FilterLog)) {
-      showModal(modalDialog(
-        title = "You already run 70-70-70, moving to Incomplete models!"
-      ))
-      updateTabsetPanel(session, inputId = "mchTabs", selected = "8")
-    }
-    # # 
-    # # 
-    # #     paste(c("Blast results --------"
-    # #             , fileNames$teStandBlastLog
-    # #             , logFileBlast70
-    # #             ,"\n\n Filter 707070 results -----"
-    # #             , fileNames$te70FilterLog
-    # #             , te70FilterLog
-    # #     ), collapse = "\n"
-    # #     )
-  })#end of run te70Module
-  
-  output$teIncompleteInputPlot <- renderPlotly({
-    tePlotLib(list(teLibs$teAutoCuratedLib, teLibs$teIncompleteModelsLib, teLibs$teIncompleteRecovLib))
-  })
-  ## 5 Blastn Incomplete module for complete models ----
-  output$teIncompleteNon80InputLib <- renderText(fileNames$teIncompleteNon80)
-  output$teIncompleteInputLib <- renderText(fileNames$teIncompleteModelsLib)
-  observeEvent(input$teIncompleteModuleRun,{
+      if(file.exists(fileNames$te70FilterLog)) {
+        showModal(modalDialog(
+          title = "You already run 70-70-70, moving to Incomplete models!"
+        ))
+        updateTabsetPanel(session, inputId = "mchTabs", selected = "8")
+      }
+      # # 
+      # # 
+      # #     paste(c("Blast results --------"
+      # #             , fileNames$teStandBlastLog
+      # #             , logFileBlast70
+      # #             ,"\n\n Filter 707070 results -----"
+      # #             , fileNames$te70FilterLog
+      # #             , te70FilterLog
+      # #     ), collapse = "\n"
+      # #     )
+    })#end of run te70Module
+    
+    ## 5 Blastn Incomplete module for complete models ----
+    output$teIncompleteInputPlot <- renderPlotly({
+      tePlotLib(list(teLibs$teAutoCuratedLib, teLibs$teIncompleteModelsLib, teLibs$teIncompleteRecovLib))
+    })
+    output$teIncompleteNon80InputLib <- renderText(fileNames$teIncompleteNon80)
+    output$teIncompleteInputLib <- renderText(fileNames$teIncompleteModelsLib)
+    observeEvent(input$teIncompleteModuleRun,{
       strain <- fileNames$teIncompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"N2" #input$teStrain
       fileNames$teIncompleteBlast <- gsub(x = fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_models_vs_allDBs.blast")
       fileNames$teIncompleteBlastLog <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "blast808080_incomplete.log")
@@ -1783,11 +1781,11 @@ mchelper_server <- function(input, output, session) {
         }
       } else{#if the curated library has been completely reviewed
         cat("The temporary curated library is empty, executing the Incomplete module\n")
-  # #       req(file.exists(fileNames$teIncompleteModelsLib))
+        # #       req(file.exists(fileNames$teIncompleteModelsLib))
         if(file.exists(fileNames$teIncompleteBlastLog)){
           #if blast Incomplete outputs are present, raise a warning
           warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teIncompleteModelsLib, ", please check\n"))
-  # #         logFileBlastIncomplete <- readLines(fileNames$teIncompleteBlastLog)
+          # #         logFileBlastIncomplete <- readLines(fileNames$teIncompleteBlastLog)
         }else{#if blast Incomplete outputs are not present, do the blast
           cat("Performing the blast --------------- \n")
           system2(
@@ -1808,18 +1806,18 @@ mchelper_server <- function(input, output, session) {
             , wait = TRUE
           )
           # conda run -n MCHelper --no-capture-output blastn -query  MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/2_MI_MCH/standby_complete.fa  -db ${species}/curation/complete_models/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -out ${species}/curation/complete_models/${species}_standBy_vs_allDBs.blast -qcov_hsp_perc Incomplete -perc_identity Incomplete -max_hsps 1
-  # # 
+          # # 
           cat("Blast successfully run --------------- \n")
-  # #         logFileBlastIncomplete <- readLines(fileNames$teIncompleteBlastLog)
+          # #         logFileBlastIncomplete <- readLines(fileNames$teIncompleteBlastLog)
         }#end of Incomplete blast
-  # # 
+        # # 
       }
-  # # 
-  # #     
+      # # 
+      # #     
       if(file.exists(fileNames$teIncompleteAssignLog)){
         #if assign_families outputs are present, raise a warning
         warning(paste0("Looks like assign_families has been already executed for library", fileNames$te80InputLib, ", please check\n"))
-  # #       logFileAssign <- readLines(fileNames$teIncompleteAssignLog)
+        # #       logFileAssign <- readLines(fileNames$teIncompleteAssignLog)
       }else{#if assign_families has not been executed, execute it
         cat("Running assign_families --------------- \n")
         system2(
@@ -1841,11 +1839,11 @@ mchelper_server <- function(input, output, session) {
         )
         # conda run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py assign_families N2-test MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_complete
         cat("Assign families successfully run --------------- \n")
-  # #       logFileAssign <- readLines(fileNames$teIncompleteAssignLog)
+        # #       logFileAssign <- readLines(fileNames$teIncompleteAssignLog)
       }
-  # # 
-  # #     ### Run MCHelper on non808080.fa
-  # # 
+      # # 
+      # #     ### Run MCHelper on non808080.fa
+      # # 
       if(!file.exists(fileNames$teIncompleteNon80Log)){# if manual module has not run (does the log file exist?), run it
         cat("Running MCHelper in T mode for non808080 sequence, please be patient...\nInput library:", fileNames$teIncompleteNon80)
         system2(
@@ -1869,18 +1867,17 @@ mchelper_server <- function(input, output, session) {
           , stderr = fileNames$teIncompleteNon80Log
           , wait = FALSE #avoid frozen app while running MCHelper (send process to background)
         )
-  # #       logFileIncomplete <- paste0("Running MCHelper in T mode for library "
-  # #                           , fileNames$teIncompleteNon80
-  # #                           , ", please be patient...\n")
+        # #       logFileIncomplete <- paste0("Running MCHelper in T mode for library "
+        # #                           , fileNames$teIncompleteNon80
+        # #                           , ", please be patient...\n")
       } else{#looks like the manual module has been run
-  # #       logFileIncomplete <- readLines(fileNames$teIncompleteNon80Log)
-  # #         #if manual curation stamp is present
+        # #       logFileIncomplete <- readLines(fileNames$teIncompleteNon80Log)
+        # #         #if manual curation stamp is present
         if(file.exists(fileNames$teIncompleteNon80Tmp)){
           cat("A manual curation stamp is present, loading it ---- \n")
           teLibs$teIncompleteNon80Tmp <- teReadLib(fileNames$teIncompleteNon80Tmp)
-  # # #         teLibs$non808080IncompleteManual <- Biostrings::readDNAStringSet(fileNames$teIncompleteNewfam)
           updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
-  # # #         # input$teIncompleteSeq <- names(teLibs$non808080IncompleteTmp)[1] #debugging
+          # # #         # input$teIncompleteSeq <- names(teLibs$non808080IncompleteTmp)[1] #debugging
           if(length(teLibs$teIncompleteNon80Tmp) == 0){
             showModal(modalDialog(
               title = "Looks like you already reviewed the non808080 Incomplete TE models!!",
@@ -1893,15 +1890,8 @@ mchelper_server <- function(input, output, session) {
         } else{#if no manual review has been saved, initialize temporary DNAstringsets
           cat("A manual curation stamp is NOT present, creating files ---- \n")
           teLibs$teIncompleteNon80Tmp <- Biostrings::readDNAStringSet(fileNames$teIncompleteNon80)
-  # #         teLibs$teIncomopleteRecovLib <- Biostrings::DNAStringSet()
-  # #         # Biostrings::writeXStringSet(teLibs$non808080IncompleteManual, file = fileNames$teIncompleteNewfam, append = FALSE) # append false to ensure a new file is created
           updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
         }
-        # teTables$teIncompleteCuratedClassif <- read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-  # #       # teLibs$non808080 <- Biostrings::readDNAStringSet(fileNames$te80InputLib)
-        # fileNames$te_aidIncompleteGenomeBnFiles <- list.files(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = ""), pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
-        # fileNames$te_aidIncompleteSelfBnFiles <- list.files(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = ""), pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
-  # #       
         if(length(teLibs$teIncompleteNon80Tmp) == 0){
           showModal(modalDialog(
             title = "There are no sequences in the non808080 temporal library, looks like you already reviewed this library!!",
@@ -1920,20 +1910,21 @@ mchelper_server <- function(input, output, session) {
         teList <- reactiveValuesToList(teLibs)
         teCurationStats(teLibList = teList[grep(names(teList), pattern = "CuratedLib|Incomplete", value = TRUE)])
       }, rownames = TRUE)
-  # # #   #   
-  # # #   #   
-  # #     paste(c("Blast results --------"
-  # #             , fileNames$teIncompleteBlastLog
-  # #             , logFileBlastIncomplete
-  # #             ,"\n\n Assign families results -----"
-  # #             , fileNames$teIncompleteAssignLog
-  # #             , logFileAssign
-  # #             , "\n\n MCHelper -T results ----"
-  # #             , logFileIncomplete
-  # #     ), collapse = "\n"
-  # #     )
+      # # #   #   
+      # # #   #   
+      # #     paste(c("Blast results --------"
+      # #             , fileNames$teIncompleteBlastLog
+      # #             , logFileBlastIncomplete
+      # #             ,"\n\n Assign families results -----"
+      # #             , fileNames$teIncompleteAssignLog
+      # #             , logFileAssign
+      # #             , "\n\n MCHelper -T results ----"
+      # #             , logFileIncomplete
+      # #     ), collapse = "\n"
+      # #     )
     })#end of run teIncompleteModule
-  
+    
+    
     ######-
     #### Plotting non808080 sequences----
     ######-
@@ -1945,7 +1936,6 @@ mchelper_server <- function(input, output, session) {
       seqName <- input$teIncompleteSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teIncompleteAnnotation <- input$teIncompleteSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
       updateSelectInput(session, inputId = "teIncompleteDecision"
-                        # , choices = c("Hola", "Hola3", "Hols3", teAnnotation)#this should be changed to the full table of annotations (42 entries?)
                         , selected = teIncompleteAnnotation)
       
       updateNumericInput(inputId = "leftTrimIncomplete", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
@@ -2324,7 +2314,6 @@ mchelper_server <- function(input, output, session) {
       seqName <- names(teLibs$teFinalNR)[teIndex()] %>% strsplit("#") %>% unlist() %>% head(1)
       teFinalAnnotation <- input$teFinalSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
       updateSelectInput(session, inputId = "teFinalAnnotation"
-                        # , choices = c("Hola", "Hola3", "Hols3", teAnnotation)#this should be changed to the full table of annotations (42 entries?)
                         , selected = teFinalAnnotation)
       # input$teFinalDecision <- teAnnotation #for debugging
       teBlastGenome <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
