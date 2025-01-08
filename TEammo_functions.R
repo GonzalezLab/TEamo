@@ -443,7 +443,7 @@ teClassOutput <- function(deNovoClass, seqName){
     colnames(teCoding) <- c("Coding", "Evalue")
     # teCoding$Evalue <- as.numeric(teCoding$Evalue)
     teCoding$Evalue <- strsplit(teCoding$Evalue, split = "e") %>% 
-      lapply(function(vec) paste(substr(vec[1], start = 1, stop = 2), vec[2], sep = "e")) %>%
+      lapply(function(vec) paste(substr(vec[1], start = 1, stop = 5), ifelse(length(vec) == 2, yes = vec[2], no = 0), sep = "e")) %>%
       unlist()
     teCoding
   }
