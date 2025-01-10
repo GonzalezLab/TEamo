@@ -26,3 +26,5 @@ conda env create -f TEammo/mchelper-ats/MCHelper.yml
 cd TEammo
 Rscript TEammo_app.R
 ```
+
+# Citation
