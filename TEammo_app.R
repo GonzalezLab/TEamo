@@ -682,7 +682,7 @@ mchelper_server <- function(input, output, session) {
         Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
         , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
         , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-        , Genome_file = sapply(Strain, function(s) grep(s, x = fileNames$teGenomes, value = TRUE))
+        , Genome_file = sapply(Strain, function(s) grep(s, x = fileNames$teGenomes, value = TRUE)) %>% unlist()
         # , Status = lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
       )
     data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
