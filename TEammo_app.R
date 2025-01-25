@@ -2680,7 +2680,7 @@ mchelper_server <- function(input, output, session) {
 
 shinyApp(
   ui = mchelper_ui,
-  server = mchelper_server, options = list(host="0.0.0.0", port = 3002)
+  server = mchelper_server, options = list(host="0.0.0.0", port = 3001)
 )
 
 
