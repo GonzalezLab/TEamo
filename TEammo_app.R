@@ -52,7 +52,7 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 # #####-
 # # Debug----
 # # #####-
-#setwd("~/6_TransposableElements/TEammo_app_v2.1/")
+# setwd("~/6_TransposableElements/TEammo/")
 # input <- list()
 # input$teBuscoLib <- "BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
@@ -677,7 +677,7 @@ mchelper_server <- function(input, output, session) {
     # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
     #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
     #                   , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa") #debugging
-    data <- data.frame(file_name = fileNames$teRm2Files) %>% 
+    data <- data.frame(file_name = fileNames$teRm2Files) %>%
       mutate(
         Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
         , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
@@ -686,7 +686,7 @@ mchelper_server <- function(input, output, session) {
         # , Status = lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
       )
     data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
-    
+
     data
   })
   
@@ -701,7 +701,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 4 #debugging
+    # selectedRow <- 6 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -2427,6 +2427,8 @@ mchelper_server <- function(input, output, session) {
       seqID = teLibs$teFinalNR %>% names()
       , seqName = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>% 
           lapply(., head, 1) %>% unlist()
+      , teClass = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>% 
+        lapply(., tail, 1) %>% unlist()
     )
     # teLibClassifications <- names(teLibs$teFinalNR) %>% strsplit("/", fixed = TRUE) %>% 
     #   lapply(., tail, 1) %>% unlist()
@@ -2450,8 +2452,9 @@ mchelper_server <- function(input, output, session) {
     }
     teLibRelations$newNames <- ifelse(grepl("rnd|ltr", x = teLibRelations$seqName)
                                             , yes = paste(teLibRelations$dbName, "newFamily", sep = "--")
-                                            , no = paste(teLibRelations$dbName, teLibRelations$seqName, sep = "--"))
-    names(teLibs$teFinalNR) <- teLibRelations$newNames
+                                            , no = teLibRelations$seqName)
+    teLibRelations$newIDs <- paste(teLibRelations$newNames, teLibRelations$teClass, sep = "#")
+    names(teLibs$teFinalNR) <- teLibRelations$newIDs
     Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalRenamed)
     write.table(teLibRelations, file = paste0(fileNames$teFinalMchDir, "/", species, "_", strain, "_TE-names-relation.tsv")
                 , sep = "\t", row.names = FALSE)
@@ -2479,6 +2482,11 @@ mchelper_server <- function(input, output, session) {
     system(paste("echo 'Adding curated TE library from", species, strain, "to database"
           , Sys.Date(), "' >>", libLog)
     )
+    #post processing of the new database:
+    ## rename duplicates as MCHelper does
+    # conda run -n MCHelper --no-capture-output python3 ../tools/Curation_toolkit/curation_toolkit.py rename_duplicates allDatabases.clustered_rename.fa allDatabases.clustered_rename.merge.fa
+    ## CD-Hit to reduce redundancy
+    # conda run -n MCHelper --no-capture-output cd-hit-est -i allDatabases.clustered_rename.merge.fa -o allDatabases.clustered_rename.merge_clustered.fa -c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0 -T 30
   })
   
   # #############-
