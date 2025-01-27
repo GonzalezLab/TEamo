@@ -541,6 +541,7 @@ mchelper_server <- function(input, output, session) {
     rm2Dir <- paste("RM2_output", species, strain, sep = "/")
     rm2Log <- paste0(rm2Dir, "/rm2.log")
     dir.create(rm2Dir, recursive = TRUE)
+    file.create(rm2Log)
     if(file.exists(rm2Log)){
       showModal(modalDialog(
         title = paste0("Repeat Modeler 2 still running for: ", fileNames$teGenome)
