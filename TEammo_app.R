@@ -702,7 +702,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 6 #debugging
+    # selectedRow <- 1 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -1768,8 +1768,8 @@ mchelper_server <- function(input, output, session) {
       if(length(teLibs$teAutoCuratedTmp) != 0){
         showModal(modalDialog(
           title = "Please finish with the Manual Inspection of Automatic module until before proceeding!"
-          , paste0("You must have obtained a high confidence database (80-80-80 models) before going to Incomplete module. There are no sequences in the Incomplete library:\n"
-                   , fileNames$teIncompleteModelsLib
+          , paste0("You must have obtained a high confidence database (80-80-80 models) before going to Incomplete module. There are still sequences in the Complete models\n"
+                   , fileNames$teAutoCuratedTmpLib
           )
         ))
         if(!file.exists(fileNames$te70InputDb)){#check that te database 2 has been created and indexed
@@ -1809,11 +1809,12 @@ mchelper_server <- function(input, output, session) {
           # conda run -n MCHelper --no-capture-output blastn -query  MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/2_MI_MCH/standby_complete.fa  -db ${species}/curation/complete_models/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -out ${species}/curation/complete_models/${species}_standBy_vs_allDBs.blast -qcov_hsp_perc Incomplete -perc_identity Incomplete -max_hsps 1
           # # 
           cat("Blast successfully run --------------- \n")
+          showModal(modalDialog(
+            title = paste0("Sucessfully blasted ", fileNames$teIncompleteModelsLib, " against ", fileNames$te70InputDb)
+          ))
           # #         logFileBlastIncomplete <- readLines(fileNames$teIncompleteBlastLog)
         }#end of Incomplete blast
-        # # 
       }
-      # # 
       # #     
       if(file.exists(fileNames$teIncompleteAssignLog)){
         #if assign_families outputs are present, raise a warning
@@ -1931,6 +1932,9 @@ mchelper_server <- function(input, output, session) {
     ######-
 
     observeEvent(input$teIncompleteSeq, {
+      #Restart click data for Incomplete sequences
+      clickDataIncomplete$click1 <- NULL
+      clickDataIncomplete$click2 <- NULL
       # input$teIncompleteSeq <- names(teLibs$teIncompleteNon80Tmp)[1] #for debugging
       req(input$teIncompleteSeq)
       teSeq <- teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq]
@@ -1940,9 +1944,17 @@ mchelper_server <- function(input, output, session) {
                         , selected = teIncompleteAnnotation)
       
       updateNumericInput(inputId = "leftTrimIncomplete", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-      updateNumericInput(inputId = "rightTrimIncomplete", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+      updateNumericInput(inputId = "rightTrimIncomplete", value = Biostrings::width(teSeq), min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
       
-      teTable <- read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
+      teTable = read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
+      teTables <- tryCatch({
+        list.files(pattern = "denovo", path = fileNames$teIncompleteOutDir, recursive = TRUE, full.names = TRUE) %>%
+          grep(pattern = seqName, value = TRUE) %>%
+          read.table(sep = "\t", header = TRUE)
+      }
+      , error = function(e) read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
+      )
+      
       teBlastGenome <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
       teBlastSelf <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*self.blast*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
       
@@ -1950,15 +1962,16 @@ mchelper_server <- function(input, output, session) {
         teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
       })
       
-      output$teIncompleteClass <- renderTable(
-        teClassOutput(teTable, seqName)$teInfo
+      output$teIncompleteClass <- renderTable({
+        teClassOutput(teTables, seqName)$teInfo
+      })
+      output$teIncompleteCoding <- renderTable({
+        teClassOutput(teTables, seqName)$teCoding
+        }, colnames = FALSE
       )
-      output$teIncompleteCoding <- renderTable(
-        teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
-      )
-      output$teIncompleteStructure <- renderTable(
-        teClassOutput(teTable, seqName)$teStruc
-      )
+      output$teIncompleteStructure <- renderTable({
+        teClassOutput(teTables, seqName)$teStruc
+      })
       
       output$teIncompleteConsDivergence <- renderPlot({
         teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
@@ -2029,7 +2042,7 @@ mchelper_server <- function(input, output, session) {
     if((input$leftTrimIncomplete>=1) & (input$rightTrimIncomplete > input$leftTrimIncomplete) & (input$rightTrimIncomplete<=Biostrings::width(teSeq))){#if trimming parameters are ok
       req(length(teLibs$teIncompleteNon80Tmp) != 0)
       cat("Trimming sequence-----\n")
-      teSeq <- subseq(teSeq, start = input$leftTrim, end = input$rightTrim)
+      teSeq <- subseq(teSeq, start = input$leftTrimIncomplete, end = input$rightTrimIncomplete)
       seqFa <- paste0(fileNames$teIncompleteTrimDir, "/", seqName,".fa")
       if(file.exists(seqFa)){
         cat(seqFa, " already trimmed ----\n")
@@ -2064,8 +2077,7 @@ mchelper_server <- function(input, output, session) {
       #append the trimmed seq to the temporary library
       Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNon80Tmp, append = TRUE)
       teLibs$teIncompleteNon80Tmp <- c(teLibs$teIncompleteNon80Tmp, teSeq)
-      # clickData$click1 <- NULL
-      # clickData$click2 <- NULL
+
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
       # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
