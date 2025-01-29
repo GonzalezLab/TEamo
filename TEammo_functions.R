@@ -151,8 +151,8 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
     }) %>% do.call(rbind, .) %>% colSums() %>%
       data.frame(seqPosition = 1:length(.), Coverage = ., Trim = "Trimmed") # coverage of the consensus
     coverageTrim$seqPosition <- coverageTrim$seqPosition+trimPos$leftTrim-1
-    leftTrim <- leftTrim + trimPos$leftTrim-1
-    rightTrim <- rightTrim + trimPos$leftTrim-1
+    # leftTrim <- leftTrim + trimPos$leftTrim-1
+    # rightTrim <- rightTrim + trimPos$leftTrim-1
     
     blast = read.table(file = grep("trimming", blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")) #https://www.metagenomics.wiki/tools/blast/blastn-output-format-6
@@ -532,6 +532,14 @@ teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineage
   # Filtrar solo archivos relevantes (por ejemplo, .zip, .txt, etc.)
   file_links <- links[grepl("\\.(tar.gz|gz|)$", links)]
   file_links
+}
+
+moveToLast <- function(teLib, seqID) {
+  seqIDs <- names(teLib)
+  idxToLast <- which(seqIDs == seqID)
+  newOrder <- c(setdiff(seq_along(teLib), idxToLast), idxToLast)
+  teLib <- teLib[newOrder]
+  teLib
 }
 
 # teBuscoLibs("")
