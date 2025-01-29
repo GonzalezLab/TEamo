@@ -2069,14 +2069,14 @@ mchelper_server <- function(input, output, session) {
         title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
         , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
       ))
-      #remove original seq from automatic annotated lib
-      teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
+      #move original seq to last position in the temporary library
+      teLibs$teIncompleteNon80Tmp <- moveToLast(teLibs$teIncompleteNon80Tmp, input$teIncompleteSeq)
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, file = fileNames$teIncompleteNon80Tmp)
       
-      #append the trimmed seq to the temporary library
-      Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNon80Tmp, append = TRUE)
-      teLibs$teIncompleteNon80Tmp <- c(teLibs$teIncompleteNon80Tmp, teSeq)
+      # #append the trimmed seq to the temporary library # NO further need as we keep original sequence in the temporary library
+      # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNon80Tmp, append = TRUE)
+      # teLibs$teIncompleteNon80Tmp <- c(teLibs$teIncompleteNon80Tmp, teSeq)
 
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
@@ -2094,16 +2094,26 @@ mchelper_server <- function(input, output, session) {
   #### Reannotating TE ------
   observeEvent(input$teIncompleteAnnotate, {#if no change annotation, new annotation == old annotation
     req(length(teLibs$teIncompleteNon80Tmp) > 0)
-    seqName <- input$teIncompleteSeq
-    teSeq <- teLibs$teIncompleteNon80Tmp[seqName]
+    teSeq <- teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq]
+    seqName <- input$teIncompleteSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
     # input$teIncompleteDecision <- "CLASSI/Prueba" # debugging
     newAnnotation <- paste(
-      seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+      seqName 
       , input$teIncompleteDecision
       , sep = "#"
     )
     #     #re-naming in manual.v2
     names(teSeq) <- newAnnotation
+    # Check if TE has been trimmed and use the same Trim if present
+    tryCatch({
+      teBlastGenome <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
+      trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
+        strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+        paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+        read.table(header = TRUE, sep = "\t")
+      teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
+      teSeq
+    }, error = function(e) teSeq)
     cat("Writting TE into the recovered library -----\n")
     Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncomopleteRecovLib, append = TRUE)
     
