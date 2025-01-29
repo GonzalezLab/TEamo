@@ -300,9 +300,12 @@ mchelper_ui <- dashboardPage(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
                   width = 4
-                  , h5("Incomplete TE library")
-                  , verbatimTextOutput("teIncompleteInputLib", placeholder = TRUE)
-                  , actionButton("teIncompleteModuleRun", label = "Run Incomplete module")
+                  , fluidRow(
+                    h5("Incomplete TE library")
+                    , verbatimTextOutput("teIncompleteInputLib", placeholder = TRUE)
+                    , column(4, actionButton("teIncompleteModuleRun", label = "Run Incomplete module"))
+                    , column(offset = 2, 4, actionButton("teIncompleteModuleRestart", label = "Restart Incomplete Module"))
+                  )
                 )# end of sidebarPanel for Incomplete-Incomplete-Incomplete models
                 , mainPanel = mainPanel(
                   # column(6, plotOutput("teIncompleteInputPlot"))
@@ -1754,6 +1757,22 @@ mchelper_server <- function(input, output, session) {
     })#end of run te70Module
     
     ## 5 Blastn Incomplete module for complete models ----
+    observeEvent(input$teIncompleteModuleRestart, {
+      #Restart Incomplete Module button
+      # IT IS VERY IMPORTANT THAT teLibs object is RESTARTED WHEN CLICKING INTO INPUT DATA TABSETPANEL, IF NOT IT COULD LEAD TO WRITTING WRONGLY LOADED LIBRARIES INTO OTHER SPECIES ENTRIES
+      if(req(grepl(pattern = teLibs$teIncompleteModelsLib@metadata$strain, x = fileNames$teIncompleteModelsLib))) {
+        cat("Restarting Incomplete Module ----\n")
+        system(paste0("rm -rd ", fileNames$teManualOutDir, "/*incomplete*"))
+        system(paste("rm -rd", fileNames$teIncompleteOutDir))
+        # Re-write incomplete models loaded at inputData selection
+        Biostrings::writeXStringSet(teLibs$teIncompleteModelsLib
+                                    , filepath = fileNames$teIncompleteModelsLib
+                                    , append = FALSE) # to ensure it is newly created
+      } else {
+        showModal(modalDialog(title = "Please refresh the page before proceeding"))
+      }
+      
+    })
     output$teIncompleteInputPlot <- renderPlotly({
       tePlotLib(list(teLibs$teAutoCuratedLib, teLibs$teIncompleteModelsLib, teLibs$teIncompleteRecovLib))
     })
