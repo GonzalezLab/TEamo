@@ -541,15 +541,23 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teGenome <- genomeData[selectedRow, "Genome_file"]
     genomeDir <- fileNames$teGenome %>% strsplit("/", fixed = TRUE) %>% unlist() %>%
       head(4) %>% paste(collapse = "/")
-    rm2Dir <- paste("RM2_output", species, strain, sep = "/")
+    rm2Dir <- paste("RM2_output", species, strain, sep = "/") 
     rm2Log <- paste0(rm2Dir, "/rm2.log")
     dir.create(rm2Dir, recursive = TRUE)
     if(file.exists(rm2Log)){
-      showModal(modalDialog(
-        title = paste0("Repeat Modeler 2 still running for: ", fileNames$teGenome)
-        , readLines(rm2Log) %>%
-          paste(sep = "\n", collapse = "\n")
-      ))
+      rmDir <- list.files(path = genomeDir, include.dirs = TRUE, full.names = TRUE) %>% grep(pattern = "RM_", x = ., value = TRUE, fixed = TRUE)
+      if(dir.exists(rmDir)) {
+        showModal(modalDialog(
+          title = paste0("Repeat Modeler 2 still running for: ", fileNames$teGenome)
+          , readLines(rm2Log) %>%
+            paste(sep = "\n", collapse = "\n")
+        ))
+      } else {
+        showModal(modalDialog(
+          title = "RM2 already executed. Move to MCHelper tab for next step"
+          , paste0("Intermediate RM_* folder not existing for genome: ", fileNames$teGenome, " . Either RM2 has ended or it has stopped, please check.")
+        ))
+      }
     } else {
       system2(
         "/opt/RepeatModeler-2.0.4/BuildDatabase"
@@ -568,7 +576,7 @@ mchelper_server <- function(input, output, session) {
           genomeDir
           , "&& /opt/RepeatModeler-2.0.4/RepeatModeler -database"
           , strain
-          , " -threads 20 -LTRStruct -genomeSampleSizeMax 110MB"
+          , " -threads ", parallel::detectCores()/4, "-LTRStruct -genomeSampleSizeMax 110MB"
           , "-dir RM2 && mv"
           , paste0(strain, "*")
           , paste0("../../../", rm2Dir)
