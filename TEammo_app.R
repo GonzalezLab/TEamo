@@ -119,7 +119,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Input UI----
           # #############-
           , tabPanel(
-            title = "Input data"
+            title = "Input data", value = "mchInput"
             , DTOutput("teData")
             , fluidRow(
               column(6,
@@ -650,7 +650,7 @@ mchelper_server <- function(input, output, session) {
   #############-
   
   observeEvent(input$mchTabs, {
-    if(input$mchTabs == "Input data"){
+    if(input$mchTabs == "mchInput"){
       # #restart the objects
       # fileNames <- reactiveValues(
       #   teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
@@ -713,7 +713,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 1 #debugging
+    # selectedRow <- 2 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -950,7 +950,7 @@ mchelper_server <- function(input, output, session) {
   })
   
   observeEvent(input$teManualSeq, {
-    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[217] #debugging
+    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1] #debugging
     req(input$teManualSeq)
     clickData$click1 <- NULL
     clickData$click2 <- NULL
@@ -965,25 +965,33 @@ mchelper_server <- function(input, output, session) {
     # fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
     # teTable <- teTables$manualCuratedClassif
     teTable <- read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
+    teTables <- tryCatch({
+      list.files(pattern = "denovo", path = fileNames$teManualOutDir, recursive = TRUE, full.names = TRUE) %>%
+        grep(pattern = seqName, value = TRUE) %>%
+        read.table(sep = "\t", header = TRUE)
+    }
+    , error = function(e) read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
+    )
     teBlastGenome <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
     teBlastSelf <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
     
     
-    updateNumericInput(inputId = "leftTrim", value = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    updateNumericInput(inputId = "rightTrim", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+    updateNumericInput(inputId = "leftTrim", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+    updateNumericInput(inputId = "rightTrim", value = Biostrings::width(teSeq), min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
     
     output$teManualCuratedClass <- renderTable({
       teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     })
-    output$teManualClass <- renderTable(
-      teClassOutput(teTable, seqName)$teInfo
+    output$teManualClass <- renderTable({
+      teClassOutput(teTables, seqName)$teInfo
+    })
+    output$teManualCoding <- renderTable({
+      teClassOutput(teTables, seqName)$teCoding
+      }, colnames = FALSE
     )
-    output$teManualCoding <- renderTable(
-      teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
-    )
-    output$teManualStructure <- renderTable(
-      teClassOutput(teTable, seqName)$teStruc
-    )
+    output$teManualStructure <- renderTable({
+      teClassOutput(teTables, seqName)$teStruc
+    })
     
     
     output$teConsDivergence <- renderPlot({
@@ -1039,28 +1047,6 @@ mchelper_server <- function(input, output, session) {
     }
 
   })
-  # output$debug <- renderText({
-  #   # event <- event_data("plotly_relayout", source = "A")
-  #   # if (!is.null(event$xaxis.range[1]) && !is.null(event$xaxis.range[2])) {
-  #   #   paste("Gráfico 1 - Límites actuales: [",
-  #   #         event$xaxis.range[1], ", ", event$xaxis.range[2], "]")
-  #   #   updateNumericInput(session, "rightTrim", value = event$xaxis.range[2])
-  #   #   updateNumericInput(session, "leftTrim", value = event$xaxis.range[1])
-  #   #   # input$leftTrim <- event$xaxis.range[1]
-  #   #   # input$rightTrim <- event$xaxis.range[2]
-  #   # } else {
-  #   #   "No hay interacción aún en Gráfico 1."
-  #   # }
-  #   event <- event_data("plotly_relayout", source = "A")
-  #   if (!is.null(event[["xaxis.range[0]"]]) && !is.null(event[["xaxis.range[1]"]])) {
-  #     paste("Gráfico 1 - Límites actuales: [",
-  #           event[["xaxis.range[0]"]], ", ", event[["xaxis.range[1]"]], "]")
-  #   } else {
-  #     # "No hay interacción aún en Gráfico 1."
-  #     paste("Límites actuales: [",
-  #           input$teConsCoverage_brush$x, ", ", input$teConsCoverage_brush$x, "]")
-  #   }
-  # })
   
   #### Reannotating TE ------
   observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
@@ -1075,6 +1061,16 @@ mchelper_server <- function(input, output, session) {
     )
     #re-naming in manual.v2
     names(teSeq) <- newAnnotation
+    # Check if TE has been trimmed and use the same Trim if present
+    tryCatch({
+      teBlastGenome <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
+      trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
+        strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+        paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+        read.table(header = TRUE, sep = "\t")
+      teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
+      teSeq
+    }, error = function(e) teSeq)
     if(grepl(pattern = "_inc|_unconfirmed", x = names(teSeq))) {
       #it is an incomplete or unconfirmed model
       cat("Writting incomplete model curated library----\n")
@@ -1156,14 +1152,14 @@ mchelper_server <- function(input, output, session) {
         title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
         , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
       ))
-      #remove original seq from automatic annotated lib
-      teLibs$teAutoCuratedTmp[input$teManualSeq] <- NULL
+      # move original seq to last position in the temporary library
+      teLibs$teAutoCuratedTmp <- moveToLast(teLibs$teAutoCuratedTmp, input$teManualSeq)
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
       
       #append the trimmed seq to the temporary library
-      Biostrings::writeXStringSet(teSeq, filepath = fileNames$teAutoCuratedTmpLib, append = TRUE)
-      teLibs$teAutoCuratedTmp <- c(teLibs$teAutoCuratedTmp, teSeq)
+      # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teAutoCuratedTmpLib, append = TRUE)
+      # teLibs$teAutoCuratedTmp <- c(teLibs$teAutoCuratedTmp, teSeq)
       clickData$click1 <- NULL
       clickData$click2 <- NULL
       #update the TE seq to analyze
