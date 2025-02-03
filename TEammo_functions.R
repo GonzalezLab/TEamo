@@ -116,8 +116,6 @@ teConsDivergencePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, right
     geom_segment(aes(x = qstart, xend = qend, y = 100 - pident, colour = full_length)) +
     geom_vline(xintercept = leftTrim, lty = 2) +
     geom_vline(xintercept = rightTrim, lty = 2) +
-    # geom_label(aes(x = 1, y = 1, label = paste0("FLC no trim:", unique(nFlcNoTrim)))) +
-    # annotate(x = 10, y = 1, geom = "label", label = paste0("FLC no trim: ", unique(nFlcNoTrim)))+
     labs(x = "TE consensus (bp)", y = "divergence to consensus (%)"
          , title = paste0("TE: ", unique(blast$pTitle))
          , subtitle = paste0("consensus size:", unique(blast$cons_len)
