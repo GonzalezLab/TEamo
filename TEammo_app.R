@@ -2508,13 +2508,29 @@ mchelper_server <- function(input, output, session) {
     # paste0("gzip -k ", fileNames$teMchDb)
     system2("gzip", args = c("-kf", fileNames$teMchDb))
     fileNames$teMchDbTmp <- paste0(fileNames$teMchDb, "_tmp")
+    fileNames$teMchDbRename <- paste0(fileNames$teMchDb, "_rename")
     file.rename(fileNames$teMchDb, fileNames$teMchDbTmp)
     system2("echo", args = c("'Adding curated TE library from", species, strain, "to database"
           , Sys.Date(), "' >>", teLog)
     )
     # # cat the final library to the previous library
     # paste("cat", fileNames$teMchDbTmp, fileNames$teFinalNR, ">", fileNames$teMchDb)
-    system2("cat", args = c(fileNames$teMchDbTmp, fileNames$teFinalRenamed, ">", fileNames$teMchDb))
+    system2("cat", args = c(fileNames$teMchDbTmp, fileNames$teFinalRenamed, ">", fileNames$teMchDbRename))
+    #post processing of the new database:
+    ## rename duplicates as MCHelper does
+    system2(
+      "conda"
+      , args = c(
+        "run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+        , "rename_duplicates"
+        , fileNames$teMchDbRename
+        , fileNames$teMchDb
+      )
+      , stdout = fileNames$teLog
+      , stderr = fileNames$teLog
+    )
+    cat("Rename duplicates executed ---- \n")
+    # conda run -n MCHelper --no-capture-output python3 ../tools/Curation_toolkit/curation_toolkit.py rename_duplicates allDatabases.clustered_rename.fa allDatabases.clustered_rename.merge.fa
     # # makeblastdb of the merged library
     system2(
       "conda"
@@ -2524,13 +2540,12 @@ mchelper_server <- function(input, output, session) {
         , "-dbtype nucl >>", teLog
       )
     )
+    
     # # generate a log file to prevent adding the same library twice
     system(paste("echo 'Adding curated TE library from", species, strain, "to database"
           , Sys.Date(), "' >>", libLog)
     )
-    #post processing of the new database:
-    ## rename duplicates as MCHelper does
-    # conda run -n MCHelper --no-capture-output python3 ../tools/Curation_toolkit/curation_toolkit.py rename_duplicates allDatabases.clustered_rename.fa allDatabases.clustered_rename.merge.fa
+    
     ## CD-Hit to reduce redundancy
     # conda run -n MCHelper --no-capture-output cd-hit-est -i allDatabases.clustered_rename.merge.fa -o allDatabases.clustered_rename.merge_clustered.fa -c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0 -T 30
   })
