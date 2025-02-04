@@ -1327,6 +1327,8 @@ mchelper_server <- function(input, output, session) {
         cat("MCHelper manual inspection module to background for ", fileNames$teNon80Lib, "----\n")
   # #       logFile80 <- "MCHelper manual inspection module sent to background"
       } else{#looks like the automatic module has been run
+        logFile80 <- readLines(fileNames$te80MchLog)
+        req(logFile80[length(logFile80)] == "MCHelper with TE-Aid successfully run")
         #   #if manual curation stamp is present
         if(file.exists(fileNames$teNon80TmpLib)){
           cat("There is a temporal stamp for manual curation of incomplete models ----\n")
@@ -1639,11 +1641,8 @@ mchelper_server <- function(input, output, session) {
                  , "\nPlease change your input library for 80-80-80 models"
           )
         ))
+        updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
       }
-      # updateSelectizeInput(session, inputId = "te70InputLib"
-      #                      , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
-      #                      , server = TRUE)
-      updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
       })
   
     
@@ -1896,7 +1895,8 @@ mchelper_server <- function(input, output, session) {
         # #                           , fileNames$teIncompleteNon80
         # #                           , ", please be patient...\n")
       } else{#looks like the manual module has been run
-        # #       logFileIncomplete <- readLines(fileNames$teIncompleteNon80Log)
+        logFileIncomplete <- readLines(fileNames$teIncompleteNon80Log)
+        req(logFileIncomplete[length(logFileIncomplete)] == "MCHelper with TE-Aid successfully run")
         # #         #if manual curation stamp is present
         if(file.exists(fileNames$teIncompleteNon80Tmp)){
           cat("A manual curation stamp is present, loading it ---- \n")
