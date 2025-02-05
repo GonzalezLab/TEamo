@@ -146,7 +146,7 @@ mchelper_ui <- dashboardPage(
                 width = 4
                 , fluidRow(
                   column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25), width = "80%"))
-                  , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))#if more libs are needed they could be added to the BUSCO_libs folder, either manually or download throuhg app (this has to be coded)
+                  , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
                 )
                 , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
                 , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
@@ -442,7 +442,8 @@ mchelper_ui <- dashboardPage(
                     , fluidRow(
                       sidebarLayout(
                         sidebarPanel = sidebarPanel(
-                          numericInput("helCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25))
+                          column(3, numericInput("helCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25)))
+                          # , column(6, selectizeInput("helBuscoLib"))
                           , actionButton("helianoRun", label = "Run or load HELIANO")
                         )
                         , mainPanel = mainPanel(
@@ -453,8 +454,14 @@ mchelper_ui <- dashboardPage(
                     , sidebarLayout(
                       sidebarPanel = sidebarPanel(
                         width = 3
-                        , selectizeInput("helManualSeq", label = "Select sequence to inspect", choices = NULL)
+                        , fluidRow(
+                          selectizeInput("helManualSeq", label = "Select sequence to inspect", choices = NULL)
+                          , tableOutput("helManualClass")
+                          , tableOutput("helManualCoding")
+                          , tableOutput("helManualStructure")
+                        )
                       )
+                      
                       , mainPanel = mainPanel(
                         width = 9
                         # , tableOutput("helManualCuratedClass")
@@ -480,11 +487,14 @@ mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
-    teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+    teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+      subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
     , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
     , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa"
   ) #initialize the genome file paths
-  # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE), teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
+  # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+  #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
+  #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
   # list.files(path = "./0_raw", pattern = glob2rx("*/*a"), recursive = TRUE, full.names = TRUE)
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
@@ -2555,17 +2565,20 @@ mchelper_server <- function(input, output, session) {
   # #############-
   
   # #############-
+  # ## RepeatMasker and OneCode ----
+  # #############-
+  
+  # #############-
   # ## HELIANO ----
   # #############-
   helData <- reactive({
     # rv$teDataRefresh  # React to the trigger value
-    fileNames$helFiles <- list.files("./HELIANO", pattern = "NR-clean.fa", recursive = TRUE, full.names = TRUE) #debugging
-    data <- data.frame(file_name = fileNames$helFiles) %>% 
+    # fileNames$helFiles <- list.files("./HELIANO", pattern = "NR-clean.fa", recursive = TRUE, full.names = TRUE) #debugging
+    data <- data.frame(file_name = fileNames$teGenomes) %>%
       mutate(
-        Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
+        Genome = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() 
+        , Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
         , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-        , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-        , Genome_file = grep(Strain, fileNames$teGenomes, value = TRUE)
       )
     # data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
     data
@@ -2595,7 +2608,7 @@ mchelper_server <- function(input, output, session) {
   })
   helLibs <- reactiveValues()
   output$helianoRunLibs <- renderPlotly({
-    tePlotLib(teLibList = list(helLibs$helRawLib))
+    tePlotLib(teLibList = list(teLibs$teFinalRenamed))
   })
   observeEvent(input$helRowClick, {
     # req(input$teData_cells_selected)
@@ -2605,18 +2618,23 @@ mchelper_server <- function(input, output, session) {
     species <- helData()[selectedRow, "Species"]
     strain <- helData()[selectedRow, "Strain"]
     status <- helData()[selectedRow, "Status"]
-    fileNames$teGenome <- helData()[selectedRow, "Genome_file"]
-    fileNames$helRawLib <- helData()[selectedRow, "file_name"]
+    fileNames$teGenome <- helData()[selectedRow, "file_name"]
     # showModal(modalDialog(title = "You selected the row", paste(species, strain, fileNames$helRawLib)))
-    # selectedRow <- 1 #debugging
+    # selectedRow <- 6 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
-    # fileNames$teGenome <- data[selectedRow, "Genome_file"] #debugging
-    # fileNames$helRawLib <- data[selectedRow, "file_name"] #debugging
+    # fileNames$teGenome <- data[selectedRow, "file_name"] #debugging
     # # # #
     
     fileNames$helOutDir <- paste("./HELIANO", species, strain, sep = "/")
+    dir.create(paste0("./HELIANO/", species), recursive = TRUE)
+    fileNames$teOutDir <- paste("./MCH_output", species, strain, sep = "/")
+    fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
+    teLibs$teFinalRenamed <- teReadLib(fileNames$teFinalRenamed, libIdentifier = "Final curated library")
+    
+    fileNames$helRawLib <- paste0(fileNames$helOutDir, "/RC.representative.fa")
+    fileNames$helMchDir <- paste0(fileNames$helOutDir, "/MCH_manual")
     # # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
     helLibs$helRawLib <- teReadLib(fileNames$helRawLib, libIdentifier = "Raw lib")
     # fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
@@ -2625,7 +2643,7 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teAutoCuratedLib <- paste0(fileNames$teOutDir, "/curated_sequences_NR.fa")
     # teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
     # 
-    fileNames$helManualOutDir <- paste0(fileNames$helOutDir,"/MCH_manual")
+    # fileNames$helManualOutDir <- paste0(fileNames$helOutDir,"/MCH_manual")
     # 
     # fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
     # teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
@@ -2668,23 +2686,59 @@ mchelper_server <- function(input, output, session) {
     # 
     # fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
     # 
-    # fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
     
     updateTabsetPanel(session, inputId = "helianoTabs"
                       , selected = "helianoRun"#ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
                                           #, no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
     )
   })
+  
+  ## Run HELIANO ----
   observeEvent(input$helianoRun, {
-    tryCatch({
-      mchLogFile <- readLines(paste0(fileNames$helOutDir, "_mchelper-manual.log"))
-      if(mchLogFile[length(mchLogFile)] == "MCHelper with TE-Aid successfully run") {
-        #MCH_TE-aid has finished
-        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helRawLib))#fileNames$helRawLib
+    helLog <- paste0(fileNames$helOutDir, "/heliano_run.log")
+    helMch <- paste0(fileNames$helOutDir, "/mchelper-manual.log")
+    # Directory ready to run
+    if(file.exists(helLog)){
+      # Heliano is running or ran
+      # helLog <- readLines(helLog)
+      helMch <- readLines(helMch)
+      if(helMch[length(helMch)] == "MCHelper with TE-Aid successfully run") {
+        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helRawLib))
+      } else {
+        showModal(modalDialog(
+          title = "HELIANO is still running"
+        ))
       }
+      # cat("Heliano is running")
+    } else {
+      #check chromosome names
+      system(paste0("sed -i 's/|/-/g' ",  fileNames$teGenome))
+      # Run Heliano
+      cat("Running heliano ----\n")
+      system2(
+        "conda"
+        , args = c(
+          "run -n HELIANO --no-capture-output heliano"
+          , "-g", fileNames$teGenome
+          , "-o", fileNames$helOutDir
+          , "-n", input$helCores
+          , "> tmpLog 2>&1 && mv tmpLog", helLog
+          , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@g'", fileNames$helRawLib #need to add classification for MCHelper
+          , "&& conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T"
+          # sed '/^>/ s/$/#Unclassified/' HELIANO/C.elegans/N2/RC.representative.fa > HELIANO/C.elegans/N2/RC.representative-clean.fa
+          , "--input_type fasta"
+          , "-l", fileNames$helRawLib
+          , "-g", fileNames$teGenome
+          , "-o", fileNames$helMchDir
+          , "-t", input$helCores
+          , "-v Y >", helMch, " 2>&1"
+        )
+        # , stdout = "./HELIANO/C.elegans/N2_heliano.log"# helLog
+        # , stderr = "./HELIANO/C.elegans/N2_heliano.log"# helLog
+        , wait = FALSE
+      )
+      # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l HELIANO/C.elegans/N2/RC.representative_NR-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_manual -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-manual.log &
     }
-    , error = function(e) {}
-    )
   })
   
   observeEvent(input$helManualSeq, {
@@ -2694,20 +2748,28 @@ mchelper_server <- function(input, output, session) {
     helAnnot <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 2) %>% unlist()
     helBlastGenome <- list.files(paste0(fileNames$helOutDir, "/MCH_manual"), pattern = paste0(seqName,".fa.genome.blastn"), recursive = TRUE, full.names = TRUE)
     helBlastSelf <- list.files(paste0(fileNames$helOutDir, "/MCH_manual"), pattern = paste0(seqName,".fa.self.blastn"), recursive = TRUE, full.names = TRUE)
-    
+  
+    teTable <- tryCatch({
+      list.files(pattern = "denovo", path = fileNames$helMchDir, recursive = TRUE, full.names = TRUE) %>%
+        grep(pattern = seqName, value = TRUE) %>%
+        read.table(sep = "\t", header = TRUE)
+    }
+    , error = function(e) read.table(paste0(fileNames$helMchDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
+    )
     
     # output$teManualCuratedClass <- renderTable({
     #   teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     # })
-    # output$teManualClass <- renderTable(
-    #   teClassOutput(teTable, seqName)$teInfo
-    # )
-    # output$teManualCoding <- renderTable(
-    #   teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
-    # )
-    # output$teManualStructure <- renderTable(
-    #   teClassOutput(teTable, seqName)$teStruc
-    # )
+    output$helManualClass <- renderTable({
+      teClassOutput(teTable, seqName)$teInfo
+    })
+    output$helManualCoding <- renderTable({
+      teClassOutput(teTable, seqName)$teCoding
+      }, colnames = FALSE
+    )
+    output$helManualStructure <- renderTable({
+      teClassOutput(teTable, seqName)$teStruc
+    })
     
     
     output$helConsDivergence <- renderPlot({
