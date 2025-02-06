@@ -69,7 +69,7 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length
 mchelper_ui <- dashboardPage(
-  title = "MCHelper", skin = "yellow"
+  title = "TEammo", skin = "yellow"
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEammo")))
   , dashboardSidebar(
     sidebarMenu(
@@ -2636,7 +2636,8 @@ mchelper_server <- function(input, output, session) {
     fileNames$helRawLib <- paste0(fileNames$helOutDir, "/RC.representative.fa")
     fileNames$helMchDir <- paste0(fileNames$helOutDir, "/MCH_manual")
     # # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
-    helLibs$helRawLib <- teReadLib(fileNames$helRawLib, libIdentifier = "Raw lib")
+    fileNames$helNRLib <- paste0(fileNames$helOutDir, "/RC.representative_NR.fa")
+    helLibs$helNRlib <- teReadLib(fileNames$helNRLib, libIdentifier = "Helitron NR lib")
     # fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
     # teLibs$teCleanLib <- teReadLib(fileNames$teCleanLib, libIdentifier = "Clean lib")
     # 
@@ -2697,13 +2698,14 @@ mchelper_server <- function(input, output, session) {
   observeEvent(input$helianoRun, {
     helLog <- paste0(fileNames$helOutDir, "/heliano_run.log")
     helMch <- paste0(fileNames$helOutDir, "/mchelper-manual.log")
+    cdHitLog <- paste0(fileNames$helOutDir, "/cd-hit-est.log")
     # Directory ready to run
     if(file.exists(helLog)){
       # Heliano is running or ran
       # helLog <- readLines(helLog)
       helMch <- readLines(helMch)
       if(helMch[length(helMch)] == "MCHelper with TE-Aid successfully run") {
-        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helRawLib))
+        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRlib))
       } else {
         showModal(modalDialog(
           title = "HELIANO is still running"
@@ -2723,11 +2725,14 @@ mchelper_server <- function(input, output, session) {
           , "-o", fileNames$helOutDir
           , "-n", input$helCores
           , "> tmpLog 2>&1 && mv tmpLog", helLog
-          , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@g'", fileNames$helRawLib #need to add classification for MCHelper
+          , "&& conda run -n MCHelper --no-capture-output cd-hit-est -i", fileNames$helRawLib
+          , "-o", fileNames$helNRLib, "-c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0 >", cdHitLog
+          , "2>&1"
+          , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@g'", fileNames$helNRLib #need to add classification for MCHelper
           , "&& conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T"
           # sed '/^>/ s/$/#Unclassified/' HELIANO/C.elegans/N2/RC.representative.fa > HELIANO/C.elegans/N2/RC.representative-clean.fa
           , "--input_type fasta"
-          , "-l", fileNames$helRawLib
+          , "-l", fileNames$helNRLib
           , "-g", fileNames$teGenome
           , "-o", fileNames$helMchDir
           , "-t", input$helCores
