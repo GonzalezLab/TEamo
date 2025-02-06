@@ -34,7 +34,7 @@ teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./
   teLib #return the library
 }
 
-tePlotLib <- function(teLibList, libType = "Please identify the library plot!!"){
+tePlotLib <- function(teLibList, libType = "Please identify the library plot!!", libIdentifier = "Please identify the library"){
   if(class(teLibList) == "list"){
     # cat("This is executed")
     inputDataComb <- lapply(teLibList, function(teLib){
