@@ -442,12 +442,15 @@ mchelper_ui <- dashboardPage(
                     , fluidRow(
                       sidebarLayout(
                         sidebarPanel = sidebarPanel(
-                          column(3, numericInput("helCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25)))
+                          width = 3
+                          , column(3, numericInput("helCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25)))
                           # , column(6, selectizeInput("helBuscoLib"))
                           , actionButton("helianoRun", label = "Run or load HELIANO")
                         )
                         , mainPanel = mainPanel(
-                          plotlyOutput("helianoRunLibs")
+                          width = 9
+                          , column(6, plotlyOutput("helianoRunLibs"))
+                          , column(6, plotlyOutput("helDescrip"))
                         )
                       )
                     )
@@ -455,7 +458,20 @@ mchelper_ui <- dashboardPage(
                       sidebarPanel = sidebarPanel(
                         width = 3
                         , fluidRow(
-                          selectizeInput("helManualSeq", label = "Select sequence to inspect", choices = NULL)
+                          h4("Helitron library under inspection")
+                          , verbatimTextOutput("helLib", placeholder = TRUE)
+                          , selectizeInput("helManualSeq", label = "Select sequence to inspect", choices = NULL)
+                          , fluidRow(
+                            column(3, numericInput("helLeftTrim", "Left trim", value = 0))
+                            , column(3, numericInput("helRightTrim", "Right trim", value = 0))
+                            # , column(6, selectizeInput("te80Decision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
+                          )
+                          , fluidRow(
+                            column(3, actionButton("hel80Trim", label = "Trim seq"))
+                            , column(3, actionButton("hel80Discard", label = "Discard seq"))
+                            , column(3, actionButton("hel80Stand", label = "Stand by seq"))
+                            , column(3, actionButton("hel80Annotate", label = "Re-annotate TE"))
+                          )
                           , tableOutput("helManualClass")
                           , tableOutput("helManualCoding")
                           , tableOutput("helManualStructure")
@@ -696,7 +712,8 @@ mchelper_server <- function(input, output, session) {
   
   teData <- reactive({
     # rv$teDataRefresh  # React to the trigger value
-    # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+    # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+    #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
     #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
     #                   , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa") #debugging
     data <- data.frame(file_name = fileNames$teRm2Files) %>%
@@ -707,6 +724,17 @@ mchelper_server <- function(input, output, session) {
         , Genome_file = sapply(Strain, function(s) grep(s, x = fileNames$teGenomes, value = TRUE)) %>% unlist()
         # , Status = lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
       )
+    # data <- data.frame(file_name = fileNames$teGenomes) %>%
+    #   mutate(
+    #     Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
+    #     , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+    #     , Genome_file = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+    #     , Raw_lib = tryCatch({
+    #       list.files(path = paste("./RM2_output", Species, Strain, sep = "/"), pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+    #       }, error = function(e) NA)
+    #     # , Genome_file = sapply(Strain, function(s) grep(s, x = fileNames$teGenomes, value = TRUE)) %>% unlist()
+    #     # , Status = lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
+    #   )
     data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
 
     data
@@ -2606,10 +2634,8 @@ mchelper_server <- function(input, output, session) {
         backgroundColor = styleColorBar(c(0, 100), "#4caf50")
       )
   })
-  helLibs <- reactiveValues()
-  output$helianoRunLibs <- renderPlotly({
-    tePlotLib(teLibList = list(teLibs$teFinalRenamed))
-  })
+  
+  
   observeEvent(input$helRowClick, {
     # req(input$teData_cells_selected)
     # fileNames <- list() #debugging
@@ -2638,11 +2664,9 @@ mchelper_server <- function(input, output, session) {
     # # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
     fileNames$helNRLib <- paste0(fileNames$helOutDir, "/RC.representative_NR.fa")
     helLibs$helNRlib <- teReadLib(fileNames$helNRLib, libIdentifier = "Helitron NR lib")
-    # fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
-    # teLibs$teCleanLib <- teReadLib(fileNames$teCleanLib, libIdentifier = "Clean lib")
-    # 
-    # fileNames$teAutoCuratedLib <- paste0(fileNames$teOutDir, "/curated_sequences_NR.fa")
-    # teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
+    
+    fileNames$hel80 <- paste0(fileNames$helOutDir, "/helitron_808080.fa")
+    helLibs$hel80 <- teReadLib(fileNames$hel80, libIdentifier = "Helitron 808080")
     # 
     # fileNames$helManualOutDir <- paste0(fileNames$helOutDir,"/MCH_manual")
     # 
@@ -2694,18 +2718,49 @@ mchelper_server <- function(input, output, session) {
     )
   })
   
+  helLibs <- reactiveValues() #initialize helitron libraries
+  
+  output$helianoRunLibs <- renderPlotly({
+    tePlotLib(teLibList = list(teLibs$teFinalRenamed, helLibs$hel80))
+  })
+  
+  
   ## Run HELIANO ----
   observeEvent(input$helianoRun, {
     helLog <- paste0(fileNames$helOutDir, "/heliano_run.log")
     helMch <- paste0(fileNames$helOutDir, "/mchelper-manual.log")
     cdHitLog <- paste0(fileNames$helOutDir, "/cd-hit-est.log")
+    fileNames$helBlastOut <- paste0(fileNames$helOutDir, "/hel-NR_vs_allDB-merged.blast")
+    strain <- fileNames$helOutDir %>% strsplit("/", fixed = TRUE) %>% unlist() %>% tail(1)
     # Directory ready to run
     if(file.exists(helLog)){
       # Heliano is running or ran
-      # helLog <- readLines(helLog)
-      helMch <- readLines(helMch)
-      if(helMch[length(helMch)] == "MCHelper with TE-Aid successfully run") {
+      helLog <- readLines(helLog)
+      # helMch <- readLines(helMch)
+      if(helLog[length(helLog)] == "HELIANO+MCHelper ran, evaluate Helitrons!") {
         updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRlib))
+        output$helLib <- renderPrint(fileNames$helNRLib)
+        output$helDescrip <- renderPlotly({
+          helBlast <- read.table(fileNames$helBlastOut, sep = "\t", comment.char = "")
+          colnames(helBlast)[1:2] <- c("origName", "teName")
+          data <- data.frame(
+            seqId = names(helLibs$helNRlib)
+            , width = helLibs$helNRlib %>% width()
+          ) %>% mutate(class = ifelse(grepl(pattern = "_nonauto_", x = seqId, fixed = TRUE)
+                                      , yes = "Non autonomous", no = "Autonomous")
+                       , homology = ifelse(seqId %in% helBlast$origName, yes = "Homology", no = "No homology")
+          )
+          species <- helLibs$hel80@metadata$species
+          strain <- helLibs$hel80@metadata$strain
+          p <- ggplot(data) + theme_classic() +
+            geom_density(aes(x = width, fill = class), alpha = 0.4) +
+            facet_wrap(~homology) + 
+            scale_fill_discrete(name = "Helitron type") +
+            scale_x_continuous(transform = "log2", name = "TE length (log2(bp))") +
+            labs(x = "TE length (bp)", y = "Density", title = paste(species, strain, sep = "--")) +
+            theme(plot.title = element_text(hjust = 0.5))
+          ggplotly(p) %>% layout(legend = list(orientation = 'v', x = 0.4, y = 1))
+        })
       } else {
         showModal(modalDialog(
           title = "HELIANO is still running"
@@ -2725,9 +2780,11 @@ mchelper_server <- function(input, output, session) {
           , "-o", fileNames$helOutDir
           , "-n", input$helCores
           , "> tmpLog 2>&1 && mv tmpLog", helLog
+          , "&& echo 'HELIANO successfully ran, running CD-hit ----\n'"
           , "&& conda run -n MCHelper --no-capture-output cd-hit-est -i", fileNames$helRawLib
           , "-o", fileNames$helNRLib, "-c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0 >", cdHitLog
           , "2>&1"
+          , "&& echo 'CD-hit successfully ran, running MCHelper ----\n'"
           , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@g'", fileNames$helNRLib #need to add classification for MCHelper
           , "&& conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T"
           # sed '/^>/ s/$/#Unclassified/' HELIANO/C.elegans/N2/RC.representative.fa > HELIANO/C.elegans/N2/RC.representative-clean.fa
@@ -2737,6 +2794,19 @@ mchelper_server <- function(input, output, session) {
           , "-o", fileNames$helMchDir
           , "-t", input$helCores
           , "-v Y >", helMch, " 2>&1"
+          , "&& echo 'MCHelper successfully ran, running 808080 blast against TE database ----\n'"
+          # , "&& conda run -n MCHelper makeblastdb -in", fileNames$teFinalRenamed, "-dbtype nucl"
+          , "&& conda run -n MCHelper blastn -query", fileNames$helNRLib
+          , "-db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
+          , "-out", fileNames$helBlastOut
+          , "&& echo '808080 blast successfully ran, running assign_families ----\n'"
+          , "&& conda run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py assign_families"
+          , strain #strainID
+          , fileNames$helNRLib #complete Helitron library
+          , fileNames$helBlastOut #blast result
+          , paste0(fileNames$helOutDir, "/helitron") # output files prefix
+          , "&& echo 'assign_families successfully ran, time to evaluate Helitrons --------------- \n'"
+          , "&& echo 'HELIANO+MCHelper ran, evaluate Helitrons!' >>", helLog
         )
         # , stdout = "./HELIANO/C.elegans/N2_heliano.log"# helLog
         # , stderr = "./HELIANO/C.elegans/N2_heliano.log"# helLog
@@ -2746,6 +2816,7 @@ mchelper_server <- function(input, output, session) {
     }
   })
   
+  ## Plot Helitron structures ----
   observeEvent(input$helManualSeq, {
     # input$helManualSeq <- names(helLibs$helRawLib)[2] # debugging
     req(input$helManualSeq)
