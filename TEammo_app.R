@@ -2,7 +2,7 @@ pkgs.list <- c("shiny", "shinyjs","shinydashboard", "reticulate", "plotly", "dpl
 # , "viridis", "ggrepel", "forcats", "shinycssloaders",
 #, "Seurat", "reshape2", "qs")
 
-# setwd("~/6_TransposableElements/TEammo_app-dev/")
+# setwd("~/6_TransposableElements/TEammo/")
 for (i in 1:length(pkgs.list)){
   if(!require(pkgs.list[i], character.only = T)){
     install.packages(pkgs.list[i])
@@ -443,7 +443,7 @@ mchelper_ui <- dashboardPage(
                       sidebarLayout(
                         sidebarPanel = sidebarPanel(
                           width = 3
-                          , column(3, numericInput("helCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25)))
+                          , column(6, numericInput("helCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25)))
                           # , column(6, selectizeInput("helBuscoLib"))
                           , actionButton("helianoRun", label = "Run or load HELIANO")
                         )
@@ -2635,6 +2635,8 @@ mchelper_server <- function(input, output, session) {
       )
   })
   
+  # helLibs <- list() # debugging
+  helLibs <- reactiveValues() #initialize helitron libraries
   
   observeEvent(input$helRowClick, {
     # req(input$teData_cells_selected)
@@ -2718,7 +2720,6 @@ mchelper_server <- function(input, output, session) {
     )
   })
   
-  helLibs <- reactiveValues() #initialize helitron libraries
   
   output$helianoRunLibs <- renderPlotly({
     tePlotLib(teLibList = list(teLibs$teFinalRenamed, helLibs$hel80))
@@ -2738,7 +2739,8 @@ mchelper_server <- function(input, output, session) {
       helLog <- readLines(helLog)
       # helMch <- readLines(helMch)
       if(helLog[length(helLog)] == "HELIANO+MCHelper ran, evaluate Helitrons!") {
-        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRlib))
+        # (input$helManualSeq <- names(helLibs$helNRlib)[14]) #debugging
+        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRlib), selected = names(helLibs$helNRlib)[14])
         output$helLib <- renderPrint(fileNames$helNRLib)
         output$helDescrip <- renderPlotly({
           helBlast <- read.table(fileNames$helBlastOut, sep = "\t", comment.char = "")
@@ -2818,12 +2820,12 @@ mchelper_server <- function(input, output, session) {
   
   ## Plot Helitron structures ----
   observeEvent(input$helManualSeq, {
-    # input$helManualSeq <- names(helLibs$helRawLib)[2] # debugging
+    # (input$helManualSeq <- names(helLibs$helNRlib)[14]) # debugging
     req(input$helManualSeq)
     seqName <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
     helAnnot <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 2) %>% unlist()
-    helBlastGenome <- list.files(paste0(fileNames$helOutDir, "/MCH_manual"), pattern = paste0(seqName,".fa.genome.blastn"), recursive = TRUE, full.names = TRUE)
-    helBlastSelf <- list.files(paste0(fileNames$helOutDir, "/MCH_manual"), pattern = paste0(seqName,".fa.self.blastn"), recursive = TRUE, full.names = TRUE)
+    helBlastGenome <- list.files(fileNames$helMchDir, pattern = paste0(seqName,".fa.genome.blastn"), recursive = TRUE, full.names = TRUE)
+    helBlastSelf <- list.files(fileNames$helMchDir, pattern = paste0(seqName,".fa.self.blastn"), recursive = TRUE, full.names = TRUE)
   
     teTable <- tryCatch({
       list.files(pattern = "denovo", path = fileNames$helMchDir, recursive = TRUE, full.names = TRUE) %>%
