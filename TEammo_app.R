@@ -57,8 +57,9 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 # input$teBuscoLib <- "BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
 # input$rightTrim <- 70
-# fileNames <- list()
-# fileNames$teGenomes <- list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+# fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+#                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
+#                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
 # teLibs <- list()
 # clickData <- list()
 # teTables <- list()
@@ -508,10 +509,6 @@ mchelper_server <- function(input, output, session) {
     , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
     , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa"
   ) #initialize the genome file paths
-  # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
-  #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-  #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
-  # list.files(path = "./0_raw", pattern = glob2rx("*/*a"), recursive = TRUE, full.names = TRUE)
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
   teTables <- reactiveValues()
@@ -712,10 +709,6 @@ mchelper_server <- function(input, output, session) {
   
   teData <- reactive({
     # rv$teDataRefresh  # React to the trigger value
-    # fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
-    #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-    #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
-    #                   , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa") #debugging
     data <- data.frame(file_name = fileNames$teRm2Files) %>%
       mutate(
         Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
@@ -2745,16 +2738,16 @@ mchelper_server <- function(input, output, session) {
         output$helDescrip <- renderPlotly({
           helBlast <- read.table(fileNames$helBlastOut, sep = "\t", comment.char = "")
           colnames(helBlast)[1:2] <- c("origName", "teName")
-          data <- data.frame(
+          species <- helLibs$hel80@metadata$species
+          strain <- helLibs$hel80@metadata$strain
+          p <- data.frame(
             seqId = names(helLibs$helNRlib)
             , width = helLibs$helNRlib %>% width()
           ) %>% mutate(class = ifelse(grepl(pattern = "_nonauto_", x = seqId, fixed = TRUE)
                                       , yes = "Non autonomous", no = "Autonomous")
                        , homology = ifelse(seqId %in% helBlast$origName, yes = "Homology", no = "No homology")
-          )
-          species <- helLibs$hel80@metadata$species
-          strain <- helLibs$hel80@metadata$strain
-          p <- ggplot(data) + theme_classic() +
+          ) %>% 
+            ggplot() + theme_classic() +
             geom_density(aes(x = width, fill = class), alpha = 0.4) +
             facet_wrap(~homology) + 
             scale_fill_discrete(name = "Helitron type") +
