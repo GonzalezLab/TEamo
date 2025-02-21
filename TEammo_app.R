@@ -462,16 +462,16 @@ mchelper_ui <- dashboardPage(
                           h4("Helitron library under inspection")
                           , verbatimTextOutput("helLib", placeholder = TRUE)
                           , selectizeInput("helManualSeq", label = "Select sequence to inspect", choices = NULL)
+                          , verbatimTextOutput("hel80Blast", placeholder = TRUE)
                           , fluidRow(
-                            column(3, numericInput("helLeftTrim", "Left trim", value = 0))
-                            , column(3, numericInput("helRightTrim", "Right trim", value = 0))
-                            # , column(6, selectizeInput("te80Decision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
+                            column(4, numericInput("helLeftTrim", "Left trim", value = 0))
+                            , column(4, numericInput("helRightTrim", "Right trim", value = 0))
+                            , column(4, actionButton("helTrim", label = "Trim seq"))
                           )
                           , fluidRow(
-                            column(3, actionButton("hel80Trim", label = "Trim seq"))
-                            , column(3, actionButton("hel80Discard", label = "Discard seq"))
-                            , column(3, actionButton("hel80Stand", label = "Stand by seq"))
-                            , column(3, actionButton("hel80Annotate", label = "Re-annotate TE"))
+                            column(4, offset = 2, actionButton("helDiscard", label = "Discard seq"))
+                            # , column(3, actionButton("helStand", label = "Stand by seq"))
+                            , column(4, actionButton("helAnnotate", label = "Save TE"))
                           )
                           , tableOutput("helManualClass")
                           , tableOutput("helManualCoding")
@@ -493,8 +493,8 @@ mchelper_ui <- dashboardPage(
                       )
                     )
                   )
-                )
-      ) # end of tabItem for teRepeatModelling
+                )#end of tabsetPanel for Heliano tabItem
+      ) # end of tabItem for Heliano
       )#end of tabItems
     ) #end dashboardBody
 )#end of dashboardPage
@@ -2662,8 +2662,10 @@ mchelper_server <- function(input, output, session) {
     
     fileNames$hel80 <- paste0(fileNames$helOutDir, "/helitron_808080.fa")
     helLibs$hel80 <- teReadLib(fileNames$hel80, libIdentifier = "Helitron 808080")
-    # 
-    # fileNames$helManualOutDir <- paste0(fileNames$helOutDir,"/MCH_manual")
+    
+    fileNames$helRecovLib <- gsub(fileNames$hel80, pattern = "808080.fa", replacement = "808080_recovered.fa")
+    helLibs$helRecovLib <- teReadLib(fileNames$helRecovLib, libIdentifier = "Helitron Recovered")
+     
     # 
     # fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
     # teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
@@ -2733,7 +2735,6 @@ mchelper_server <- function(input, output, session) {
       # helMch <- readLines(helMch)
       if(helLog[length(helLog)] == "HELIANO+MCHelper ran, evaluate Helitrons!") {
         # (input$helManualSeq <- names(helLibs$helNRlib)[14]) #debugging
-        updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRlib), selected = names(helLibs$helNRlib)[14])
         output$helLib <- renderPrint(fileNames$helNRLib)
         output$helDescrip <- renderPlotly({
           helBlast <- read.table(fileNames$helBlastOut, sep = "\t", comment.char = "")
@@ -2756,6 +2757,26 @@ mchelper_server <- function(input, output, session) {
             theme(plot.title = element_text(hjust = 0.5))
           ggplotly(p) %>% layout(legend = list(orientation = 'v', x = 0.4, y = 1))
         })
+        fileNames$helNRLibTmp <- gsub(x = fileNames$helNRLib, pattern = "NR.fa", replacement = "tmp_NR.fa")
+        # #         if manual curation stamp is present
+        if(file.exists(fileNames$helNRLibTmp)){
+          cat("A manual curation stamp is present, loading it ---- \n")
+          helLibs$helNRLibTmp <- teReadLib(fileNames$helNRLibTmp)
+          updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
+          # input$helManualSeq <- names(helLibs$helNRLibTmp)[1] #debugging
+          if(length(helLibs$helNRLibTmp) == 0){
+            showModal(modalDialog(
+              title = "Looks like you already reviewed the Helitron models!!",
+              paste0("There are no sequences to analyze in selected library: "
+                     , fileNames$helNRLibTmp
+              )
+            ))
+          }
+        } else{#if no manual review has been saved, initialize temporary DNAstringsets
+          cat("A manual curation stamp is NOT present, creating files ---- \n")
+          helLibs$helNRLibTmp <- Biostrings::readDNAStringSet(fileNames$helNRLib)
+          updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
+        }
       } else {
         showModal(modalDialog(
           title = "HELIANO is still running"
@@ -2802,6 +2823,7 @@ mchelper_server <- function(input, output, session) {
           , paste0(fileNames$helOutDir, "/helitron") # output files prefix
           , "&& echo 'assign_families successfully ran, time to evaluate Helitrons --------------- \n'"
           , "&& echo 'HELIANO+MCHelper ran, evaluate Helitrons!' >>", helLog
+          , "&& rm", fileNames$helRecovLib
         )
         # , stdout = "./HELIANO/C.elegans/N2_heliano.log"# helLog
         # , stderr = "./HELIANO/C.elegans/N2_heliano.log"# helLog
@@ -2827,10 +2849,10 @@ mchelper_server <- function(input, output, session) {
     }
     , error = function(e) read.table(paste0(fileNames$helMchDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
     )
-    
-    # output$teManualCuratedClass <- renderTable({
-    #   teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
-    # })
+    output$hel80Blast <- renderText({
+      helBlast <- read.table(fileNames$helBlastOut, sep = "\t", comment.char = "")
+      ifelse(input$helManualSeq %in% helBlast$origName, yes = "Homology detected!!", no = "NO homology detected")
+    })
     output$helManualClass <- renderTable({
       teClassOutput(teTable, seqName)$teInfo
     })
@@ -2842,21 +2864,185 @@ mchelper_server <- function(input, output, session) {
       teClassOutput(teTable, seqName)$teStruc
     })
     
+    clickData <- reactiveValues(click1 = NULL,click2 = NULL) #restart clickEvents
+    updateNumericInput(session, inputId = "helRightTrim", value = Biostrings::width(helLibs$helNRlib[input$helManualSeq]), min = 1, max = Biostrings::width(helLibs$helNRlib[input$helManualSeq]))
+    updateNumericInput(session, inputId = "helLeftTrim", value = 1, min = 1, max = Biostrings::width(helLibs$helNRlib[input$helManualSeq]))
     
     output$helConsDivergence <- renderPlot({
-      teConsDivergencePlot(seqName, blastFiles = helBlastGenome)#, leftTrim = input$leftTrim, rightTrim = input$rightTrim
+      teConsDivergencePlot(seqName, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
     output$helConsCoverage <- renderPlotly({
-      teConsCoveragePlot(seqName, blastFiles = helBlastGenome, leftTrim = 1, rightTrim = 1, source = "helCons")
+      teConsCoveragePlot(seqName, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim, source = "helCons")
     })
     output$helConsSelf <- renderPlot({
-      teConsSelfPlot(seqName, blastFiles = helBlastSelf)#, leftTrim = input$leftTrim, rightTrim = input$rightTrim
+      teConsSelfPlot(seqName, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
     output$helConsStructure <- renderPlot({
-      teConsStructurePlot(seqName, blastFiles = helBlastSelf)# , leftTrim = input$leftTrim, rightTrim = input$rightTrim
+      teConsStructurePlot(seqName, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
     
   })
+  
+  ######-
+  #### Capture for trimming sequences-------
+  ######-
+  clickData <- reactiveValues(
+    click1 = NULL,
+    click2 = NULL
+  )
+  # clickData$click1 <- list(x = 1, y = 2) #debugging
+  # clickData$click2 <- list(x = 20, y = 2) #debugging
+  # Capturar clics del grafico
+  observeEvent(event_data("plotly_click", source = "helCons"), {
+    click <- event_data("plotly_click", source = "helCons")
+    
+    if (is.null(clickData$click1)) {
+      # Primer clic
+      clickData$click1 <- list(x = click$x, y = click$y)
+      # Actualiza los valores de los numericInput
+      if(is.null(clickData$click2)){#this is if it is the first click
+        #initially we assign the click to the right trim, just because we need to assign it to any position, if not the plot will not show the line.
+        updateNumericInput(session, "helRightTrim", value = max(clickData$click1$x, clickData$click2$x))
+      } else{
+        updateNumericInput(session, "helRightTrim", value = max(clickData$click1$x, clickData$click2$x))
+        updateNumericInput(session, "helLeftTrim", value = min(clickData$click1$x, clickData$click2$x))
+      }
+      
+      # nulificamos el segundo click para que escuche de nuevo el click
+      clickData$click2 <- NULL
+      # Actualiza los valores de los numericInput
+    } else if (is.null(clickData$click2)) {
+      # Segundo clic
+      clickData$click2 <- list(x = click$x, y = click$y)
+      # nulificamos el primer click para que escuche de nuevo el click
+      # Actualiza los valores de los numericInput
+      updateNumericInput(session, "helRightTrim", value = max(clickData$click1$x, clickData$click2$x))
+      updateNumericInput(session, "helLeftTrim", value = min(clickData$click1$x, clickData$click2$x))
+      clickData$click1 <- NULL
+    }
+  })
+  
+  ## Trmming TE ------
+  observeEvent(input$helTrim, {
+    fileNames$helTrimDir <- paste0(fileNames$helMchDir, "/trimming")
+    if(dir.exists(fileNames$helTrimDir)){
+      cat(fileNames$helTrimDir, " already existing ----\n")
+    } else{cat(fileNames$helTrimDir, " created directory ---\n"); dir.create(fileNames$helTrimDir)}
+    
+    # trimming
+    # helLibs$helNRlibTmp <- Biostrings::readDNAStringSet(fileNames$helNRLibTmp) #debugging
+    # input$helManualSeq <- names(helLibs$helNRLibTmp)[1]#debugging
+    seqName <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+    teSeq <- helLibs$helNRlib[input$helManualSeq]
+    if((input$helLeftTrim>=1) & (input$helRightTrim > input$helLeftTrim) & (input$helRightTrim<=Biostrings::width(teSeq))){#if trimming parameters are ok
+      req(length(helLibs$helNRlib) != 0)
+      cat("Trimming sequence-----\n")
+      teSeq <- subseq(teSeq, start = input$helLeftTrim, end = input$helRightTrim)
+      seqFa <- paste0(fileNames$helTrimDir, "/", seqName,".fa")
+      if(file.exists(seqFa)){
+        cat(seqFa, " already trimmed ----\n")
+        system(paste0("rm -rd ", seqFa, "*"))
+      }
+      Biostrings::writeXStringSet(teSeq, filepath = seqFa, append = FALSE)
+      cat("Running MCHelper TE-aid for seq", seqName, " ----\n")
+      system2(
+        "conda"
+        , args = c(
+          "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
+          ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
+          , "--input_type", "fasta",
+          "-l", seqFa,
+          "-g", fileNames$teGenome
+          , "-o", paste0(seqFa, "_MCH"),
+          "-t", 1
+        )
+        , wait = FALSE
+      )
+      write.table(data.frame(leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim), row.names = FALSE
+                  , file = paste0(seqFa, "_trimPositions.tsv"), sep = "\t")
+      showModal(modalDialog(
+        title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
+        , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
+      ))
+      #move original seq to last position in the temporary library
+      helLibs$helNRLibTmp <- moveToLast(helLibs$helNRLibTmp, input$helManualSeq)
+      cat("Writting temporary analyzed library----\n")
+      Biostrings::writeXStringSet(helLibs$helNRLibTmp, file = fileNames$helNRLibTmp)
+      
+      #update the TE seq to analyze
+      updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
+    } else{
+      cat("Trimming parameters not met----\n")
+      output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
+      showModal(modalDialog(
+        title = "¡Trimming parameters are not met!",
+        "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
+      ))
+    }
+  })
+  
+  ## Reannotating TE ----
+  observeEvent(input$helAnnotate, {#if no change annotation, new annotation == old annotation
+    req(length(helLibs$helNRLibTmp) > 0)
+    teSeq <- helLibs$helNRLibTmp[input$helManualSeq]
+    seqName <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+    # Check if TE has been trimmed and use the same Trim if present
+    tryCatch({
+      teBlastGenome <- list.files(fileNames$helMchDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
+      trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
+        strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+        paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+        read.table(header = TRUE, sep = "\t")
+      teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
+      teSeq
+    }, error = function(e) teSeq)
+    
+    cat("Writting TE into the recovered library -----\n")
+    Biostrings::writeXStringSet(teSeq, filepath = fileNames$helRecovLib, append = TRUE)
+    
+    #remove original seq from temporal annotated lib
+    helLibs$helNRLibTmp[input$helManualSeq] <- NULL
+    cat("Writting temporary analyzed library----\n")
+    Biostrings::writeXStringSet(helLibs$helNRLibTmp, filepath = fileNames$helNRLibTmp, append = FALSE) #append false to ensure we save this file in a destructive way
+    
+    #update the TE seq to analyze
+    updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
+    
+    if(length(helLibs$helNRLibTmp) == 0){
+      showModal(modalDialog(
+        title = "You finished reviewing the Helitron TE models!!",
+        paste0("There are sequences to analyze in selected library: "
+               , fileNames$helNRLibTmp
+        )
+      ))
+      # updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+    }
+  })
+  
+  ## Discard TE model --------
+  observeEvent(input$helDiscard, {
+    req(length(helLibs$helNRLibTmp) > 0)
+    #remove original seq from automatic annotated lib
+    cat("Discarding the sequence and sending it to discarded fasta----- \n")
+    Biostrings::writeXStringSet(helLibs$helNRLibTmp[input$helManualSeq]
+                                , filepath = gsub(fileNames$helNRLibTmp, pattern = "tmp_NR.fa", replacement = "discarded_NR.fa")
+                                , append = TRUE)
+    helLibs$helNRLibTmp[input$helManualSeq] <- NULL
+    cat("Writting temporary analyzed library----\n")
+    Biostrings::writeXStringSet(helLibs$helNRLibTmp, file = fileNames$helNRLibTmp)
+    
+    updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
+    if(length(helLibs$helNRLibTmp) == 0){
+      showModal(modalDialog(
+        title = "You finished reviewing the Helitron TE models!!",
+        paste0("There are sequences to analyze in selected library: "
+               , fileNames$helNRLibTmp
+        )
+      ))
+      # updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+    }
+  })
+  
   # mkdir -p HELIANO/C.elegans
   # conda run -n HELIANO --no-capture-output heliano -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/ &> HELIANO/C.elegans/N2_heliano.log &
   # conda run -n HELIANO --no-capture-output heliano -g 0_raw/C.briggsae/VX34/GCA_022453885-chromosomes.fasta -o HELIANO/C.briggsae/VX34/ &> HELIANO/C.briggsae/VX34_heliano.log &
