@@ -254,7 +254,7 @@ teConsStructurePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightT
                    , blastFiles)
   inputs <- if(any(grepl(pattern = "trimming", blastFiles))){
     list(blastFile = grep("trimming", blastFiles, value = TRUE)
-         , orfFile = grep("trimming", orfFiles, valule = TRUE))
+         , orfFile = grep("trimming", orfFiles, value = TRUE))
   } else {
     list(blastFile = grep("trimming", blastFiles, value = TRUE, invert = TRUE)
          , orfFile = grep("trimming", orfFiles, value = TRUE, invert = TRUE))
@@ -289,10 +289,11 @@ teConsStructurePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightT
   
   ## Arrows layer ##
 
-  plot(x = 1, type = "n", xlim = c(0,selfBlast$qend[1]),ylim = c(-max(nrow(ORFs),10),length(selfBlast$qseqid)), col = "white", yaxt="n",
+  plot(x = 1, type = "n",ylim = c(-max(nrow(ORFs),10),length(selfBlast$qseqid)), col = "white", yaxt="n",
        main = paste0("TE consensus structure and protein hits\n", unique(selfBlast$pTitle)),
        xlab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " "),
        ylab = ""
+       , xlim = c(leftTrim, rightTrim) # To zoom into trimming region
   )
   abline(v = leftTrim, lty = 2)
   abline(v = rightTrim, lty = 2)
