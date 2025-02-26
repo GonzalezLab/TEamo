@@ -1,4 +1,4 @@
-pkgs.list <- c("shiny", "shinyjs","shinydashboard", "reticulate", "plotly", "dplyr", "ggplot2", "BiocParallel", "Biostrings", "ggplot2", "tidyr", "DT", "rvest")#, "circlize", "BiocManager", 
+pkgs.list <- c("shiny", "shinyjs","shinydashboard", "reticulate", "plotly", "dplyr", "ggplot2", "BiocParallel", "Biostrings", "ggplot2", "tidyr", "DT", "rvest", "seqinr")#, "circlize", "BiocManager", 
 # , "viridis", "ggrepel", "forcats", "shinycssloaders",
 #, "Seurat", "reshape2", "qs")
 
