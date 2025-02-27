@@ -61,9 +61,8 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
 #                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
 # teLibs <- list()
+# helLibs <- list()
 # clickData <- list()
-# teTables <- list()
-# # input$te80InputLib <- "./MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa"
 
 
 
@@ -2593,7 +2592,6 @@ mchelper_server <- function(input, output, session) {
   # ## HELIANO ----
   # #############-
   helData <- reactive({
-    # rv$teDataRefresh  # React to the trigger value
     # fileNames$helFiles <- list.files("./HELIANO", pattern = "NR-clean.fa", recursive = TRUE, full.names = TRUE) #debugging
     data <- data.frame(file_name = fileNames$teGenomes) %>%
       mutate(
