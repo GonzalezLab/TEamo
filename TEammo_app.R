@@ -1245,6 +1245,7 @@ mchelper_server <- function(input, output, session) {
       , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
       , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
       , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
+      , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
     ))
   })
   observeEvent(input$te80ModuleRun,{
