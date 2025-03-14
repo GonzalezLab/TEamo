@@ -715,20 +715,8 @@ mchelper_server <- function(input, output, session) {
         Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
         , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
         , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-        , Genome_file = sapply(Strain, function(s) grep(s, x = fileNames$teGenomes, value = TRUE)) %>% unlist()
-        # , Status = lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
+        , Genome_file = sapply(Strain, function(s) grep(paste0("/",s, "/"), x = fileNames$teGenomes, value = TRUE, fixed = TRUE)) %>% unlist()
       )
-    # data <- data.frame(file_name = fileNames$teGenomes) %>%
-    #   mutate(
-    #     Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
-    #     , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-    #     , Genome_file = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-    #     , Raw_lib = tryCatch({
-    #       list.files(path = paste("./RM2_output", Species, Strain, sep = "/"), pattern = "families.fa", recursive = TRUE, full.names = TRUE)
-    #       }, error = function(e) NA)
-    #     # , Genome_file = sapply(Strain, function(s) grep(s, x = fileNames$teGenomes, value = TRUE)) %>% unlist()
-    #     # , Status = lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
-    #   )
     data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
 
     data
