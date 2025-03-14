@@ -100,7 +100,7 @@ mchelper_ui <- dashboardPage(
                 , DTOutput("genomeData")
                 , fluidRow(
                   column(6,
-                         fileInput("genomeFile", "Genome file:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz"))
+                         fileInput("genomeFile", "Genome file:", accept = c(".fna", ".fa", ".fasta", ".zip", ".gz"))
                          #, fileInput("teRm2File", "Raw library:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz"))
                   ),
                   column(6,
