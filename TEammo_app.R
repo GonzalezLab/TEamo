@@ -743,7 +743,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 2 #debugging
+    # selectedRow <- 6 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -2289,7 +2289,7 @@ mchelper_server <- function(input, output, session) {
   # #     
   # #     ### CD-hit reduction----
       if(file.exists(fileNames$teFinalCdhitLog)){
-  # #       warning("CD hit already run ----\n")
+        warning("CD hit already run ----\n")
   # #       cdHitLog <- readLines(fileNames$teFinalCdhitLog)
       } else {
         system2(
@@ -2398,15 +2398,16 @@ mchelper_server <- function(input, output, session) {
       #   teTables$teFinalCuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
       # })
       teTable <- teTables$teFinalCuratedClassif
-      output$teFinalClass <- renderTable(
+      output$teFinalClass <- renderTable({
         teClassOutput(teTable, seqName)$teInfo
+      })
+      output$teFinalCoding <- renderTable({
+        teClassOutput(teTable, seqName)$teCoding
+        }, colnames = FALSE
       )
-      output$teFinalCoding <- renderTable(
-        teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
-      )
-      output$teFinalStructure <- renderTable(
+      output$teFinalStructure <- renderTable({
         teClassOutput(teTable, seqName)$teStruc
-      )
+      })
       
       output$teFinalConsDivergence <- renderPlot({
         teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
