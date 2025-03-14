@@ -7,6 +7,7 @@ RM2_output/*
 BUSCO_libs/*
 HELIANO/*
 mchelper-ats/db/*
+data/*
 
 # History files
 .Rhistory

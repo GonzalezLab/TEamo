@@ -507,9 +507,9 @@ mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
-    teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+    teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
       subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-    , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+    , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
     , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa"
   ) #initialize the genome file paths
   teLibs <- reactiveValues()
