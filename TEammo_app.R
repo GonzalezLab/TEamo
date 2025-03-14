@@ -139,7 +139,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper curated UI----
           # #############-
           , tabPanel(
-            title = "Curated seqs", value = "1234"
+            title = "Automatic curation", value = "1234"
             # , h1("You have to run automatic module to start with annotation")
             , sidebarLayout(
               sidebarPanel = sidebarPanel(
@@ -147,9 +147,11 @@ mchelper_ui <- dashboardPage(
                 , fluidRow(
                   column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25), width = "80%"))
                   , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
+                  , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
+                  , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
+                  , column(4, offset = 2, actionButton("teRestart", label = "Restart")) #this removes all curation folders
+                  , column(4, offset = 1, actionButton("teRestart", label = "Reset")) #this undoes the manual inspection
                 )
-                , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
-                , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
               )#end of sidebarPanel for automatic tabPanel
               , mainPanel = mainPanel(
                 fluidRow(
