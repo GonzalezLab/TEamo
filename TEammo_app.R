@@ -22,15 +22,15 @@ teClassification <- rbind(
 )
 
 #check nematoda BUSCO libs
-if(!file.exists("BUSCO_libs/nematoda_odb10_ALL.hmm")){
-  dir.create("BUSCO_libs")
+if(!file.exists("data/BUSCO_libs/nematoda_odb10_ALL.hmm")){
+  dir.create("data/BUSCO_libs")
   cat("BUSCO library for nematode not found, downloading version 10 ----\n")
   # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
   #               , destfile = "BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz", method = "wget")
-  system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz && cd BUSCO_libs && tar xzf nematoda_odb10.2024-01-08.tar.gz")
-  system("cat BUSCO_libs/nematoda_odb10/hmms/*.hmm > BUSCO_libs/nematoda_odb10_ALL.hmm")
+  system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > data/BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz && cd data/BUSCO_libs && tar xzf nematoda_odb10.2024-01-08.tar.gz")
+  system("cat data/BUSCO_libs/nematoda_odb10/hmms/*.hmm > data/BUSCO_libs/nematoda_odb10_ALL.hmm")
   cat("Cleanning intermediate files ----\n")
-  system("rm -rd BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz BUSCO_libs/nematoda_odb10")
+  system("rm -rd data/BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz data/BUSCO_libs/nematoda_odb10")
 }else{cat("Nematode busco lib already existing")}
 
 #check for MCHelper databases ----
@@ -54,12 +54,12 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 # # #####-
 # setwd("~/6_TransposableElements/TEammo/")
 # input <- list()
-# input$teBuscoLib <- "BUSCO_libs/nematoda_odb10_ALL.hmm"
+# input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
 # input$rightTrim <- 70
-# fileNames <- list(teGenomes = list.files(path = "./0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
+#                   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
 # teLibs <- list()
 # helLibs <- list()
 # clickData <- list()
@@ -532,8 +532,8 @@ mchelper_server <- function(input, output, session) {
   genomeData <- reactive({
     genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
       mutate(
-        Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
-        , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+        Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+        , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       )
     genomeData
   })
@@ -560,14 +560,14 @@ mchelper_server <- function(input, output, session) {
     strain <- genomeData()[selectedRow, "Strain"]
     # status <- genomeData()[selectedRow, "Status"]
     fileNames$teGenome <- genomeData()[selectedRow, "Genome_file"]
-    # selectedRow <- 2
+    # selectedRow <- 1
     # species <- genomeData[selectedRow, "Species"]
     # strain <- genomeData[selectedRow, "Strain"]
     # # status <- genomeData[selectedRow, "Status"]
     # fileNames$teGenome <- genomeData[selectedRow, "Genome_file"]
     genomeDir <- fileNames$teGenome %>% strsplit("/", fixed = TRUE) %>% unlist() %>%
-      head(4) %>% paste(collapse = "/")
-    rm2Dir <- paste("RM2_output", species, strain, sep = "/") 
+      head(5) %>% paste(collapse = "/")
+    rm2Dir <- paste("data/RM2_output", species, strain, sep = "/") 
     rm2Log <- paste0(rm2Dir, "/rm2.log")
     dir.create(rm2Dir, recursive = TRUE)
     if(file.exists(rm2Log)){
@@ -602,12 +602,12 @@ mchelper_server <- function(input, output, session) {
           genomeDir
           , "&& /opt/RepeatModeler-2.0.4/RepeatModeler -database"
           , strain
-          , " -threads ", parallel::detectCores()/4, "-LTRStruct -genomeSampleSizeMax 110MB"
+          , " -threads ", parallel::detectCores()/2, "-LTRStruct -genomeSampleSizeMax 110MB"
           , "-dir RM2 && mv"
           , paste0(strain, "*")
-          , paste0("../../../", rm2Dir)
+          , paste0("../../../../", rm2Dir)
           , "&& mv RM*"
-          , paste0("../../../", rm2Dir)
+          , paste0("../../../../", rm2Dir)
         )
         # , stdout = rm2Log
         # , stderr = rm2Log
@@ -714,9 +714,9 @@ mchelper_server <- function(input, output, session) {
     # rv$teDataRefresh  # React to the trigger value
     data <- data.frame(file_name = fileNames$teRm2Files) %>%
       mutate(
-        Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
-        , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-        , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+        Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+        , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+        , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
         , Genome_file = sapply(Strain, function(s) grep(paste0("/",s, "/"), x = fileNames$teGenomes, value = TRUE, fixed = TRUE)) %>% unlist()
       )
     data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
@@ -1280,8 +1280,8 @@ mchelper_server <- function(input, output, session) {
     } else{#if the curated library has been completely reviewed
       cat("The temporary curated library is empty, executing the 808080 module\n")
   # #     
-      strain <- fileNames$teCompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"N2" #input$teStrain
-  # #     # species <- fileNames$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist() #"C. elegans"#input$teSpecies
+      strain <- fileNames$teCompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() #"N2" #input$teStrain
+  # #     # species <- fileNames$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"C. elegans"#input$teSpecies
       fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
       if(file.exists(fileNames$te80BlastLog)){
         #if blast 808080 outputs are present, raise a warning
@@ -1527,7 +1527,7 @@ mchelper_server <- function(input, output, session) {
       req(length(teLibs$teNon80TmpLib) > 0)
       seqName <- input$te80Seq
       teSeq <- teLibs$teNon80TmpLib[seqName]
-  #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+  #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       # input$te80Decision <- "CLASSI/Prueba" # debugging
       newAnnotation <- paste(
         seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
@@ -1634,7 +1634,7 @@ mchelper_server <- function(input, output, session) {
       req(length(teLibs$teNon80TmpLib) > 0)
       seqName <- input$te80Seq
       teSeq <- teLibs$teNon80TmpLib[seqName]
-      #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+      #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       # input$te80Decision <- "CLASSI/Prueba" # debugging
       newAnnotation <- paste(
         seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
@@ -1825,7 +1825,7 @@ mchelper_server <- function(input, output, session) {
     output$teIncompleteNon80InputLib <- renderText(fileNames$teIncompleteNon80)
     output$teIncompleteInputLib <- renderText(fileNames$teIncompleteModelsLib)
     observeEvent(input$teIncompleteModuleRun,{
-      strain <- fileNames$teIncompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"N2" #input$teStrain
+      strain <- fileNames$teIncompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() #"N2" #input$teStrain
       fileNames$teIncompleteBlast <- gsub(x = fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_models_vs_allDBs.blast")
       fileNames$teIncompleteBlastLog <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "blast808080_incomplete.log")
       fileNames$teIncompleteNon80Log <- gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "mchelper_manual_incomplete.log")
@@ -2254,7 +2254,7 @@ mchelper_server <- function(input, output, session) {
     observeEvent(input$teFinalModuleRun, {
   # #     # req(length(teLibs$teRepeatLib) > 0)
   # #     req(fileNames$teRepeatLib)
-  # #     strain <- fileNames$teRepeatLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+  # #     strain <- fileNames$teRepeatLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       if (dir.exists(fileNames$teFinalMchDir)){
         cat(fileNames$teFinalMchDir, " already existing ---- \n")
       } else {dir.create(fileNames$teFinalMchDir); cat(fileNames$teFinalMchDir, " directory created ---- \n")}
@@ -2610,8 +2610,8 @@ mchelper_server <- function(input, output, session) {
     data <- data.frame(file_name = fileNames$teGenomes) %>%
       mutate(
         Genome = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() 
-        , Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
-        , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+        , Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+        , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       )
     # data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
     data
