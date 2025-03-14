@@ -209,13 +209,15 @@ mchelper_ui <- dashboardPage(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
                   width = 4
-                  , h5("TE library to 80-80-80 blast")
-                  , verbatimTextOutput("te80InputLib", placeholder = TRUE)
-                  # , selectizeInput(inputId = "te80InputLib", label = "Complete sequences Input"
-                  #                  , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-                  # )
-                  , column(6, actionButton("te80ModuleRun", label = "Run 80-80-80 model"))
-                  , column(6, actionButton("te80Restart", label = "Restart 808080 models"))
+                  , fluidRow(
+                    h3("TE library to 80-80-80 blast")
+                    , verbatimTextOutput("te80InputLib", placeholder = TRUE)
+                    # , selectizeInput(inputId = "te80InputLib", label = "Complete sequences Input"
+                    #                  , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
+                    # )
+                    , column(6, actionButton("te80ModuleRun", label = "Run 80-80-80 model"))
+                    , column(6, actionButton("te80Restart", label = "Restart 808080 models"))
+                  )
                 )# end of sidebarPanel for 80-80-80 models
                 , mainPanel = mainPanel(
                   plotlyOutput("te80InputPlot")
