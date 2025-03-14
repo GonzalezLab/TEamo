@@ -5,8 +5,8 @@ teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./
   if(file.exists(libPath)){
     cat("Loading TE library:", libPath, "\n")
     teLib <- Biostrings::readDNAStringSet(libPath)
-    species <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
-    strain <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+    species <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+    strain <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
     teLib@metadata$species <- species
     teLib@metadata$strain <- strain
     teLib@ranges@NAMES <- gsub(pattern = "#DNA", replacement = "#TIR", teLib@ranges@NAMES)
@@ -356,9 +356,9 @@ create_progress_bar <- function(status) {
   )
 }
 
-getMchStatus <- function(species, strain, rawLib = "", outDir = "./MCHelper"){
+getMchStatus <- function(species, strain, rawLib = "", outDir = "./data/MCH_output"){
   mchDir <- paste(outDir, species, strain, sep = "/")
-  teRepeatLib <- teReadLib(paste("RM2_output", species, strain, rawLib, sep = "/"))
+  teRepeatLib <- teReadLib(paste("data/RM2_output", species, strain, rawLib, sep = "/"))
   
   if(!dir.exists(mchDir)) {
     dir.create(mchDir, recursive = TRUE);cat("Output folder created:", mchDir, "\n")
