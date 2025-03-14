@@ -27,5 +27,9 @@ cd TEammo
 Rscript TEammo_app.R
 ```
 
+# Known bugs
+
+- LTR-retriever doesn't work in tarball installation. [See github issue](https://github.com/Dfam-consortium/RepeatModeler/issues/201)
+
 # Citation
 Dont tcite me
