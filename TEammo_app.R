@@ -2849,6 +2849,7 @@ mchelper_server <- function(input, output, session) {
     )
     output$hel80Blast <- renderText({
       helBlast <- read.table(fileNames$helBlastOut, sep = "\t", comment.char = "")
+      colnames(helBlast)[1:2] <- c("origName", "teName")
       ifelse(input$helManualSeq %in% helBlast$origName, yes = "Homology detected!!", no = "NO homology detected")
     })
     output$helManualClass <- renderTable({
