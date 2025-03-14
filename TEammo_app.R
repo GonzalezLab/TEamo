@@ -25,8 +25,6 @@ teClassification <- rbind(
 if(!file.exists("data/BUSCO_libs/nematoda_odb10_ALL.hmm")){
   dir.create("data/BUSCO_libs")
   cat("BUSCO library for nematode not found, downloading version 10 ----\n")
-  # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
-  #               , destfile = "BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz", method = "wget")
   system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > data/BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz && cd data/BUSCO_libs && tar xzf nematoda_odb10.2024-01-08.tar.gz")
   system("cat data/BUSCO_libs/nematoda_odb10/hmms/*.hmm > data/BUSCO_libs/nematoda_odb10_ALL.hmm")
   cat("Cleanning intermediate files ----\n")
@@ -146,7 +144,7 @@ mchelper_ui <- dashboardPage(
                 width = 4
                 , fluidRow(
                   column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25), width = "80%"))
-                  , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
+                  , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
                   , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
                   , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
                   , column(4, offset = 2, actionButton("teRestart", label = "Restart")) #this removes all curation folders
@@ -505,7 +503,7 @@ mchelper_ui <- dashboardPage(
 
 mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
-  updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
+  updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
     teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
       subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
@@ -652,19 +650,17 @@ mchelper_server <- function(input, output, session) {
     libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
     buscoLib <- paste0(libName, "_ALL.hmm")
     if(!file.exists(buscoLib)){
-      dir.create("BUSCO_libs")
+      dir.create("data/BUSCO_libs")
       cat("BUSCO library for nematode not found, downloading version 10 ----\n")
-      # download.file(url = "https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz"
-      #               , destfile = "BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz", method = "wget")
       system(paste0(
         "wget https://busco-data.ezlab.org/v5/data/lineages/", input$teBuscoFile
-        , " -O - > BUSCO_libs/", input$teBuscoFile
-        , " && cd BUSCO_libs && tar xzf ", input$teBuscoFile)
+        , " -O - > data/BUSCO_libs/", input$teBuscoFile
+        , " && cd data/BUSCO_libs && tar xzf ", input$teBuscoFile)
       )
-      system(paste0("cat BUSCO_libs/", libName, "/hmms/*.hmm > BUSCO_libs/", buscoLib))
+      system(paste0("cat data/BUSCO_libs/", libName, "/hmms/*.hmm > data/BUSCO_libs/", buscoLib))
       cat("Cleanning intermediate files ----\n")
-      system(paste0("rm -rd BUSCO_libs/", input$teBuscoFile,  " BUSCO_libs/", libName))
-      updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
+      system(paste0("rm -rd data/BUSCO_libs/", input$teBuscoFile,  " data/BUSCO_libs/", libName))
+      updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
       buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
     }else{cat("BUSCO lib already existing")
               buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
@@ -679,8 +675,8 @@ mchelper_server <- function(input, output, session) {
     if(input$mchTabs == "mchInput"){
       # #restart the objects
       # fileNames <- list(
-      #   teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
-      #   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+      #   teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
+      #   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
       # )#initialize the genome file paths
 
       teLibs <- reactiveValues()
@@ -719,7 +715,7 @@ mchelper_server <- function(input, output, session) {
         , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
         , Genome_file = sapply(Strain, function(s) grep(paste0("/",s, "/"), x = fileNames$teGenomes, value = TRUE, fixed = TRUE)) %>% unlist()
       )
-    data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./MCH_output")) %>% unlist()
+    data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
 
     data
   })
@@ -743,7 +739,7 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teRepeatLib <- data[selectedRow, "file_name"] #debugging
     # # # #
 
-    fileNames$teOutDir <- paste("./MCH_output", species, strain, sep = "/")
+    fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/")
     # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
     teLibs$teRepeatLib <- teReadLib(fileNames$teRepeatLib, libIdentifier = "Raw lib")
     fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
@@ -885,7 +881,7 @@ mchelper_server <- function(input, output, session) {
         })
         if(file.exists(fileNames$teManualMchLog)){# if manual module has been executed
           logFile <- readLines(fileNames$teManualMchLog)
-          
+
           #if MCHelper manual has ended, log file will have a particular string in the last line
           if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
             output$teManualInputLib <- renderText({fileNames$teAutoCuratedLib})#automatic curated lib under inspection
@@ -913,7 +909,7 @@ mchelper_server <- function(input, output, session) {
               updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
               # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#for debugging
             }
-            
+
             # teTables$manualCuratedClassif <- read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
             # fileNames$te_aidGenomeBnFiles <- list.files(fileNames$teManualOutDir, pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
             # fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
@@ -938,7 +934,7 @@ mchelper_server <- function(input, output, session) {
         paste(c("MCHelper automatic seems to be still running \n"
                 , readLines(fileNames$teAutoMchLog)), collapse = "\n")
       }
-      #     
+      #
     } else{#run automatic module
       cat("########\n## Indexing genome ", fileNames$teGenome, "\n########")
       # cat("Creating database index----\n")
@@ -962,12 +958,12 @@ mchelper_server <- function(input, output, session) {
           "-r", "A",
           "-a", "F",
           "--input_type", "fasta",
-          "-l", fileNames$teCleanLib, 
+          "-l", fileNames$teCleanLib,
           "-g", fileNames$teGenome #fileNames$teGenomes[grepl(pattern = strain, x = fileNames$teGenomes)]
           ,"-o", fileNames$teOutDir,
           "-c", "1",
           "-t", input$teAutoModuleCores,
-          "-b", paste0("BUSCO_libs/", input$teBuscoLib)
+          "-b", paste0("./data/BUSCO_libs/", input$teBuscoLib)
           , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
           , "&& conda run -n MCHelper --no-capture-output python3",
           "mchelper-ats/MCHelper.py"
@@ -990,7 +986,7 @@ mchelper_server <- function(input, output, session) {
       teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Auto", value = TRUE)])#list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib, teLibs$teAutoCuratedTmp)
     }, rownames = TRUE)
   })
-  
+
   observeEvent(input$teManualSeq, {
     # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1] #debugging
     req(input$teManualSeq)
@@ -1001,7 +997,7 @@ mchelper_server <- function(input, output, session) {
                       , selected = teAnnotation)
     seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
     teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
-    
+
     # input$teDecision <- teAnnotation #for debugging
     # fileNames$te_aidGenomeBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
     # fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
@@ -1016,11 +1012,11 @@ mchelper_server <- function(input, output, session) {
     )
     teBlastGenome <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
     teBlastSelf <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-    
-    
+
+
     updateNumericInput(inputId = "leftTrim", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
     updateNumericInput(inputId = "rightTrim", value = Biostrings::width(teSeq), min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    
+
     output$teManualCuratedClass <- renderTable({
       teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     })
@@ -1034,8 +1030,8 @@ mchelper_server <- function(input, output, session) {
     output$teManualStructure <- renderTable({
       teClassOutput(teTables, seqName)$teStruc
     })
-    
-    
+
+
     output$teConsDivergence <- renderPlot({
       teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
@@ -1048,9 +1044,9 @@ mchelper_server <- function(input, output, session) {
     output$teConsStructure <- renderPlot({
       teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
-    
+
   })
-  
+
   ######-
   #### Capture for trimming sequences----
   ######-
@@ -1089,7 +1085,7 @@ mchelper_server <- function(input, output, session) {
     }
 
   })
-  
+
   #### Reannotating TE ------
   observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
     req(length(teLibs$teAutoCuratedTmp) != 0)
@@ -1123,17 +1119,17 @@ mchelper_server <- function(input, output, session) {
       cat("Writting complete model curated library----\n")
       Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteModelsLib, append = TRUE)
     }
-    
+
     #remove original seq from automatic annotated lib
     teLibs$teAutoCuratedTmp[input$teManualSeq] <- NULL
     cat("Writting temporary analyzed library----\n")
     Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
     clickData$click1 <- NULL
     clickData$click2 <- NULL
-    
+
     #update the TE seq to analyze
     updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-    
+
     if(length(teLibs$teAutoCuratedTmp) == 0) {
       updateSelectizeInput(session, inputId = "te80InputLib"
                            , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
@@ -1151,14 +1147,14 @@ mchelper_server <- function(input, output, session) {
       # file.remove(fileNames$teAutoCuratedTmpLib)
     }
   }, once = FALSE) #eliminate the observe for the re-annotation button
-  
+
   #### Trim TE ------
   observeEvent(input$teTrim, {
     fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
     if(dir.exists(fileNames$teManualTrimDir)){
       cat(fileNames$teManualTrimDir, " already existing ----\n")
     } else{cat(fileNames$teManualTrimDir, " created directory ---\n"); dir.create(fileNames$teManualTrimDir)}
-    
+
     # trimming
     # teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib) #debugging
     # input$teManualSeq <- names(teLibs$teAutoCuratedTmp[1])#debugging
@@ -1198,7 +1194,7 @@ mchelper_server <- function(input, output, session) {
       teLibs$teAutoCuratedTmp <- moveToLast(teLibs$teAutoCuratedTmp, input$teManualSeq)
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
-      
+
       #append the trimmed seq to the temporary library
       # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teAutoCuratedTmpLib, append = TRUE)
       # teLibs$teAutoCuratedTmp <- c(teLibs$teAutoCuratedTmp, teSeq)
@@ -1217,7 +1213,7 @@ mchelper_server <- function(input, output, session) {
       ))
     }
   })
-  
+
   #### Discard TE model --------
   observeEvent(input$teDiscard, {
     req(length(teLibs$teAutoCuratedTmp) != 0)
@@ -1246,12 +1242,12 @@ mchelper_server <- function(input, output, session) {
       # file.remove(fileNames$teAutoCuratedTmpLib)
     }
   })
-  
+
   output$te80InputLib <- renderText({fileNames$teCompleteModelsLib})
   output$te80InputPlot <- renderPlotly({
     tePlotLib(teLibList = list(teLibs$teAutoCuratedLib, teLibs$teCompleteModelsLib, teLibs$te80Lib))
   })
-  
+
   ## 3 Blastn 80-80-80 module for complete models ----
   observeEvent(input$te80Restart, {
     cat("Removing 808080 models for", fileNames$teCompleteModelsLib, "----\n")
@@ -1279,7 +1275,7 @@ mchelper_server <- function(input, output, session) {
       ))
     } else{#if the curated library has been completely reviewed
       cat("The temporary curated library is empty, executing the 808080 module\n")
-  # #     
+  # #
       strain <- fileNames$teCompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() #"N2" #input$teStrain
   # #     # species <- fileNames$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"C. elegans"#input$teSpecies
       fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
@@ -1310,7 +1306,7 @@ mchelper_server <- function(input, output, session) {
         cat("Blast successfully run --------------- \n")
   # #       logFileBlast <- fileNames$te80BlastLog
       }
-      
+
       fileNames$te80Assign <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "")
       if(file.exists(fileNames$te80AssignLog)){
   # #       #if assign_families outputs are present, raise a warning
@@ -1340,9 +1336,9 @@ mchelper_server <- function(input, output, session) {
   # #       # system("# copy 808080.fa file to the 808080_recovered.fa") #let's do it in the mchelper curation_toolkit side
   # #       logFileAssign <- readLines(fileNames$te80AssignLog)
       }
-  # #     
+  # #
   # #     ### Run MCHelper on non808080.fa
-      
+
       output$teNon80Lib <- renderText(fileNames$teNon80Lib)
       if(!file.exists(fileNames$te80MchLog)){# if manual module has not run (does the log file exist?), run it
         cat("Running MCHelper in T mode for non808080 sequence, please be patient...\nInput library:", fileNames$teNon80Lib)
@@ -1415,14 +1411,14 @@ mchelper_server <- function(input, output, session) {
         }
       }
     }#end of execute 808080 model
-    
+
     output$te80Stats <- renderTable({
       # teList <- teLibs #debugging
       teList <- reactiveValuesToList(teLibs)
       teCurationStats(teLibList = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)])#list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib, teLibs$teAutoCuratedTmp)
     }, rownames = TRUE)
-  # #   # 
-  # #   # 
+  # #   #
+  # #   #
   # #   paste(c("Blast results --------"
   # #           , fileNames$te80BlastLog
   # #           , logFileBlast
@@ -1452,12 +1448,12 @@ mchelper_server <- function(input, output, session) {
     teTable <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
     teBlastSelf <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE)
     teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE)
-    
-    
+
+
     updateNumericInput(inputId = "leftTrim80", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
     updateNumericInput(inputId = "rightTrim80", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    
-    
+
+
     output$te80CuratedClass <- renderTable({
       teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     })
@@ -1483,7 +1479,7 @@ mchelper_server <- function(input, output, session) {
       teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
   })
-  
+
     ######-
     #### Capture for trimming sequences-------
     ######-
@@ -1536,18 +1532,18 @@ mchelper_server <- function(input, output, session) {
       )
   #     #re-naming in manual.v2
       names(teSeq) <- newAnnotation
-      
+
       #remove original seq from automatic annotated lib
       teLibs$teNon80TmpLib[input$te80Seq] <- NULL
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
       clickData2$click1 <- NULL
       clickData2$click2 <- NULL
-      
+
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-      
-      
+
+
       if(length(teLibs$teNon80TmpLib) == 0){
         showModal(modalDialog(
           title = "You finished reviewing the non 80-80-80 TE models!!",
@@ -1562,14 +1558,14 @@ mchelper_server <- function(input, output, session) {
                            , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
                            , server = TRUE)
     }, once = FALSE) #eliminate the observe for the re-annotation button
-    
+
     ## Trimming ----
     observeEvent(input$te80Trim, {
       fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
       if(dir.exists(fileNames$te80TrimDir)){
         cat(fileNames$te80TrimDir, " already existing ----\n")
       } else{cat(fileNames$te80TrimDir, " created directory ---\n"); dir.create(fileNames$te80TrimDir)}
-      
+
       # trimming
       # input$te80Seq <- names(teLibs$teNon80TmpLib[1])#debugging
       seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
@@ -1608,7 +1604,7 @@ mchelper_server <- function(input, output, session) {
         teLibs$teNon80TmpLib[input$te80Seq] <- NULL
         cat("Writting temporary analyzed library----\n")
         Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
-        
+
         #append the trimmed seq to the temporary library
         Biostrings::writeXStringSet(teSeq, filepath = fileNames$teNon80TmpLib, append = TRUE)
         teLibs$teNon80TmpLib <- c(teLibs$teNon80TmpLib, teSeq)
@@ -1627,7 +1623,7 @@ mchelper_server <- function(input, output, session) {
         ))
       }
     })
-    
+
 
     #### Standby TE model --------
     observeEvent(input$te80Stand, {
@@ -1687,14 +1683,14 @@ mchelper_server <- function(input, output, session) {
         updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
       }
       })
-  
-    
+
+
     ## 4 Blastn 70-70-70 module for complete models ----
     output$te70InputPlot <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teStandbyLib, teLibs$te70Lib, teLibs$te70FiltLib))
     })
     output$te70InputLib <- renderText(fileNames$teStandbyLib)
-    
+
     observeEvent(input$te70ModuleRun,{
       if(length(teLibs$teNon80TmpLib) != 0){
         cat("Please finish with the manual inspection of non 808080 models", fileNames$teNon80TmpLib)
@@ -1707,10 +1703,10 @@ mchelper_server <- function(input, output, session) {
       } else{#if the curated library has been completely reviewed
         cat("The temporary curated library is empty, executing the 707070 module\n")
         # #       req(file.exists(fileNames$teStandbyLib))
-        
+
         fileNames$teStandBlast <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = paste0("standby", "_vs_allDBs.blast"))
         fileNames$teStandBlastLog <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = "blast707070.log")
-        
+
         if(file.exists(fileNames$teStandBlastLog)){
           #if blast 707070 outputs are present, raise a warning
           warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teStandbyLib, ", please check\n"))
@@ -1756,13 +1752,13 @@ mchelper_server <- function(input, output, session) {
           cat("Blast successfully run --------------- \n")
           # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
         }#end of 707070 blast
-        # # #       
+        # # #
         #write stand by models with 707070 hits to a fasta file for cross match test
         teTables$teStandBlast <- read.table(file = fileNames$teStandBlast, sep = "\t", comment.char = ""
                                             , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")
         )
         Biostrings::writeXStringSet(teLibs$teStandbyLib[teTables$teStandBlast$qseqid], filepath = fileNames$te70Lib)
-        # # 
+        # #
         # #       #run 707070 filtering
         if(file.exists(fileNames$te70FilterLog)){
           warning("Looks like 707070 filtering has been run")
@@ -1790,8 +1786,8 @@ mchelper_server <- function(input, output, session) {
         ))
         updateTabsetPanel(session, inputId = "mchTabs", selected = "8")
       }
-      # # 
-      # # 
+      # #
+      # #
       # #     paste(c("Blast results --------"
       # #             , fileNames$teStandBlastLog
       # #             , logFileBlast70
@@ -1801,7 +1797,7 @@ mchelper_server <- function(input, output, session) {
       # #     ), collapse = "\n"
       # #     )
     })#end of run te70Module
-    
+
     ## 5 Blastn Incomplete module for complete models ----
     observeEvent(input$teIncompleteModuleRestart, {
       #Restart Incomplete Module button
@@ -1817,7 +1813,7 @@ mchelper_server <- function(input, output, session) {
       } else {
         showModal(modalDialog(title = "Please refresh the page before proceeding"))
       }
-      
+
     })
     output$teIncompleteInputPlot <- renderPlotly({
       tePlotLib(list(teLibs$teAutoCuratedLib, teLibs$teIncompleteModelsLib, teLibs$teIncompleteRecovLib))
@@ -1872,7 +1868,7 @@ mchelper_server <- function(input, output, session) {
             , wait = TRUE
           )
           # conda run -n MCHelper --no-capture-output blastn -query  MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/2_MI_MCH/standby_complete.fa  -db ${species}/curation/complete_models/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -out ${species}/curation/complete_models/${species}_standBy_vs_allDBs.blast -qcov_hsp_perc Incomplete -perc_identity Incomplete -max_hsps 1
-          # # 
+          # #
           cat("Blast successfully run --------------- \n")
           showModal(modalDialog(
             title = paste0("Sucessfully blasted ", fileNames$teIncompleteModelsLib, " against ", fileNames$te70InputDb)
@@ -1880,7 +1876,7 @@ mchelper_server <- function(input, output, session) {
           # #         logFileBlastIncomplete <- readLines(fileNames$teIncompleteBlastLog)
         }#end of Incomplete blast
       }
-      # #     
+      # #
       if(file.exists(fileNames$teIncompleteAssignLog)){
         #if assign_families outputs are present, raise a warning
         warning(paste0("Looks like assign_families has been already executed for library", fileNames$te80InputLib, ", please check\n"))
@@ -1908,9 +1904,9 @@ mchelper_server <- function(input, output, session) {
         cat("Assign families successfully run --------------- \n")
         # #       logFileAssign <- readLines(fileNames$teIncompleteAssignLog)
       }
-      # # 
+      # #
       # #     ### Run MCHelper on non808080.fa
-      # # 
+      # #
       if(!file.exists(fileNames$teIncompleteNon80Log)){# if manual module has not run (does the log file exist?), run it
         cat("Running MCHelper in T mode for non808080 sequence, please be patient...\nInput library:", fileNames$teIncompleteNon80)
         system2(
@@ -1972,14 +1968,14 @@ mchelper_server <- function(input, output, session) {
           updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
         }
       }#end of run 808080 models for incomplete
-      
+
       output$teIncompleteStats <- renderTable({
         # teList <- teLibs #debugging
         teList <- reactiveValuesToList(teLibs)
         teCurationStats(teLibList = teList[grep(names(teList), pattern = "CuratedLib|Incomplete", value = TRUE)])
       }, rownames = TRUE)
-      # # #   #   
-      # # #   #   
+      # # #   #
+      # # #   #
       # #     paste(c("Blast results --------"
       # #             , fileNames$teIncompleteBlastLog
       # #             , logFileBlastIncomplete
@@ -1991,8 +1987,8 @@ mchelper_server <- function(input, output, session) {
       # #     ), collapse = "\n"
       # #     )
     })#end of run teIncompleteModule
-    
-    
+
+
     ######-
     #### Plotting non808080 sequences----
     ######-
@@ -2008,10 +2004,10 @@ mchelper_server <- function(input, output, session) {
       teIncompleteAnnotation <- input$teIncompleteSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
       updateSelectInput(session, inputId = "teIncompleteDecision"
                         , selected = teIncompleteAnnotation)
-      
+
       updateNumericInput(inputId = "leftTrimIncomplete", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
       updateNumericInput(inputId = "rightTrimIncomplete", value = Biostrings::width(teSeq), min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-      
+
       teTable = read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
       teTables <- tryCatch({
         list.files(pattern = "denovo", path = fileNames$teIncompleteOutDir, recursive = TRUE, full.names = TRUE) %>%
@@ -2020,14 +2016,14 @@ mchelper_server <- function(input, output, session) {
       }
       , error = function(e) read.table(gsub(fileNames$teIncompleteNewfam, pattern = "incomplete_newfam.fa", replacement = "denovoLibTEs_PC.classif"), sep = "\t", header = TRUE) #teTables$teIncompleteCuratedClassif
       )
-      
+
       teBlastGenome <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
       teBlastSelf <- list.files(fileNames$teIncompleteOutDir, pattern = glob2rx(paste0(seqName, "*.fa*self.blast*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-      
+
       output$teIncompleteCuratedClass <- renderTable({
         teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
       })
-      
+
       output$teIncompleteClass <- renderTable({
         teClassOutput(teTables, seqName)$teInfo
       })
@@ -2038,7 +2034,7 @@ mchelper_server <- function(input, output, session) {
       output$teIncompleteStructure <- renderTable({
         teClassOutput(teTables, seqName)$teStruc
       })
-      
+
       output$teIncompleteConsDivergence <- renderPlot({
         teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
@@ -2053,7 +2049,7 @@ mchelper_server <- function(input, output, session) {
       })
 
     }) #end of observeEvent for Incomplete input sequence
-  
+
   ######-
   #### Capture for trimming sequences-------
   ######-
@@ -2066,7 +2062,7 @@ mchelper_server <- function(input, output, session) {
   # Capturar clics del grafico
   observeEvent(event_data("plotly_click", source = "C"), {
     click <- event_data("plotly_click", source = "C")
-    
+
     if (is.null(clickDataIncomplete$click1)) {
       # Primer clic
       clickDataIncomplete$click1 <- list(x = click$x, y = click$y)
@@ -2078,7 +2074,7 @@ mchelper_server <- function(input, output, session) {
         updateNumericInput(session, "rightTrimIncomplete", value = max(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
         updateNumericInput(session, "leftTrimIncomplete", value = min(clickDataIncomplete$click1$x, clickDataIncomplete$click2$x))
       }
-      
+
       # nulificamos el segundo click para que escuche de nuevo el click
       clickDataIncomplete$click2 <- NULL
       # Actualiza los valores de los numericInput
@@ -2092,14 +2088,14 @@ mchelper_server <- function(input, output, session) {
       clickDataIncomplete$click1 <- NULL
     }
   })
-  
+
   #### Trmming TE ------
   observeEvent(input$teIncompleteTrim, {
     fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
     if(dir.exists(fileNames$teIncompleteTrimDir)){
       cat(fileNames$teIncompleteTrimDir, " already existing ----\n")
     } else{cat(fileNames$teIncompleteTrimDir, " created directory ---\n"); dir.create(fileNames$teIncompleteTrimDir)}
-    
+
     # trimming
     # teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib) #debugging
     # input$teIncompleteSeq <- names(teLibs$teAutoCuratedTmp[1])#debugging
@@ -2139,7 +2135,7 @@ mchelper_server <- function(input, output, session) {
       teLibs$teIncompleteNon80Tmp <- moveToLast(teLibs$teIncompleteNon80Tmp, input$teIncompleteSeq)
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, file = fileNames$teIncompleteNon80Tmp)
-      
+
       # #append the trimmed seq to the temporary library # NO further need as we keep original sequence in the temporary library
       # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNon80Tmp, append = TRUE)
       # teLibs$teIncompleteNon80Tmp <- c(teLibs$teIncompleteNon80Tmp, teSeq)
@@ -2164,7 +2160,7 @@ mchelper_server <- function(input, output, session) {
     seqName <- input$teIncompleteSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
     # input$teIncompleteDecision <- "CLASSI/Prueba" # debugging
     newAnnotation <- paste(
-      seqName 
+      seqName
       , input$teIncompleteDecision
       , sep = "#"
     )
@@ -2182,18 +2178,18 @@ mchelper_server <- function(input, output, session) {
     }, error = function(e) teSeq)
     cat("Writting TE into the recovered library -----\n")
     Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncomopleteRecovLib, append = TRUE)
-    
+
     cat("Writting TE into the newfamilies library -----\n")
     Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNewfam, append = TRUE)
-    
+
     #remove original seq from temporal annotated lib
     teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
     cat("Writting temporary analyzed library----\n")
     Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, filepath = fileNames$teIncompleteNon80Tmp, append = FALSE) #append false to ensure we save this file in a destructive way
-    
+
     #update the TE seq to analyze
     updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
-    
+
     if(length(teLibs$teIncompleteNon80Tmp) == 0){
       showModal(modalDialog(
         title = "You finished reviewing the Incomplete non 80-80-80 TE models!!",
@@ -2205,7 +2201,7 @@ mchelper_server <- function(input, output, session) {
       updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
     }
   })
-  
+
   #### Discard TE model --------
   observeEvent(input$teIncompleteDiscard, {
     req(length(teLibs$teIncompleteNon80Tmp) > 0)
@@ -2217,7 +2213,7 @@ mchelper_server <- function(input, output, session) {
     teLibs$teIncompleteNon80Tmp[input$teIncompleteSeq] <- NULL
     cat("Writting temporary analyzed library----\n")
     Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, file = fileNames$teIncompleteNon80Tmp)
-    
+
     updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
     if(length(teLibs$teIncompleteNon80Tmp) == 0){
       showModal(modalDialog(
@@ -2250,7 +2246,7 @@ mchelper_server <- function(input, output, session) {
   # #       }
   # #     })
   # #   })
-  # #   
+  # #
     observeEvent(input$teFinalModuleRun, {
   # #     # req(length(teLibs$teRepeatLib) > 0)
   # #     req(fileNames$teRepeatLib)
@@ -2279,7 +2275,7 @@ mchelper_server <- function(input, output, session) {
         cat("Join libraries executed ---- \n")
   # #       joinLog <- "Join libraries being executed ---- \n"
       }
-  # #     
+  # #
   # #     ### Rename duplicates----
       if(file.exists(fileNames$teFinalRenameLog)){
         warning("Rename duplicates already run ----\n")
@@ -2299,7 +2295,7 @@ mchelper_server <- function(input, output, session) {
         cat("Rename duplicates executed ---- \n")
   # #       renameLog <- "Rename duplicates being executed ----\n"
       }
-  # #     
+  # #
   # #     ### CD-hit reduction----
       if(file.exists(fileNames$teFinalCdhitLog)){
         warning("CD hit already run ----\n")
@@ -2321,7 +2317,7 @@ mchelper_server <- function(input, output, session) {
         cat("CD-hit executed ---- \n")
   # #       # cd-hit-est -i ${species}/curation/final_curated_TE_lib_R.fa -o ${species}/curation/final_curated_TE_lib_NR.fa -c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -T 32 -M 0 -d 0
       }
-  # #     
+  # #
   # #     ### MCHelper visualization----
       if(file.exists(fileNames$teFinalMchLog)){
         warning("MCHelper manual mode already executed for final TE library ----\n")
@@ -2362,10 +2358,10 @@ mchelper_server <- function(input, output, session) {
         cat("MCHelper manual inspection module to background for ", fileNames$teAutoCuratedLib, "----\n")
   # #       mchLog <- "MCHelper manual inspection module sent to background"
       }
-  # #     
+  # #
       output$teFinalLib <- renderText(fileNames$teFinalNR)
-      
-      
+
+
       output$teFinalStats <- renderTable({
         # teList <- teLibs #debugging
         teList <- reactiveValuesToList(teLibs)
@@ -2388,9 +2384,9 @@ mchelper_server <- function(input, output, session) {
   # #       )
   # #     )
     })
-  # #   
-  # #   
-  # #   
+  # #
+  # #
+  # #
     observeEvent(input$teFinalSeq, {
       # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
       # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
@@ -2421,7 +2417,7 @@ mchelper_server <- function(input, output, session) {
       output$teFinalStructure <- renderTable({
         teClassOutput(teTable, seqName)$teStruc
       })
-      
+
       output$teFinalConsDivergence <- renderPlot({
         teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
       })
@@ -2435,7 +2431,7 @@ mchelper_server <- function(input, output, session) {
         teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
       })
     }) #end of observeEvent for Final input sequence
-  
+
   teIndex <- reactiveVal(1)
   # "Next" button
   observeEvent(input$teFinalNext, {
@@ -2472,12 +2468,12 @@ mchelper_server <- function(input, output, session) {
     Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
     updateSelectizeInput(session, inputId = "teFinalSeq", selected = newAnnotation, choices = names(teLibs$teFinalNR))
   })
-  
-  
+
+
   # #############-
   # ## Adding curated TE lib to DB----
   # #############-
-  
+
   observeEvent(input$teAddLibToDb, {
     req(length(teLibs$teFinalNR) != 0)
     libLog <- paste0(fileNames$teFinalNR, ".log")
@@ -2499,7 +2495,7 @@ mchelper_server <- function(input, output, session) {
       ))
     }
   })
-  
+
   observeEvent(input$teRenameLib, {
     # teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library") #debugging
     libLog <- paste0(fileNames$teFinalNR, ".log")
@@ -2515,12 +2511,12 @@ mchelper_server <- function(input, output, session) {
     teLog <- paste0(fileNames$teMchDb, ".log")
     teLibRelations <- data.frame(
       seqID = teLibs$teFinalNR %>% names()
-      , seqName = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>% 
+      , seqName = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>%
           lapply(., head, 1) %>% unlist()
-      , teClass = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>% 
+      , teClass = teLibs$teFinalNR %>% names() %>% strsplit("#", fixed = TRUE) %>%
         lapply(., tail, 1) %>% unlist()
     )
-    # teLibClassifications <- names(teLibs$teFinalNR) %>% strsplit("/", fixed = TRUE) %>% 
+    # teLibClassifications <- names(teLibs$teFinalNR) %>% strsplit("/", fixed = TRUE) %>%
     #   lapply(., tail, 1) %>% unlist()
     teClasses <- rep(0, length(teClassification$AppName))
     names(teClasses) <- teClassification$AppName
@@ -2529,7 +2525,7 @@ mchelper_server <- function(input, output, session) {
     i <- 0
     for(seqID in teLibRelations$seqID){
       # cat(seqName, "\n")
-      teClass <- seqID  %>% strsplit("#", fixed = TRUE) %>% 
+      teClass <- seqID  %>% strsplit("#", fixed = TRUE) %>%
         lapply(., tail, 1) %>% unlist()
       teClasses[teClass] <- teClasses[teClass] + 1
       i <- i + 1
@@ -2584,24 +2580,24 @@ mchelper_server <- function(input, output, session) {
         , "-dbtype nucl >>", teLog
       )
     )
-    
+
     # # generate a log file to prevent adding the same library twice
     system(paste("echo 'Adding curated TE library from", species, strain, "to database"
           , Sys.Date(), "' >>", libLog)
     )
-    
+
     ## CD-Hit to reduce redundancy
     # conda run -n MCHelper --no-capture-output cd-hit-est -i allDatabases.clustered_rename.merge.fa -o allDatabases.clustered_rename.merge_clustered.fa -c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0 -T 30
   })
-  
+
   # #############-
   # ## End of MCHelper pipeline----
   # #############-
-  
+
   # #############-
   # ## RepeatMasker and OneCode ----
   # #############-
-  
+
   # #############-
   # ## HELIANO ----
   # #############-
@@ -2609,7 +2605,7 @@ mchelper_server <- function(input, output, session) {
     # fileNames$helFiles <- list.files("./HELIANO", pattern = "NR-clean.fa", recursive = TRUE, full.names = TRUE) #debugging
     data <- data.frame(file_name = fileNames$teGenomes) %>%
       mutate(
-        Genome = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() 
+        Genome = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
         , Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
         , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       )
@@ -2629,7 +2625,7 @@ mchelper_server <- function(input, output, session) {
         "  Shiny.setInputValue('helRowClick', row + 1);", # Enviar fila al servidor (1-indexed)
         "});"
       ),
-      options = list(autoWidth = TRUE, dom = "t"), 
+      options = list(autoWidth = TRUE, dom = "t"),
       selection = "single" # Permitir selección de una sola celda
       , rownames = FALSE
     ) %>%
@@ -2639,10 +2635,10 @@ mchelper_server <- function(input, output, session) {
         backgroundColor = styleColorBar(c(0, 100), "#4caf50")
       )
   })
-  
+
   # helLibs <- list() # debugging
   helLibs <- reactiveValues() #initialize helitron libraries
-  
+
   observeEvent(input$helRowClick, {
     # req(input$teData_cells_selected)
     # fileNames <- list() #debugging
@@ -2659,26 +2655,26 @@ mchelper_server <- function(input, output, session) {
     # status <- data[selectedRow, "Status"]#debugging
     # fileNames$teGenome <- data[selectedRow, "file_name"] #debugging
     # # # #
-    
+
     fileNames$helOutDir <- paste("./HELIANO", species, strain, sep = "/")
     dir.create(paste0("./HELIANO/", species), recursive = TRUE)
     fileNames$teOutDir <- paste("./MCH_output", species, strain, sep = "/")
     fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
     teLibs$teFinalRenamed <- teReadLib(fileNames$teFinalRenamed, libIdentifier = "Final curated library")
-    
+
     fileNames$helRawLib <- paste0(fileNames$helOutDir, "/RC.representative.fa")
     fileNames$helMchDir <- paste0(fileNames$helOutDir, "/MCH_manual")
     # # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
     fileNames$helNRLib <- paste0(fileNames$helOutDir, "/RC.representative_NR.fa")
     helLibs$helNRlib <- teReadLib(fileNames$helNRLib, libIdentifier = "Helitron NR lib")
-    
+
     fileNames$hel80 <- paste0(fileNames$helOutDir, "/helitron_808080.fa")
     helLibs$hel80 <- teReadLib(fileNames$hel80, libIdentifier = "Helitron 808080")
-    
+
     fileNames$helRecovLib <- gsub(fileNames$hel80, pattern = "808080.fa", replacement = "808080_recovered.fa")
     helLibs$helRecovLib <- teReadLib(fileNames$helRecovLib, libIdentifier = "Helitron Recovered")
-     
-    # 
+
+    #
     # fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
     # teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
     # fileNames$teIncompleteModelsLib <- paste0(fileNames$teManualOutDir, "/incomplete_models.fa")
@@ -2687,15 +2683,15 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teManualOutDir, "/tmp_curated_sequences_NR.fa")
     # teLibs$teAutoCuratedTmp <- teReadLib(fileNames$teAutoCuratedTmpLib)
     # fileNames$teManualDiscardedLib <- paste0(fileNames$teManualOutDir, "/discarded_sequences.fa")
-    # 
+    #
     # fileNames$te80Lib <- paste0(fileNames$teManualOutDir, "/complete_808080.fa")
-    # 
+    #
     # output$teNonCurated <- renderPlotly({
     #   tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
     # })
     # # fileNames$te80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080.fa")
     # teLibs$te80Lib <- teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib")
-    # 
+    #
     # fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
     # fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
     # fileNames$teNon80TmpLib <- paste0(fileNames$te80OutDir, "/tmp_non808080.fa")
@@ -2703,36 +2699,36 @@ mchelper_server <- function(input, output, session) {
     # teLibs$te80RecovLib <- teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered")
     # fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
     # teLibs$teStandbyLib <- teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib")
-    # 
+    #
     # fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
     # fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
     # teLibs$te70Lib <- teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib")
     # fileNames$te70FilterLog <- gsub(fileNames$te70Lib, pattern = "standby_707070.fa", replacement = "707070_filter.log")
-    # 
+    #
     # fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
     # fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
     # fileNames$teIncomopleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
     # teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncomopleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
     # fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
-    # 
+    #
     # fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
     # teLibs$te70FiltLib <- teReadLib(fileNames$te70FiltLib, libIdentifier = "Standby 707070 filtered")
-    # 
+    #
     # fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
-    # 
-    
+    #
+
     updateTabsetPanel(session, inputId = "helianoTabs"
                       , selected = "helianoRun"#ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
                                           #, no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
     )
   })
-  
-  
+
+
   output$helianoRunLibs <- renderPlotly({
     tePlotLib(teLibList = list(teLibs$teFinalRenamed, helLibs$hel80))
   })
-  
-  
+
+
   ## Run HELIANO ----
   observeEvent(input$helianoRun, {
     helLog <- paste0(fileNames$helOutDir, "/heliano_run.log")
@@ -2759,10 +2755,10 @@ mchelper_server <- function(input, output, session) {
           ) %>% mutate(class = ifelse(grepl(pattern = "_nonauto_", x = seqId, fixed = TRUE)
                                       , yes = "Non autonomous", no = "Autonomous")
                        , homology = ifelse(seqId %in% helBlast$origName, yes = "Homology", no = "No homology")
-          ) %>% 
+          ) %>%
             ggplot() + theme_classic() +
             geom_density(aes(x = width, fill = class), alpha = 0.4) +
-            facet_wrap(~homology) + 
+            facet_wrap(~homology) +
             scale_fill_discrete(name = "Helitron type") +
             scale_x_continuous(transform = "log2", name = "TE length (log2(bp))") +
             labs(x = "TE length (bp)", y = "Density", title = paste(species, strain, sep = "--")) +
@@ -2844,7 +2840,7 @@ mchelper_server <- function(input, output, session) {
       # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l HELIANO/C.elegans/N2/RC.representative_NR-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_manual -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-manual.log &
     }
   })
-  
+
   ## Plot Helitron structures ----
   observeEvent(input$helManualSeq, {
     # (input$helManualSeq <- names(helLibs$helNRlib)[14]) # debugging
@@ -2853,7 +2849,7 @@ mchelper_server <- function(input, output, session) {
     helAnnot <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 2) %>% unlist()
     helBlastGenome <- list.files(fileNames$helMchDir, pattern = paste0(seqName,".fa.genome.blastn"), recursive = TRUE, full.names = TRUE)
     helBlastSelf <- list.files(fileNames$helMchDir, pattern = paste0(seqName,".fa.self.blastn"), recursive = TRUE, full.names = TRUE)
-  
+
     teTable <- tryCatch({
       list.files(pattern = "denovo", path = fileNames$helMchDir, recursive = TRUE, full.names = TRUE) %>%
         grep(pattern = seqName, value = TRUE) %>%
@@ -2876,11 +2872,11 @@ mchelper_server <- function(input, output, session) {
     output$helManualStructure <- renderTable({
       teClassOutput(teTable, seqName)$teStruc
     })
-    
+
     clickData <- reactiveValues(click1 = NULL,click2 = NULL) #restart clickEvents
     updateNumericInput(session, inputId = "helRightTrim", value = Biostrings::width(helLibs$helNRlib[input$helManualSeq]), min = 1, max = Biostrings::width(helLibs$helNRlib[input$helManualSeq]))
     updateNumericInput(session, inputId = "helLeftTrim", value = 1, min = 1, max = Biostrings::width(helLibs$helNRlib[input$helManualSeq]))
-    
+
     output$helConsDivergence <- renderPlot({
       teConsDivergencePlot(seqName, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
@@ -2893,9 +2889,9 @@ mchelper_server <- function(input, output, session) {
     output$helConsStructure <- renderPlot({
       teConsStructurePlot(seqName, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
-    
+
   })
-  
+
   ######-
   #### Capture for trimming sequences-------
   ######-
@@ -2908,7 +2904,7 @@ mchelper_server <- function(input, output, session) {
   # Capturar clics del grafico
   observeEvent(event_data("plotly_click", source = "helCons"), {
     click <- event_data("plotly_click", source = "helCons")
-    
+
     if (is.null(clickData$click1)) {
       # Primer clic
       clickData$click1 <- list(x = click$x, y = click$y)
@@ -2920,7 +2916,7 @@ mchelper_server <- function(input, output, session) {
         updateNumericInput(session, "helRightTrim", value = max(clickData$click1$x, clickData$click2$x))
         updateNumericInput(session, "helLeftTrim", value = min(clickData$click1$x, clickData$click2$x))
       }
-      
+
       # nulificamos el segundo click para que escuche de nuevo el click
       clickData$click2 <- NULL
       # Actualiza los valores de los numericInput
@@ -2934,14 +2930,14 @@ mchelper_server <- function(input, output, session) {
       clickData$click1 <- NULL
     }
   })
-  
+
   ## Trmming TE ------
   observeEvent(input$helTrim, {
     fileNames$helTrimDir <- paste0(fileNames$helMchDir, "/trimming")
     if(dir.exists(fileNames$helTrimDir)){
       cat(fileNames$helTrimDir, " already existing ----\n")
     } else{cat(fileNames$helTrimDir, " created directory ---\n"); dir.create(fileNames$helTrimDir)}
-    
+
     # trimming
     # helLibs$helNRlibTmp <- Biostrings::readDNAStringSet(fileNames$helNRLibTmp) #debugging
     # input$helManualSeq <- names(helLibs$helNRLibTmp)[1]#debugging
@@ -2981,7 +2977,7 @@ mchelper_server <- function(input, output, session) {
       helLibs$helNRLibTmp <- moveToLast(helLibs$helNRLibTmp, input$helManualSeq)
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(helLibs$helNRLibTmp, file = fileNames$helNRLibTmp)
-      
+
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
     } else{
@@ -2993,7 +2989,7 @@ mchelper_server <- function(input, output, session) {
       ))
     }
   })
-  
+
   ## Reannotating TE ----
   observeEvent(input$helAnnotate, {#if no change annotation, new annotation == old annotation
     req(length(helLibs$helNRLibTmp) > 0)
@@ -3009,18 +3005,18 @@ mchelper_server <- function(input, output, session) {
       teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
       teSeq
     }, error = function(e) teSeq)
-    
+
     cat("Writting TE into the recovered library -----\n")
     Biostrings::writeXStringSet(teSeq, filepath = fileNames$helRecovLib, append = TRUE)
-    
+
     #remove original seq from temporal annotated lib
     helLibs$helNRLibTmp[input$helManualSeq] <- NULL
     cat("Writting temporary analyzed library----\n")
     Biostrings::writeXStringSet(helLibs$helNRLibTmp, filepath = fileNames$helNRLibTmp, append = FALSE) #append false to ensure we save this file in a destructive way
-    
+
     #update the TE seq to analyze
     updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
-    
+
     if(length(helLibs$helNRLibTmp) == 0){
       showModal(modalDialog(
         title = "You finished reviewing the Helitron TE models!!",
@@ -3031,7 +3027,7 @@ mchelper_server <- function(input, output, session) {
       # updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
     }
   })
-  
+
   ## Discard TE model --------
   observeEvent(input$helDiscard, {
     req(length(helLibs$helNRLibTmp) > 0)
@@ -3043,7 +3039,7 @@ mchelper_server <- function(input, output, session) {
     helLibs$helNRLibTmp[input$helManualSeq] <- NULL
     cat("Writting temporary analyzed library----\n")
     Biostrings::writeXStringSet(helLibs$helNRLibTmp, file = fileNames$helNRLibTmp)
-    
+
     updateSelectizeInput(session, inputId = "helManualSeq", choices = names(helLibs$helNRLibTmp))
     if(length(helLibs$helNRLibTmp) == 0){
       showModal(modalDialog(
@@ -3055,7 +3051,7 @@ mchelper_server <- function(input, output, session) {
       # updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
     }
   })
-  
+
   # mkdir -p HELIANO/C.elegans
   # conda run -n HELIANO --no-capture-output heliano -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/ &> HELIANO/C.elegans/N2_heliano.log &
   # conda run -n HELIANO --no-capture-output heliano -g 0_raw/C.briggsae/VX34/GCA_022453885-chromosomes.fasta -o HELIANO/C.briggsae/VX34/ &> HELIANO/C.briggsae/VX34_heliano.log &
@@ -3066,8 +3062,8 @@ mchelper_server <- function(input, output, session) {
   # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db MCHelper/C.elegans/N2/1_MI_MCH/2_MI_MCH/allDatabases.clustered_merged.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB-merged.blast
   # cat mchelper-ats/db/allDatabases.clustered_rename.fa HELIANO/C.elegans/N2/final_curated_NR.fa > HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa
   # conda run -n MCHelper --no-capture-output makeblastdb -in HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa -dbtype nucl
-  # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB-final.blast 
-  # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB.blast 
+  # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db HELIANO/C.elegans/N2/allDatabases_final-NR_merged.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB-final.blast
+  # conda run -n MCHelper --no-capture-output blastn -query HELIANO/C.elegans/N2/RC.representative_NR.fa -db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out HELIANO/C.elegans/N2/hel-NR_vs_allDB.blast
   # sed '/^>/ s/$/#Unclassified/' HELIANO/C.elegans/N2/RC.representative.fa > HELIANO/C.elegans/N2/RC.representative-clean.fa
   # conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r A -a F --input_type fasta -l HELIANO/C.elegans/N2/RC.representative-clean.fa -g 0_raw/C.elegans/N2/GCF_000002985.6_WBcel235_genomic.fna -o HELIANO/C.elegans/N2/MCH_auto -c 1 -t 20 -b BUSCO_libs/nematoda_odb10_ALL.hmm -v Y &> HELIANO/C.elegans/N2_mchelper-automatic.log &
   # previous command results in 13 sequences curated automatically, 11 classified as HELITRON, 1 as LTR and 1 as TIR. I am not sure if MCHelper automatic is a good aproach as it removes too many sequences
