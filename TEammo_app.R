@@ -150,7 +150,7 @@ mchelper_ui <- dashboardPage(
                   , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
                   , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
                   , column(4, offset = 2, actionButton("teRestart", label = "Restart")) #this removes all curation folders
-                  , column(4, offset = 1, actionButton("teRestart", label = "Reset")) #this undoes the manual inspection
+                  , column(4, offset = 1, actionButton("teReset", label = "Reset")) #this undoes the manual inspection
                 )
               )#end of sidebarPanel for automatic tabPanel
               , mainPanel = mainPanel(
@@ -678,7 +678,7 @@ mchelper_server <- function(input, output, session) {
   observeEvent(input$mchTabs, {
     if(input$mchTabs == "mchInput"){
       # #restart the objects
-      # fileNames <- reactiveValues(
+      # fileNames <- list(
       #   teGenomes = list.files(path = "0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
       #   , teRm2Files = list.files("./RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
       # )#initialize the genome file paths
@@ -735,7 +735,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 6 #debugging
+    # selectedRow <- 1 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -753,7 +753,7 @@ mchelper_server <- function(input, output, session) {
     teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
     
     fileNames$teManualOutDir <- paste0(fileNames$teOutDir,"/1_MI_MCH")
-    
+    fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
     fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
     teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
     fileNames$teIncompleteModelsLib <- paste0(fileNames$teManualOutDir, "/incomplete_models.fa")
@@ -852,6 +852,26 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
+  observeEvent(input$teReset, {
+    cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
+    showModal(modalDialog(
+      title = paste0("Removing MI automatic classified models for ", fileNames$teAutoCuratedLib)
+    ))
+    system2("rm"
+            , args = c(
+              "-rd"
+              , paste0(fileNames$teManualOutDir, "/complete_*")
+              , fileNames$teAutoCuratedTmpLib #tmp_curated_sequences_NR.fa
+              , fileNames$teManualTrimDir #MCH_output$C.elegans/N2/1_MI_MCH/trimming
+              , fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
+              , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
+              , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
+              , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
+              , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
+              , paste0(fileNames$teManualOutDir, "/*incomplete_*")
+              , fileNames$teFinalMchDir
+            ))
+  })
   observeEvent(input$teAutoModuleRun, {
     cat("Automatic module executing ----\n")
     fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
