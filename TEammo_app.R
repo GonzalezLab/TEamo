@@ -506,8 +506,9 @@ mchelper_server <- function(input, output, session) {
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
     teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
-      subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-    , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
+      subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
+    , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE) %>%
+      subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
     , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa"
   ) #initialize the genome file paths
   teLibs <- reactiveValues()
