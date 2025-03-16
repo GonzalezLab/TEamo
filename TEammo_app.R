@@ -836,7 +836,7 @@ mchelper_server <- function(input, output, session) {
       if(tools::file_ext(genomeDest) == "zip") {unzip(genomeDest, exdir = genomeDir)}
     }
     
-    rawTeDir <- paste("./RM2_output", input$teSpecies, input$teStrain, sep = "/")
+    rawTeDir <- paste("./data/RM2_output", input$teSpecies, input$teStrain, sep = "/")
     if(dir.exists(rawTeDir)){
       showModal(modalDialog(title = "Raw library already exists, please check species and strain"))
     } else{
