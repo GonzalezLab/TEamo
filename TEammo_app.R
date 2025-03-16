@@ -1645,6 +1645,9 @@ mchelper_server <- function(input, output, session) {
       teLibs$teNon80TmpLib[seqName] <- NULL
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
+      #update clickData
+      clickData2$click1 <- NULL
+      clickData2$click2 <- NULL
 
       updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
       if(length(teLibs$teNon80TmpLib) == 0){
