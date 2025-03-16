@@ -1669,7 +1669,7 @@ mchelper_server <- function(input, output, session) {
       #remove original seq from automatic annotated lib
       cat("Sending the sequence to stand by model library----- \n")
       Biostrings::writeXStringSet(teSeq, file = fileNames$teStandbyLib, append = TRUE)
-      teLibs$teNon80TmpLib[seqName] <- NULL
+      teLibs$teNon80TmpLib[input$te80Seq] <- NULL
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
       #update clickData
