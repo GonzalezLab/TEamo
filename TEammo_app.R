@@ -1993,9 +1993,20 @@ mchelper_server <- function(input, output, session) {
             ))
           }
         } else{#if no manual review has been saved, initialize temporary DNAstringsets
-          cat("A manual curation stamp is NOT present, creating files ---- \n")
-          teLibs$teIncompleteNon80Tmp <- Biostrings::readDNAStringSet(fileNames$teIncompleteNon80)
-          updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
+          if(file.exists(fileNames$teIncompleteNon80)){
+            cat("A manual curation stamp is NOT present, creating files ---- \n")
+            teLibs$teIncompleteNon80Tmp <- Biostrings::readDNAStringSet(fileNames$teIncompleteNon80)
+            updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
+          } else {
+            showModal(modalDialog(
+              title = "Incomplete non 808080 model files not found, skipping manual inspection",
+              paste0("You can manually check the non80-80-80 file:"
+                     , fileNames$teIncompleteNon80
+                     , "or even check the incomplete models library:", fileNames$teIncompleteModelsLib
+              )
+            ))
+            updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+          }
         }
         if(length(teLibs$teIncompleteNon80Tmp) == 0){
           showModal(modalDialog(
