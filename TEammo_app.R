@@ -293,6 +293,7 @@ mchelper_ui <- dashboardPage(
                   #                  , choices = list.files(pattern = "standby_complete.fa", recursive = TRUE, full.names = TRUE)
                   # )
                   , actionButton("te70ModuleRun", label = "Run 70-70-70 model")
+                  , actionButton("te70Restart", label = "Restart 70 models")
                 )# end of sidebarPanel for 70-70-70 models
                 , mainPanel = mainPanel(
                   plotlyOutput("te70InputPlot")
@@ -1717,6 +1718,15 @@ mchelper_server <- function(input, output, session) {
 
 
     ## 4 Blastn 70-70-70 module for complete models ----
+    observeEvent(input$te70Restart, {
+      system2("rm"
+              , args = c(
+                "-rd"
+                #add all files except the extended database
+                , paste0(fileNames$te80OutDir, "/*707070*")
+                , fileNames$teStandBlast
+              ))
+    })
     output$te70InputPlot <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teStandbyLib, teLibs$te70Lib, teLibs$te70FiltLib))
     })
