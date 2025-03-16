@@ -1445,7 +1445,7 @@ mchelper_server <- function(input, output, session) {
   #### Plotting non808080 sequences-------
   ######-
   observeEvent(input$te80Seq, {
-    # input$te80Seq <- names(teLibs$teNon80TmpLib)[1] #for debugging
+    # input$te80Seq <- names(teLibs$teNon80TmpLib)[length(teLibs$teNon80TmpLib)] #for debugging
     req(input$te80Seq)
     seqName <- input$te80Seq %>% strsplit("#") %>% unlist() %>% head(1)
     te80Annotation <- input$te80Seq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
@@ -1462,8 +1462,7 @@ mchelper_server <- function(input, output, session) {
 
     updateNumericInput(inputId = "leftTrim80", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
     updateNumericInput(inputId = "rightTrim80", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-
-
+    
     output$te80CuratedClass <- renderTable({
       teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     })
@@ -1621,20 +1620,16 @@ mchelper_server <- function(input, output, session) {
           title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
           , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
         ))
-        #remove original seq from automatic annotated lib
-        teLibs$teNon80TmpLib[input$te80Seq] <- NULL
+        # move original seq to last position in the temporary library
+        teLibs$teNon80TmpLib <- moveToLast(teLibs$teNon80TmpLib, input$te80Seq)
         cat("Writting temporary analyzed library----\n")
         Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
-
-        #append the trimmed seq to the temporary library
-        Biostrings::writeXStringSet(teSeq, filepath = fileNames$teNon80TmpLib, append = TRUE)
-        teLibs$teNon80TmpLib <- c(teLibs$teNon80TmpLib, teSeq)
+        
         clickData2$click1 <- NULL
         clickData2$click2 <- NULL
         #update the TE seq to analyze
         updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-        # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
-        #       , seqFa, "-g", fileNames$teGenome, "-o")
+        
       } else{
         cat("Trimming parameters not met----\n")
         # output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
