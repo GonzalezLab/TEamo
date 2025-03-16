@@ -1532,12 +1532,11 @@ mchelper_server <- function(input, output, session) {
     #### Reannotating TE ------
     observeEvent(input$te80Annotate, {#if no change annotation, new annotation == old annotation
       req(length(teLibs$teNon80TmpLib) > 0)
-      seqName <- input$te80Seq
-      teSeq <- teLibs$teNon80TmpLib[seqName]
-  #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+      seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% lapply(head,1)
+      teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
       # input$te80Decision <- "CLASSI/Prueba" # debugging
       newAnnotation <- paste(
-        seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+        seqName
         , input$te80Decision
         , sep = "#"
       )
@@ -1650,16 +1649,28 @@ mchelper_server <- function(input, output, session) {
     #### Standby TE model --------
     observeEvent(input$te80Stand, {
       req(length(teLibs$teNon80TmpLib) > 0)
-      seqName <- input$te80Seq
-      teSeq <- teLibs$teNon80TmpLib[seqName]
+      seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+      teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
       #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
       # input$te80Decision <- "CLASSI/Prueba" # debugging
       newAnnotation <- paste(
-        seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+        seqName
         , input$te80Decision
         , sep = "#"
       )
       names(teSeq) <- newAnnotation
+      
+      # Check if TE has been trimmed and use the same Trim if present
+      tryCatch({
+        teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
+        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
+          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+          read.table(header = TRUE, sep = "\t")
+        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
+        teSeq
+      }, error = function(e) teSeq)
+      
       #remove original seq from automatic annotated lib
       cat("Sending the sequence to stand by model library----- \n")
       Biostrings::writeXStringSet(teSeq, file = fileNames$teStandbyLib, append = TRUE)
