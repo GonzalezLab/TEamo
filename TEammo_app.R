@@ -50,18 +50,27 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 # #####-
 # # Debug----
 # # #####-
-# setwd("~/6_TransposableElements/TEammo/")
+# setwd("~/6_TransposableElements/")
+# source("TEammo/TEammo_functions.R")
 # input <- list()
 # input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
 # input$rightTrim <- 70
 # fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)) #debugging
+#                   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)%>%
+#                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))) #debugging
 # teLibs <- list()
 # helLibs <- list()
 # clickData <- list()
-
+# output <- list()
+# teClassification <- read.table("TEammo/orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
+# teClassification <- teClassification %>%
+#   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
+# teClassification <- rbind(
+#   teClassification
+#   , c("", "Unclassified", "", "Unclassified")
+# )
 
 
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
@@ -732,7 +741,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 1 #debugging
+    # selectedRow <- 6 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -815,7 +824,7 @@ mchelper_server <- function(input, output, session) {
     req(input$teRm2File)
     req(input$teSpecies != "")
     req(input$teStrain != "")
-    genomeDir <- paste("./0_raw", input$teSpecies, input$teStrain, sep = "/")
+    genomeDir <- paste("./data/0_raw", input$teSpecies, input$teStrain, sep = "/")
     if(dir.exists(genomeDir)){
       showModal(modalDialog(title = "Genome directory already exists, please check species and strain"))
     } else{
@@ -1458,15 +1467,16 @@ mchelper_server <- function(input, output, session) {
     output$te80CuratedClass <- renderTable({
       teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
     })
-    output$te80Class <- renderTable(
+    output$te80Class <- renderTable({
       teClassOutput(teTable, seqName)$teInfo
+    })
+    output$te80Coding <- renderTable({
+      teClassOutput(teTable, seqName)$teCoding
+      }, colnames = FALSE
     )
-    output$te80Coding <- renderTable(
-      teClassOutput(teTable, seqName)$teCoding, colnames = FALSE
-    )
-    output$te80Structure <- renderTable(
+    output$te80Structure <- renderTable({
       teClassOutput(teTable, seqName)$teStruc
-    )
+    })
     output$te80ConsDivergence <- renderPlot({
       teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
@@ -1533,7 +1543,18 @@ mchelper_server <- function(input, output, session) {
       )
   #     #re-naming in manual.v2
       names(teSeq) <- newAnnotation
-
+      
+      # Check if TE has been trimmed and use the same Trim if present
+      tryCatch({
+        teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
+        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
+          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+          read.table(header = TRUE, sep = "\t")
+        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
+        teSeq
+      }, error = function(e) teSeq)
+      
       #remove original seq from automatic annotated lib
       teLibs$teNon80TmpLib[input$te80Seq] <- NULL
       cat("Writting temporary analyzed library----\n")
@@ -1560,7 +1581,7 @@ mchelper_server <- function(input, output, session) {
                            , server = TRUE)
     }, once = FALSE) #eliminate the observe for the re-annotation button
 
-    ## Trimming ----
+    ### Trimming ----
     observeEvent(input$te80Trim, {
       fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
       if(dir.exists(fileNames$te80TrimDir)){
