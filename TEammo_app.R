@@ -1609,8 +1609,8 @@ mchelper_server <- function(input, output, session) {
         #append the trimmed seq to the temporary library
         Biostrings::writeXStringSet(teSeq, filepath = fileNames$teNon80TmpLib, append = TRUE)
         teLibs$teNon80TmpLib <- c(teLibs$teNon80TmpLib, teSeq)
-        clickData$click1 <- NULL
-        clickData$click2 <- NULL
+        clickData2$click1 <- NULL
+        clickData2$click2 <- NULL
         #update the TE seq to analyze
         updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
         # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
