@@ -89,16 +89,22 @@ teConsDivergencePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, right
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- paste(seqName, "(trimmed)")
     blast$nFlcNoTrim <- nFlcNoTrim
+    blast$cons_len <- max(blast$qend)
+    trimPos <- grep("trimming", blastFiles, value = TRUE) %>%
+      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+      read.table(header = TRUE, sep = "\t")
+    blast$qstart <- blast$qstart + trimPos$leftTrim
+    blast$qend <- blast$qend + trimPos$leftTrim
     blast
   }, error = function(e){
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- seqName
+    blast$cons_len <- max(blast$qend)
     blast
   })
-  # blast = read.table(file = blastFiles
-  #                    , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")) #https://www.metagenomics.wiki/tools/blast/blastn-output-format-6
-  blast$cons_len <- max(blast$qend)
+  
   blast$is_full_length <- blast$length >= FL_thresh*unique(blast$cons_len)
   blast$full_length <- ifelse(blast$is_full_length, yes = "FLF", "No FLF")
   #subset blast noFLF to prevent slow app loading
