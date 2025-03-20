@@ -742,7 +742,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 6 #debugging
+    # selectedRow <- 7 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -999,7 +999,7 @@ mchelper_server <- function(input, output, session) {
   })
 
   observeEvent(input$teManualSeq, {
-    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1] #debugging
+    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[length(teLibs$teAutoCuratedTmp)] #debugging
     req(input$teManualSeq)
     clickData$click1 <- NULL
     clickData$click2 <- NULL
@@ -1101,10 +1101,10 @@ mchelper_server <- function(input, output, session) {
   observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
     req(length(teLibs$teAutoCuratedTmp) != 0)
     output$teTrimError <- NULL #to remove message of trimming
-    seqName <- input$teManualSeq
-    teSeq <- teLibs$teAutoCuratedTmp[seqName]
+    seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+    teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
     newAnnotation <- paste(
-      seqName %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+      seqName 
       , input$teDecision
       , sep = "#"
     )
