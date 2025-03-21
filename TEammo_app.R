@@ -1,7 +1,5 @@
 if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
-pkgs.list <- c("shiny", "shinyjs","shinydashboard", "reticulate", "plotly"
-               , "dplyr", "ggplot2", "BiocParallel", "Biostrings"
-               , "tidyr", "DT", "rvest", "seqinr")
+pkgs.list <- readLines("r-requirements.txt")
 
 # setwd("~/6_TransposableElements/TEammo/")
 for (i in 1:length(pkgs.list)){
