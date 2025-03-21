@@ -1,9 +1,6 @@
 [submodule "MCHelper"]
 	path = mchelper-ats
 	url = git@github.com:AdriTara/MCHelper.git
-[submodule "TE-Aid"]
-	path = TE-Aid
-	url = git@github.com:AdriTara/TE-Aid.git
 [submodule "OneCodeToFindThemAll"]
 	path = OneCodeToFindThemAll
 	url = git@github.com:AdriTara/OneCodeToFindThemAll.git
