@@ -861,6 +861,17 @@ mchelper_server <- function(input, output, session) {
   
   ## 1 Automatic module against clean families  from RM2----
   observeEvent(input$teReset, {
+    cat("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib, "----\n")
+    showModal(modalDialog(
+      title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
+    ))
+    system2("rm"
+            , args = c(
+              "-rd"
+              , paste0(fileNames$teOutDir, "/*")
+            ))
+  })
+  observeEvent(input$teReset, {
     cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
     showModal(modalDialog(
       title = paste0("Removing MI automatic classified models for ", fileNames$teAutoCuratedLib)
