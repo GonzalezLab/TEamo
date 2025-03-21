@@ -860,7 +860,7 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
-  observeEvent(input$teReset, {
+  observeEvent(input$teRestart, {
     cat("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib, "----\n")
     showModal(modalDialog(
       title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
