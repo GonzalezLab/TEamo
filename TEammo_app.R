@@ -518,7 +518,10 @@ mchelper_server <- function(input, output, session) {
       subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
     , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE) %>%
       subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
-    , teMchDb = "mchelper-ats/db/allDatabases.clustered_rename.fa"
+    , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
+                       , yes = "./data/db/allDatabases.clustered_rename.fa" #use the growed database
+                       , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
+                       )
   ) #initialize the genome file paths
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
@@ -891,6 +894,7 @@ mchelper_server <- function(input, output, session) {
   })
   observeEvent(input$teAutoModuleRun, {
     cat("Automatic module executing ----\n")
+    cat("Using ", fileNames$teMchDb, "as MCH database ----\n")
     fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
     fileNames$teManualMchLog <- gsub(pattern = "automatic", replacement = "manual", x = fileNames$teAutoMchLog)
     if(file.exists(fileNames$teAutoMchLog)){# looks like the automatic module has been run
@@ -1314,7 +1318,7 @@ mchelper_server <- function(input, output, session) {
             , "--no-capture-output"
             , "blastn"
             ,"-query", fileNames$teCompleteModelsLib
-            ,"-db", "mchelper-ats/db/allDatabases.clustered_rename.fa"
+            ,"-db", fileNames$teMchDb
             , "-num_threads", input$teAutoModuleCores
             , "-outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
             , "-out", fileNames$te80Blast
@@ -1765,7 +1769,7 @@ mchelper_server <- function(input, output, session) {
         }else{#if blast 707070 outputs are not present, do the blast
           cat("Adding high confidence models to the original database----\n")
           system(
-            paste0("cat mchelper-ats/db/allDatabases.clustered_rename.fa "
+            paste0("cat ", fileNames$teMchDb, " "
                    , fileNames$te80RecovLib #gsub(pattern = "2_MI_MCH/standby_complete.fa", replacement = "N2-test_808080_recovered.fa", x = fileNames$te70InputLib)#MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_808080_recovered.fa >,
                    , " > "
                    , fileNames$te70InputDb #"MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/allDatabases.clustered_merged.fa"
@@ -2606,6 +2610,13 @@ mchelper_server <- function(input, output, session) {
     Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalRenamed)
     write.table(teLibRelations, file = paste0(fileNames$teFinalMchDir, "/", species, "_", strain, "_TE-names-relation.tsv")
                 , sep = "\t", row.names = FALSE)
+    if(fileNames$teMchDb == "mchelper-ats/db/allDatabases.clustered_rename.fa"){#if it is the first library annotated, export the growed database from the container
+      cat("This is the first library annotated, copying TE database to user data folder ---- \n")
+      dir.create("./data/db", recursive = TRUE)
+      file.copy(fileNames$teMchDb, to = "./data/db/allDatabases.clustered_rename.fa") #copy the initial database
+      fileNames$teMchDb <- "./data/db/allDatabases.clustered_rename.fa" #change the rv to work properly
+    }
+    
     # # backup the previous db
     # paste0("gzip -k ", fileNames$teMchDb)
     system2("gzip", args = c("-kf", fileNames$teMchDb))
@@ -2883,7 +2894,8 @@ mchelper_server <- function(input, output, session) {
           , "&& echo 'MCHelper successfully ran, running 808080 blast against TE database ----\n'"
           # , "&& conda run -n MCHelper makeblastdb -in", fileNames$teFinalRenamed, "-dbtype nucl"
           , "&& conda run -n MCHelper blastn -query", fileNames$helNRLib
-          , "-db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
+          , "-db", fileNames$teMchDb
+          , "-num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
           , "-out", fileNames$helBlastOut
           , "&& echo '808080 blast successfully ran, running assign_families ----\n'"
           , "&& conda run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py assign_families"
