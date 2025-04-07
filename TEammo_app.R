@@ -218,6 +218,8 @@ mchelper_ui <- dashboardPage(
                   , fluidRow(
                     h3("TE library to 80-80-80 blast")
                     , verbatimTextOutput("te80InputLib", placeholder = TRUE)
+                    , h3("TE database file")
+                    , verbatimTextOutput("teMchDb", placeholder = TRUE)
                     # , selectizeInput(inputId = "te80InputLib", label = "Complete sequences Input"
                     #                  , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
                     # )
@@ -1289,6 +1291,7 @@ mchelper_server <- function(input, output, session) {
       , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
     ))
   })
+  output$teMchDb <- renderPrint(fileNames$teMchDb)
   observeEvent(input$te80ModuleRun,{
     # req(teLibs$teAutoCuratedTmp)
     if(length(teLibs$teAutoCuratedTmp) != 0){
