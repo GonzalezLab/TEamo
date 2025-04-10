@@ -788,7 +788,7 @@ mchelper_server <- function(input, output, session) {
 
     fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
     fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
-    fileNames$teIncomopleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
+    fileNames$teIncompleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
     fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
     
     fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
@@ -2232,7 +2232,7 @@ mchelper_server <- function(input, output, session) {
       teSeq
     }, error = function(e) teSeq)
     cat("Writting TE into the recovered library -----\n")
-    Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncomopleteRecovLib, append = TRUE)
+    Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteRecovLib, append = TRUE)
 
     cat("Writting TE into the newfamilies library -----\n")
     Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNewfam, append = TRUE)
@@ -2322,11 +2322,11 @@ mchelper_server <- function(input, output, session) {
   # #       joinLog <- readLines(fileNames$teFinalJoinLog)
       }else{
         system2("cat"
-                , args = c(fileNames$te80RecovLib, fileNames$te70FiltLib, fileNames$teIncomopleteRecovLib)
+                , args = c(fileNames$te80RecovLib, fileNames$te70FiltLib, fileNames$teIncompleteRecovLib)
                 , stdout = fileNames$teFinalJoin
                 , stderr = fileNames$teFinalJoinLog
         )
-        # paste("cat", fileNames$te80RecovLib, fileNames$te70FiltLib, fileNames$teIncomopleteRecovLib, "> final_curated_R_tmp.fa")
+        # paste("cat", fileNames$te80RecovLib, fileNames$te70FiltLib, fileNames$teIncompleteRecovLib, "> final_curated_R_tmp.fa")
         cat("Join libraries executed ---- \n")
   # #       joinLog <- "Join libraries being executed ---- \n"
       }
@@ -2770,8 +2770,8 @@ mchelper_server <- function(input, output, session) {
     #
     # fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
     # fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
-    # fileNames$teIncomopleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
-    # teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncomopleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
+    # fileNames$teIncompleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
+    # teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncompleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
     # fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
     #
     # fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
