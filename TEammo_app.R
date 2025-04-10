@@ -1770,7 +1770,7 @@ mchelper_server <- function(input, output, session) {
           warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teStandbyLib, ", please check\n"))
           # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
         }else{#if blast 707070 outputs are not present, do the blast
-          cat("Adding high confidence models to the original database----\n")
+          cat("Adding high confidence models to the original database----\nMerging ", fileNames$teMchDb, " with ", fileNames$te80RecovLib)
           system(
             paste0("cat ", fileNames$teMchDb, " "
                    , fileNames$te80RecovLib #gsub(pattern = "2_MI_MCH/standby_complete.fa", replacement = "N2-test_808080_recovered.fa", x = fileNames$te70InputLib)#MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_808080_recovered.fa >,
