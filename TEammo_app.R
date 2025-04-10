@@ -2438,6 +2438,7 @@ mchelper_server <- function(input, output, session) {
       }, rownames = TRUE)
       last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
       teIndex(last_idx)
+      req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
       updateSelectizeInput(session, inputId = "teFinalSeq", choices = names(teLibs$teFinalNR), selected = names(teLibs$teFinalNR)[last_idx])
   # #     output$teFinalLog <- renderText(
   # #       paste(c("Join libraries already run ---\n"
@@ -2457,8 +2458,6 @@ mchelper_server <- function(input, output, session) {
   # #
   # #
     observeEvent(input$teFinalSeq, {
-      mchLog <- readLines(fileNames$teFinalMchLog)
-      req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
       # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
       # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
       idx <- match(input$teFinalSeq, names(teLibs$teFinalNR))
