@@ -746,7 +746,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 7 #debugging
+    # selectedRow <- 2 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -756,40 +756,27 @@ mchelper_server <- function(input, output, session) {
 
     fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/")
     # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
-    teLibs$teRepeatLib <- teReadLib(fileNames$teRepeatLib, libIdentifier = "Raw lib")
     fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
-    teLibs$teCleanLib <- teReadLib(fileNames$teCleanLib, libIdentifier = "Clean lib")
     
     fileNames$teAutoCuratedLib <- paste0(fileNames$teOutDir, "/curated_sequences_NR.fa")
-    teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
     
     fileNames$teManualOutDir <- paste0(fileNames$teOutDir,"/1_MI_MCH")
     fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
     fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
-    teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
     fileNames$teIncompleteModelsLib <- paste0(fileNames$teManualOutDir, "/incomplete_models.fa")
-    teLibs$teIncompleteModelsLib <- teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models")
     # fileNames$teManualSplittedLib <- paste0(fileNames$teManualOutDir, "/splitted_curated_sequences_NR.fa")
     fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teManualOutDir, "/tmp_curated_sequences_NR.fa")
-    teLibs$teAutoCuratedTmp <- teReadLib(fileNames$teAutoCuratedTmpLib)
     fileNames$teManualDiscardedLib <- paste0(fileNames$teManualOutDir, "/discarded_sequences.fa")
     
     fileNames$te80Lib <- paste0(fileNames$teManualOutDir, "/complete_808080.fa")
     
-    output$teNonCurated <- renderPlotly({
-      tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
-    })
     # fileNames$te80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080.fa")
-    teLibs$te80Lib <- teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib")
     
     fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
-    teLibs$teNon80Lib <- teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib")
     fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
     fileNames$teNon80TmpLib <- paste0(fileNames$te80OutDir, "/tmp_non808080.fa")
     fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
-    teLibs$te80RecovLib <- teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered")
     fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
-    teLibs$teStandbyLib <- teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib")
     
     fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
     fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
@@ -797,26 +784,26 @@ mchelper_server <- function(input, output, session) {
     
     fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
     fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
-    teLibs$te70Lib <- teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib")
     fileNames$te70FilterLog <- gsub(fileNames$te70Lib, pattern = "standby_707070.fa", replacement = "707070_filter.log")
 
     fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
     fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
     fileNames$teIncomopleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
-    teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncomopleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
     fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
     
     fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
-    teLibs$te70FiltLib <- teReadLib(fileNames$te70FiltLib, libIdentifier = "Standby 707070 filtered")
     
     fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
     
     fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
     fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
-    teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
     
     fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
     
+    loadLibs(fileNames, teLibs)
+    output$teNonCurated <- renderPlotly({
+      tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
+    })
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
                                           , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
@@ -956,10 +943,9 @@ mchelper_server <- function(input, output, session) {
       } else{#automatic module has not ended
         showModal(modalDialog(
           title = "MCHelper automatic seems to be still running"
-          , paste("MCHelper automatic log exists but curated sequences library is not found, looks like automatic module has not ended yet. LogFile:", fileNames$teAutoMchLog)
+          , paste("MCHelper automatic log exists but curated sequences library is not found, looks like automatic module has not ended yet. LogFile:", fileNames$teAutoMchLog, "----"
+                  , readLines(fileNames$teAutoMchLog))
         ))
-        paste(c("MCHelper automatic seems to be still running \n"
-                , readLines(fileNames$teAutoMchLog)), collapse = "\n")
       }
       #
     } else{#run automatic module
