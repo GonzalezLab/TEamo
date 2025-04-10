@@ -2457,6 +2457,8 @@ mchelper_server <- function(input, output, session) {
   # #
   # #
     observeEvent(input$teFinalSeq, {
+      mchLog <- readLines(fileNames$teFinalMchLog)
+      req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
       # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
       # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
       idx <- match(input$teFinalSeq, names(teLibs$teFinalNR))
