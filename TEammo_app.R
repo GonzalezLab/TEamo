@@ -804,7 +804,6 @@ mchelper_server <- function(input, output, session) {
     
     fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
     
-    loadLibs(fileNames, teLibs)
     output$teNonCurated <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
     })
@@ -812,6 +811,7 @@ mchelper_server <- function(input, output, session) {
                       , selected = ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
                                           , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
     )
+    loadLibs(fileNames, teLibs)
   }, once = FALSE)
   
   ## Upload TE lib data----
@@ -917,6 +917,7 @@ mchelper_server <- function(input, output, session) {
                         )
                       ))
                       updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
+                      loadLibs(fileNames, teLibs)
                     }
             } else{#if no manual inspection has been done yet
               cat("La libreria temporal automatica se carga por primera vez ----\n")
@@ -1353,6 +1354,7 @@ mchelper_server <- function(input, output, session) {
                      )
               ))
             updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
+            loadLibs(fileNames, teLibs)
           }
         }else{#if no manual review has been saved, initialize temporary DNAstringsets
           cat("There is NOT a temporal stamp for manual curation of incomplete models ----\n")
@@ -1376,6 +1378,7 @@ mchelper_server <- function(input, output, session) {
             )
           ))
           updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
+          loadLibs(fileNames, teLibs)
         }
       }
     }#end of execute 808080 model
@@ -1531,6 +1534,7 @@ mchelper_server <- function(input, output, session) {
           )
         ))
         updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
+        loadLibs(fileNames, teLibs)
       }
       updateSelectizeInput(session, inputId = "te70InputLib"
                            , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
@@ -1597,6 +1601,7 @@ mchelper_server <- function(input, output, session) {
           )
         ))
         updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
+        loadLibs(fileNames, teLibs)
       }
       updateSelectizeInput(session, inputId = "te70InputLib"
                            , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
@@ -1623,6 +1628,7 @@ mchelper_server <- function(input, output, session) {
           )
         ))
         updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
+        loadLibs(fileNames, teLibs)
       }
       })
 
@@ -1736,6 +1742,7 @@ mchelper_server <- function(input, output, session) {
           title = "You already run 70-70-70, moving to Incomplete models!"
         ))
         updateTabsetPanel(session, inputId = "mchTabs", selected = "8")
+        loadLibs(fileNames, teLibs)
       }
       # #
       # #
@@ -1916,6 +1923,7 @@ mchelper_server <- function(input, output, session) {
               )
             ))
             updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+            loadLibs(fileNames, teLibs)
           }
         }
         if(length(teLibs$teIncompleteNon80Tmp) == 0){
@@ -1928,6 +1936,7 @@ mchelper_server <- function(input, output, session) {
             )
           ))
           updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+          loadLibs(fileNames, teLibs)
         }
       }#end of run 808080 models for incomplete
 
@@ -2112,6 +2121,7 @@ mchelper_server <- function(input, output, session) {
         )
       ))
       updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+      loadLibs(fileNames, teLibs)
     }
   })
 
@@ -2137,6 +2147,7 @@ mchelper_server <- function(input, output, session) {
         )
       ))
       updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
+      loadLibs(fileNames, teLibs)
     }
   })
 
