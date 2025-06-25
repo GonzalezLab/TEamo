@@ -797,6 +797,7 @@ mchelper_server <- function(input, output, session) {
     fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
     
     fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
+    fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
     
     fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
     fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
@@ -2049,71 +2050,22 @@ mchelper_server <- function(input, output, session) {
       clickDataIncomplete$click1 <- NULL
     }
   })
-
-  #### Trmming TE ------
+  
+  ### Trim TE ------
+  # input$te80Seq <- names(teLibs$teNon80TmpLib[1])#debugging
   observeEvent(input$teIncompleteTrim, {
-    fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
-    if(dir.exists(fileNames$teIncompleteTrimDir)){
-      cat(fileNames$teIncompleteTrimDir, " already existing ----\n")
-    } else{cat(fileNames$teIncompleteTrimDir, " created directory ---\n"); dir.create(fileNames$teIncompleteTrimDir)}
-
-    # trimming
-    # teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib) #debugging
-    # input$teIncompleteSeq <- names(teLibs$teAutoCuratedTmp[1])#debugging
-    seqName <- input$teIncompleteSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-    teSeq <- teLibs$teIncompleteModelsLib[input$teIncompleteSeq]
-    if((input$leftTrimIncomplete>=1) & (input$rightTrimIncomplete > input$leftTrimIncomplete) & (input$rightTrimIncomplete<=Biostrings::width(teSeq))){#if trimming parameters are ok
-      req(length(teLibs$teIncompleteNon80Tmp) != 0)
-      cat("Trimming sequence-----\n")
-      teSeq <- subseq(teSeq, start = input$leftTrimIncomplete, end = input$rightTrimIncomplete)
-      seqFa <- paste0(fileNames$teIncompleteTrimDir, "/", seqName,".fa")
-      if(file.exists(seqFa)){
-        cat(seqFa, " already trimmed ----\n")
-        system(paste0("rm -rd ", seqFa, "*"))
-        }
-      Biostrings::writeXStringSet(teSeq, filepath = seqFa, append = FALSE)
-      cat("Running MCHelper TE-aid for seq", seqName, " ----\n")
-      system2(
-        "conda"
-        , args = c(
-          "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
-          ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
-          , "--input_type", "fasta",
-          "-l", seqFa,
-          "-g", fileNames$teGenome
-          , "-o", paste0(seqFa, "_MCH"),
-          "-t", 1
-        )
-        , wait = FALSE
-      )
-      write.table(data.frame(leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete), row.names = FALSE
-                  , file = paste0(seqFa, "_trimPositions.tsv"), sep = "\t")
-      showModal(modalDialog(
-        title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
-        , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
-      ))
-      #move original seq to last position in the temporary library
-      teLibs$teIncompleteNon80Tmp <- moveToLast(teLibs$teIncompleteNon80Tmp, input$teIncompleteSeq)
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLibs$teIncompleteNon80Tmp, file = fileNames$teIncompleteNon80Tmp)
-
-      # #append the trimmed seq to the temporary library # NO further need as we keep original sequence in the temporary library
-      # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teIncompleteNon80Tmp, append = TRUE)
-      # teLibs$teIncompleteNon80Tmp <- c(teLibs$teIncompleteNon80Tmp, teSeq)
-
-      #update the TE seq to analyze
-      updateSelectizeInput(session, inputId = "teIncompleteSeq", choices = names(teLibs$teIncompleteNon80Tmp))
-      # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
-      #       , seqFa, "-g", fileNames$teGenome, "-o")
-    } else{
-      cat("Trimming parameters not met----\n")
-      output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
-      showModal(modalDialog(
-        title = "¡Trimming parameters are not met!",
-        "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
-      ))
-    }
+    teTrim(seqId = input$teIncompleteSeq, inputId = "teIncompleteSeq", trimDir = fileNames$teIncompleteTrimDir
+           , teLib = teLibs$teIncompleteNon80Tmp, leftTrim = input$leftTrimIncomplete
+           , rightTrim = input$rightTrimIncomplete, teGenome = fileNames$teGenome)
   })
+  
+  #### Undo trimming ----
+  observeEvent(input$teIncompleteTrimDiscard, {
+    seqName <- input$teIncompleteSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+    seqFa <- paste0(fileNames$teIncompleteTrimDir, "/", seqName,".fa")
+    trimUndo(seqFa, inputId = "teIncompleteseq", teLib = teLibs$teIncompleteNon80Tmp)
+  })
+
   #### Reannotating TE ------
   observeEvent(input$teIncompleteAnnotate, {#if no change annotation, new annotation == old annotation
     req(length(teLibs$teIncompleteNon80Tmp) > 0)
