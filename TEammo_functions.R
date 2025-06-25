@@ -560,6 +560,12 @@ loadLibs <- function(fileNames, teLibs) {
     teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
 }
 
+trimUndo <- function(seqPath = NULL){
+  req(!is.null(seqPath))
+  cat("Undoin the trimming of the sequence: ", seqPath)
+  system(paste0("rm -rdf ", seqPath,"*"))
+}
+
 # teBuscoLibs("")
 # teBuscoLibs()
 # Mostrar los archivos

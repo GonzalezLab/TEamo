@@ -1,7 +1,7 @@
+# setwd("~/6_TransposableElements/TEammo/")
 if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
 
-# setwd("~/6_TransposableElements/TEammo/")
 for (i in 1:length(pkgs.list)){
   if(!require(pkgs.list[i], character.only = T)){
     BiocManager::install(pkgs.list[i])
@@ -178,7 +178,8 @@ mchelper_ui <- dashboardPage(
                   , column(6, selectizeInput("teDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
                 )
                 , fluidRow(
-                  column(6, actionButton("teTrim", label = "Trim seq"))
+                  column(3, actionButton("teTrim", label = "Trim seq"))
+                  , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
                   , column(6, actionButton("teAnnotate", label = "Re-annotate"))
                   
                 )
@@ -746,7 +747,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 2 #debugging
+    # selectedRow <- 8 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -1001,7 +1002,7 @@ mchelper_server <- function(input, output, session) {
   })
 
   observeEvent(input$teManualSeq, {
-    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[length(teLibs$teAutoCuratedTmp)] #debugging
+    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#[length(teLibs$teAutoCuratedTmp)] #debugging
     req(input$teManualSeq)
     clickData$click1 <- NULL
     clickData$click2 <- NULL
@@ -1195,24 +1196,24 @@ mchelper_server <- function(input, output, session) {
           , "-o", paste0(seqFa, "_MCH"),
           "-t", 1
         )
-        , wait = FALSE
+        , wait = TRUE
       )
       write.table(data.frame(leftTrim = input$leftTrim, rightTrim = input$rightTrim), row.names = FALSE
                   , file = paste0(seqFa, "_trimPositions.tsv"), sep = "\t")
-      showModal(modalDialog(
-        title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
-        , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
-      ))
+      # showModal(modalDialog(
+      #   title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
+      #   , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
+      # ))
       # move original seq to last position in the temporary library
-      teLibs$teAutoCuratedTmp <- moveToLast(teLibs$teAutoCuratedTmp, input$teManualSeq)
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
+      # teLibs$teAutoCuratedTmp <- moveToLast(teLibs$teAutoCuratedTmp, input$teManualSeq)
+      # cat("Writting temporary analyzed library----\n")
+      # Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
 
       #append the trimmed seq to the temporary library
       # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teAutoCuratedTmpLib, append = TRUE)
       # teLibs$teAutoCuratedTmp <- c(teLibs$teAutoCuratedTmp, teSeq)
-      clickData$click1 <- NULL
-      clickData$click2 <- NULL
+      # clickData$click1 <- NULL
+      # clickData$click2 <- NULL
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
       # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
@@ -1225,6 +1226,13 @@ mchelper_server <- function(input, output, session) {
         "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
       ))
     }
+  })
+  
+  #### Undo trimming ----
+  observeEvent(input$teTrimDiscard, {
+    seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+    seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
+    trimUndo(seqFa)
   })
 
   #### Discard TE model --------
