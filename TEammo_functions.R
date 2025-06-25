@@ -560,8 +560,9 @@ loadLibs <- function(fileNames, teLibs) {
     teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
 }
 
-teTrim <- function(inputId = NULL, outDir = NULL, teSeq = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
-  trimDir <- paste0(outDir, "/trimming")
+teTrim <- function(inputId = NULL, seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
+  teSeq <- teLib[seqId]
+  # trimDir <- paste0(outDir, "/trimming")
   if(dir.exists(trimDir)){
     cat(trimDir, " already existing ----\n")
   } else{cat(trimDir, " created directory ---\n"); dir.create(trimDir)}
