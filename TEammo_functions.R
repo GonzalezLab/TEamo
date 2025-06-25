@@ -560,10 +560,53 @@ loadLibs <- function(fileNames, teLibs) {
     teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
 }
 
-trimUndo <- function(seqPath = NULL){
+teTrim <- function(inputId = NULL, teSeq = NULL, teLib = NULL, seqPath = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
+  if((leftTrim>=1) & (rightTrim > leftTrim) & (rightTrim <= Biostrings::width(teSeq))){#if trimming parameters are ok
+    req(length(teLib) != 0)
+    cat("Trimming sequence-----\n")
+    teSeq <- subseq(teSeq, start = leftTrim, end = rightTrim)
+    if(file.exists(seqPath)){
+      cat(seqFa, " already trimmed ----\n")
+      system(paste0("rm -rd ", seqPath, "*"))}
+    Biostrings::writeXStringSet(teSeq, filepath = seqPath, append = FALSE)
+    cat("Running MCHelper TE-aid for seq", seqPath, " ----\n")
+    system2(
+      "conda"
+      , args = c(
+        "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
+        ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
+        , "--input_type", "fasta",
+        "-l", seqPath,
+        "-g", teGenome
+        , "-o", paste0(seqPath, "_MCH"),
+        "-t", 1
+      )
+      , wait = TRUE
+    )
+    write.table(data.frame(leftTrim = leftTrim, rightTrim = rightTrim), row.names = FALSE
+                , file = paste0(seqPath, "_trimPositions.tsv"), sep = "\t")
+    #update the TE seq to analyze
+    updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
+    removeModal()
+    updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
+  } else{
+      cat("Trimming parameters not met----\n")
+      # output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
+      showModal(modalDialog(
+        title = "¡Trimming parameters are not met!",
+        "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
+      ))
+    }
+}
+
+trimUndo <- function(seqPath = NULL, inputId = NULL, teLib = NULL){
   req(!is.null(seqPath))
+  req(!is.null(inputId))
+  req(!is.null(teLib))
+  updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
   cat("Undoin the trimming of the sequence: ", seqPath)
   system(paste0("rm -rdf ", seqPath,"*"))
+  updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
 }
 
 # teBuscoLibs("")

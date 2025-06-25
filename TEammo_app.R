@@ -86,6 +86,7 @@ mchelper_ui <- dashboardPage(
     )
   )# end dashboardSidebar
   , dashboardBody(
+    # add_busy_spinner(spin = "fading-circle", position = "full-page")
     tabItems(
       tabItem(tabName = "teGenomeAssembly"
               , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
@@ -1173,66 +1174,27 @@ mchelper_server <- function(input, output, session) {
     # teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib) #debugging
     # input$teManualSeq <- names(teLibs$teAutoCuratedTmp[1])#debugging
     seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-    # teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq] #we switch to original sequence for being able to trim it again.
-    teSeq <- teLibs$teAutoCuratedLib[input$teManualSeq]
-    if((input$leftTrim>=1) & (input$rightTrim > input$leftTrim) & (input$rightTrim<=Biostrings::width(teSeq))){#if trimming parameters are ok
-      req(length(teLibs$teAutoCuratedTmp) != 0)
-      cat("Trimming sequence-----\n")
-      teSeq <- subseq(teSeq, start = input$leftTrim, end = input$rightTrim)
-      seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
-      if(file.exists(seqFa)){
-        cat(seqFa, " already trimmed ----\n")
-        system(paste0("rm -rd ", seqFa, "*"))}
-      Biostrings::writeXStringSet(teSeq, filepath = seqFa, append = FALSE)
-      cat("Running MCHelper TE-aid for seq", seqName, " ----\n")
-      system2(
-        "conda"
-        , args = c(
-          "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
-          ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
-          , "--input_type", "fasta",
-          "-l", seqFa,
-          "-g", fileNames$teGenome
-          , "-o", paste0(seqFa, "_MCH"),
-          "-t", 1
-        )
-        , wait = TRUE
+    showModal(modalDialog(
+      title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+        tags$p("Please wait while MCHelper is running for the trimmed sequence")
       )
-      write.table(data.frame(leftTrim = input$leftTrim, rightTrim = input$rightTrim), row.names = FALSE
-                  , file = paste0(seqFa, "_trimPositions.tsv"), sep = "\t")
-      # showModal(modalDialog(
-      #   title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
-      #   , "Please continue with other sequences while MCHelper is running for the trimmed sequence"
-      # ))
-      # move original seq to last position in the temporary library
-      # teLibs$teAutoCuratedTmp <- moveToLast(teLibs$teAutoCuratedTmp, input$teManualSeq)
-      # cat("Writting temporary analyzed library----\n")
-      # Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
-
-      #append the trimmed seq to the temporary library
-      # Biostrings::writeXStringSet(teSeq, filepath = fileNames$teAutoCuratedTmpLib, append = TRUE)
-      # teLibs$teAutoCuratedTmp <- c(teLibs$teAutoCuratedTmp, teSeq)
-      # clickData$click1 <- NULL
-      # clickData$click2 <- NULL
-      #update the TE seq to analyze
-      updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-      # paste("conda run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py -r T --input_type fasta -l"
-      #       , seqFa, "-g", fileNames$teGenome, "-o")
-    } else{
-      cat("Trimming parameters not met----\n")
-      output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
-      showModal(modalDialog(
-        title = "¡Trimming parameters are not met!",
-        "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
-      ))
-    }
+      , footer = NULL
+      , easyClose = FALSE
+    ))
+    teSeq <- teLibs$teAutoCuratedLib[input$teManualSeq]
+    seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
+    
+    teTrim(inputId = "teManualSeq", teSeq = teSeq, teLib = teLibs$teAutoCuratedTmp, seqPath = seqFa, leftTrim = input$leftTrim, rightTrim = input$rightTrim, teGenome = fileNames$teGenome)
   })
   
   #### Undo trimming ----
   observeEvent(input$teTrimDiscard, {
     seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
     seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
-    trimUndo(seqFa)
+    trimUndo(seqFa, inputId = "teManualSeq", teLib = teLibs$teAutoCuratedTmp)
   })
 
   #### Discard TE model --------
