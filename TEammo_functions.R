@@ -560,13 +560,29 @@ loadLibs <- function(fileNames, teLibs) {
     teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
 }
 
-teTrim <- function(inputId = NULL, teSeq = NULL, teLib = NULL, seqPath = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
+teTrim <- function(inputId = NULL, outDir = NULL, teSeq = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
+  trimDir <- paste0(outDir, "/trimming")
+  if(dir.exists(trimDir)){
+    cat(trimDir, " already existing ----\n")
+  } else{cat(trimDir, " created directory ---\n"); dir.create(trimDir)}
+  seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+  seqPath <- paste0(trimDir, "/", seqName, ".fa")
+  showModal(modalDialog(
+    title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
+    , tags$div(
+      style = "text-align: center;",
+      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      tags$p("Please wait while MCHelper is running for the trimmed sequence")
+    )
+    , footer = NULL
+    , easyClose = FALSE
+  ))
   if((leftTrim>=1) & (rightTrim > leftTrim) & (rightTrim <= Biostrings::width(teSeq))){#if trimming parameters are ok
     req(length(teLib) != 0)
     cat("Trimming sequence-----\n")
     teSeq <- subseq(teSeq, start = leftTrim, end = rightTrim)
     if(file.exists(seqPath)){
-      cat(seqFa, " already trimmed ----\n")
+      cat(seqPath, " already trimmed ----\n")
       system(paste0("rm -rd ", seqPath, "*"))}
     Biostrings::writeXStringSet(teSeq, filepath = seqPath, append = FALSE)
     cat("Running MCHelper TE-aid for seq", seqPath, " ----\n")
@@ -590,8 +606,6 @@ teTrim <- function(inputId = NULL, teSeq = NULL, teLib = NULL, seqPath = NULL, l
     removeModal()
     updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
   } else{
-      cat("Trimming parameters not met----\n")
-      # output$teTrimError <- renderText("Trimming parameters are not correct. Please check them")
       showModal(modalDialog(
         title = "¡Trimming parameters are not met!",
         "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
@@ -604,7 +618,7 @@ trimUndo <- function(seqPath = NULL, inputId = NULL, teLib = NULL){
   req(!is.null(inputId))
   req(!is.null(teLib))
   updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
-  cat("Undoin the trimming of the sequence: ", seqPath)
+  cat("Undoing the trimming of the sequence: ", seqPath)
   system(paste0("rm -rdf ", seqPath,"*"))
   updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
 }

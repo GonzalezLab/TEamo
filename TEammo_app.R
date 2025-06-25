@@ -1165,29 +1165,10 @@ mchelper_server <- function(input, output, session) {
 
   #### Trim TE ------
   observeEvent(input$teTrim, {
-    fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
-    if(dir.exists(fileNames$teManualTrimDir)){
-      cat(fileNames$teManualTrimDir, " already existing ----\n")
-    } else{cat(fileNames$teManualTrimDir, " created directory ---\n"); dir.create(fileNames$teManualTrimDir)}
-
-    # trimming
-    # teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib) #debugging
-    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp[1])#debugging
-    seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-    showModal(modalDialog(
-      title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Please wait while MCHelper is running for the trimmed sequence")
-      )
-      , footer = NULL
-      , easyClose = FALSE
-    ))
     teSeq <- teLibs$teAutoCuratedLib[input$teManualSeq]
-    seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
-    
-    teTrim(inputId = "teManualSeq", teSeq = teSeq, teLib = teLibs$teAutoCuratedTmp, seqPath = seqFa, leftTrim = input$leftTrim, rightTrim = input$rightTrim, teGenome = fileNames$teGenome)
+    teTrim(inputId = "teManualSeq", outDir = fileNames$teManualOutDir
+           , teSeq = teSeq, teLib = teLibs$teAutoCuratedTmp, leftTrim = input$leftTrim
+           , rightTrim = input$rightTrim, teGenome = fileNames$teGenome)
   })
   
   #### Undo trimming ----
