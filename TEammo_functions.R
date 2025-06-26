@@ -99,19 +99,19 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- paste(seqName, "(trimmed)")
     blast$nFlcNoTrim <- nFlcNoTrim
-    # blast$cons_len <- max(blast$qend)
-    # blast$qstart <- blast$qstart + trimPos$leftTrim
-    # blast$qend <- blast$qend + trimPos$leftTrim
+    blast$cons_len <- (trimPos$rightTrim-trimPos$leftTrim+1)
+    blast$qstart <- blast$qstart + trimPos$leftTrim
+    blast$qend <- blast$qend + trimPos$leftTrim
     blast
   }, error = function(e){
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- seqName
-    blast$cons_len <- max(blast$qend) #this is wrong
+    blast$cons_len <- Biostrings::width(teSeq)
     blast
   })
   
-  blast$is_full_length <- blast$length >= FL_thresh*(trimPos$rightTrim-trimPos$leftTrim+1)#unique(blast$cons_len)
+  blast$is_full_length <- blast$length >= FL_thresh*unique(blast$cons_len)
   blast$full_length <- ifelse(blast$is_full_length, yes = "FLF", "No FLF")
   #subset blast noFLF to prevent slow app loading
   if(nrow(blast) > 2000) {
@@ -130,12 +130,12 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
     geom_vline(xintercept = rightTrim, lty = 2) +
     labs(x = "TE consensus (bp)", y = "divergence to consensus (%)"
          , title = paste0("TE: ", unique(blast$pTitle))
-         , subtitle = paste0("consensus size:", Biostrings::width(teSeq)
+         , subtitle = paste0("consensus size:", unique(blast$cons_len)
                              , "bp; fragments: ", nrow(blast)
-                             , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*Biostrings::width(teSeq), "bp)"
+                             , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
                              , "\n", paste0("FLC no trim: ", unique(nFlcNoTrim)))) +
     theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
-    coord_cartesian(xlim = c(0, trimPos$rightTrim - trimPos$leftTrim + 1)) +
+    coord_cartesian(xlim = c(trimPos$leftTrim, trimPos$rightTrim)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
   p1
 }
