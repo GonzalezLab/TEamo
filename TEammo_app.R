@@ -812,6 +812,20 @@ mchelper_server <- function(input, output, session) {
                                           , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
     )
     loadLibs(fileNames, teLibs)
+    # teLibs$teRepeatLib <- teReadLib(fileNames$teRepeatLib, libIdentifier = "Raw lib") #debug
+    # teLibs$teCleanLib <- teReadLib(fileNames$teCleanLib, libIdentifier = "Clean lib") #debug
+    # teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences") #debug
+    # teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models") #debug
+    # teLibs$teIncompleteModelsLib <- teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models") #debug
+    # teLibs$teAutoCuratedTmp <- teReadLib(fileNames$teAutoCuratedTmpLib) #debug
+    # teLibs$te80Lib <- teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib") #debug
+    # teLibs$teNon80Lib <- teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib") #debug
+    # teLibs$te80RecovLib <- teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered") #debug
+    # teLibs$teStandbyLib <- teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib") #debug
+    # teLibs$te70Lib <- teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib") #debug
+    # teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncompleteRecovLib, libIdentifier = "Incomplete 808080 recovered") #debug
+    # teLibs$te70FiltLib <- teReadLib(fileNames$te70FiltLib, libIdentifier = "Standby 707070 filtered") #debug
+    # teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library") #debug
   }, once = FALSE)
   
   ## Upload TE lib data----
@@ -1051,7 +1065,7 @@ mchelper_server <- function(input, output, session) {
 
 
     output$teConsDivergence <- renderPlot({
-      teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
+      teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
     output$teConsCoverage <- renderPlotly({
       teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim, source = "A")
@@ -1438,7 +1452,7 @@ mchelper_server <- function(input, output, session) {
       teClassOutput(teTable, seqName)$teStruc
     })
     output$te80ConsDivergence <- renderPlot({
-      teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
+      teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
     output$te80ConsCoverage <- renderPlotly({
       teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80, source = "B")
@@ -2007,7 +2021,7 @@ mchelper_server <- function(input, output, session) {
       })
 
       output$teIncompleteConsDivergence <- renderPlot({
-        teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
+        teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
       output$teIncompleteConsCoverage <- renderPlotly({
         teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete, source = "C")
@@ -2344,7 +2358,7 @@ mchelper_server <- function(input, output, session) {
       })
 
       output$teFinalConsDivergence <- renderPlot({
-        teConsDivergencePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
+        teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
       })
       output$teFinalConsCoverage <- renderPlotly({
         teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "D")
@@ -2811,7 +2825,7 @@ mchelper_server <- function(input, output, session) {
     updateNumericInput(session, inputId = "helLeftTrim", value = 1, min = 1, max = Biostrings::width(helLibs$helNRlib[input$helManualSeq]))
 
     output$helConsDivergence <- renderPlot({
-      teConsDivergencePlot(seqName, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
+      teConsDivergencePlot(teSeq, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
     output$helConsCoverage <- renderPlotly({
       teConsCoveragePlot(seqName, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim, source = "helCons")
