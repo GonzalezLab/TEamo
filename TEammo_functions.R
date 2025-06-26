@@ -79,7 +79,6 @@ tePlotLib <- function(teLibList, libType = "Please identify the library plot!!",
 
 teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-  # teSeqId <- teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   trimPos <- tryCatch({
     grep("trimming", blastFiles, value = TRUE) %>%
       strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
@@ -223,10 +222,21 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
 
 teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   # teSeq <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+  seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+  trimPos <- tryCatch({
+    grep("trimming", blastFiles, value = TRUE) %>%
+      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+      read.table(header = TRUE, sep = "\t")
+  }, error = function(e){
+    data.frame(leftTrim = 1, rightTrim = Biostrings::width(teSeq))
+  })
   selfBlast <- tryCatch({
     blast = read.table(file = grep("trimming", blastFiles, value = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- " (trimmed)"
+    blast$qstart <- blast$qstart + trimPos$leftTrim
+    blast$qend <- blast$qend + trimPos$leftTrim
     blast
   }, error = function(e){
     blast = read.table(file = grep("trimming", blastFiles, value = TRUE, invert = TRUE)
@@ -240,7 +250,7 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
   ## dot-plot (bottom left)##
   ###########################-
 
-  plot(x = 1, type = "n", xlim = c(0,selfBlast$qend[1]),ylim = c(0,selfBlast$qend[1]), col = "white",
+  plot(x = 1, type = "n", xlim = c(selfBlast$qstart[1],selfBlast$qend[1]),ylim = c(selfBlast$qstart[1],selfBlast$qend[1]), col = "white",
        main = paste0("TE consensus self dotplot\n", unique(selfBlast$pTitle)),
        ylab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " "),
        xlab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " ")

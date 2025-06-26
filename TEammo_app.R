@@ -1071,7 +1071,7 @@ mchelper_server <- function(input, output, session) {
       teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim, source = "A")
     })
     output$teConsSelf <- renderPlot({
-      teConsSelfPlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
+      teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
     output$teConsStructure <- renderPlot({
       teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
@@ -1458,7 +1458,7 @@ mchelper_server <- function(input, output, session) {
       teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80, source = "B")
     })
     output$te80ConsSelf <- renderPlot({
-      teConsSelfPlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
+      teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
     output$te80ConsStructure <- renderPlot({
       teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
@@ -2027,7 +2027,7 @@ mchelper_server <- function(input, output, session) {
         teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete, source = "C")
       })
       output$teIncompleteConsSelf <- renderPlot({
-        teConsSelfPlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
+        teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
       output$teIncompleteConsStructure <- renderPlot({
         teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
@@ -2364,7 +2364,7 @@ mchelper_server <- function(input, output, session) {
         teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "D")
       })
       output$teFinalConsSelf <- renderPlot({
-        teConsSelfPlot(seqName, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+        teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
       })
       output$teFinalConsStructure <- renderPlot({
         teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
@@ -2831,7 +2831,7 @@ mchelper_server <- function(input, output, session) {
       teConsCoveragePlot(seqName, blastFiles = helBlastGenome, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim, source = "helCons")
     })
     output$helConsSelf <- renderPlot({
-      teConsSelfPlot(seqName, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
+      teConsSelfPlot(teSeq, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
     output$helConsStructure <- renderPlot({
       teConsStructurePlot(seqName, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
