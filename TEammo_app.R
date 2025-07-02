@@ -2,7 +2,14 @@
 source("TEammo_functions.R")
 if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
-load_or_install(pkgs.list)
+
+for (i in 1:length(pkgs.list)){
+  if(!require(pkgs.list[i], character.only = T)){
+    BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+    require(pkgs.list[i], character.only = TRUE)
+  }else{require(pkgs.list[1],character.only = TRUE)}
+}
+
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 use_condaenv("MCHelper")
