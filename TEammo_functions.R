@@ -1,5 +1,17 @@
 
-
+load_or_install <- function(pkg_list, Ncpus = ceiling(parallel::detectCores()/1.7)) {
+  # Identificar paquetes no instalados
+  not_installed <- pkg_list[!pkg_list %in% installed.packages()[,"Package"]]
+  
+  # Instalar en paralelo los que faltan
+  if (length(not_installed) > 0) {
+    message("Instalando: ", paste(not_installed, collapse = ", "))
+    BiocManager::install(not_installed, Ncpus = Ncpus)
+  }
+  
+  # Cargar todos
+  invisible(lapply(pkg_list, require, character.only = TRUE))
+}
 
 teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./outDir/species/strain/lib.fa")
   if(file.exists(libPath)){

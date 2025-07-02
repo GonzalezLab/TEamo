@@ -1,22 +1,9 @@
 # setwd("~/6_TransposableElements/TEammo/")
+source("TEammo_functions.R")
 if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
-load_or_install <- function(pkg_list, Ncpus = ceiling(parallel::detectCores()/1.7)) {
-  # Identificar paquetes no instalados
-  not_installed <- pkg_list[!pkg_list %in% installed.packages()[,"Package"]]
-  
-  # Instalar en paralelo los que faltan
-  if (length(not_installed) > 0) {
-    message("Instalando: ", paste(not_installed, collapse = ", "))
-    BiocManager::install(not_installed, Ncpus = Ncpus)
-  }
-  
-  # Cargar todos
-  invisible(lapply(pkg_list, require, character.only = TRUE))
-}
 load_or_install(pkgs.list)
 
-source("TEammo_functions.R")
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 use_condaenv("MCHelper")
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
