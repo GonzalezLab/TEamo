@@ -248,7 +248,10 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
   ## dot-plot (bottom left)##
   ###########################-
 
-  plot(x = 1, type = "n", xlim = c(selfBlast$qstart[1],selfBlast$qend[1]),ylim = c(selfBlast$qstart[1],selfBlast$qend[1]), col = "white",
+  plot(x = 1, type = "n"
+       , xlim = c(selfBlast$qstart[1]-5,selfBlast$qend[1])
+       , ylim = c(selfBlast$qstart[1]-5,selfBlast$qend[1])
+       , col = "white",
        main = paste0("TE consensus self dotplot\n", unique(selfBlast$pTitle)),
        ylab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " "),
        xlab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " ")
@@ -269,7 +272,16 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
 # seqName <- "rnd-1_family-20_unconfirmed"
 # teSeq <- seqName
 # blastFile <- fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-teConsStructurePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
+teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
+  seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+  trimPos <- tryCatch({
+    grep("trimming", blastFiles, value = TRUE) %>%
+      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+      read.table(header = TRUE, sep = "\t")
+  }, error = function(e){
+    data.frame(leftTrim = 1, rightTrim = Biostrings::width(teSeq))
+  })
   # teSeq <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   orfFiles <- gsub(pattern = ".fa.self.blastn.out", replacement = ".fa.orftetable"
                    , blastFiles)
@@ -283,6 +295,8 @@ teConsStructurePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightT
                      
   selfBlast <- read.table(file = inputs$blastFile
                      , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
+  selfBlast$qstart <- selfBlast$qstart + trimPos$leftTrim -1 #it will be either 1 for non-trimmed or the trim position for trimmed seqs
+  selfBlast$qend <- selfBlast$qend + trimPos$leftTrim-1
   selfBlast=selfBlast[order(selfBlast$qstart, decreasing = F),]
   #####################################-
   ## Annotation graph (bottom right) ##
@@ -314,7 +328,8 @@ teConsStructurePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightT
        main = paste0("TE consensus structure and protein hits\n", unique(selfBlast$pTitle)),
        xlab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " "),
        ylab = ""
-       , xlim = c(leftTrim, rightTrim) # To zoom into trimming region
+       , xlim = c(min(selfBlast$qstart)-5 #-5 to give some space to the left
+                  , max(selfBlast$qend)) # To zoom into trimming region
   )
   abline(v = leftTrim, lty = 2)
   abline(v = rightTrim, lty = 2)

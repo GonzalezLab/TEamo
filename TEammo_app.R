@@ -182,7 +182,7 @@ mchelper_ui <- dashboardPage(
                 , fluidRow(
                   column(3, actionButton("teTrim", label = "Trim seq"))
                   , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
-                  , column(6, actionButton("teAnnotate", label = "Re-annotate"))
+                  , column(3, offset = 1, actionButton("teAnnotate", label = "Save seq"))
                   
                 )
                 , verbatimTextOutput("teTrimError")
@@ -1075,7 +1075,7 @@ mchelper_server <- function(input, output, session) {
       teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
     output$teConsStructure <- renderPlot({
-      teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
+      teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
 
   })
