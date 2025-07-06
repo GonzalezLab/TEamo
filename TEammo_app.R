@@ -256,7 +256,7 @@ mchelper_ui <- dashboardPage(
                     column(3, actionButton("te80Trim", label = "Trim seq"))
                     , column(3, actionButton("te80Discard", label = "Discard seq"))
                     , column(3, actionButton("te80Stand", label = "Stand by seq"))
-                    , column(3, actionButton("te80Annotate", label = "Re-annotate TE"))
+                    , column(3, actionButton("te80Annotate", label = "Save seq"))
                   )
                   # , verbatimTextOutput("te80TrimError")
                   
@@ -349,7 +349,7 @@ mchelper_ui <- dashboardPage(
                     column(3, actionButton("teIncompleteTrim", label = "Trim seq"))
                     , column(3, actionButton("teIncompleteDiscard", label = "Discard seq"))
                     # , column(3, actionButton("teIncompleteStand", label = "Stand by seq"))
-                    , column(3, actionButton("teIncompleteAnnotate", label = "Re-annotate TE"))
+                    , column(3, actionButton("teIncompleteAnnotate", label = "Save seq"))
                   )
                   , tableOutput("teIncompleteClass")
                   , h4("TE coding")
