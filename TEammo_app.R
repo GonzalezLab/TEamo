@@ -80,8 +80,8 @@ mchelper_ui <- dashboardPage(
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEammo")))
   , dashboardSidebar(
     sidebarMenu(
-      menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev")
-      , menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
+      # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
+      menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
       , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
       , menuItem("HELIANO", tabName = "teHeliano", selected = FALSE)
     )
@@ -89,18 +89,21 @@ mchelper_ui <- dashboardPage(
   , dashboardBody(
     # add_busy_spinner(spin = "fading-circle", position = "full-page")
     tabItems(
-      tabItem(tabName = "teGenomeAssembly"
-              , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
-              , tabsetPanel(
-                tabPanel(
-                  title = "SRA ID"
-                ) #end of tabPanel for SRA ID
-                , tabPanel(
-                  title = "Upload data"
-                )
-              ) #end of tabsetPanel for teGenomeAssembly
-      )# end of tabItem for teGenomeAssembly
-      , tabItem(tabName = "teRepeatModelling"
+      # tabItem(tabName = "teGenomeAssembly"
+      #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
+      #         # #############-
+      #         # ## Genome assemby Input UI----
+      #         # #############-
+      #         , tabsetPanel(
+      #           tabPanel(
+      #             title = "SRA ID"
+      #           ) #end of tabPanel for SRA ID
+      #           , tabPanel(
+      #             title = "Upload data"
+      #           )
+      #         ) #end of tabsetPanel for teGenomeAssembly
+      # ),# end of tabItem for teGenomeAssembly
+      tabItem(tabName = "teRepeatModelling"
                 , h1("Space to run either RM2 or any other repeat modeller")
                 # #############-
                 # ## RM2 Input UI----
