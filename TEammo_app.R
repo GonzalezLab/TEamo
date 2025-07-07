@@ -2610,8 +2610,8 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teGenome <- data[selectedRow, "file_name"] #debugging
     # # # #
 
-    fileNames$helOutDir <- paste("./HELIANO", species, strain, sep = "/")
-    dir.create(paste0("./HELIANO/", species), recursive = TRUE)
+    fileNames$helOutDir <- paste("./data/HELIANO", species, strain, sep = "/")
+    dir.create(paste0("./data/HELIANO/", species), recursive = TRUE)
     fileNames$teOutDir <- paste("./MCH_output", species, strain, sep = "/")
     fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
     teLibs$teFinalRenamed <- teReadLib(fileNames$teFinalRenamed, libIdentifier = "Final curated library")
@@ -2800,6 +2800,7 @@ mchelper_server <- function(input, output, session) {
   observeEvent(input$helManualSeq, {
     # (input$helManualSeq <- names(helLibs$helNRlib)[14]) # debugging
     req(input$helManualSeq)
+    teSeq <- helLibs$helNRlib[input$helManualSeq]
     seqName <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
     helAnnot <- input$helManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 2) %>% unlist()
     helBlastGenome <- list.files(fileNames$helMchDir, pattern = paste0(seqName,".fa.genome.blastn"), recursive = TRUE, full.names = TRUE)
