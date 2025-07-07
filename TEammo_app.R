@@ -2296,7 +2296,7 @@ mchelper_server <- function(input, output, session) {
           , stderr = fileNames$teFinalMchLog
           , wait = FALSE #avoid frozen app while running MCHelper (send process to background)
         )
-        cat("MCHelper manual inspection module to background for ", fileNames$teFinalMchDir, "----\n")
+        cat("MCHelper manual inspection module to background for ", fileNames$teFinalNR, "----\n")
   # #       mchLog <- "MCHelper manual inspection module sent to background"
       }
   # #
@@ -2310,6 +2310,7 @@ mchelper_server <- function(input, output, session) {
       }, rownames = TRUE)
       last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
       teIndex(last_idx)
+      mchLog <- readLines(fileNames$teFinalMchLog)
       req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
       updateSelectizeInput(session, inputId = "teFinalSeq", choices = names(teLibs$teFinalNR), selected = names(teLibs$teFinalNR)[last_idx])
   # #     output$teFinalLog <- renderText(
