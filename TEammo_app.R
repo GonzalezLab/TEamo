@@ -1794,6 +1794,7 @@ mchelper_server <- function(input, output, session) {
     output$teIncompleteNon80InputLib <- renderText(fileNames$teIncompleteNon80)
     output$teIncompleteInputLib <- renderText(fileNames$teIncompleteModelsLib)
     observeEvent(input$teIncompleteModuleRun,{
+      loadLibs(fileNames, teLibs) # quick temporal fix to allow continuous pipeline. If removed, the app stops in the incomplete modules becaus it does not find a library, but when the app is refreshed, it runs correctly
       strain <- fileNames$teIncompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() #"N2" #input$teStrain
       fileNames$teIncompleteBlast <- gsub(x = fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_models_vs_allDBs.blast")
       fileNames$teIncompleteBlastLog <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "blast808080_incomplete.log")
@@ -1907,6 +1908,7 @@ mchelper_server <- function(input, output, session) {
         # #                           , fileNames$teIncompleteNon80
         # #                           , ", please be patient...\n")
       } else{#looks like the manual module has been run
+        warning(paste0("Looks like MCHelper has been already run for library ", fileNames$teIncompleteNon80))
         logFileIncomplete <- readLines(fileNames$teIncompleteNon80Log)
         req(logFileIncomplete[length(logFileIncomplete)] == "MCHelper with TE-Aid successfully run")
         # #         #if manual curation stamp is present
@@ -1946,7 +1948,7 @@ mchelper_server <- function(input, output, session) {
             title = "There are no sequences in the non808080 temporal library, looks like you already reviewed this library!!",
             paste0("You can manually check the non80-80-80 file:"
                    , fileNames$teIncompleteNon80
-                   , "or even check the incomplete models library:", fileNames$teIncompleteModelsLib
+                   , " or even check the incomplete models library:", fileNames$teIncompleteModelsLib
                    , "\nPlease change your complete sequences input library to manually inspect the non 80-80-80 models"
             )
           ))
@@ -2294,7 +2296,7 @@ mchelper_server <- function(input, output, session) {
           , stderr = fileNames$teFinalMchLog
           , wait = FALSE #avoid frozen app while running MCHelper (send process to background)
         )
-        cat("MCHelper manual inspection module to background for ", fileNames$teAutoCuratedLib, "----\n")
+        cat("MCHelper manual inspection module to background for ", fileNames$teFinalMchDir, "----\n")
   # #       mchLog <- "MCHelper manual inspection module sent to background"
       }
   # #
