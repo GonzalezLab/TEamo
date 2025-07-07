@@ -1456,13 +1456,13 @@ mchelper_server <- function(input, output, session) {
       teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
     output$te80ConsCoverage <- renderPlotly({
-      teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80, source = "B")
+      teConsCoveragePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80, source = "B")
     })
     output$te80ConsSelf <- renderPlot({
       teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
     output$te80ConsStructure <- renderPlot({
-      teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
+      teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
     })
   })
 
@@ -1895,8 +1895,8 @@ mchelper_server <- function(input, output, session) {
             , "--input_type", "fasta",
             "-l", fileNames$teIncompleteNon80
             , "-g", fileNames$teGenome
-            , "-o", gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH"),
-            "-t", input$teAutoModuleCores
+            , "-o", fileNames$teIncompleteOutDir
+            , "-t", input$teAutoModuleCores
             , "-v", "Y"
           )
           , stdout = fileNames$teIncompleteNon80Log
@@ -2031,7 +2031,7 @@ mchelper_server <- function(input, output, session) {
         teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
       output$teIncompleteConsStructure <- renderPlot({
-        teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
+        teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrimIncomplete, rightTrim = input$rightTrimIncomplete)
       })
 
     }) #end of observeEvent for Incomplete input sequence
@@ -2336,7 +2336,8 @@ mchelper_server <- function(input, output, session) {
       }
       req(input$teFinalSeq)
       write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-      seqName <- names(teLibs$teFinalNR)[teIndex()] %>% strsplit("#") %>% unlist() %>% head(1)
+      teSeq <- teLibs$teFinalNR[teIndex()]
+      seqName <- names(teSeq) %>% strsplit("#") %>% unlist() %>% head(1)
       teFinalAnnotation <- input$teFinalSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
       updateSelectInput(session, inputId = "teFinalAnnotation"
                         , selected = teFinalAnnotation)
@@ -2368,7 +2369,7 @@ mchelper_server <- function(input, output, session) {
         teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
       })
       output$teFinalConsStructure <- renderPlot({
-        teConsStructurePlot(seqName, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+        teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
       })
     }) #end of observeEvent for Final input sequence
 
@@ -2835,7 +2836,7 @@ mchelper_server <- function(input, output, session) {
       teConsSelfPlot(teSeq, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
     output$helConsStructure <- renderPlot({
-      teConsStructurePlot(seqName, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
+      teConsStructurePlot(teSeq, blastFiles = helBlastSelf, leftTrim = input$helLeftTrim, rightTrim = input$helRightTrim)
     })
 
   })
