@@ -156,7 +156,7 @@ mchelper_ui <- dashboardPage(
               sidebarPanel = sidebarPanel(
                 width = 4
                 , fluidRow(
-                  column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25), width = "80%"))
+                  column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
                   , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
                   , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
                   , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
@@ -387,7 +387,7 @@ mchelper_ui <- dashboardPage(
               sidebarPanel = sidebarPanel(
                 width = 3
                 , fluidRow(
-                  column(6, numericInput("teFinalCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = round(parallel::detectCores()/1.25), width = "80%"))
+                  column(6, numericInput("teFinalCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
                   , column(6, actionButton("teAddLibToDb", label = "Add final library to DB"))
                 )
                 , fluidRow(
@@ -621,7 +621,7 @@ mchelper_server <- function(input, output, session) {
           genomeDir
           , "&& /opt/RepeatModeler-2.0.4/RepeatModeler -database"
           , strain
-          , " -threads ", parallel::detectCores()/2, "-LTRStruct -genomeSampleSizeMax 110MB"
+          , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
           , "-dir RM2 && mv"
           , paste0(strain, "*")
           , paste0("../../../../", rm2Dir)
