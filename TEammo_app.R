@@ -2742,6 +2742,11 @@ mchelper_server <- function(input, output, session) {
       } else {
         showModal(modalDialog(
           title = "HELIANO is still running"
+          , tags$div(
+            style = "text-align: center;",
+            icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+            tags$p("Please wait while MCHelper is running for the Helitron sequences")
+          )
         ))
       }
       # cat("Heliano is running")
