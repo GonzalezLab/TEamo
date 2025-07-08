@@ -132,6 +132,7 @@ mchelper_ui <- dashboardPage(
           , tabPanel(
             title = "Input data", value = "mchInput"
             , DTOutput("teData")
+            , br()
             , fluidRow(
               column(6,
                      fileInput("teGenomeFile", "Genome fasta:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz")),
@@ -704,40 +705,47 @@ mchelper_server <- function(input, output, session) {
 
       output$teData <- renderDT({
         data_with_progress <- teData()
-        data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
-        datatable(
-          data_with_progress %>% dplyr::select(Species, Strain, Genome_file, Raw_lib, Status),
-          escape = FALSE, # Permite HTML en la tabla
-          callback = JS(
-            "table.on('click', 'td', function() {",
-            "  var row = table.row(this).index();", # Obtener índice de la fila
-            "  Shiny.setInputValue('row_click', row + 1);", # Enviar fila al servidor (1-indexed)
-            "});"
-          ),
-          options = list(autoWidth = TRUE, dom = "t"),
-          selection = "single" # Permitir selección de una sola celda
-          , rownames = FALSE
-        ) %>%
-          formatStyle(
-            "Status",
-            target = "row",
-            backgroundColor = styleColorBar(c(0, 100), "#4caf50")
-          )
+        if("Message" %in% colnames(data_with_progress)) {
+          data_with_progress %>% datatable(rownames = FALSE, options = list(dom = "t"))
+        } else {
+          data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
+          datatable(
+            data_with_progress %>% dplyr::select(Species, Strain, Genome_file, Raw_lib, Status),
+            escape = FALSE, # Permite HTML en la tabla
+            callback = JS(
+              "table.on('click', 'td', function() {",
+              "  var row = table.row(this).index();", # Obtener índice de la fila
+              "  Shiny.setInputValue('row_click', row + 1);", # Enviar fila al servidor (1-indexed)
+              "});"
+            ),
+            options = list(autoWidth = TRUE, dom = "t"),
+            selection = "single" # Permitir selección de una sola celda
+            , rownames = FALSE
+          ) %>%
+            formatStyle(
+              "Status",
+              target = "row",
+              backgroundColor = styleColorBar(c(0, 100), "#4caf50")
+            )
+        }
+
       })
     }
   })
   
   teData <- reactive({
     # rv$teDataRefresh  # React to the trigger value
-    data <- data.frame(file_name = fileNames$teRm2Files) %>%
-      mutate(
-        Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-        , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-        , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
-        , Genome_file = sapply(Strain, function(s) grep(paste0("/",s, "/"), x = fileNames$teGenomes, value = TRUE, fixed = TRUE)) %>% unlist()
-      )
-    data$Status <- lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], data$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
-
+    data <- tryCatch({
+      tmpData <- data.frame(file_name = fileNames$teRm2Files) %>%
+        mutate(
+          Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+          , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+          , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
+          , Genome_file = sapply(Strain, function(s) grep(paste0("/",s, "/"), x = fileNames$teGenomes, value = TRUE, fixed = TRUE)) %>% unlist()
+        )
+      tmpData$Status <- lapply(1:nrow(tmpData), function(i) getMchStatus(tmpData$Species[i], tmpData$Strain[i], tmpData$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
+      tmpData
+    }, error = function(e) data.frame(Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"))
     data
   })
   
