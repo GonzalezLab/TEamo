@@ -77,26 +77,22 @@ tePlotLib <- function(teLibList, libType = "Please identify the library plot!!",
 
 teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-  trimPos <- tryCatch({
-    grep("trimming", blastFiles, value = TRUE) %>%
-      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-      read.table(header = TRUE, sep = "\t")
-  }, error = function(e){
-    data.frame(leftTrim = 1, rightTrim = Biostrings::width(teSeq))
-  })
+  # teSeqId <- teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   blast <- tryCatch({
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
-    # blast$cons_len <- max(blast$qend) #this is WRONG
-    # blast$cons_len <- Biostrings::width(teSeq)
-    blast$is_full_length <- blast$length >= FL_thresh*Biostrings::width(teSeq)#unique(blast$cons_len)
+    blast$cons_len <- max(blast$qend)
+    blast$is_full_length <- blast$length >= FL_thresh*unique(blast$cons_len)
     nFlcNoTrim <- sum(blast$is_full_length)
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- paste(seqName, "(trimmed)")
     blast$nFlcNoTrim <- nFlcNoTrim
-    blast$cons_len <- (trimPos$rightTrim-trimPos$leftTrim+1)
+    blast$cons_len <- max(blast$qend)
+    trimPos <- grep("trimming", blastFiles, value = TRUE) %>%
+      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+      read.table(header = TRUE, sep = "\t")
     blast$qstart <- blast$qstart + trimPos$leftTrim
     blast$qend <- blast$qend + trimPos$leftTrim
     blast
@@ -104,7 +100,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- seqName
-    blast$cons_len <- Biostrings::width(teSeq)
+    blast$cons_len <- max(blast$qend)
     blast
   })
   
@@ -132,7 +128,6 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
                              , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
                              , "\n", paste0("FLC no trim: ", unique(nFlcNoTrim)))) +
     theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
-    coord_cartesian(xlim = c(trimPos$leftTrim, trimPos$rightTrim)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
   p1
 }
@@ -219,22 +214,12 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
 }
 
 teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
-  # teSeq <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-  trimPos <- tryCatch({
-    grep("trimming", blastFiles, value = TRUE) %>%
-      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-      read.table(header = TRUE, sep = "\t")
-  }, error = function(e){
-    data.frame(leftTrim = 1, rightTrim = Biostrings::width(teSeq))
-  })
+  # teSeq <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   selfBlast <- tryCatch({
     blast = read.table(file = grep("trimming", blastFiles, value = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- " (trimmed)"
-    blast$qstart <- blast$qstart + trimPos$leftTrim
-    blast$qend <- blast$qend + trimPos$leftTrim
     blast
   }, error = function(e){
     blast = read.table(file = grep("trimming", blastFiles, value = TRUE, invert = TRUE)
@@ -247,11 +232,8 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
   ###########################-
   ## dot-plot (bottom left)##
   ###########################-
-
-  plot(x = 1, type = "n"
-       , xlim = c(selfBlast$qstart[1]-5,selfBlast$qend[1])
-       , ylim = c(selfBlast$qstart[1]-5,selfBlast$qend[1])
-       , col = "white",
+  
+  plot(x = 1, type = "n", xlim = c(0,selfBlast$qend[1]),ylim = c(0,selfBlast$qend[1]), col = "white",
        main = paste0("TE consensus self dotplot\n", unique(selfBlast$pTitle)),
        ylab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " "),
        xlab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " ")
@@ -274,14 +256,6 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
 # blastFile <- fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
 teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-  trimPos <- tryCatch({
-    grep("trimming", blastFiles, value = TRUE) %>%
-      strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-      paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-      read.table(header = TRUE, sep = "\t")
-  }, error = function(e){
-    data.frame(leftTrim = 1, rightTrim = Biostrings::width(teSeq))
-  })
   # teSeq <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   orfFiles <- gsub(pattern = ".fa.self.blastn.out", replacement = ".fa.orftetable"
                    , blastFiles)
@@ -292,11 +266,9 @@ teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTri
     list(blastFile = grep("trimming", blastFiles, value = TRUE, invert = TRUE)
          , orfFile = grep("trimming", orfFiles, value = TRUE, invert = TRUE))
   }
-                     
+  
   selfBlast <- read.table(file = inputs$blastFile
-                     , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
-  selfBlast$qstart <- selfBlast$qstart + trimPos$leftTrim -1 #it will be either 1 for non-trimmed or the trim position for trimmed seqs
-  selfBlast$qend <- selfBlast$qend + trimPos$leftTrim-1
+                          , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
   selfBlast=selfBlast[order(selfBlast$qstart, decreasing = F),]
   #####################################-
   ## Annotation graph (bottom right) ##
@@ -328,8 +300,7 @@ teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTri
        main = paste0("TE consensus structure and protein hits\n", unique(selfBlast$pTitle)),
        xlab = paste(as.character(selfBlast$qseqid[1]), "(bp)", sep = " "),
        ylab = ""
-       , xlim = c(min(selfBlast$qstart)-5 #-5 to give some space to the left
-                  , max(selfBlast$qend)) # To zoom into trimming region
+       , xlim = c(leftTrim, rightTrim) # To zoom into trimming region
   )
   abline(v = leftTrim, lty = 2)
   abline(v = rightTrim, lty = 2)
@@ -339,7 +310,7 @@ teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTri
       arrows(x0 = selfBlast$sstart[i], x1 = selfBlast$send[i], y0 = i, y1 = i, col = rainbow(length(selfBlast$qseqid))[i], lwd = 3, length = 0.1)
     } # if to draw (filter)
   } # for each segment end
-
+  
   ## Orfs layers ##
   
   
