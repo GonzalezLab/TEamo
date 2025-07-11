@@ -56,9 +56,9 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 # input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
 # input$rightTrim <- 70
-# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+# fileNames <- list(teGenomes = list.files(path = "./TEammo/data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)%>%
+#                   , teRm2Files = list.files("./TEammo/data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)%>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))) #debugging
 # teLibs <- list()
 # helLibs <- list()
@@ -179,19 +179,20 @@ mchelper_ui <- dashboardPage(
                 , verbatimTextOutput("teManualInputLib", placeholder = TRUE)
                 , selectizeInput("teManualSeq", label = "Select sequence to inspect", choices = NULL)
                 , fluidRow(
+                  column(3, actionButton("teTrim", label = "Trim seq"))
+                  , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
+                  , column(3, actionButton("teAnnotate", label = "Save seq"))
+                )
+                , fluidRow(
                   column(3, numericInput("leftTrim", "Left trim", value = 0))
                   , column(3, numericInput("rightTrim", "Right trim", value = 0))
                   , column(6, selectizeInput("teDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
                 )
                 , fluidRow(
-                  column(3, actionButton("teTrim", label = "Trim seq"))
-                  , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
-                  , column(3, offset = 1, actionButton("teAnnotate", label = "Save seq"))
-                  
+                  column(3, actionButton("teDiscard", label = "Discard seq"))
+                  , column(3, checkboxInput("teIncludeIncomplete", label = "Include incomplete", value = TRUE))
                 )
-                , verbatimTextOutput("teTrimError")
-                # , verbatimTextOutput("debug", placeholder = TRUE)
-                , actionButton("teDiscard", label = "Discard seq")
+                
                 , tableOutput("teManualClass")
                 , h4("TE coding")
                 , tableOutput("teManualCoding")
@@ -760,7 +761,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[selectedRow, "Status"]
     fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
     fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 7 #debugging
+    # selectedRow <- 2 #debugging
     # species <- data[selectedRow, "Species"] #debugging
     # strain <- data[selectedRow, "Strain"] #debugging
     # status <- data[selectedRow, "Status"]#debugging
@@ -1048,7 +1049,8 @@ mchelper_server <- function(input, output, session) {
       teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Auto", value = TRUE)])#list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib, teLibs$teAutoCuratedTmp)
     }, rownames = TRUE)
   })
-
+  
+  
   observeEvent(input$teManualSeq, {
     # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#[length(teLibs$teAutoCuratedTmp)] #debugging
     req(input$teManualSeq)
