@@ -848,17 +848,18 @@ mchelper_server <- function(input, output, session) {
     req(input$teRm2File)
     req(input$teSpecies != "")
     req(input$teStrain != "")
-    genomeDir <- paste("./data/0_raw", input$teSpecies, input$teStrain, sep = "/")
-    if(dir.exists(genomeDir)){
-      showModal(modalDialog(title = "Genome directory already exists, please check species and strain"))
-    } else{
-      dir.create(genomeDir, recursive = TRUE)
-      genomeSrc <- input$teGenomeFile$datapath # Path temporal del archivo subido
-      genomeDest <- file.path(genomeDir, input$teGenomeFile$name) # Nuevo path con el nombre original
-      file.copy(genomeSrc, genomeDest) # Copiar el archivo al destino
-      file.remove(genomeSrc)
-      if(tools::file_ext(genomeDest) == "zip") {unzip(genomeDest, exdir = genomeDir)}
-    }
+    uploadGenomeLog <- processGenomeUpload(strain = input$genomeStrain, species = input$genomeSpecies, shinyInput = input$genomeFile)
+    # genomeDir <- paste("./data/0_raw", input$teSpecies, input$teStrain, sep = "/")
+    # if(dir.exists(genomeDir)){
+    #   showModal(modalDialog(title = "Genome directory already exists, please check species and strain"))
+    # } else{
+    #   dir.create(genomeDir, recursive = TRUE)
+    #   genomeSrc <- input$teGenomeFile$datapath # Path temporal del archivo subido
+    #   genomeDest <- file.path(genomeDir, input$teGenomeFile$name) # Nuevo path con el nombre original
+    #   file.copy(genomeSrc, genomeDest) # Copiar el archivo al destino
+    #   file.remove(genomeSrc)
+    #   if(tools::file_ext(genomeDest) == "zip") {unzip(genomeDest, exdir = genomeDir)}
+    # }
     
     rawTeDir <- paste("./data/RM2_output", input$teSpecies, input$teStrain, sep = "/")
     if(dir.exists(rawTeDir)){
@@ -873,7 +874,7 @@ mchelper_server <- function(input, output, session) {
     output$teUploadSummary <- renderText({
       paste0("Raw TE library uploaded ", rawTeSrc, " and moved to ", rawTeDest
              , "\n\n"
-             , "Genome file uploaded ", genomeSrc, " and moved to ", genomeDest)
+             , uploadGenomeLog)
     })
   })
   
