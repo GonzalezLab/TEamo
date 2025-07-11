@@ -625,6 +625,12 @@ trimUndo <- function(seqPath = NULL, inputId = NULL, teLib = NULL){
   updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
 }
 
+nullifyOutput <- function(outIds, output) {
+  for(outId in outIds){
+    output[[outId]] <- NULL
+  }
+}
+
 # teBuscoLibs("")
 # teBuscoLibs()
 # Mostrar los archivos

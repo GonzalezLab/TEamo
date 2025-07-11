@@ -135,8 +135,8 @@ mchelper_ui <- dashboardPage(
             , br()
             , fluidRow(
               column(6,
-                     fileInput("teGenomeFile", "Genome fasta:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz")),
-                     fileInput("teRm2File", "Raw library:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz"))
+                     fileInput("teGenomeFile", "Genome fasta:", accept = c(".fna", ".fa", ".fasta", ".zip", ".gz")),
+                     fileInput("teRm2File", "Raw library:", accept = c(".fna", ".fa", ".fasta", ".zip", ".gz"))
               ),
               column(6,
                      textInput("teSpecies", "Species:", placeholder = "Enter species name"),
@@ -161,8 +161,8 @@ mchelper_ui <- dashboardPage(
                   , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
                   , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
                   , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
-                  , column(4, offset = 2, actionButton("teRestart", label = "Restart")) #this removes all curation folders
-                  , column(4, offset = 1, actionButton("teReset", label = "Reset")) #this undoes the manual inspection
+                  , column(4, offset = 2, actionButton("teRestart", label = "Restart MCH")) #this removes all curation folders
+                  , column(4, offset = 1, actionButton("teReset", label = "Restart MI")) #this undoes the manual inspection
                 )
               )#end of sidebarPanel for automatic tabPanel
               , mainPanel = mainPanel(
@@ -259,7 +259,7 @@ mchelper_ui <- dashboardPage(
                   , fluidRow(
                     column(3, actionButton("te80Trim", label = "Trim seq"))
                     , column(3, actionButton("te80Discard", label = "Discard seq"))
-                    , column(3, actionButton("te80Stand", label = "Stand by seq"))
+                    , column(3, actionButton("te80Stand", label = "707070 seq"))
                     , column(3, actionButton("te80Annotate", label = "Save seq"))
                   )
                   # , verbatimTextOutput("te80TrimError")
@@ -662,7 +662,7 @@ mchelper_server <- function(input, output, session) {
         , verbatimTextOutput("teBuscoLog")
         
         , footer = tagList(
-          modalButton("Cerrar") # Botn para cerrar el modal
+          modalButton("Close") # Botn para cerrar el modal
         )
       )
     )
@@ -769,6 +769,8 @@ mchelper_server <- function(input, output, session) {
     # # # #
 
     fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/")
+    fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
+    fileNames$teManualMchLog <- gsub(pattern = "automatic", replacement = "manual", x = fileNames$teAutoMchLog)
     # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
     fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
     
@@ -880,7 +882,7 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
-  observeEvent(input$teRestart, {
+  observeEvent(input$teRestart2yes, {
     cat("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib, "----\n")
     showModal(modalDialog(
       title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
@@ -890,6 +892,15 @@ mchelper_server <- function(input, output, session) {
               "-rd"
               , paste0(fileNames$teOutDir, "/*")
             ))
+    nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
+  })
+  observeEvent(input$teRestart, {
+    showModal(modalDialog(
+      title = "Are you sure you want to remove MCHelper automatic?"
+      , actionButton("teRestart2yes", "Yes, restart")
+      , modalButton("No, cancel") # Botn para cerrar el modal
+      , footer = NULL
+    ))
   })
   observeEvent(input$teReset, {
     cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
@@ -914,8 +925,6 @@ mchelper_server <- function(input, output, session) {
   observeEvent(input$teAutoModuleRun, {
     cat("Automatic module executing ----\n")
     cat("Using ", fileNames$teMchDb, "as MCH database ----\n")
-    fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
-    fileNames$teManualMchLog <- gsub(pattern = "automatic", replacement = "manual", x = fileNames$teAutoMchLog)
     if(file.exists(fileNames$teAutoMchLog)){# looks like the automatic module has been run
       cat("Automatic module ran ----\n")
       if(file.exists(fileNames$teAutoCuratedLib)){#if curated sequences library exists
@@ -980,6 +989,10 @@ mchelper_server <- function(input, output, session) {
       }
       #
     } else{#run automatic module
+      showModal(modalDialog(
+        title = paste0("Running MCHelper automatic for ", fileNames$teCleanLib)
+        , footer = modalButton("Close")
+      ))
       cat("########\n## Indexing genome ", fileNames$teGenome, "\n########")
       # cat("Creating database index----\n")
       system2(
@@ -1024,6 +1037,10 @@ mchelper_server <- function(input, output, session) {
         , wait = FALSE
       )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
     }
+    # showModal(modalDialog(
+    #   title = paste0("Finished MCHelper automatic for ", fileNames$teCleanLib)
+    #   , footer = modalButton("Close")
+    # ))This needs and observe of the file mchelper_manual.log
     output$teManualStats <- renderTable({
       # teList <- teLibs #debugging
       teList <- reactiveValuesToList(teLibs)
