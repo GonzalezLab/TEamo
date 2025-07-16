@@ -50,21 +50,21 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 # #####-
 # # Debug----
 # # #####-
-# setwd("~/6_TransposableElements/")
-# source("TEammo/TEammo_functions.R")
+# setwd("~/6_TransposableElements/TEammo")
+# source("TEammo_functions.R")
 # input <- list()
 # input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
 # input$rightTrim <- 70
-# fileNames <- list(teGenomes = list.files(path = "./TEammo/data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./TEammo/data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)%>%
+#                   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)%>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))) #debugging
 # teLibs <- list()
 # helLibs <- list()
 # clickData <- list()
 # output <- list()
-# teClassification <- read.table("TEammo/orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
+# teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 # teClassification <- teClassification %>%
 #   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
 # teClassification <- rbind(
@@ -607,9 +607,9 @@ mchelper_server <- function(input, output, session) {
       }
     } else {
       system2(
-        "/opt/RepeatModeler-2.0.4/BuildDatabase"
+        "conda"
         , args = c(
-          " -name"
+          "run -n tetools --no-capture-output BuildDatabase -name"
           , paste0(genomeDir, "/", strain)
           , fileNames$teGenome
         )
@@ -621,7 +621,7 @@ mchelper_server <- function(input, output, session) {
         "cd"
         , args = c(
           genomeDir
-          , "&& /opt/RepeatModeler-2.0.4/RepeatModeler -database"
+          , "&& conda run -n tetools --no-capture-output RepeatModeler -database"
           , strain
           , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
           , "-dir RM2 && mv"
@@ -929,57 +929,49 @@ mchelper_server <- function(input, output, session) {
     cat("Using ", fileNames$teMchDb, "as MCH database ----\n")
     if(file.exists(fileNames$teAutoMchLog)){# looks like the automatic module has been run
       cat("Automatic module ran ----\n")
+      if(file.exists(fileNames$teManualMchLog)){# if manual module has been executed
+        logFile <- readLines(fileNames$teManualMchLog)
+        #if MCHelper manual has ended, log file will have a particular string in the last line
+        if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
+          output$teManualInputLib <- renderText({fileNames$teAutoCuratedLib})#automatic curated lib under inspection
+          if(file.exists(fileNames$teCompleteModelsLib)){
+            cat("Esta ejecutando como si existiera la libreria completa----\n")
+            teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib)
+            updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
+            if(length(teLibs$teAutoCuratedTmp) == 0) {
+              showModal(modalDialog(
+                title = "Looks like you already reviewed the automatic curated TE models!!",
+                # div(textOutput(outputId = "teMessage"))
+                paste0("There are no sequences to analyze in selected library: "
+                       , gsub(pattern = "curated_sequences_NR.fa", replacement = "1_MI_MCH/tmp_curated_sequences_NR.fa", fileNames$teAutoCuratedLib)
+                       , "\nPlease change your input library for Manual Inspection models"
+                )
+              ))
+              updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
+              loadLibs(fileNames, teLibs)
+            }
+          } else{#if no manual inspection has been done yet
+            cat("La libreria temporal automatica se carga por primera vez ----\n")
+            teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedLib)
+            updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
+            # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#for debugging
+          }
+        } else{#if MCHelper manual has not ended, show a message
+          cat("MCHelper automatic module still running---\n", fileNames$teAutoCuratedLib, "\n")#show modeldialog
+          showModal(modalDialog(
+            title = "Looks like MCHelper Manual module is still running!!",
+            paste0("Wait until MCHelper processes: "
+                   , fileNames$teAutoCuratedLib
+                   , "\n or please change your input library for Manual Inspection models"
+            )
+          ))
+        }
+      }
       if(file.exists(fileNames$teAutoCuratedLib)){#if curated sequences library exists
         teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
         output$teNonCurated <- renderPlotly({
           tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
         })
-        if(file.exists(fileNames$teManualMchLog)){# if manual module has been executed
-          logFile <- readLines(fileNames$teManualMchLog)
-
-          #if MCHelper manual has ended, log file will have a particular string in the last line
-          if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
-            output$teManualInputLib <- renderText({fileNames$teAutoCuratedLib})#automatic curated lib under inspection
-            if(file.exists(fileNames$teCompleteModelsLib)){
-              cat("Esta ejecutando como si existiera la libreria completa----\n")
-              teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib)
-              updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-                    if(length(teLibs$teAutoCuratedTmp) == 0) {
-                      showModal(modalDialog(
-                        title = "Looks like you already reviewed the automatic curated TE models!!",
-                        # div(textOutput(outputId = "teMessage"))
-                        paste0("There are no sequences to analyze in selected library: "
-                               , gsub(pattern = "curated_sequences_NR.fa", replacement = "1_MI_MCH/tmp_curated_sequences_NR.fa", fileNames$teAutoCuratedLib)
-                               , "\nPlease change your input library for Manual Inspection models"
-                        )
-                      ))
-                      updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-                      loadLibs(fileNames, teLibs)
-                    }
-            } else{#if no manual inspection has been done yet
-              cat("La libreria temporal automatica se carga por primera vez ----\n")
-              teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedLib)
-              # teLibs$teCompleteModelsLib <- Biostrings::DNAStringSet() #initialize complete models set
-              # teLibs$teManualSplittedLib <- Biostrings::DNAStringSet()
-              # Biostrings::writeXStringSet(teLibs$teManualSplittedLib, filepath = fileNames$teManualSplittedLib, append = FALSE) #append false to ensure a new lib is created
-              updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-              # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#for debugging
-            }
-
-            # teTables$manualCuratedClassif <- read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-            # fileNames$te_aidGenomeBnFiles <- list.files(fileNames$teManualOutDir, pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
-            # fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
-          } else{#if MCHelper manual has not ended, show a message
-            cat("MCHelper automatic module still running---\n", fileNames$teAutoCuratedLib, "\n")#show modeldialog
-            showModal(modalDialog(
-              title = "Looks like MCHelper Manual module is still running!!",
-              paste0("Wait until MCHelper processes: "
-                     , fileNames$teAutoCuratedLib
-                     , "\n or please change your input library for Manual Inspection models"
-              )
-            ))
-          }
-        }
         paste(c("MCHelper automatic seems to have been run\n" #it may be running too
                 , readLines(fileNames$teAutoMchLog)), collapse = "\n")
       } else{#automatic module has not ended
