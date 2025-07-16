@@ -626,9 +626,9 @@ mchelper_server <- function(input, output, session) {
           , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
           , "-dir RM2 && mv"
           , paste0(strain, "*")
-          , paste0("../../../../", rm2Dir)
+          , paste0("../../../", rm2Dir)
           , "&& mv RM*"
-          , paste0("../../../../", rm2Dir)
+          , paste0("../../../", rm2Dir)
         )
         # , stdout = rm2Log
         # , stderr = rm2Log
