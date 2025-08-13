@@ -1563,6 +1563,9 @@ mchelper_server <- function(input, output, session) {
         teSeq
       }, error = function(e) teSeq)
       
+      # append the sequence to the recovered file
+      Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
+      
       #remove original seq from automatic annotated lib
       teLibs$teNon80TmpLib[input$te80Seq] <- NULL
       cat("Writting temporary analyzed library----\n")
