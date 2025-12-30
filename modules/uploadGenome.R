@@ -34,28 +34,75 @@ genomeUploadUI <- function(id) {
 }
 
 
-#' Genome upload Server module
+#' Genome Upload Server Module
 #'
-#' Handles genome upload, validation, logging and notifies when upload completes.
+#' @param id character. Shiny module id.
+#' @param fileNames reactiveVal or reactiveValues. Optional, a reactive object to trigger table refresh after upload.
 #'
-#' @param id Shiny module id
-#' @return reactive logical indicating successful upload
-genomeUploadServer <- function(id) {
+#' @return None, handles genome upload and logs
+genomeUploadServer <- function(id, fileNames = NULL) {
   moduleServer(id, function(input, output, session) {
-    
-    # Signal to notify successful upload
-    upload_done <- reactiveVal(FALSE)
+    ns <- session$ns
     
     observeEvent(input$submitGenome, {
-      req(input$genomeSpecies != "")
-      req(input$genomeStrain != "")
-      req(input$genomeFile)
-      # processGenomeUpload(strain = strain, species = species, shinyInput = input$genomeFile)
-      output$submitGenomeLog <- renderText({
-        processGenomeUpload(strain = input$genomeStrain, species = input$genomeSpecies, shinyInput = input$genomeFile)
+      # Initialize log
+      log_text <- NULL
+      
+      # Validate Species
+      if (is.null(input$genomeSpecies) || input$genomeSpecies == "") {
+        log_text <- "Error: Species name is required."
+        output$submitGenomeLog <- renderText(log_text)
+        return()
+      }
+      
+      # Validate Strain
+      if (is.null(input$genomeStrain) || input$genomeStrain == "") {
+        log_text <- "Error: Strain name is required."
+        output$submitGenomeLog <- renderText(log_text)
+        return()
+      }
+      
+      # Replace bad characters (spaces, special chars) with underscores
+      species_clean <- gsub("[^A-Za-z0-9_]", "_", input$genomeSpecies)
+      strain_clean <- gsub("[^A-Za-z0-9_]", "_", input$genomeStrain)
+      if (species_clean != input$genomeSpecies || strain_clean != input$genomeStrain) {
+        log_text <- paste0(
+          "Warning: Invalid characters in species or strain name. ",
+          "They have been replaced with underscores.\n"
+        )
+      }
+      
+      # Validate file
+      if (is.null(input$genomeFile)) {
+        log_text <- paste0(log_text, "Error: No genome file uploaded.")
+        output$submitGenomeLog <- renderText(log_text)
+        return()
+      }
+      
+      # Process upload
+      tryCatch({
+        # Call your existing upload function
+        result <- processGenomeUpload(
+          strain = strain_clean,
+          species = species_clean,
+          shinyInput = input$genomeFile
+        )
+        fileNames$teGenomes <- list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+          subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
+        log_text <- paste0(log_text, "Genome uploaded successfully.\n", result)
+        output$submitGenomeLog <- renderText(log_text)
+        
+        # Trigger table refresh if reactiveVal provided
+        if (!is.null(fileNames)) {
+          fileNames$refresh <- Sys.time()  # simple reactive trigger
+        }
+      },
+      error = function(e) {
+        output$submitGenomeLog <- renderText(
+          paste0("Upload failed: ", e$message)
+        )
       })
-    }, ignoreInit = TRUE)
-    
-    return(upload_done)
+    })
   })
 }
+

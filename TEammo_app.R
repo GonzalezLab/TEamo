@@ -543,7 +543,7 @@ mchelper_server <- function(input, output, session) {
   
   # RM2 output ----
   ## Upload genome ----
-  genome_uploaded <- genomeUploadServer("genome_upload")
+  genomeUploadServer("genome_upload", fileNames = fileNames)
   
   ## Render genomeData table ----
   genomeData <- reactive({
