@@ -551,10 +551,12 @@ mchelper_server <- function(input, output, session) {
       mutate(
         Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
         , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-        , Action = as.character(actionButton(
-          paste0("run_", row_number()), label = NULL, icon = icon("paper-plane"), class = "btn-success"
-        ))
       )
+    genomeData$Action <- sapply(1:nrow(genomeData), function(row_id) {
+      as.character(actionButton(
+        paste0("run_", row_id), label = NULL, icon = icon("paper-plane"), class = "btn-success"
+      ))
+    })
     genomeData
   })
   output$genomeData <- renderDT({
@@ -564,7 +566,7 @@ mchelper_server <- function(input, output, session) {
       , callback = JS(
         "table.on('click', 'button', function() {",
         "  var btn_id = this.id;", # Get the ID of the button
-        "  Shiny.setInputValue('selectedGenome', btn_id);", # Send button ID to shiny server
+        "  Shiny.setInputValue('selectedGenome', btn_id, {priority: 'event'});", # Send button ID to shiny server
         "});"
       ),
       options = list(autoWidth = TRUE, dom = "t"), 
@@ -587,54 +589,47 @@ mchelper_server <- function(input, output, session) {
     # fileNames$teGenome <- genomeData[selectedRow, "Genome_file"]
     genomeDir <- fileNames$teGenome %>% strsplit("/", fixed = TRUE) %>% unlist() %>%
       head(5) %>% paste(collapse = "/")
-    rm2Dir <- paste("data/RM2_output", species, strain, sep = "/") 
-    rm2Log <- paste0(rm2Dir, "/rm2.log")
-    dir.create(rm2Dir, recursive = TRUE)
-    if(file.exists(rm2Log)){
-      rmDir <- list.files(path = genomeDir, include.dirs = TRUE, full.names = TRUE) %>% grep(pattern = "RM_", x = ., value = TRUE, fixed = TRUE)
-      if(dir.exists(rmDir)) {
+    rm2Dir <- paste("./data/RM2_output", species, strain, sep = "/")
+    rm2Log <- paste0(strain, "-rmod.log")
+    dir.create(rm2Dir, recursive = TRUE) #folder for RM2 output
+    if(!file.exists(paste0(rm2Dir, "/", rm2Log))) {#If there is no RM2 log
+      # Check if there is an intermediate folder
+      tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(rm2Dir, recursive = FALSE), value = TRUE)
+      if(length(tmpRm2) > 0) {
         showModal(modalDialog(
           title = paste0("Repeat Modeler 2 still running for: ", fileNames$teGenome)
-          , readLines(rm2Log) %>%
+          , readLines(paste0(tmpRm2, "/rmod.log")) %>%
             paste(sep = "\n", collapse = "\n")
         ))
-      } else {
+      } else{ #if there is no intermediate and no log, execute
+        # Execute RM2
+        system2(
+          "conda"
+          , args = c(
+            "run -n tetools --no-capture-output BuildDatabase -name"
+            , paste0(rm2Dir, "/", strain)
+            , fileNames$teGenome
+          )
+          , wait = TRUE
+        )
+        system2(
+          "cd"
+          , args = c(
+            rm2Dir
+            , "&& conda run -n tetools --no-capture-output RepeatModeler -database"
+            , strain
+            , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
+          )
+          , wait = FALSE)
         showModal(modalDialog(
-          title = "RM2 already executed. Move to MCHelper tab for next step"
-          , paste0("Intermediate RM_* folder not existing for genome: ", fileNames$teGenome, " . Either RM2 has ended or it has stopped, please check.")
+          title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
         ))
       }
-    } else {
-      system2(
-        "conda"
-        , args = c(
-          "run -n tetools --no-capture-output BuildDatabase -name"
-          , paste0(genomeDir, "/", strain)
-          , fileNames$teGenome
-        )
-        # , stdout = rm2Log
-        # , stderr = rm2Log
-        , wait = TRUE
-      )
-      system2(
-        "cd"
-        , args = c(
-          genomeDir
-          , "&& conda run -n tetools --no-capture-output RepeatModeler -database"
-          , strain
-          , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
-          , "-dir RM2 && mv"
-          , paste0(strain, "*")
-          , paste0("../../../../", rm2Dir)
-          , "&& mv RM*"
-          , paste0("../../../../", rm2Dir)
-        )
-        # , stdout = rm2Log
-        # , stderr = rm2Log
-        , wait = FALSE)
-      file.create(rm2Log)
+    } else { #there is a log of a RM2 process
+      # if RM2 log is present, RM2 has finished
       showModal(modalDialog(
-        title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
+        title = "RM2 already executed. Move to MCHelper tab for next step"
+        , paste0("Intermediate RM_* folder not existing for genome: ", fileNames$teGenome, " . Either RM2 has ended or it has stopped, please check.")
       ))
     }
   })
@@ -704,9 +699,12 @@ mchelper_server <- function(input, output, session) {
       teLibs <- reactiveValues()
 
       output$teData <- renderDT({
-        data_with_progress <- teData()
+        data_with_progress <- merge(
+          teData(), genomeData()
+        )
+        # data_with_progress <- teData()
         if("Message" %in% colnames(data_with_progress)) {
-          data_with_progress %>% datatable(rownames = FALSE, options = list(dom = "t"))
+          data_with_progress[1,] %>% select(Message) %>% datatable(rownames = FALSE, options = list(dom = "t"))
         } else {
           data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
           datatable(
@@ -734,14 +732,12 @@ mchelper_server <- function(input, output, session) {
   })
   
   teData <- reactive({
-    # rv$teDataRefresh  # React to the trigger value
     data <- tryCatch({
       tmpData <- data.frame(file_name = fileNames$teRm2Files) %>%
         mutate(
           Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
           , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
           , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
-          , Genome_file = sapply(Strain, function(s) grep(paste0("/",s, "/"), x = fileNames$teGenomes, value = TRUE, fixed = TRUE)) %>% unlist()
         )
       tmpData$Status <- lapply(1:nrow(tmpData), function(i) getMchStatus(tmpData$Species[i], tmpData$Strain[i], tmpData$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
       tmpData
