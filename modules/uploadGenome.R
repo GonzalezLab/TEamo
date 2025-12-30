@@ -33,6 +33,26 @@ genomeUploadUI <- function(id) {
   )
 }
 
+processGenomeUpload <- function(species, strain, shinyInput){
+  genomeDir <- paste("./data/0_raw", species, strain, sep = "/")
+  if(dir.exists(genomeDir)){
+    showModal(modalDialog(title = "Genome directory already exists, please check species and strain"))
+  } else{
+    dir.create(genomeDir, recursive = TRUE)
+    genomeSrc <- shinyInput$datapath # Path temporal del archivo subido
+    genomeDest <- file.path(genomeDir, shinyInput$name) # Nuevo path con el nombre original
+    file.copy(genomeSrc, genomeDest) # Copiar el archivo al destino
+    file.remove(genomeSrc)
+    if(tools::file_ext(genomeDest) == "zip") {
+      unzip(genomeDest, exdir = genomeDir)
+      file.remove(genomeDest)
+    }
+    if(tools::file_ext(genomeDest) == "gz") {
+      system(paste0("gunzip ", genomeDest))
+    }
+    paste0("Genome file uploaded ", genomeSrc, " and moved to ", genomeDest)
+  }
+}
 
 #' Genome Upload Server Module
 #'
