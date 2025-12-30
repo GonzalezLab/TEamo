@@ -1,5 +1,12 @@
 # setwd("~/6_TransposableElements/TEammo/")
 source("TEammo_functions.R")
+invisible(
+  lapply(
+    list.files("modules", pattern = "\\.R$", full.names = TRUE),
+    source
+  )
+)
+
 if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
 
@@ -115,23 +122,9 @@ mchelper_ui <- dashboardPage(
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
       tabItem(tabName = "teRepeatModelling"
-                , h1("Space to run either RM2 or any other repeat modeller")
-                # #############-
-                # ## RM2 Input UI----
-                # #############-
-                , DTOutput("genomeData")
-                , fluidRow(
-                  column(6,
-                         fileInput("genomeFile", "Genome file:", accept = c(".fna", ".fa", ".fasta", ".zip", ".gz"))
-                         #, fileInput("teRm2File", "Raw library:", accept = c(".fna", ".fa", ".fasta", ".zip", ".tar.gz"))
-                  ),
-                  column(6,
-                         textInput("genomeSpecies", "Species:", placeholder = "Enter species name"),
-                         textInput("genomeStrain", "Strain:", placeholder = "Enter strain name")
-                  )
-                ),
-                actionButton("submitGenome", "Upload genome"),
-                verbatimTextOutput("submitGenomeLog", placeholder = TRUE)
+              , h1("Space to run either RM2 or any other repeat modeller")
+              , DTOutput("genomeData")
+              , genomeUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
       , tabItem(
         tabName = "teMchelper"
@@ -550,15 +543,7 @@ mchelper_server <- function(input, output, session) {
   
   # RM2 output ----
   ## Upload genome ----
-  observeEvent(input$submitGenome, {
-    req(input$genomeSpecies != "")
-    req(input$genomeStrain != "")
-    req(input$genomeFile)
-    # processGenomeUpload(strain = strain, species = species, shinyInput = input$genomeFile)
-    output$submitGenomeLog <- renderText({
-      processGenomeUpload(strain = input$genomeStrain, species = input$genomeSpecies, shinyInput = input$genomeFile)
-    })
-  })
+  genome_uploaded <- genomeUploadServer("genome_uploa")
   
   ## Render genomeData table ----
   genomeData <- reactive({
