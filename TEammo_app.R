@@ -551,17 +551,20 @@ mchelper_server <- function(input, output, session) {
       mutate(
         Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
         , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+        , Action = as.character(actionButton(
+          paste0("run_", row_number()), label = NULL, icon = icon("paper-plane"), class = "btn-success"
+        ))
       )
     genomeData
   })
   output$genomeData <- renderDT({
     datatable(
-      genomeData() %>% select(Species, Strain, Genome_file)
+      genomeData() %>% select(Species, Strain, Genome_file, Action)
       , escape = FALSE # Permite HTML en la tabla
       , callback = JS(
-        "table.on('click', 'td', function() {",
-        "  var row = table.row(this).index();", # Obtener índice de la fila
-        "  Shiny.setInputValue('genomeRowClick', row + 1);", # Enviar fila al servidor (1-indexed)
+        "table.on('click', 'button', function() {",
+        "  var btn_id = this.id;", # Get the ID of the button
+        "  Shiny.setInputValue('selectedGenome', btn_id);", # Send button ID to shiny server
         "});"
       ),
       options = list(autoWidth = TRUE, dom = "t"), 
@@ -571,8 +574,8 @@ mchelper_server <- function(input, output, session) {
   })
   
   ## Select genomeData ----
-  observeEvent(input$genomeRowClick, {
-    selectedRow <- input$genomeRowClick
+  observeEvent(input$selectedGenome, {
+    selectedRow <- input$selectedGenome %>% gsub(pattern = "run_", replacement = "", fixed = TRUE) %>% as.numeric()
     species <- genomeData()[selectedRow, "Species"]
     strain <- genomeData()[selectedRow, "Strain"]
     # status <- genomeData()[selectedRow, "Status"]
