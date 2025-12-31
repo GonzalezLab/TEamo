@@ -699,10 +699,7 @@ mchelper_server <- function(input, output, session) {
       teLibs <- reactiveValues()
 
       output$teData <- renderDT({
-        data_with_progress <- merge(
-          teData(), genomeData()
-        )
-        # data_with_progress <- teData()
+        data_with_progress <- teData()
         if("Message" %in% colnames(data_with_progress)) {
           data_with_progress[1,] %>% select(Message) %>% datatable(rownames = FALSE, options = list(dom = "t"))
         } else {
@@ -742,7 +739,10 @@ mchelper_server <- function(input, output, session) {
       tmpData$Status <- lapply(1:nrow(tmpData), function(i) getMchStatus(tmpData$Species[i], tmpData$Strain[i], tmpData$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
       tmpData
     }, error = function(e) data.frame(Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"))
-    data
+    # data
+    merge(
+      data, genomeData()
+    )
   })
   
   ## Select TE lib to continue analyzing----
