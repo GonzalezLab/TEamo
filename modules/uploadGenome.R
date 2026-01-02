@@ -50,7 +50,9 @@ processGenomeUpload <- function(species, strain, shinyInput){
     if(tools::file_ext(genomeDest) == "gz") {
       system(paste0("gunzip ", genomeDest))
     }
-    paste0("Genome file uploaded ", genomeSrc, " and moved to ", genomeDest)
+    # Sequence identifier cleaning needed by HELIANO
+    system(paste0("sed -E '/^>/ s/([^>A-Za-z0-9_-])/_/g' ", tools::file_path_sans_ext(genomeDest), " > ", genomeDir, "/assembly_for_TEammo.fasta"))
+    paste0("Genome file uploaded ", genomeSrc, " and moved to ", genomeDest, ".\nassembly_for_TEammo.fasta created with identifiers cleaned")
   }
 }
 
@@ -107,8 +109,7 @@ genomeUploadServer <- function(id, fileNames = NULL) {
           species = species_clean,
           shinyInput = input$genomeFile
         )
-        fileNames$teGenomes <- list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
-          subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
+        fileNames$teGenomes <- list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta", recursive = TRUE, full.names = TRUE)
         log_text <- paste0(log_text, "Genome uploaded successfully.\n", result)
         output$submitGenomeLog <- renderText(log_text)
         
