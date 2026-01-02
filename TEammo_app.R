@@ -888,11 +888,7 @@ mchelper_server <- function(input, output, session) {
         paste(c("MCHelper automatic seems to have been run\n" #it may be running too
                 , readLines(fileNames$teAutoMchLog)), collapse = "\n")
       } else{#automatic module has not ended
-        showModal(modalDialog(
-          title = "MCHelper automatic seems to be still running"
-          , paste("MCHelper automatic log exists but curated sequences library is not found, looks like automatic module has not ended yet. LogFile:", fileNames$teAutoMchLog, "----"
-                  , readLines(fileNames$teAutoMchLog))
-        ))
+        logModalServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "Automatic curation running...")
       }
       #
     } else{#run automatic module
@@ -939,8 +935,6 @@ mchelper_server <- function(input, output, session) {
           "-t", input$teAutoModuleCores
           , "-v", "Y > ", fileNames$teManualMchLog
         )
-        # , stdout = fileNames$teAutoMchLog
-        # , stderr = fileNames$teAutoMchLog
         , wait = FALSE
       )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
     }
