@@ -2,6 +2,12 @@
 source("TEammo_functions.R")
 invisible(
   lapply(
+    list.files("R", pattern = "\\.R$", full.names = TRUE),
+    source
+  )
+)
+invisible(
+  lapply(
     list.files("modules", pattern = "\\.R$", full.names = TRUE),
     source
   )
