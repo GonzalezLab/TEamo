@@ -523,23 +523,6 @@ moveToLast <- function(teLib, seqID) {
   teLib
 }
 
-loadLibs <- function(fileNames, teLibs) {
-    teLibs$teRepeatLib <- teReadLib(fileNames$teRepeatLib, libIdentifier = "Raw lib")
-    teLibs$teCleanLib <- teReadLib(fileNames$teCleanLib, libIdentifier = "Clean lib")
-    teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
-    teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
-    teLibs$teIncompleteModelsLib <- teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models")
-    teLibs$teAutoCuratedTmp <- teReadLib(fileNames$teAutoCuratedTmpLib)
-    teLibs$te80Lib <- teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib")
-    teLibs$teNon80Lib <- teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib")
-    teLibs$te80RecovLib <- teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered")
-    teLibs$teStandbyLib <- teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib")
-    teLibs$te70Lib <- teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib")
-    teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncompleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
-    teLibs$te70FiltLib <- teReadLib(fileNames$te70FiltLib, libIdentifier = "Standby 707070 filtered")
-    teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
-}
-
 teTrim <- function(inputId = NULL, seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
   teSeq <- teLib[seqId]
   # trimDir <- paste0(outDir, "/trimming")
