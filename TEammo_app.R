@@ -80,9 +80,9 @@ if(!file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta")
 # input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
 # input$leftTrim <- 2
 # input$rightTrim <- 70
-# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE) %>%
+# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta", recursive = TRUE, full.names = TRUE) %>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)%>%
+#                   , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa", recursive = TRUE, full.names = TRUE)%>%
 #                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))) #debugging
 # teLibs <- list()
 # helLibs <- list()
@@ -534,8 +534,8 @@ mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
-    teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta", recursive = TRUE, full.names = TRUE)
-    , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE) %>%
+    teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+    , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE) %>%
       subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
     , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
                        , yes = "./data/db/allDatabases.clustered_rename.fa" #use the growed database
@@ -595,6 +595,7 @@ mchelper_server <- function(input, output, session) {
     genomeDir <- fileNames$teGenome %>% strsplit("/", fixed = TRUE) %>% unlist() %>%
       head(5) %>% paste(collapse = "/")
     rm2Dir <- paste("./data/RM2_output", species, strain, sep = "/")
+    fileNames$helOutDir <- paste0(rm2Dir, "/heliano")
     rm2Log <- paste0(strain, "-rmod.log")
     dir.create(rm2Dir, recursive = TRUE) #folder for RM2 output
     if(!file.exists(paste0(rm2Dir, "/", rm2Log))) {#If there is no RM2 log
@@ -603,6 +604,23 @@ mchelper_server <- function(input, output, session) {
       if(length(tmpRm2) > 0) {
         logModalServer("rmLog", paste0(tmpRm2, "/rmod.log"), title = "Repeat modeller still running")
       } else{ #if there is no intermediate and no log, execute
+        # 1st execute heliano cause it seems to be way faster than RM2
+        system2(
+          "heliano"
+          , args = c(
+            "-g", fileNames$teGenome
+            , "-o", fileNames$helOutDir
+            , "-n", parallel::detectCores()/2
+            , "&& heliano_cons"
+            , "-g", fileNames$teGenome
+            , "-r", paste0(fileNames$helOutDir, "/RC.representative.bed")
+            , "-o", paste0(fileNames$helOutDir, "/heliano_cons")
+            , "-n", parallel::detectCores()/2
+            # Need to assign family
+            , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@'", paste0(fileNames$helOutDir, "/heliano_cons/RC.representative.cons.fa")
+          )
+          , wait = FALSE
+        )
         # Execute RM2
         system2(
           "conda"
@@ -620,6 +638,10 @@ mchelper_server <- function(input, output, session) {
             , "&& conda run -n tetools --no-capture-output RepeatModeler -database"
             , strain
             , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
+            , "&& cat"
+            , paste0(strain, "-families.fa")
+            , paste0("heliano/heliano_cons/RC.representative.cons.fa")
+            , "> ", paste0("RM2-Heliano-families.fa")
           )
           , wait = FALSE)
         showModal(modalDialog(
@@ -699,9 +721,10 @@ mchelper_server <- function(input, output, session) {
       tmpData
     }, error = function(e) data.frame(Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"))
     # data
-    merge(
+    data <- merge(
       data, genomeData()
     )
+    data
   })
   
   output$teData <- renderDT({
