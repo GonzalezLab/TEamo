@@ -596,11 +596,7 @@ mchelper_server <- function(input, output, session) {
       # Check if there is an intermediate folder
       tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(rm2Dir, recursive = FALSE), value = TRUE)
       if(length(tmpRm2) > 0) {
-        showModal(modalDialog(
-          title = paste0("Repeat Modeler 2 still running for: ", fileNames$teGenome)
-          , readLines(paste0(tmpRm2, "/rmod.log")) %>%
-            paste(sep = "\n", collapse = "\n")
-        ))
+        logModalServer("rmLog", paste0(tmpRm2, "/rmod.log"), title = "Repeat modeller still running")
       } else{ #if there is no intermediate and no log, execute
         # Execute RM2
         system2(
@@ -627,10 +623,7 @@ mchelper_server <- function(input, output, session) {
       }
     } else { #there is a log of a RM2 process
       # if RM2 log is present, RM2 has finished
-      showModal(modalDialog(
-        title = "RM2 already executed. Move to MCHelper tab for next step"
-        , paste0("Intermediate RM_* folder not existing for genome: ", fileNames$teGenome, " . Either RM2 has ended or it has stopped, please check.")
-      ))
+      logModalServer("rmLog2", paste0(rm2Dir, "/", rm2Log), title = "Repeat modeller finished. Move to MCHelper tab for next step", nLines = 10)
     }
   })
   
