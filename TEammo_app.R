@@ -703,7 +703,7 @@ mchelper_server <- function(input, output, session) {
             callback = JS(
               "table.on('click', 'td', function() {",
               "  var row = table.row(this).index();", # Obtener índice de la fila
-              "  Shiny.setInputValue('row_click', row + 1);", # Enviar fila al servidor (1-indexed)
+              "  Shiny.setInputValue('row_click', row + 1, {priority: 'event'});", # Enviar fila al servidor (1-indexed)
               "});"
             ),
             options = list(autoWidth = TRUE, dom = "t"),
@@ -815,20 +815,6 @@ mchelper_server <- function(input, output, session) {
                                           , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
     )
     loadLibs(fileNames, teLibs)
-    # teLibs$teRepeatLib <- teReadLib(fileNames$teRepeatLib, libIdentifier = "Raw lib") #debug
-    # teLibs$teCleanLib <- teReadLib(fileNames$teCleanLib, libIdentifier = "Clean lib") #debug
-    # teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences") #debug
-    # teLibs$teCompleteModelsLib <- teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models") #debug
-    # teLibs$teIncompleteModelsLib <- teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models") #debug
-    # teLibs$teAutoCuratedTmp <- teReadLib(fileNames$teAutoCuratedTmpLib) #debug
-    # teLibs$te80Lib <- teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib") #debug
-    # teLibs$teNon80Lib <- teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib") #debug
-    # teLibs$te80RecovLib <- teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered") #debug
-    # teLibs$teStandbyLib <- teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib") #debug
-    # teLibs$te70Lib <- teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib") #debug
-    # teLibs$teIncompleteRecovLib <- teReadLib(fileNames$teIncompleteRecovLib, libIdentifier = "Incomplete 808080 recovered") #debug
-    # teLibs$te70FiltLib <- teReadLib(fileNames$te70FiltLib, libIdentifier = "Standby 707070 filtered") #debug
-    # teLibs$teFinalNR <- teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library") #debug
   }, once = FALSE)
   
   ## Upload TE lib data----
