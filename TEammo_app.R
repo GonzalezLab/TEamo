@@ -687,46 +687,6 @@ mchelper_server <- function(input, output, session) {
   # Main for MCHelper pipeline----
   #############-
   
-  observeEvent(input$mchTabs, {
-    if(input$mchTabs == "mchInput"){
-      # #restart the objects
-      # fileNames <- list(
-      #   teGenomes = list.files(path = "./data/0_raw", pattern = glob2rx("*a"), recursive = TRUE, full.names = TRUE)
-      #   , teRm2Files = list.files("./data/RM2_output", pattern = "families.fa", recursive = TRUE, full.names = TRUE)
-      # )#initialize the genome file paths
-
-      teLibs <- reactiveValues()
-
-      output$teData <- renderDT({
-        data_with_progress <- teData()
-        if("Message" %in% colnames(data_with_progress)) {
-          data_with_progress[1,] %>% select(Message) %>% datatable(rownames = FALSE, options = list(dom = "t"))
-        } else {
-          data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
-          datatable(
-            data_with_progress %>% dplyr::select(Species, Strain, Genome_file, Raw_lib, Status),
-            escape = FALSE, # Permite HTML en la tabla
-            callback = JS(
-              "table.on('click', 'td', function() {",
-              "  var row = table.row(this).index();", # Obtener índice de la fila
-              "  Shiny.setInputValue('row_click', row + 1, {priority: 'event'});", # Enviar fila al servidor (1-indexed)
-              "});"
-            ),
-            options = list(autoWidth = TRUE, dom = "t"),
-            selection = "single" # Permitir selección de una sola celda
-            , rownames = FALSE
-          ) %>%
-            formatStyle(
-              "Status",
-              target = "row",
-              backgroundColor = styleColorBar(c(0, 100), "#4caf50")
-            )
-        }
-
-      })
-    }
-  })
-  
   teData <- reactive({
     data <- tryCatch({
       tmpData <- data.frame(file_name = fileNames$teRm2Files) %>%
@@ -744,8 +704,30 @@ mchelper_server <- function(input, output, session) {
     )
   })
   
+  output$teData <- renderDT({
+    data_with_progress <- teData()
+    if("Message" %in% colnames(data_with_progress)) {
+      data_with_progress[1,] %>% select(Message) %>% datatable(rownames = FALSE, options = list(dom = "t"))
+    } else {
+      data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
+      datatable(
+        data_with_progress %>% dplyr::select(Species, Strain, Genome_file, Raw_lib, Status),
+        escape = FALSE, # Permite HTML en la tabla
+        options = list(autoWidth = TRUE, dom = "t"),
+        selection = "single" # Permitir selección de una sola celda
+        , rownames = FALSE
+      ) %>%
+        formatStyle(
+          "Status",
+          target = "row",
+          backgroundColor = styleColorBar(c(0, 100), "#4caf50")
+        )
+    }
+    
+  })
+  
   ## Select TE lib to continue analyzing----
-  observeEvent(input$row_click, {
+  observeEvent(input$teData_rows_selected, {
     # req(input$teData_cells_selected)
     # fileNames <- list() #debugging
     # updateSelectizeInput(session, inputId = "teManualSeq", selected = NULL, choices = NULL)
