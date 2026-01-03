@@ -71,31 +71,6 @@ if(!file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta")
   }
 }
 
-# #####-
-# # Debug----
-# # #####-
-# setwd("~/6_TransposableElements/TEammo")
-# source("TEammo_functions.R")
-# input <- list()
-# input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
-# input$leftTrim <- 2
-# input$rightTrim <- 70
-# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta", recursive = TRUE, full.names = TRUE) %>%
-#                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa", recursive = TRUE, full.names = TRUE)%>%
-#                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))) #debugging
-# teLibs <- list()
-# helLibs <- list()
-# clickData <- list()
-# output <- list()
-# teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
-# teClassification <- teClassification %>%
-#   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
-# teClassification <- rbind(
-#   teClassification
-#   , c("", "Unclassified", "", "Unclassified")
-# )
-
 
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length

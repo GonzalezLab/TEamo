@@ -1,0 +1,49 @@
+
+
+#####-
+# Debug----
+# #####-
+setwd("~/6_TransposableElements/TEammo")
+source("TEammo_functions.R")
+invisible(
+  lapply(
+    list.files("R", pattern = "\\.R$", full.names = TRUE),
+    source
+  )
+)
+invisible(
+  lapply(
+    list.files("modules", pattern = "\\.R$", full.names = TRUE),
+    source
+  )
+)
+
+if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
+pkgs.list <- readLines("r-requirements.txt")
+
+for (i in 1:length(pkgs.list)){
+  if(!require(pkgs.list[i], character.only = T)){
+    BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+    require(pkgs.list[i], character.only = TRUE)
+  }else{require(pkgs.list[1],character.only = TRUE)}
+}
+
+fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+                  , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
+)
+
+genomeData <- buildGenomeData(fileNames)
+
+teData <- buildTeData(fileNames, genomeData)
+
+updateFileNames(fileNames, species = "dev", strain = "dev")
+
+teLibs <- loadLibs(fileNames, teLibs)
+
+teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
+teClassification <- teClassification %>%
+  mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
+teClassification <- rbind(
+  teClassification
+  , c("", "Unclassified", "", "Unclassified")
+)
