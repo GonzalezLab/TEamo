@@ -48,7 +48,7 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
   )
   
   ## 3. MCHelper
-  run_MCH_teAid(
+  run_MCH_MI(
     libPath = fileNames$teNon80Lib
     , genome = fileNames$teGenome
     , outDir = fileNames$te80OutDir
