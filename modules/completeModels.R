@@ -4,33 +4,36 @@ source("R/completeModels_helpers.R")
 completeModelsUI <- function(id) {
   ns <- NS(id)
   
-  fluidRow(
-    sidebarLayout(
-      sidebarPanel(
-        width = 4,
-        
-        h5("Complete models"),
-        
-        verbatimTextOutput(ns("inputLib"), placeholder = TRUE),
-        
-        fluidRow(
-          column(6,
-                 actionButton(ns("run"), "Run completeModels")
+  tagList(
+    fluidRow(
+      sidebarLayout(
+        sidebarPanel(
+          width = 4,
+          
+          h5("Complete models"),
+          
+          verbatimTextOutput(ns("inputLib"), placeholder = TRUE),
+          
+          fluidRow(
+            column(6,
+                   actionButton(ns("run"), "Run completeModels")
+            ),
+            column(6,
+                   actionButton(ns("restart"), "Restart")
+            )
           ),
-          column(6,
-                 actionButton(ns("restart"), "Restart")
-          )
+          
+          hr(),
+          textOutput(ns("status"))
         ),
         
-        hr(),
-        textOutput(ns("status"))
-      ),
-      
-      mainPanel(
-        plotlyOutput(ns("libPlot"))
-        , tableOutput(ns("teCurationStats"))
+        mainPanel(
+          plotlyOutput(ns("libPlot"))
+          # , tableOutput(ns("teCurationStats"))
+        )
       )
     )
+    , uiOutput(ns("manualInspection"))
   )
 }
 
@@ -73,7 +76,7 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       ))
     })
     
-    ## ---- Restart ----
+    ## ---- Restart Manual curation ----
     observeEvent(input$restart, {
       state$running   <- FALSE
       state$completed <- FALSE
@@ -84,7 +87,7 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       restart_complete_models(fileNames, teLibs)
     })
     
-    ## ---- Run ----
+    ## ---- Run Pipeline ----
     observeEvent(input$run, {
       
       req(!state$running)
@@ -105,13 +108,34 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       })
       
       state$running <- FALSE
-      if(state$completed) {
-        updateSelectizeInput(inputId = "teSeq", choices = names(teLibs$teNon80TmpLib), session)
-        output$teCurationStats <- renderTable({
-          teList <- reactiveValuesToList(teLibs)
-          teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Auto", value = TRUE)])
-        }, rownames = TRUE)
-      }
+    })
+    
+    # When pipeline is completed ----
+    observeEvent(state$completed, {
+      req(state$completed)
+      teList <- reactiveValuesToList(teLibs)
+      manualInspectionServer(
+        id = "inspection"
+        , fileName = reactive(fileNames$teNon80Lib)
+        , teLib = reactive(teLibs$teNon80TmpLib)
+        , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
+      )
+    })
+    
+    ## ---- Submodulo UI ----
+    output$manualInspection <- renderUI({
+      req(state$completed)
+      output$manualInspection <- renderUI({
+        req(state$completed)
+        
+        manualInspectionUI(
+          session$ns("inspection"),
+          showTrim     = TRUE,
+          showDiscard  = FALSE,
+          showStand    = TRUE,
+          showAnnotate = TRUE
+        )
+      })
     })
   })
 }

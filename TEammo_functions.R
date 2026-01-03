@@ -624,9 +624,10 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   # fileNames$te80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080.fa")
   
   fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
+  fileNames$teNon80TmpLib <- paste0(fileNames$teManualOutDir, "/tmp_non808080.fa")
+  
   fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
   fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
-  fileNames$teNon80TmpLib <- paste0(fileNames$te80OutDir, "/tmp_non808080.fa")
   fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
   fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
   

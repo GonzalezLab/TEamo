@@ -36,6 +36,9 @@ teClassification <- rbind(
   , c("", "Unclassified", "", "Unclassified")
 )
 
+input <- list()
+output <- list()
+
 fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
                   , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
                   , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
@@ -48,7 +51,7 @@ genomeData <- buildGenomeData(fileNames)
 
 teData <- buildTeData(fileNames, genomeData)
 
-fileNames <- updateFileNames(fileNames, teData, selectedRow = 2)
+fileNames <- updateFileNames(fileNames, teData, selectedRow = 3)
 teLibs <- list()
 teLibs <- loadLibs(fileNames, teLibs)
 
