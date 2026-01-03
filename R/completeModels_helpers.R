@@ -47,7 +47,6 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
     logFile = fileNames$te80AssignLog
   )
   
-  
   ## 3. MCHelper
   run_MCH_teAid(
     libPath = fileNames$teNon80Lib
@@ -56,7 +55,7 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
     , cores = params$cores
     , logFile = fileNames$te80MchLog
   )
-  
+  file.copy(fileNames$teNon80Lib, fileNames$teNon80TmpLib)
   ## 4. Reload libs
   loadLibs(fileNames, teLibs)
   
