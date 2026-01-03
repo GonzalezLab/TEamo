@@ -94,4 +94,6 @@ loadLibs <- function(fileNames, teLibs) {
   
   teLibs$teFinalNR <-
     teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
+  
+  teLibs
 }
