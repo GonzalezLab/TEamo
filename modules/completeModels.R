@@ -1,0 +1,113 @@
+
+completeModelsUI <- function(id) {
+  ns <- NS(id)
+  
+  fluidRow(
+    sidebarLayout(
+      sidebarPanel(
+        width = 4,
+        
+        h5("Complete models"),
+        
+        verbatimTextOutput(ns("inputLib"), placeholder = TRUE),
+        
+        fluidRow(
+          column(6,
+                 actionButton(ns("run"), "Run completeModels")
+          ),
+          column(6,
+                 actionButton(ns("restart"), "Restart")
+          )
+        ),
+        
+        hr(),
+        textOutput(ns("status"))
+      ),
+      
+      mainPanel(
+        plotlyOutput(ns("plot"))
+        # , tableOutput(ns("stats"))
+      )
+    )
+  )
+}
+
+
+completeModelsBehaviour <- function() {
+  reactiveValues(
+    running   = FALSE,
+    completed = FALSE,
+    error     = NULL
+  )
+}
+
+
+completeModelsServer <- function(id, fileNames, teLibs, params) {
+  moduleServer(id, function(input, output, session) {
+    
+    state <- completeModelsBehaviour()
+    
+    ## ---- Outputs ----
+    output$inputLib <- renderText({
+      fileNames$teCompleteModelsLib
+    })
+    
+    output$status <- renderText({
+      if (state$running) {
+        "Running completeModels..."
+      } else if (!is.null(state$error)) {
+        paste("Error:", state$error)
+      } else if (state$completed) {
+        "CompleteModels finished successfully"
+      } else {
+        "Idle"
+      }
+    })
+    
+    output$plot <- renderPlotly({
+      tePlotLib(list(
+        teLibs$teAutoCuratedLib,
+        teLibs$te80CuratedLib
+      ))
+    })
+    
+    output$stats <- renderTable({
+      teCurationStats(
+        teLibList = teLibs
+      )
+    }, rownames = TRUE)
+    
+    ## ---- Restart ----
+    observeEvent(input$restart, {
+      state$running   <- FALSE
+      state$completed <- FALSE
+      state$error     <- NULL
+      
+      restart_complete_models(fileNames, teLibs)
+    })
+    
+    ## ---- Run ----
+    observeEvent(input$run, {
+      
+      req(!state$running)
+      
+      state$running <- TRUE
+      state$error <- NULL
+      
+      tryCatch({
+        validate_complete_models(fileNames, teLibs)
+        run_complete_models_pipeline(
+          fileNames = fileNames,
+          teLibs    = teLibs,
+          params    = params
+        )
+        state$completed <- TRUE
+      }, error = function(e) {
+        state$error <- e$message
+      })
+      
+      state$running <- FALSE
+    })
+  })
+}
+

@@ -228,29 +228,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Complete models", value = "56"
-            , fluidRow(
-              sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 4
-                  , fluidRow(
-                    h3("TE library to 80-80-80 blast")
-                    , verbatimTextOutput("te80InputLib", placeholder = TRUE)
-                    , h3("TE database file")
-                    , verbatimTextOutput("teMchDb", placeholder = TRUE)
-                    # , selectizeInput(inputId = "te80InputLib", label = "Complete sequences Input"
-                    #                  , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-                    # )
-                    , column(6, actionButton("te80ModuleRun", label = "Run 80-80-80 model"))
-                    , column(6, actionButton("te80Restart", label = "Restart 808080 models"))
-                  )
-                )# end of sidebarPanel for 80-80-80 models
-                , mainPanel = mainPanel(
-                  plotlyOutput("te80InputPlot")
-                  # column(6, plotOutput("te80InputPlot"))
-                  # , column(6, verbatimTextOutput("te80ModelLog", placeholder = TRUE))
-                )#end of mainPanel for 80-80-80 models input
-              )#end of sidebarLayout for 80-80-80 input
-            )#end of fluidRow for contain run 808080 models input
+            , completeModelsUI("completeModels")
             , fluidRow(
               h1("TE Aid plots for curation")
               , sidebarLayout(
@@ -1157,12 +1135,13 @@ mchelper_server <- function(input, output, session) {
     }
   })
 
-  output$te80InputLib <- renderText({fileNames$teCompleteModelsLib})
-  output$te80InputPlot <- renderPlotly({
-    tePlotLib(teLibList = list(teLibs$teAutoCuratedLib, teLibs$teCompleteModelsLib, teLibs$te80Lib))
-  })
-
   ## 3 Blastn 80-80-80 module for complete models ----
+  completeModelsServer(
+    id        = "completeModels",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    params    = list(cores = input$teAutoModuleCores, strain = strain)#params_complete
+  )
   observeEvent(input$te80Restart, {
     cat("Removing 808080 models for", fileNames$teCompleteModelsLib, "----\n")
     showModal(modalDialog(
