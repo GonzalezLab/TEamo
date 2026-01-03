@@ -224,10 +224,10 @@ mchelper_ui <- dashboardPage(
             )#end sidebarLayout for MCHelper
           ) #end tabPanel for Curated UI
           # #############-
-          # ## MCHelper 80-80-80 UI----
+          # ## Complete models UI----
           # #############-
           , tabPanel(
-            title = "80-80-80 models", value = "56"
+            title = "Complete models", value = "56"
             , fluidRow(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
@@ -297,10 +297,10 @@ mchelper_ui <- dashboardPage(
             )#end of fluidRow for non808080 Manual inspection
           )# end of tabPanel for 80-80-80
           # #############-
-          # ## MCHelper 70-70-70 UI----
+          # ## StandBy models UI----
           # #############-
           , tabPanel(
-            title = "70-70-70 models", value = "7"
+            title = "StandBy models", value = "7"
             , fluidRow(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
