@@ -1,6 +1,6 @@
 
 validate_complete_models <- function(fileNames, teLibs) {
-  if (!file.exists(fileNames$te80InputLib)) {
+  if (!file.exists(fileNames$teCompleteModelsLib)) {
     stop("80-80-80 input library not found")
   }
   
@@ -9,6 +9,8 @@ validate_complete_models <- function(fileNames, teLibs) {
   }
   TRUE
 }
+
+# validate_complete_models(fileNames, teLibs)
 
 restart_complete_models <- function(fileNames, teLibs) {
   c(
@@ -28,8 +30,8 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
   
   ## 1. Blast
   run_blast_complete_models(
-    query   = fileNames$te80InputLib,
-    db      = fileNames$teGenomeDb,
+    query   = fileNames$teCompleteModelsLib,
+    db      = fileNames$teMchDb,
     cores   = params$cores,
     logFile = fileNames$te80BlastLog
   )
@@ -82,3 +84,16 @@ run_blast_complete_models <- function(query, db, cores, logFile) {
   
   invisible(TRUE)
 }
+
+# restart_complete_models(fileNames, teLibs)
+# run_blast_complete_models(
+#   query   = fileNames$teCompleteModelsLib,
+#   db      = fileNames$teMchDb,
+#   cores   = 2,
+#   logFile = fileNames$te80BlastLog
+# )
+
+
+
+
+
