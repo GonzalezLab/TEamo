@@ -37,13 +37,16 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
     , blastFile = fileNames$te80Blast
   )
   
+  strain <- fileNames$teCompleteModelsLib %>% strsplit(split = "/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+  
   ## 2. Assign families
   run_assign_families_complete(
-    strain  = params$strain,
-    lib     = fileNames$te80InputLib,
-    blast   = fileNames$te80Blast,
+    strain  = strain,
+    libPath     = fileNames$teCompleteModelsLib,
+    blastFile   = fileNames$te80Blast,
     logFile = fileNames$te80AssignLog
   )
+  
   
   ## 3. MCHelper
   run_mchelper_complete(
@@ -87,7 +90,29 @@ run_blast_complete_models <- function(query, db, cores, logFile, blastFile) {
   invisible(TRUE)
 }
 
-
-
-
-
+run_assign_families_complete <- function(strain, libPath, blastFile, logFile) {
+  if (file.exists(logFile)) {
+    warning("Blast already executed, skipping")
+    return(invisible(FALSE))
+  }
+  
+  system2(
+    "conda"
+    , args = c(
+      "run"
+      , "-n", "MCHelper"
+      , "--no-capture-output"
+      , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+      , "assign_families" #curation toolkit module
+      , strain #strainID
+      , libPath #complete TE library
+      , blastFile #blast result
+      , gsub(libPath, pattern = "complete_models.fa", replacement = "complete") # output files prefix
+    )
+    , stdout = logFile
+    , stderr = logFile
+    , wait = TRUE
+  )
+  
+  invisible(TRUE)
+}
