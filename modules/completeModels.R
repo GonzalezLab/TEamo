@@ -1,4 +1,6 @@
 
+source("R/completeModels_helpers.R")
+
 completeModelsUI <- function(id) {
   ns <- NS(id)
   
@@ -82,7 +84,9 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       state$running   <- FALSE
       state$completed <- FALSE
       state$error     <- NULL
-      
+      showModal(modalDialog(
+        title = paste0("Removing 808080 models for ", fileNames$teCompleteModelsLib)
+      ))
       restart_complete_models(fileNames, teLibs)
     })
     

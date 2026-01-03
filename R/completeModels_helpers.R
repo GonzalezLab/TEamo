@@ -7,10 +7,20 @@ validate_complete_models <- function(fileNames, teLibs) {
   if (length(teLibs$teAutoCuratedTmp) != 0) {
     stop("There are still sequences pending manual review")
   }
-  
   TRUE
 }
 
+restart_complete_models <- function(fileNames, teLibs) {
+  c(
+    fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
+    , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
+    , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
+    , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
+    , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
+  ) %>%
+  unlink(recursive = TRUE)
+  loadLibs(fileNames, teLibs) #re-load libraries in the app
+}
 
 run_complete_models_pipeline <- function(fileNames, teLibs, params) {
   
