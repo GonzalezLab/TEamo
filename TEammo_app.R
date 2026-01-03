@@ -457,19 +457,9 @@ mchelper_server <- function(input, output, session) {
   genomeUploadServer("genome_upload", fileNames = fileNames)
   
   ## Render genomeData table ----
-  genomeData <- reactive({
-    genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
-      mutate(
-        Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-        , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-      )
-    genomeData$Action <- sapply(1:nrow(genomeData), function(row_id) {
-      as.character(actionButton(
-        paste0("run_", row_id), label = NULL, icon = icon("paper-plane"), class = "btn-success"
-      ))
-    })
-    genomeData
-  })
+  
+  genomeData <- reactive({buildGenomeData(fileNames)})
+  
   output$genomeData <- renderDT({
     datatable(
       genomeData() %>% select(Species, Strain, Genome_file, Action)
@@ -615,23 +605,7 @@ mchelper_server <- function(input, output, session) {
   # Main for MCHelper pipeline----
   #############-
   
-  teData <- reactive({
-    data <- tryCatch({
-      tmpData <- data.frame(file_name = fileNames$teRm2Files) %>%
-        mutate(
-          Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-          , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-          , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
-        )
-      tmpData$Status <- lapply(1:nrow(tmpData), function(i) getMchStatus(tmpData$Species[i], tmpData$Strain[i], tmpData$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
-      tmpData
-    }, error = function(e) data.frame(Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"))
-    # data
-    data <- merge(
-      data, genomeData()
-    )
-    data
-  })
+  teData <- reactive({buildTeData(fileNames, genomeData())})
   
   output$teData <- renderDT({
     data_with_progress <- teData()
@@ -657,76 +631,13 @@ mchelper_server <- function(input, output, session) {
   
   ## Select TE lib to continue analyzing----
   observeEvent(input$teData_rows_selected, {
-    # req(input$teData_cells_selected)
-    # fileNames <- list() #debugging
-    # updateSelectizeInput(session, inputId = "teManualSeq", selected = NULL, choices = NULL)
-    selectedRow <- input$teData_rows_selected
-    species <- teData()[selectedRow, "Species"]
-    strain <- teData()[selectedRow, "Strain"]
-    status <- teData()[selectedRow, "Status"]
-    fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
-    fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 2 #debugging
-    # species <- data[selectedRow, "Species"] #debugging
-    # strain <- data[selectedRow, "Strain"] #debugging
-    # status <- data[selectedRow, "Status"]#debugging
-    # fileNames$teGenome <- data[selectedRow, "Genome_file"] #debugging
-    # fileNames$teRepeatLib <- data[selectedRow, "file_name"] #debugging
-    # # # #
-
-    fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/")
-    fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
-    fileNames$teManualMchLog <- gsub(pattern = "automatic", replacement = "manual", x = fileNames$teAutoMchLog)
-    # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
-    fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
     
-    fileNames$teAutoCuratedLib <- paste0(fileNames$teOutDir, "/curated_sequences_NR.fa")
-    
-    fileNames$teManualOutDir <- paste0(fileNames$teOutDir,"/1_MI_MCH")
-    fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
-    fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
-    fileNames$teIncompleteModelsLib <- paste0(fileNames$teManualOutDir, "/incomplete_models.fa")
-    # fileNames$teManualSplittedLib <- paste0(fileNames$teManualOutDir, "/splitted_curated_sequences_NR.fa")
-    fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teManualOutDir, "/tmp_curated_sequences_NR.fa")
-    fileNames$teManualDiscardedLib <- paste0(fileNames$teManualOutDir, "/discarded_sequences.fa")
-    
-    fileNames$te80Lib <- paste0(fileNames$teManualOutDir, "/complete_808080.fa")
-    
-    # fileNames$te80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080.fa")
-    
-    fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
-    fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
-    fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
-    fileNames$teNon80TmpLib <- paste0(fileNames$te80OutDir, "/tmp_non808080.fa")
-    fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
-    fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
-    
-    fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
-    fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
-    fileNames$te80MchLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "mchelper_manual.log")
-    
-    fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
-    fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
-    fileNames$te70FilterLog <- gsub(fileNames$te70Lib, pattern = "standby_707070.fa", replacement = "707070_filter.log")
-
-    fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
-    fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
-    fileNames$teIncompleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
-    fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
-    
-    fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
-    
-    fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
-    fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
-    
-    fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
-    fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
-    
-    fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
+    updateFileNames(fileNames, teData(), input$teData_rows_selected)
     
     output$teNonCurated <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
     })
+    status <- teData()[input$teData_rows_selected, "Status"]
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
                                           , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
@@ -1140,7 +1051,7 @@ mchelper_server <- function(input, output, session) {
     id        = "completeModels",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = input$teAutoModuleCores, strain = strain)#params_complete
+    params    = list(cores = input$teAutoModuleCores)#params_complete
   )
   
   output$teMchDb <- renderPrint(fileNames$teMchDb)
