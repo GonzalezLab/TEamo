@@ -871,13 +871,14 @@ mchelper_server <- function(input, output, session) {
           }
         } else{#if MCHelper manual has not ended, show a message
           cat("MCHelper automatic module still running---\n", fileNames$teAutoCuratedLib, "\n")#show modeldialog
-          showModal(modalDialog(
-            title = "Looks like MCHelper Manual module is still running!!",
-            paste0("Wait until MCHelper processes: "
-                   , fileNames$teAutoCuratedLib
-                   , "\n or please change your input library for Manual Inspection models"
-            )
-          ))
+          # showModal(modalDialog(
+          #   title = "Looks like MCHelper Manual module is still running!!",
+          #   paste0("Wait until MCHelper processes: "
+          #          , fileNames$teAutoCuratedLib
+          #          , "\n or please change your input library for Manual Inspection models"
+          #   )
+          # ))
+          logModalServer("mchManual", log_path = fileNames$teManualMchLog, title = "Manual inspection running...")
         }
       }
       if(file.exists(fileNames$teAutoCuratedLib)){#if curated sequences library exists
@@ -893,7 +894,7 @@ mchelper_server <- function(input, output, session) {
       #
     } else{#run automatic module
       showModal(modalDialog(
-        title = paste0("Running MCHelper automatic for ", fileNames$teCleanLib)
+        title = paste0("Running Automatic curation of MCHelper automatic for ", fileNames$teCleanLib)
         , footer = modalButton("Close")
       ))
       cat("########\n## Indexing genome ", fileNames$teGenome, "\n########")
