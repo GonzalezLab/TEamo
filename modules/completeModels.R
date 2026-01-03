@@ -27,8 +27,8 @@ completeModelsUI <- function(id) {
       ),
       
       mainPanel(
-        plotlyOutput(ns("plot"))
-        # , tableOutput(ns("stats"))
+        plotlyOutput(ns("libPlot"))
+        , tableOutput(ns("teCurationStats"))
       )
     )
   )
@@ -66,18 +66,12 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       }
     })
     
-    output$plot <- renderPlotly({
+    output$libPlot <- renderPlotly({
       tePlotLib(list(
         teLibs$teAutoCuratedLib,
-        teLibs$te80CuratedLib
+        teLibs$te80Lib
       ))
     })
-    
-    output$stats <- renderTable({
-      teCurationStats(
-        teLibList = teLibs
-      )
-    }, rownames = TRUE)
     
     ## ---- Restart ----
     observeEvent(input$restart, {
@@ -111,6 +105,13 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       })
       
       state$running <- FALSE
+      if(state$completed) {
+        updateSelectizeInput(inputId = "teSeq", choices = names(teLibs$teNon80TmpLib), session)
+        output$teCurationStats <- renderTable({
+          teList <- reactiveValuesToList(teLibs)
+          teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Auto", value = TRUE)])
+        }, rownames = TRUE)
+      }
     })
   })
 }
