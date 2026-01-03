@@ -28,18 +28,6 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
-fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-                  , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
-)
-
-genomeData <- buildGenomeData(fileNames)
-
-teData <- buildTeData(fileNames, genomeData)
-
-updateFileNames(fileNames, species = "dev", strain = "dev")
-
-teLibs <- loadLibs(fileNames, teLibs)
-
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
@@ -47,3 +35,20 @@ teClassification <- rbind(
   teClassification
   , c("", "Unclassified", "", "Unclassified")
 )
+
+fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+                  , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
+                  , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
+                                     , yes = "./data/db/allDatabases.clustered_rename.fa" #use the growed database
+                                     , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
+                  )
+)
+
+genomeData <- buildGenomeData(fileNames)
+
+teData <- buildTeData(fileNames, genomeData)
+
+fileNames <- updateFileNames(fileNames, teData, selectedRow = 2)
+teLibs <- list()
+teLibs <- loadLibs(fileNames, teLibs)
+
