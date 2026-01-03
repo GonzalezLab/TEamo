@@ -34,6 +34,7 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
     db      = fileNames$teMchDb,
     cores   = params$cores,
     logFile = fileNames$te80BlastLog
+    , blastFile = fileNames$te80Blast
   )
   
   ## 2. Assign families
@@ -61,7 +62,7 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
 ## Small helpers, one per tool ----
 
 
-run_blast_complete_models <- function(query, db, cores, logFile) {
+run_blast_complete_models <- function(query, db, cores, logFile, blastFile) {
   if (file.exists(logFile)) {
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
@@ -76,6 +77,7 @@ run_blast_complete_models <- function(query, db, cores, logFile) {
       "-db", db,
       "-num_threads", cores,
       "-outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
+      , "-out", blastFile
     ),
     stdout = logFile,
     stderr = logFile,
@@ -84,14 +86,6 @@ run_blast_complete_models <- function(query, db, cores, logFile) {
   
   invisible(TRUE)
 }
-
-# restart_complete_models(fileNames, teLibs)
-# run_blast_complete_models(
-#   query   = fileNames$teCompleteModelsLib,
-#   db      = fileNames$teMchDb,
-#   cores   = 2,
-#   logFile = fileNames$te80BlastLog
-# )
 
 
 
