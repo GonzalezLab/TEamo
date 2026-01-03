@@ -49,11 +49,12 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
   
   
   ## 3. MCHelper
-  run_mchelper_complete(
-    lib     = fileNames$te80InputLib,
-    genome  = fileNames$teGenome,
-    outDir  = fileNames$te80OutDir,
-    cores   = params$cores
+  run_MCH_teAid(
+    libPath = fileNames$teNon80Lib
+    , genome = fileNames$teGenome
+    , outDir = fileNames$te80OutDir
+    , cores = params$cores
+    , logFile = fileNames$te80MchLog
   )
   
   ## 4. Reload libs
