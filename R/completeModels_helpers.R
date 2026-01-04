@@ -55,6 +55,16 @@ run_complete_models_pipeline <- function(fileNames, teLibs, cores) {
   )
   
   ## 3. MCHelper
+  showModal(modalDialog(
+    title = paste("Running Manual inspection of non 80 80 80 Complete Models")
+    , tags$div(
+      style = "text-align: center;",
+      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      tags$p("You can close this message and press button again to check.")
+    )
+    , footer = modalButton("Close")
+    , easyClose = TRUE
+  ))
   run_MCH_MI(
     libPath = fileNames$teNon80Lib
     , genome = fileNames$teGenome
@@ -77,7 +87,16 @@ run_blast_complete_models <- function(query, db, cores, logFile, blastFile) {
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
   }
-  
+  showModal(modalDialog(
+    title = paste("Running Blast 80 80 80 for Complete Models")
+    , tags$div(
+      style = "text-align: center;",
+      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      tags$p("Please wait")
+    )
+    , footer = NULL
+    , easyClose = FALSE
+  ))
   system2(
     "conda",
     args = c(
@@ -93,7 +112,7 @@ run_blast_complete_models <- function(query, db, cores, logFile, blastFile) {
     stderr = logFile,
     wait = TRUE
   )
-  
+  removeModal()
   invisible(TRUE)
 }
 
@@ -102,7 +121,16 @@ run_assign_families_complete <- function(strain, libPath, blastFile, logFile) {
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
   }
-  
+  showModal(modalDialog(
+    title = paste("Running Blast 80 80 80 for Complete Models")
+    , tags$div(
+      style = "text-align: center;",
+      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      tags$p("Please wait")
+    )
+    , footer = NULL
+    , easyClose = FALSE
+  ))
   system2(
     "conda"
     , args = c(
@@ -120,6 +148,6 @@ run_assign_families_complete <- function(strain, libPath, blastFile, logFile) {
     , stderr = logFile
     , wait = TRUE
   )
-  
+  removeModal()
   invisible(TRUE)
 }
