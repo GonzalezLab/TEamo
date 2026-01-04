@@ -16,6 +16,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teAutoDir <- paste0(fileNames$teOutDir, "/AutoCurated") #./data/MCH_output/species/strain/AutoCurated
   fileNames$teAutoMiLog <- paste(fileNames$teAutoDir, "mchelper_manual.log", sep = "/") #./data/MCH_output/species/strain/AutoCurated/mchelper_manual.log
   fileNames$teAutoCuratedLib <- paste0(fileNames$teAutoDir, "/curated_sequences_NR.fa") #./data/MCH_output/species/strain/AutoCurated/curated_sequences_NR.fa
+  fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teAutoDir, "/tmp_curated_sequences_NR.fa") #./data/MCH_output/species/strain/AutoCurated/tmp_curated_sequences_NR.fa
   
   ## Automatic MI folder ---- # This is the folder for MI module
   fileNames$teAutoMiDir <- paste0(fileNames$teAutoDir,"/1_MI_MCH") #./data/MCH_output/species/strain/AutoCurated/1_MI_MCH
@@ -24,7 +25,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teIncompleteModelsLib <- paste0(fileNames$teAutoMiDir, "/incomplete_models.fa")
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- paste0(fileNames$teAutoMiDir, "/splitted_curated_sequences_NR.fa")
-  fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teAutoMiDir, "/tmp_curated_sequences_NR.fa")
   fileNames$teManualDiscardedLib <- paste0(fileNames$teAutoMiDir, "/discarded_sequences.fa")
   
   fileNames$te80Lib <- paste0(fileNames$teAutoMiDir, "/complete_808080.fa")
