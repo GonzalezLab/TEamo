@@ -23,6 +23,7 @@ completeModelsUI <- function(id) {
             )
           ),
           
+          verbatimTextOutput(ns("teMchDb")),
           hr(),
           textOutput(ns("status"))
         ),
@@ -56,6 +57,7 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
     output$inputLib <- renderText({
       fileNames$teCompleteModelsLib
     })
+    output$teMchDb <- renderPrint(fileNames$teMchDb)
     
     output$status <- renderText({
       if (state$running) {

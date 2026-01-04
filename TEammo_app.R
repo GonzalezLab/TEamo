@@ -752,7 +752,6 @@ mchelper_server <- function(input, output, session) {
     params    = list(cores = nCores())#params_complete
   )
 
-  # output$teMchDb <- renderPrint(fileNames$teMchDb)
   # 
   #   #### Undo trimming ----
   #   observeEvent(input$te80TrimDiscard, {
