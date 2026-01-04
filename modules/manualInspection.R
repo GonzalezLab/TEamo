@@ -142,7 +142,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome) {
     
     #### Trim TE ------
     observeEvent(input$teTrim, {
-      teTrim(trimDir = paste0(dirname(fileName()), "/1_MI_MCH/trimming")
+      teTrim(trimDir = paste0(dirname(fileName()), "/MI_MCH/trimming")
              , seqId = input$teSeq, teLib = teLib(), leftTrim = input$leftTrim
              , rightTrim = input$rightTrim, teGenome = genome(),
              wait = input$waitTrim)
