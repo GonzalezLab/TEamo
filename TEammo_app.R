@@ -137,66 +137,49 @@ mchelper_ui <- dashboardPage(
           , tabPanel(
             title = "Automatic curation", value = "1234"
             # , h1("You have to run automatic module to start with annotation")
-            , sidebarLayout(
-              sidebarPanel = sidebarPanel(
-                width = 4
-                , fluidRow(
-                  column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
-                  , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
-                  , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
-                  , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
-                  , column(4, offset = 2, actionButton("teRestart", label = "Restart MCH")) #this removes all curation folders
-                  , column(4, offset = 1, actionButton("teReset", label = "Restart MI")) #this undoes the manual inspection
-                )
-              )#end of sidebarPanel for automatic tabPanel
-              , mainPanel = mainPanel(
-                fluidRow(
-                  plotlyOutput("teNonCurated")
-                )
-              )#end of mainPanel for automatic tabPanle
-            )#end of sidebarLayout for automatic tabpanel
-            , h3("Manual reannotation")
-            , sidebarLayout(
-              sidebarPanel = sidebarPanel(
-                width = 4
-                , h5("TE library under inspection")
-                , verbatimTextOutput("teManualInputLib", placeholder = TRUE)
-                , selectizeInput("teManualSeq", label = "Select sequence to inspect", choices = NULL)
-                , fluidRow(
-                  column(3, actionButton("teTrim", label = "Trim seq"))
-                  , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
-                  , column(3, actionButton("teAnnotate", label = "Save seq"))
-                )
-                , fluidRow(
-                  column(3, numericInput("leftTrim", "Left trim", value = 0))
-                  , column(3, numericInput("rightTrim", "Right trim", value = 0))
-                  , column(6, selectizeInput("teDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                )
-                , fluidRow(
-                  column(3, actionButton("teDiscard", label = "Discard seq"))
-                  , column(3, checkboxInput("teIncludeIncomplete", label = "Include incomplete", value = TRUE))
-                )
-                
-                , tableOutput("teManualClass")
-                , h4("TE coding")
-                , tableOutput("teManualCoding")
-                , h4("TE structure")
-                , tableOutput("teManualStructure")
-                , tableOutput("teManualStats")
-              ) #end sidebarPanel for MCHelper_test
-              , mainPanel = mainPanel(
-                width = 8
-                # , tableOutput("teManualCuratedClass")
-                , fluidRow(
-                  column(6, plotOutput("teConsDivergence"))
-                  , column(6, plotlyOutput("teConsCoverage"))
-                )
-                , fluidRow(
-                  column(6, plotOutput("teConsSelf"))
-                  , column(6, plotOutput("teConsStructure"))
-                )
-              )# end of mainPanel for MCHelper
-            )#end sidebarLayout for MCHelper
+            , automaticCurationUI("autoCuration")
+            # , h3("Manual reannotation")
+            # , sidebarLayout(
+            #   sidebarPanel = sidebarPanel(
+            #     width = 4
+            #     , h5("TE library under inspection")
+            #     , verbatimTextOutput("teManualInputLib", placeholder = TRUE)
+            #     , selectizeInput("teManualSeq", label = "Select sequence to inspect", choices = NULL)
+            #     , fluidRow(
+            #       column(3, actionButton("teTrim", label = "Trim seq"))
+            #       , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
+            #       , column(3, actionButton("teAnnotate", label = "Save seq"))
+            #     )
+            #     , fluidRow(
+            #       column(3, numericInput("leftTrim", "Left trim", value = 0))
+            #       , column(3, numericInput("rightTrim", "Right trim", value = 0))
+            #       , column(6, selectizeInput("teDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
+            #     )
+            #     , fluidRow(
+            #       column(3, actionButton("teDiscard", label = "Discard seq"))
+            #       , column(3, checkboxInput("teIncludeIncomplete", label = "Include incomplete", value = TRUE))
+            #     )
+            #     
+            #     , tableOutput("teManualClass")
+            #     , h4("TE coding")
+            #     , tableOutput("teManualCoding")
+            #     , h4("TE structure")
+            #     , tableOutput("teManualStructure")
+            #     , tableOutput("teManualStats")
+            #   ) #end sidebarPanel for MCHelper_test
+            #   , mainPanel = mainPanel(
+            #     width = 8
+            #     # , tableOutput("teManualCuratedClass")
+            #     , fluidRow(
+            #       column(6, plotOutput("teConsDivergence"))
+            #       , column(6, plotlyOutput("teConsCoverage"))
+            #     )
+            #     , fluidRow(
+            #       column(6, plotOutput("teConsSelf"))
+            #       , column(6, plotOutput("teConsStructure"))
+            #     )
+            #   )# end of mainPanel for MCHelper
+            # )#end sidebarLayout for MCHelper
           ) #end tabPanel for Curated UI
           # #############-
           # ## Complete models UI----
