@@ -36,9 +36,12 @@ automaticCurationBehaviour <- function() {
   )
 }
 
-automaticCurationServer <- function(id, fileNames, teLibs, params) {
+automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
   moduleServer(id, function(input, output, session){
-    nCores(input$teCores)
+    observeEvent(input$teCores, {
+      nCores(input$teCores)
+    })
+    
     ns <- session$ns
     
     state <- automaticCurationBehaviour()
@@ -137,45 +140,43 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
     
     ## ---- Run Pipeline ----
     observeEvent(input$run, {
-      
-      req(!state$running)
-      
-      state$running   <- TRUE
-      state$error     <- NULL
-      state$completed <- FALSE
-      
-      message("Launching pipeline")
-      
-      future({
-        validate_raw_lib(fileNames, teLibs)
+      if(getMchStatus(fileNames) == 0) {
+        message("Launching pipeline")
         
-        run_automatic_curation_pipeline(
-          fileNames = fileNames,
-          teLibs    = teLibs,
-          buscoLib  = paste0("./data/BUSCO_libs/", input$teBuscoLib),
-          params    = list(cores = input$teCores)
-        )
-        
-        TRUE
-      }) %...>% {
-        
-        # SUCCESS (esto vuelve al hilo Shiny)
-        state$completed <- TRUE
+        cores <- input$teCores
+        buscoLib <- input$teBuscoLib
+        future({
+          validate_raw_lib(fileNames, teLibs)
+          
+          run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", buscoLib), cores = cores)
+          
+          TRUE
+        }) %...>% {
+          
+          message("Pipeline sent to background")
+          
+        } %...!% {
+          
+          # ERROR
+          state$error <- .$message
+          message("Pipeline failed")
+          
+        }
+      } else if(getMchStatus(fileNames) == 1) {
+        logModalServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "Automatic curation running...")
+      } else if(getMchStatus(fileNames) == 2) {
+        logModalServer("mchAuto", log_path = fileNames$teAutoMiLog, title = "MI module running...")
+      } else if(getMchStatus(fileNames) == 3) {
+        file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib, overwrite = TRUE)
         message("Pipeline completed successfully")
-        
-      } %...!% {
-        
-        # ERROR
-        state$error <- .$message
-        message("Pipeline failed")
-        
-      } %finally% {
-        
-        state$running <- FALSE
+        state$completed <- TRUE
+      } else if(getMchStatus(fileNames) == 4) {
+        file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib) #no overwrite to prevent MI restart
+        message("Pipeline completed successfully")
+        state$completed <- TRUE
       }
-      
+        
     })
-    
     
     
     #############-

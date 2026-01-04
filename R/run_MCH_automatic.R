@@ -1,6 +1,6 @@
 
-run_MCH_automatic <- function(libPath, genome, outDir, cores, logFile, buscoLib) {
-  if (file.exists(logFile)) {
+run_MCH_automatic <- function(fileNames, cores, buscoLib) {
+  if (file.exists(fileNames$teAutoCuratedLib)) {
     warning("Automatic curation already executed, skipping")
     return(invisible(FALSE))
   }
@@ -16,16 +16,23 @@ run_MCH_automatic <- function(libPath, genome, outDir, cores, logFile, buscoLib)
       "-r", "A",
       "-a", "F",
       "--input_type", "fasta",
-      "-l", libPath,
-      "-g", genome 
-      ,"-o", outDir,
+      "-l", fileNames$teCleanLib,
+      "-g", fileNames$teGenome 
+      ,"-o", fileNames$teAutoDir,
       "-c", "1",
       "-t", cores,
       "-b", buscoLib
-      , "-v", "Y" #verbose output to be able to monitor the script
+      , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
+      , "&& conda run -n MCHelper --no-capture-output python3",
+      "mchelper-ats/MCHelper.py"
+      ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
+      , "--input_type", "fasta",
+      "-l", fileNames$teAutoCuratedLib,
+      "-g", fileNames$teGenome
+      , "-o", fileNames$teAutoMiDir,
+      "-t", cores
+      , "-v", "Y > ", fileNames$teAutoMiLog
     )
-    , stdout = logFile
-    , stderr = logFile
-    # , wait = FALSE
+    , wait = FALSE
   )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
 }
