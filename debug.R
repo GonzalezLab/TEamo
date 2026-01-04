@@ -51,7 +51,7 @@ genomeData <- buildGenomeData(fileNames)
 
 teData <- buildTeData(fileNames, genomeData)
 
-selectedRow <- 3
+selectedRow <- 2
 
 fileNames <- updateFileNames(fileNames, teData, selectedRow)
 teLibs <- list()

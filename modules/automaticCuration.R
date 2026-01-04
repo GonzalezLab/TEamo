@@ -23,7 +23,7 @@ automaticCurationUI <- function(id) {
           )
         )#end of mainPanel for automatic tabPanle
       )#end of sidebarLayout for automatic tabpanel
-      # , uiOutput(ns("manualInspection"))
+      , uiOutput(ns("manualInspection"))
     )
   )
 }
@@ -153,6 +153,37 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
       })
       
       state$running <- FALSE
+    })
+    
+    
+    #############-
+    # MI module ----
+    #############-
+    output$manualInspection <- renderUI({
+      req(state$completed)
+      
+      manualInspectionUI(
+        session$ns("inspection"),
+        showTrim     = TRUE,
+        showDiscard  = TRUE,
+        showStand    = FALSE,
+        showAnnotate = TRUE
+      )
+    })
+    
+    #############-
+    # MI server ----
+    #############-
+    
+    observeEvent(state$completed, {
+      req(state$completed)
+      teList <- reactiveValuesToList(teLibs)
+      manualInspectionServer(
+        id = "inspection"
+        , fileName = reactive(fileNames$teAutoCuratedLib)
+        , teLib = reactive(teLibs$teAutoCuratedTmp)
+        # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
+      )
     })
     
   })
