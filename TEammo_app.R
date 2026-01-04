@@ -557,26 +557,6 @@ mchelper_server <- function(input, output, session) {
     params    = list(cores = 8)
   )
   
-  observeEvent(input$teReset, {
-    cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
-    showModal(modalDialog(
-      title = paste0("Removing MI automatic classified models for ", fileNames$teAutoCuratedLib)
-    ))
-    system2("rm"
-            , args = c(
-              "-rd"
-              , paste0(fileNames$teManualOutDir, "/complete_*")
-              , fileNames$teAutoCuratedTmpLib #tmp_curated_sequences_NR.fa
-              , fileNames$teManualTrimDir #MCH_output$C.elegans/N2/1_MI_MCH/trimming
-              , fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
-              , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-              , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
-              , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
-              , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
-              , paste0(fileNames$teManualOutDir, "/*incomplete_*")
-              , fileNames$teFinalMchDir
-            ))
-  })
   observeEvent(input$teAutoModuleRun, {
     cat("Automatic module executing ----\n")
     cat("Using ", fileNames$teMchDb, "as MCH database ----\n")

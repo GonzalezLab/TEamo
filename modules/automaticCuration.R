@@ -72,6 +72,19 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
     })
     
     #############-
+    # Restart Manual Inspection ----
+    #############-
+    
+    observeEvent(input$teReset, {
+      cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
+      showModal(modalDialog(
+        title = paste0("Removing MI automatic classified models for ", fileNames$teAutoCuratedLib)
+      ))
+      reset_manual_inspection(fileNames, teLibs)
+      nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
+    })
+    
+    #############-
     # Add BUSCO lib----
     #############-
     
@@ -160,6 +173,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
     # MI module ----
     #############-
     output$manualInspection <- renderUI({
+      
       req(state$completed)
       
       manualInspectionUI(
