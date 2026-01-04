@@ -555,13 +555,7 @@ mchelper_server <- function(input, output, session) {
 
     ## 4 Blastn 70-70-70 module for complete models ----
     observeEvent(input$te70Restart, {
-      system2("rm"
-              , args = c(
-                "-rd"
-                #add all files except the extended database
-                , paste0(fileNames$te80OutDir, "/*707070*")
-                , fileNames$teStandBlast
-              ))
+      restart_standby_models(fileNames, teLibs)
     })
     output$te70InputPlot <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teStandbyLib, teLibs$te70Lib, teLibs$te70FiltLib))
@@ -580,9 +574,6 @@ mchelper_server <- function(input, output, session) {
       } else{#if the curated library has been completely reviewed
         cat("The temporary curated library is empty, executing the 707070 module\n")
         # #       req(file.exists(fileNames$teStandbyLib))
-
-        fileNames$teStandBlast <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = paste0("standby", "_vs_allDBs.blast"))
-        fileNames$teStandBlastLog <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = "blast707070.log")
 
         if(file.exists(fileNames$teStandBlastLog)){
           #if blast 707070 outputs are present, raise a warning

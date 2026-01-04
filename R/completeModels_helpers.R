@@ -23,10 +23,11 @@ restart_complete_models <- function(fileNames, teLibs) {
     , fileNames$te80Blast
     , fileNames$te80RecovLib
     , fileNames$teNon80Lib
+    , fileNames$teStandbyLib
   ) %>%
   unlink(recursive = TRUE)
   
-  # restart_standby_models()
+  restart_standby_models(fileNames, teLibs)
   
   loadLibs(fileNames, teLibs) #re-load libraries in the app
 }
@@ -63,7 +64,6 @@ run_complete_models_pipeline <- function(fileNames, teLibs, cores) {
       tags$p("You can close this message and press button again to check.")
     )
     , footer = modalButton("Close")
-    , easyClose = TRUE
   ))
   run_MCH_MI(
     libPath = fileNames$teNon80Lib
@@ -122,7 +122,7 @@ run_assign_families_complete <- function(strain, libPath, blastFile, logFile) {
     return(invisible(FALSE))
   }
   showModal(modalDialog(
-    title = paste("Running Blast 80 80 80 for Complete Models")
+    title = paste("Assigning families to consensus...")
     , tags$div(
       style = "text-align: center;",
       icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
