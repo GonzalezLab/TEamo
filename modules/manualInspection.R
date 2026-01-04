@@ -266,7 +266,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       # input$te80Decision <- "CLASSI/Prueba" # debugging
       newAnnotation <- paste(
         seqName
-        , input$te80Decision
+        , input$teDecision
         , sep = "#"
       )
       names(teSeq) <- newAnnotation
