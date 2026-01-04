@@ -34,13 +34,19 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   ## StandBy Models folder ----
   fileNames$teStandbyDir <- paste0(fileNames$teOutDir, "/StandByModels")
   fileNames$teStandbyLib <- paste0(fileNames$teStandbyDir, "/standby_sequences.fa")
+  fileNames$teStandBlastLog <- paste0(fileNames$teStandbyDir, "/standby_blast707070.log")
+  fileNames$teStandBlast <- paste0(fileNames$teStandbyDir, "/standby_vs_allDBs.blast")
   
   
   ## Incomplete Models folder ----
   fileNames$teIncompleteOutDir <- paste0(fileNames$teOutDir, "/IncompleteModels")
   fileNames$teIncompleteModelsLib <- paste0(fileNames$teIncompleteOutDir, "/incomplete_models.fa")
-  
-  
+  fileNames$teIncompleteNon80Tmp <- paste0(fileNames$teIncompleteOutDir, "/tmp_incomplete_non808080.fa")
+  fileNames$teIncompleteAssignLog <- paste0(fileNames$teIncompleteOutDir, "/assign_families_incomplete.log")
+  fileNames$teIncompleteMiDir <- paste0(fileNames$teIncompleteOutDir, "/MI_MCH")
+  fileNames$teIncompleteNon80Log <- paste0(fileNames$teIncompleteOutDir, "/mchelper_manual_incomplete.log")
+  fileNames$teIncompleteRecovLib <- paste0(fileNames$teIncompleteOutDir, "/incomplete_808080_recovered.fa")
+  fileNames$teIncompleteNon80 <- paste0(fileNames$teIncompleteOutDir, "/incomplete_non808080.fa")
   
   
   fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
@@ -62,13 +68,11 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
   fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
   fileNames$te70FilterLog <- gsub(fileNames$te70Lib, pattern = "standby_707070.fa", replacement = "707070_filter.log")
-  fileNames$teStandBlast <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = paste0("standby", "_vs_allDBs.blast"))
   fileNames$teStandBlastLog <- gsub(fileNames$teStandbyLib, pattern = "standby_sequences.fa", replacement = "blast707070.log")
   
-  fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
   fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
-  fileNames$teIncompleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
-  fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
+  
+  
   
   fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
   
