@@ -59,9 +59,10 @@ manualInspectionUI <- function(
   )
 }
 
-manualInspectionServer <- function(id, fileName, teLib, teStats, genome) {
+manualInspectionServer <- function(id, fileName, teStats, genome) {
   
   moduleServer(id, function(input, output, session) {
+    teLib <- reactiveVal(teReadLib(fileName()))
     ## ---- Mostrar fichero actual ----
     output$teLibReview <- renderText({
       req(fileName())
