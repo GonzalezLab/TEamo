@@ -362,6 +362,9 @@ mchelper_server <- function(input, output, session) {
                        , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
                        )
   ) #initialize the genome file paths
+  
+  nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
+  
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
   teTables <- reactiveValues()
@@ -787,7 +790,7 @@ mchelper_server <- function(input, output, session) {
     id        = "completeModels",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = input$teAutoModuleCores)#params_complete
+    params    = list(cores = nCores())#params_complete
   )
 
   # output$teMchDb <- renderPrint(fileNames$teMchDb)
