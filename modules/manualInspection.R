@@ -62,7 +62,6 @@ manualInspectionUI <- function(
 manualInspectionServer <- function(id, fileName, teLib, teStats, genome) {
   
   moduleServer(id, function(input, output, session) {
-    
     ## ---- Mostrar fichero actual ----
     output$teLibReview <- renderText({
       req(fileName())
@@ -147,76 +146,77 @@ manualInspectionServer <- function(id, fileName, teLib, teStats, genome) {
              , rightTrim = input$rightTrim, teGenome = genome(),
              wait = input$waitTrim)
     })
+    
+    #### Reannotating TE ------
+    observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
+      req(length(teLib()) != 0)
+      # output$teTrimError <- NULL #to remove message of trimming
+      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+      teSeq <- teLib()[input$teSeq]
+      newAnnotation <- paste(
+        seqName
+        , input$teDecision
+        , sep = "#"
+      )
+      #re-naming in manual.v2
+      names(teSeq) <- newAnnotation
+      
+      # Check if TE has been trimmed and use the same Trim if present
+      tryCatch({
+        teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
+          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
+          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
+          read.table(header = TRUE, sep = "\t")
+        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
+        teSeq
+      }, error = function(e) teSeq)
+      
+      if(grepl(pattern = "_inc|_unconfirmed", x = names(teSeq))) {
+        #it is an incomplete or unconfirmed model
+        cat("Writting incomplete model curated library----\n")
+        # Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteModelsLib, append = TRUE)
+        dir.create("./data/MCH_output/dev/dev/IncompleteModels")
+        Biostrings::writeXStringSet(teSeq, file = "./data/MCH_output/dev/dev/IncompleteModels/incomplete_models.fa", append = TRUE)
+      }else{
+        #it is a complete model
+        cat("Writting complete model curated library----\n")
+        # Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteModelsLib, append = TRUE)
+        dir.create("./data/MCH_output/dev/dev/CompleteModels")
+        Biostrings::writeXStringSet(teSeq, file = "./data/MCH_output/dev/dev/CompleteModels/complete_models.fa", append = TRUE)
+      }
+      
+      #remove original seq from automatic annotated lib
+      cat("Removing seq from temporal Lib")
+      teLib(teLib()[names(teLib()) != input$teSeq])
+      cat("Writting temporary analyzed library----\n")
+      Biostrings::writeXStringSet(teLib(), file = fileName())
+      clickData$click1 <- NULL
+      clickData$click2 <- NULL
+      
+      #update the TE seq to analyze
+      updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+      
+      # if(length(teLibs$teAutoCuratedTmp) == 0) {
+      #   updateSelectizeInput(session, inputId = "te80InputLib"
+      #                        , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
+      #                        , server = TRUE)
+      #   showModal(modalDialog(
+      #     title = "You finished reviewing the automatic curated TE models!!",
+      #     # div(textOutput(outputId = "teMessage"))
+      #     paste0("There are no more sequences to analyze in selected library: "
+      #            , fileNames$teAutoCuratedTmpLib
+      #            , "\nPlease change your input library for Manual Inspection models"
+      #     )
+      #   ))
+      #   #update to 808080 models tab
+      #   updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
+      #   loadLibs(fileNames, teLibs)#trial to load libs automatically
+      #   # file.remove(fileNames$teAutoCuratedTmpLib)
+      # }
+    })
       
       
       # teTable <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-      
-
-
-    # output$teStats <- renderTable({
-    #   teCurationStats(
-    #     teLibList = teStats
-    #   )
-    # }, rownames = TRUE)
-    
-    
-    # output$teConsCoverage <- renderPlotly({
-    #   req(teData())
-    #   plot_te_coverage(teData())
-    # })
-    # 
-    # output$teConsSelf <- renderPlot({
-    #   req(teData())
-    #   plot_te_self_similarity(teData())
-    # })
-    # 
-    # output$teConsStructure <- renderPlot({
-    #   req(teData())
-    #   plot_te_structure(teData())
-    # })
-    
-    ## ---- Tablas ----
-    # output$teCoding <- renderTable({
-    #   req(teData())
-    #   te_coding_stats(teData())
-    # })
-    # 
-    # output$teStructure <- renderTable({
-    #   req(teData())
-    #   te_structure_stats(teData())
-    # })
-    # 
-    # output$teStats <- renderTable({
-    #   req(teData())
-    #   te_global_stats(teData())
-    # })
-    
-    # ## ---- Acciones ----
-    # observeEvent(input$teTrim, {
-    #   req(fileName())
-    #   trim_te_sequence(
-    #     fileName(),
-    #     left  = input$leftTrim,
-    #     right = input$rightTrim
-    #   )
-    # })
-    # 
-    # observeEvent(input$teDiscard, {
-    #   req(fileName())
-    #   discard_te_sequence(fileName())
-    # })
-    # 
-    # observeEvent(input$teStand, {
-    #   req(fileName())
-    #   standardize_te_sequence(fileName())
-    # })
-    # 
-    # observeEvent(input$teAnnotate, {
-    #   req(fileName())
-    #   annotate_te_sequence(
-    #     fileName(),
-    #     decision = input$teDecision
-    #   )
-    # })
   })
 }

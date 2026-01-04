@@ -177,11 +177,11 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
     
     observeEvent(state$completed, {
       req(state$completed)
-      teList <- reactiveValuesToList(teLibs)
+      # teList <- reactiveValuesToList(teLibs)
       manualInspectionServer(
         id = "inspection"
-        , fileName = reactive(fileNames$teAutoCuratedLib)
-        , teLib = reactive(teLibs$teAutoCuratedTmp)
+        , fileName = reactive(fileNames$teAutoCuratedTmpLib) #it can also be fileNames$teAutoCuratedLib, but temporal is easier for development
+        , teLib = teLibs$teAutoCuratedTmp #not as reactive cause we want to be able to modify its value
         , genome = reactive(fileNames$teGenome)
         # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
       )
