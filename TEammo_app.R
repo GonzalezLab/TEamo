@@ -714,12 +714,6 @@ mchelper_server <- function(input, output, session) {
     }
     , error = function(e) read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
     )
-    teBlastGenome <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-    teBlastSelf <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-
-
-    updateNumericInput(inputId = "leftTrim", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    updateNumericInput(inputId = "rightTrim", value = Biostrings::width(teSeq), min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
 
     output$teManualCuratedClass <- renderTable({
       teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
@@ -733,20 +727,6 @@ mchelper_server <- function(input, output, session) {
     )
     output$teManualStructure <- renderTable({
       teClassOutput(teTables, seqName)$teStruc
-    })
-
-
-    output$teConsDivergence <- renderPlot({
-      teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-    })
-    output$teConsCoverage <- renderPlotly({
-      teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim, source = "A")
-    })
-    output$teConsSelf <- renderPlot({
-      teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-    })
-    output$teConsStructure <- renderPlot({
-      teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
     })
 
   })
