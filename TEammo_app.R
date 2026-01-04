@@ -731,44 +731,6 @@ mchelper_server <- function(input, output, session) {
 
   })
 
-  ######-
-  #### Capture for trimming sequences----
-  ######-
-  clickData <- reactiveValues(
-    click1 = NULL, #this should be x=0
-    click2 = NULL # this should be x=length(consensus)
-  )
-    # clickData$click1 <- list(x = 1, y = 2) #debugging
-    # clickData$click2 <- list(x = 20, y = 2)
-  # Capturar clics del grafico
-  observeEvent(event_data("plotly_click", source = "A"), {
-    click <- event_data("plotly_click", source = "A")
-
-    if (is.null(clickData$click1)) {
-      # Primer clic
-      clickData$click1 <- list(x = click$x, y = click$y)
-      # Actualiza los valores de los numericInput
-      if(is.null(clickData$click2)){#this is if it is the first click
-        updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-      } else{
-        updateNumericInput(session, "leftTrim", value = min(clickData$click1$x, clickData$click2$x))
-        updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-      }
-
-      # nulificamos el segundo click para que escuche de nuevo el click
-      clickData$click2 <- NULL
-      # Actualiza los valores de los numericInput
-    } else if (is.null(clickData$click2)) {
-      # Segundo clic
-      clickData$click2 <- list(x = click$x, y = click$y)
-      # nulificamos el primer click para que escuche de nuevo el click
-      # Actualiza los valores de los numericInput
-      updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-      updateNumericInput(session, "leftTrim", value = min(clickData$click1$x, clickData$click2$x))
-      clickData$click1 <- NULL
-    }
-
-  })
 
   #### Reannotating TE ------
   observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
