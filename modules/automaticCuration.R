@@ -145,7 +145,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
           fileNames = fileNames,
           teLibs    = teLibs,
           buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib),
-          params    = list(cores = 8)
+          params    = list(cores = input$teCores)
         )
         state$completed <- TRUE
       }, error = function(e) {
