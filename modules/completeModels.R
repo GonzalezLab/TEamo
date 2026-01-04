@@ -125,17 +125,14 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
     ## ---- Submodulo UI ----
     output$manualInspection <- renderUI({
       req(state$completed)
-      output$manualInspection <- renderUI({
-        req(state$completed)
-        
-        manualInspectionUI(
-          session$ns("inspection"),
-          showTrim     = TRUE,
-          showDiscard  = FALSE,
-          showStand    = TRUE,
-          showAnnotate = TRUE
-        )
-      })
+      
+      manualInspectionUI(
+        session$ns("inspection"),
+        showTrim     = TRUE,
+        showDiscard  = FALSE,
+        showStand    = TRUE,
+        showAnnotate = TRUE
+      )
     })
   })
 }
