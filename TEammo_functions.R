@@ -349,7 +349,7 @@ teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTri
 
 
 create_progress_bar <- function(status) {
-  steps <- c("Not started", "MCHelper automatic running", "MCHelper MI for curated sequences", "MI started", "MI finished", 
+  steps <- c("Not started", "MCHelper automatic running", "MI for Auto curation", "MI started", "MI finished", 
              "Non 80 MI started", "70 models", "Incomplete Models", "Step 9")
   
   current_step <- steps[status]
@@ -362,73 +362,6 @@ create_progress_bar <- function(status) {
     current_step, current_step, (status / length(steps)) * 100, status
   )
 }
-
-getMchStatus <- function(species, strain, rawLib = "", outDir = "./data/MCH_output"){
-  mchDir <- paste(outDir, species, strain, sep = "/")
-  teRepeatLib <- teReadLib(paste("data/RM2_output", species, strain, rawLib, sep = "/"))
-  
-  if(!dir.exists(mchDir)) {
-    dir.create(mchDir, recursive = TRUE);cat("Output folder created:", mchDir, "\n")
-  }else{cat("Output dir already existing:", mchDir, "\n")}
-  
-  teCleanFile <- paste0(mchDir, "/", strain, "-clean_families.fa")
-  #create clean families if they do not exist
-  if(file.exists(teCleanFile)){
-    cat("Clean lib already existing ---- \n")
-  } else {
-    ### Preparing input
-    #we need to exclude some TE families as MCHelper does not manage them
-    teCleanLib <- teRepeatLib[!grepl(pattern = "Satellite|Simple_repeat|tRNA|rRNA|Retroposon|snRNA|scRNA", x = names(teRepeatLib))]
-    Biostrings::writeXStringSet(teCleanLib, filepath = teCleanFile)
-  }
-  
-  status <- 1
-  if(file.exists(paste0(mchDir, "/mchelper_automatic.log"))){
-    status <- 2 #MCHelper automatic module has been executed
-  } 
-  if (file.exists(paste0(mchDir, "/mchelper_manual.log"))){
-    logFile <- readLines(paste0(mchDir, "/mchelper_manual.log"))
-    if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
-      #mchelper manual inspection finished, time to review manually
-      status <- 3
-    }
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/tmp_curated_sequences_NR.fa"))) {
-    #manual review started
-    status <- 4
-    tmpCuratedLib <- paste0(mchDir, "/1_MI_MCH/tmp_curated_sequences_NR.fa")
-    if (length(Biostrings::readDNAStringSet(tmpCuratedLib)) == 0) {
-      status <- 5
-    }
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/2_MI_MCH/tmp_non808080.fa"))){
-    #non808080 manual review started
-    status <- 6
-    tmpNon80Lib <- paste0(mchDir, "/1_MI_MCH/2_MI_MCH/tmp_non808080.fa")
-    if(length(Biostrings::readDNAStringSet(tmpNon80Lib)) == 0){
-      status <- 7
-    }
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/2_MI_MCH/blast707070.log"))){
-    status <- 8
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/3_MI_MCH/tmp_incomplete_non808080.fa"))){
-    #non808080 manual review started
-    # status <- 8
-    tmpIncNon80Lib <- paste0(mchDir, "/1_MI_MCH/3_MI_MCH/tmp_incomplete_non808080.fa")
-    if(length(Biostrings::readDNAStringSet(tmpIncNon80Lib)) == 0){
-      status <- 9
-    }
-  }
-  status
-}
-# lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], rawLib = data$Raw_lib[i], outDir = "./MCHelper")) %>% unlist()
-# i <- 2
-# getMchStatus(data$Species[i], data$Strain[i], rawLib = data$Raw_lib[i], outDir = "./MCHelper")
-# 
-# getMchStatus(species = "C.elegans", strain = "test")
-
-
 
 # deNovoClass <- read.table("MCHelper/Anopheles/gambiae/1_MI_MCH/denovoLibTEs_PC.classif", sep = "\t", header = TRUE)
 # seqName <- "rnd-6_family-30"
@@ -593,69 +526,6 @@ nullifyOutput <- function(outIds, output) {
   }
 }
 
-updateFileNames <- function(fileNames, teData, selectedRow) {
-  
-  species <- teData[selectedRow, "Species"]
-  strain <- teData[selectedRow, "Strain"]
-  status <- teData[selectedRow, "Status"]
-  
-  fileNames$teGenome <- teData[selectedRow, "Genome_file"]
-  fileNames$teRepeatLib <- teData[selectedRow, "file_name"]
-  
-  fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/")
-  fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
-  fileNames$teManualMchLog <- gsub(pattern = "automatic", replacement = "manual", x = fileNames$teAutoMchLog)
-  # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
-  fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
-  
-  fileNames$teAutoCuratedLib <- paste0(fileNames$teOutDir, "/curated_sequences_NR.fa")
-  
-  fileNames$teManualOutDir <- paste0(fileNames$teOutDir,"/1_MI_MCH")
-  fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
-  fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
-  fileNames$teIncompleteModelsLib <- paste0(fileNames$teManualOutDir, "/incomplete_models.fa")
-  fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
-  # fileNames$teManualSplittedLib <- paste0(fileNames$teManualOutDir, "/splitted_curated_sequences_NR.fa")
-  fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teManualOutDir, "/tmp_curated_sequences_NR.fa")
-  fileNames$teManualDiscardedLib <- paste0(fileNames$teManualOutDir, "/discarded_sequences.fa")
-  
-  fileNames$te80Lib <- paste0(fileNames$teManualOutDir, "/complete_808080.fa")
-  
-  # fileNames$te80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080.fa")
-  
-  fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
-  fileNames$teNon80TmpLib <- paste0(fileNames$teManualOutDir, "/tmp_non808080.fa")
-  
-  fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
-  fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
-  fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
-  fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
-  
-  fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
-  fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
-  fileNames$te80MchLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "mchelper_manual.log")
-  
-  fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
-  fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
-  fileNames$te70FilterLog <- gsub(fileNames$te70Lib, pattern = "standby_707070.fa", replacement = "707070_filter.log")
-  
-  fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
-  fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
-  fileNames$teIncompleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
-  fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
-  
-  fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
-  
-  fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
-  fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
-  
-  fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
-  fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
-  
-  fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
-  fileNames
-}
-
 buildGenomeData <- function(fileNames) {
   genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
     mutate(
@@ -670,23 +540,45 @@ buildGenomeData <- function(fileNames) {
   genomeData
 }
 
-buildTeData <- function(fileNames, genomeData) {
-  data <- tryCatch({
-    tmpData <- data.frame(file_name = fileNames$teRm2Files) %>%
-      mutate(
-        Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-        , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-        , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
-      )
-    tmpData$Status <- lapply(1:nrow(tmpData), function(i) getMchStatus(tmpData$Species[i], tmpData$Strain[i], tmpData$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
-    tmpData
-  }, error = function(e) data.frame(Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"))
-  # data
-  data <- merge(
-    data, genomeData
+parseTePaths <- function(paths) {
+  
+  parts <- fs::path_split(paths)
+  
+  tibble::tibble(
+    file_name = paths,
+    Species   = vapply(parts, `[`, "", length(parts[[1]]) - 2),
+    Strain    = vapply(parts, `[`, "", length(parts[[1]]) - 1),
+    Raw_lib   = vapply(parts, `[`, "", length(parts[[1]]))
   )
-  data
 }
+
+
+buildTeData <- function(fileNames, genomeData) {
+  
+  teFiles <- fileNames$teRm2Files
+  
+  if (length(teFiles) == 0) {
+    return(
+      data.frame(
+        Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"
+      )
+    )
+  }
+  
+  teData <- parseTePaths(teFiles)
+  
+  teData <- dplyr::left_join(teData, genomeData,
+                   by = c("Species", "Strain")) %>%
+    data.frame()
+  
+  teData$Status  <- lapply(1:nrow(teData), function(i){
+    fn <- list()
+    fn <- updateFileNames(fn, teData, i) 
+        getMchStatus(fn) 
+      }) %>% unlist()
+  teData
+}
+
 
 # teBuscoLibs("")
 # teBuscoLibs()

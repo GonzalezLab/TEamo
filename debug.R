@@ -51,7 +51,32 @@ genomeData <- buildGenomeData(fileNames)
 
 teData <- buildTeData(fileNames, genomeData)
 
-fileNames <- updateFileNames(fileNames, teData, selectedRow = 3)
+selectedRow <- 3
+
+fileNames <- updateFileNames(fileNames, teData, selectedRow)
 teLibs <- list()
 teLibs <- loadLibs(fileNames, teLibs)
+
+
+run_MCH_automatic(
+  libPath = fileNames$teCleanLib
+  , genome = fileNames$teGenome
+  , outDir = fileNames$teAutoDir
+  , cores = 21 #input$teAutoCores
+  , logFile = fileNames$teAutoMchLog
+  , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" #paste0("./data/BUSCO_libs/", input$teBuscoLib)
+)
+
+run_MCH_MI(
+  libPath = fileNames$teAutoCuratedLib
+  , genome = fileNames$teGenome
+  , outDir = fileNames$teAutoMiDir
+  , cores = 21
+  , logFile = fileNames$teAutoMiLog
+)
+
+
+
+
+
 
