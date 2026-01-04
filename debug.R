@@ -38,7 +38,7 @@ teClassification <- rbind(
 
 input <- list()
 output <- list()
-
+nCores <- ceiling(min(parallel::detectCores()/2, 10))
 fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
                   , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
                   , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
@@ -51,7 +51,7 @@ genomeData <- buildGenomeData(fileNames)
 
 teData <- buildTeData(fileNames, genomeData)
 
-selectedRow <- 2
+selectedRow <- 3
 
 fileNames <- updateFileNames(fileNames, teData, selectedRow)
 teLibs <- list()
@@ -62,7 +62,7 @@ run_MCH_automatic(
   libPath = fileNames$teCleanLib
   , genome = fileNames$teGenome
   , outDir = fileNames$teAutoDir
-  , cores = 21 #input$teAutoCores
+  , cores = nCores #input$teAutoCores
   , logFile = fileNames$teAutoMchLog
   , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" #paste0("./data/BUSCO_libs/", input$teBuscoLib)
 )
@@ -71,10 +71,18 @@ run_MCH_MI(
   libPath = fileNames$teAutoCuratedLib
   , genome = fileNames$teGenome
   , outDir = fileNames$teAutoMiDir
-  , cores = 21
+  , cores = nCores
   , logFile = fileNames$teAutoMiLog
 )
 
+# Now it comes manual inspection with the app
+
+validate_complete_models(fileNames, teLibs)
+run_complete_models_pipeline(
+  fileNames = fileNames,
+  teLibs    = teLibs,
+  params    = list(cores = nCores)
+)
 
 
 
