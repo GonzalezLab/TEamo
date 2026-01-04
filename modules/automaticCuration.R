@@ -47,6 +47,29 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
     })
     
+    #############-
+    # Restart Automatic curation ----
+    #############-
+    
+    observeEvent(input$teRestart, {
+      observeEvent(input$teRestart, {
+        showModal(modalDialog(
+          title = "Are you sure you want to remove Automatic curation from MCHelper?"
+          , actionButton(ns("teRestart2yes"), "Yes, restart")
+          , modalButton("No, cancel") # Botn para cerrar el modal
+          , footer = NULL
+        ))
+      })
+    })
+    
+    observeEvent(input$teRestart2yes, {
+      cat("Removing MCHelper automatic curation for ", fileNames$teAutoCuratedLib, "----\n")
+      showModal(modalDialog(
+        title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
+      ))
+      restart_automatic_curation(fileNames, teLibs)
+      nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
+    })
     
     #############-
     # Add BUSCO lib----

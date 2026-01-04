@@ -556,26 +556,7 @@ mchelper_server <- function(input, output, session) {
     teLibs    = teLibs,
     params    = list(cores = 8)
   )
-  observeEvent(input$teRestart2yes, {
-    cat("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib, "----\n")
-    showModal(modalDialog(
-      title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
-    ))
-    system2("rm"
-            , args = c(
-              "-rd"
-              , paste0(fileNames$teOutDir, "/*")
-            ))
-    nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
-  })
-  observeEvent(input$teRestart, {
-    showModal(modalDialog(
-      title = "Are you sure you want to remove MCHelper automatic?"
-      , actionButton("teRestart2yes", "Yes, restart")
-      , modalButton("No, cancel") # Botn para cerrar el modal
-      , footer = NULL
-    ))
-  })
+  
   observeEvent(input$teReset, {
     cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
     showModal(modalDialog(
