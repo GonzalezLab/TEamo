@@ -132,6 +132,8 @@ mchelper_ui <- dashboardPage(
             verbatimTextOutput("teUploadSummary", placeholder = TRUE)
             , verbatimTextOutput("debug")
           )
+          
+          
           # #############-
           # ## MCHelper curated UI----
           # #############-
@@ -140,18 +142,22 @@ mchelper_ui <- dashboardPage(
             # , h1("You have to run automatic module to start with annotation")
             , automaticCurationUI("autoCuration")
           ) #end tabPanel for Curated UI
+          
+          
           # #############-
           # ## Complete models UI----
           # #############-
           , tabPanel(
-            title = "Complete models", value = "56"
+            title = "Complete models", value = "567"
             , completeModelsUI("completeModels")
           )# end of tabPanel for 80-80-80
+          
+          
           # #############-
           # ## StandBy models UI----
           # #############-
           , tabPanel(
-            title = "StandBy models", value = "7"
+            title = "StandBy models", value = "8"
             , fluidRow(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
@@ -172,11 +178,13 @@ mchelper_ui <- dashboardPage(
               )#end of sidebarLayout for 70-70-70 input
             )#end of fluidRow for contain run 707070 models
           )# end of tabPanel for 70-70-70
+          
+          
           # #############-
           # ## MCHelper Incomplete UI----
           # #############-
           , tabPanel(
-            title = "Incomplete models", value = "8"
+            title = "Incomplete models", value = "9"
             , fluidRow(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
@@ -243,7 +251,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Final UI----
           # #############-
           , tabPanel(
-            title = "Final library", value = 9
+            title = "Final library", value = "10"
             # , h1("You have to run automatic module to start with annotation")
             , sidebarLayout(
               sidebarPanel = sidebarPanel(
@@ -466,7 +474,7 @@ mchelper_server <- function(input, output, session) {
     status <- teData()[input$teData_rows_selected, "Status"]
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
-                                          , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
+                                          , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
     )
     loadLibs(fileNames, teLibs)
   }, once = FALSE)
@@ -608,7 +616,7 @@ mchelper_server <- function(input, output, session) {
               , "blastn"
               ,"-query", fileNames$teStandbyLib
               ,"-db", fileNames$te70InputDb
-              , "-num_threads", input$teAutoModuleCores
+              , "-num_threads", nCores()
               , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
               , "-out", fileNames$teStandBlast
             )
@@ -653,7 +661,7 @@ mchelper_server <- function(input, output, session) {
         showModal(modalDialog(
           title = "You already run 70-70-70, moving to Incomplete models!"
         ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "8")
+        updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
         loadLibs(fileNames, teLibs)
       }
       # #

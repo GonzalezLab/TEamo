@@ -38,23 +38,30 @@ getMchStatus <- function(fileNames){
       status <- 5
     }
   }
-  if (file.exists(fileNames$teNon80TmpLib)){
-    #non808080 manual review started
+  non80MiLog <- fileNames$te80MchLog
+  if(file.exists(non80MiLog)) {
+    # Complete models under execution
     status <- 6
-    if(length(Biostrings::readDNAStringSet(fileNames$teNon80TmpLib)) == 0){
+    logFile <- readLines(non80MiLog)
+    if (logFile[length(logFile)] == "MCHelper with TE-Aid successfully run") {
       status <- 7
+    }
+  }
+  if (file.exists(fileNames$teNon80TmpLib)){
+    if(length(Biostrings::readDNAStringSet(fileNames$teNon80TmpLib)) == 0){
+      status <- 8
     }
   }
   
   if (file.exists(fileNames$teStandBlastLog)){
-    status <- 8
+    status <- 9
   }
   
-  if (file.exists(fileNames$teIncompleteNon80Tmp)){
-    if(length(Biostrings::readDNAStringSet(fileNames$teIncompleteNon80Tmp)) == 0){
-      status <- 9
-    }
-  }
+  # if (file.exists(fileNames$teIncompleteNon80Tmp)){
+  #   if(length(Biostrings::readDNAStringSet(fileNames$teIncompleteNon80Tmp)) == 0){
+  #     status <- 9
+  #   }
+  # }
   status
 }
 
