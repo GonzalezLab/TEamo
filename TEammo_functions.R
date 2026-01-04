@@ -349,7 +349,7 @@ teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTri
 
 
 create_progress_bar <- function(status) {
-  steps <- c("Not started", "MCHelper automatic running", "MCHelper MI for curated sequences", "MI started", "MI finished", 
+  steps <- c("Not started", "MCHelper automatic running", "MI for Auto curation", "MI started", "MI finished", 
              "Non 80 MI started", "70 models", "Incomplete Models", "Step 9")
   
   current_step <- steps[status]
@@ -362,73 +362,6 @@ create_progress_bar <- function(status) {
     current_step, current_step, (status / length(steps)) * 100, status
   )
 }
-
-getMchStatus <- function(species, strain, rawLib = "", outDir = "./data/MCH_output"){
-  mchDir <- paste(outDir, species, strain, sep = "/")
-  teRepeatLib <- teReadLib(paste("data/RM2_output", species, strain, rawLib, sep = "/"))
-  
-  if(!dir.exists(mchDir)) {
-    dir.create(mchDir, recursive = TRUE);cat("Output folder created:", mchDir, "\n")
-  }else{cat("Output dir already existing:", mchDir, "\n")}
-  
-  teCleanFile <- paste0(mchDir, "/", strain, "-clean_families.fa")
-  #create clean families if they do not exist
-  if(file.exists(teCleanFile)){
-    cat("Clean lib already existing ---- \n")
-  } else {
-    ### Preparing input
-    #we need to exclude some TE families as MCHelper does not manage them
-    teCleanLib <- teRepeatLib[!grepl(pattern = "Satellite|Simple_repeat|tRNA|rRNA|Retroposon|snRNA|scRNA", x = names(teRepeatLib))]
-    Biostrings::writeXStringSet(teCleanLib, filepath = teCleanFile)
-  }
-  
-  status <- 1
-  if(file.exists(paste0(mchDir, "/mchelper_automatic.log"))){
-    status <- 2 #MCHelper automatic module has been executed
-  } 
-  if (file.exists(paste0(mchDir, "/mchelper_manual.log"))){
-    logFile <- readLines(paste0(mchDir, "/mchelper_manual.log"))
-    if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
-      #mchelper manual inspection finished, time to review manually
-      status <- 3
-    }
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/tmp_curated_sequences_NR.fa"))) {
-    #manual review started
-    status <- 4
-    tmpCuratedLib <- paste0(mchDir, "/1_MI_MCH/tmp_curated_sequences_NR.fa")
-    if (length(Biostrings::readDNAStringSet(tmpCuratedLib)) == 0) {
-      status <- 5
-    }
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/2_MI_MCH/tmp_non808080.fa"))){
-    #non808080 manual review started
-    status <- 6
-    tmpNon80Lib <- paste0(mchDir, "/1_MI_MCH/2_MI_MCH/tmp_non808080.fa")
-    if(length(Biostrings::readDNAStringSet(tmpNon80Lib)) == 0){
-      status <- 7
-    }
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/2_MI_MCH/blast707070.log"))){
-    status <- 8
-  }
-  if (file.exists(paste0(mchDir, "/1_MI_MCH/3_MI_MCH/tmp_incomplete_non808080.fa"))){
-    #non808080 manual review started
-    # status <- 8
-    tmpIncNon80Lib <- paste0(mchDir, "/1_MI_MCH/3_MI_MCH/tmp_incomplete_non808080.fa")
-    if(length(Biostrings::readDNAStringSet(tmpIncNon80Lib)) == 0){
-      status <- 9
-    }
-  }
-  status
-}
-# lapply(1:nrow(data), function(i) getMchStatus(data$Species[i], data$Strain[i], rawLib = data$Raw_lib[i], outDir = "./MCHelper")) %>% unlist()
-# i <- 2
-# getMchStatus(data$Species[i], data$Strain[i], rawLib = data$Raw_lib[i], outDir = "./MCHelper")
-# 
-# getMchStatus(species = "C.elegans", strain = "test")
-
-
 
 # deNovoClass <- read.table("MCHelper/Anopheles/gambiae/1_MI_MCH/denovoLibTEs_PC.classif", sep = "\t", header = TRUE)
 # seqName <- "rnd-6_family-30"
@@ -523,60 +456,6 @@ moveToLast <- function(teLib, seqID) {
   teLib
 }
 
-teTrim <- function(inputId = NULL, seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL){
-  teSeq <- teLib[seqId]
-  # trimDir <- paste0(outDir, "/trimming")
-  if(dir.exists(trimDir)){
-    cat(trimDir, " already existing ----\n")
-  } else{cat(trimDir, " created directory ---\n"); dir.create(trimDir)}
-  seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-  seqPath <- paste0(trimDir, "/", seqName, ".fa")
-  showModal(modalDialog(
-    title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
-    , tags$div(
-      style = "text-align: center;",
-      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      tags$p("Please wait while MCHelper is running for the trimmed sequence")
-    )
-    , footer = NULL
-    , easyClose = FALSE
-  ))
-  if((leftTrim>=1) & (rightTrim > leftTrim) & (rightTrim <= Biostrings::width(teSeq))){#if trimming parameters are ok
-    req(length(teLib) != 0)
-    cat("Trimming sequence-----\n")
-    teSeq <- subseq(teSeq, start = leftTrim, end = rightTrim)
-    if(file.exists(seqPath)){
-      cat(seqPath, " already trimmed ----\n")
-      system(paste0("rm -rd ", seqPath, "*"))}
-    Biostrings::writeXStringSet(teSeq, filepath = seqPath, append = FALSE)
-    cat("Running MCHelper TE-aid for seq", seqPath, " ----\n")
-    system2(
-      "conda"
-      , args = c(
-        "run -n MCHelper --no-capture-output python3 mchelper-ats/MCHelper.py"
-        ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
-        , "--input_type", "fasta",
-        "-l", seqPath,
-        "-g", teGenome
-        , "-o", paste0(seqPath, "_MCH"),
-        "-t", 1
-      )
-      , wait = TRUE
-    )
-    write.table(data.frame(leftTrim = leftTrim, rightTrim = rightTrim), row.names = FALSE
-                , file = paste0(seqPath, "_trimPositions.tsv"), sep = "\t")
-    #update the TE seq to analyze
-    updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
-    removeModal()
-    updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
-  } else{
-      showModal(modalDialog(
-        title = "¡Trimming parameters are not met!",
-        "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
-      ))
-    }
-}
-
 trimUndo <- function(seqPath = NULL, inputId = NULL, teLib = NULL){
   req(!is.null(seqPath))
   req(!is.null(inputId))
@@ -592,6 +471,60 @@ nullifyOutput <- function(outIds, output) {
     output[[outId]] <- NULL
   }
 }
+
+buildGenomeData <- function(fileNames) {
+  genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
+    mutate(
+      Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+      , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+    )
+  genomeData$Action <- sapply(1:nrow(genomeData), function(row_id) {
+    as.character(actionButton(
+      paste0("run_", row_id), label = NULL, icon = icon("paper-plane"), class = "btn-success"
+    ))
+  })
+  genomeData
+}
+
+parseTePaths <- function(paths) {
+  
+  parts <- fs::path_split(paths)
+  
+  tibble::tibble(
+    file_name = paths,
+    Species   = vapply(parts, `[`, "", length(parts[[1]]) - 2),
+    Strain    = vapply(parts, `[`, "", length(parts[[1]]) - 1),
+    Raw_lib   = vapply(parts, `[`, "", length(parts[[1]]))
+  )
+}
+
+
+buildTeData <- function(fileNames, genomeData) {
+  
+  teFiles <- fileNames$teRm2Files
+  
+  if (length(teFiles) == 0) {
+    return(
+      data.frame(
+        Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"
+      )
+    )
+  }
+  
+  teData <- parseTePaths(teFiles)
+  
+  teData <- dplyr::left_join(teData, genomeData,
+                   by = c("Species", "Strain")) %>%
+    data.frame()
+  
+  teData$Status  <- lapply(1:nrow(teData), function(i){
+    fn <- list()
+    fn <- updateFileNames(fn, teData, i) 
+        getMchStatus(fn) 
+      }) %>% unlist()
+  teData
+}
+
 
 # teBuscoLibs("")
 # teBuscoLibs()

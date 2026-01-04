@@ -23,6 +23,7 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
+plan(multisession, workers = 1)
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 use_condaenv("MCHelper")
@@ -70,31 +71,6 @@ if(!file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta")
     stop("Please check TEammo installation, Curation_toolkit not found.")
   }
 }
-
-# #####-
-# # Debug----
-# # #####-
-# setwd("~/6_TransposableElements/TEammo")
-# source("TEammo_functions.R")
-# input <- list()
-# input$teBuscoLib <- "data/BUSCO_libs/nematoda_odb10_ALL.hmm"
-# input$leftTrim <- 2
-# input$rightTrim <- 70
-# fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta", recursive = TRUE, full.names = TRUE) %>%
-#                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))
-#                   , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa", recursive = TRUE, full.names = TRUE)%>%
-#                     subset(!grepl(pattern = "RM_", x = ., fixed = TRUE))) #debugging
-# teLibs <- list()
-# helLibs <- list()
-# clickData <- list()
-# output <- list()
-# teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
-# teClassification <- teClassification %>%
-#   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
-# teClassification <- rbind(
-#   teClassification
-#   , c("", "Unclassified", "", "Unclassified")
-# )
 
 
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
@@ -156,151 +132,32 @@ mchelper_ui <- dashboardPage(
             verbatimTextOutput("teUploadSummary", placeholder = TRUE)
             , verbatimTextOutput("debug")
           )
+          
+          
           # #############-
           # ## MCHelper curated UI----
           # #############-
           , tabPanel(
-            title = "Automatic curation", value = "1234"
+            title = "Automatic curation", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
-            , sidebarLayout(
-              sidebarPanel = sidebarPanel(
-                width = 4
-                , fluidRow(
-                  column(6, numericInput("teAutoModuleCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
-                  , column(6, selectizeInput("teBuscoLib", label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
-                  , column(6, actionButton("teAutoModuleRun", label = "Run or load\nautomatic module"))
-                  , column(6, actionButton("teBuscoAdd", label = "Download BUSCO lib"))
-                  , column(4, offset = 2, actionButton("teRestart", label = "Restart MCH")) #this removes all curation folders
-                  , column(4, offset = 1, actionButton("teReset", label = "Restart MI")) #this undoes the manual inspection
-                )
-              )#end of sidebarPanel for automatic tabPanel
-              , mainPanel = mainPanel(
-                fluidRow(
-                  plotlyOutput("teNonCurated")
-                )
-              )#end of mainPanel for automatic tabPanle
-            )#end of sidebarLayout for automatic tabpanel
-            , h3("Manual reannotation")
-            , sidebarLayout(
-              sidebarPanel = sidebarPanel(
-                width = 4
-                , h5("TE library under inspection")
-                , verbatimTextOutput("teManualInputLib", placeholder = TRUE)
-                , selectizeInput("teManualSeq", label = "Select sequence to inspect", choices = NULL)
-                , fluidRow(
-                  column(3, actionButton("teTrim", label = "Trim seq"))
-                  , column(3, actionButton("teTrimDiscard", label = "Undo trimming"))
-                  , column(3, actionButton("teAnnotate", label = "Save seq"))
-                )
-                , fluidRow(
-                  column(3, numericInput("leftTrim", "Left trim", value = 0))
-                  , column(3, numericInput("rightTrim", "Right trim", value = 0))
-                  , column(6, selectizeInput("teDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                )
-                , fluidRow(
-                  column(3, actionButton("teDiscard", label = "Discard seq"))
-                  , column(3, checkboxInput("teIncludeIncomplete", label = "Include incomplete", value = TRUE))
-                )
-                
-                , tableOutput("teManualClass")
-                , h4("TE coding")
-                , tableOutput("teManualCoding")
-                , h4("TE structure")
-                , tableOutput("teManualStructure")
-                , tableOutput("teManualStats")
-              ) #end sidebarPanel for MCHelper_test
-              , mainPanel = mainPanel(
-                width = 8
-                # , tableOutput("teManualCuratedClass")
-                , fluidRow(
-                  column(6, plotOutput("teConsDivergence"))
-                  , column(6, plotlyOutput("teConsCoverage"))
-                )
-                , fluidRow(
-                  column(6, plotOutput("teConsSelf"))
-                  , column(6, plotOutput("teConsStructure"))
-                )
-              )# end of mainPanel for MCHelper
-            )#end sidebarLayout for MCHelper
+            , automaticCurationUI("autoCuration")
           ) #end tabPanel for Curated UI
+          
+          
           # #############-
           # ## Complete models UI----
           # #############-
           , tabPanel(
-            title = "Complete models", value = "56"
-            , fluidRow(
-              sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 4
-                  , fluidRow(
-                    h3("TE library to 80-80-80 blast")
-                    , verbatimTextOutput("te80InputLib", placeholder = TRUE)
-                    , h3("TE database file")
-                    , verbatimTextOutput("teMchDb", placeholder = TRUE)
-                    # , selectizeInput(inputId = "te80InputLib", label = "Complete sequences Input"
-                    #                  , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-                    # )
-                    , column(6, actionButton("te80ModuleRun", label = "Run 80-80-80 model"))
-                    , column(6, actionButton("te80Restart", label = "Restart 808080 models"))
-                  )
-                )# end of sidebarPanel for 80-80-80 models
-                , mainPanel = mainPanel(
-                  plotlyOutput("te80InputPlot")
-                  # column(6, plotOutput("te80InputPlot"))
-                  # , column(6, verbatimTextOutput("te80ModelLog", placeholder = TRUE))
-                )#end of mainPanel for 80-80-80 models input
-              )#end of sidebarLayout for 80-80-80 input
-            )#end of fluidRow for contain run 808080 models input
-            , fluidRow(
-              h1("TE Aid plots for curation")
-              , sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 4
-                  , h3("Manual reannotation")
-                  , h5("TE library under inspection")
-                  , verbatimTextOutput("teNon80Lib", placeholder = TRUE)
-                  , selectizeInput("te80Seq", label = "Select sequence to inspect", choices = NULL)
-                  , textOutput("te80Message")
-                  , fluidRow(
-                    column(3, numericInput("leftTrim80", "Left trim", value = 0))
-                    , column(3, numericInput("rightTrim80", "Right trim", value = 0))
-                    , column(6, selectizeInput("te80Decision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                  )
-                  , fluidRow(
-                    column(3, actionButton("te80Trim", label = "Trim seq"))
-                    , column(3, actionButton("te80Discard", label = "Discard seq"))
-                    , column(3, actionButton("te80Stand", label = "707070 seq"))
-                    , column(3, actionButton("te80Annotate", label = "Save seq"))
-                  )
-                  # , verbatimTextOutput("te80TrimError")
-                  
-                  # , tableOutput("te80Class")
-                  , h4("TE coding")
-                  , tableOutput("te80Coding")
-                  , h4("TE structure")
-                  , tableOutput("te80Structure")
-                  , tableOutput("te80Stats")
-                ) #end sidebarPanel for MCHelper_test
-                , mainPanel = mainPanel(
-                  width = 8
-                  # , tableOutput("te80CuratedClass")
-                  , fluidRow(
-                    column(6, plotOutput("te80ConsDivergence"))
-                    , column(6, plotlyOutput("te80ConsCoverage"))
-                  )
-                  , fluidRow(
-                    column(6, plotOutput("te80ConsSelf"))
-                    , column(6, plotOutput("te80ConsStructure"))
-                  )
-                )# end of mainPanel for MCHelper
-              )#end sidebarLayout for MCHelper
-            )#end of fluidRow for non808080 Manual inspection
+            title = "Complete models", value = "567"
+            , completeModelsUI("completeModels")
           )# end of tabPanel for 80-80-80
+          
+          
           # #############-
           # ## StandBy models UI----
           # #############-
           , tabPanel(
-            title = "StandBy models", value = "7"
+            title = "StandBy models", value = "8"
             , fluidRow(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
@@ -321,11 +178,13 @@ mchelper_ui <- dashboardPage(
               )#end of sidebarLayout for 70-70-70 input
             )#end of fluidRow for contain run 707070 models
           )# end of tabPanel for 70-70-70
+          
+          
           # #############-
           # ## MCHelper Incomplete UI----
           # #############-
           , tabPanel(
-            title = "Incomplete models", value = "8"
+            title = "Incomplete models", value = "9"
             , fluidRow(
               sidebarLayout(
                 sidebarPanel = sidebarPanel(
@@ -392,7 +251,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Final UI----
           # #############-
           , tabPanel(
-            title = "Final library", value = 9
+            title = "Final library", value = "10"
             # , h1("You have to run automatic module to start with annotation")
             , sidebarLayout(
               sidebarPanel = sidebarPanel(
@@ -470,6 +329,9 @@ mchelper_server <- function(input, output, session) {
                        , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
                        )
   ) #initialize the genome file paths
+  
+  nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
+  
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
   teTables <- reactiveValues()
@@ -479,19 +341,9 @@ mchelper_server <- function(input, output, session) {
   genomeUploadServer("genome_upload", fileNames = fileNames)
   
   ## Render genomeData table ----
-  genomeData <- reactive({
-    genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
-      mutate(
-        Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-        , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-      )
-    genomeData$Action <- sapply(1:nrow(genomeData), function(row_id) {
-      as.character(actionButton(
-        paste0("run_", row_id), label = NULL, icon = icon("paper-plane"), class = "btn-success"
-      ))
-    })
-    genomeData
-  })
+  
+  genomeData <- reactive({buildGenomeData(fileNames)})
+  
   output$genomeData <- renderDT({
     datatable(
       genomeData() %>% select(Species, Strain, Genome_file, Action)
@@ -584,76 +436,10 @@ mchelper_server <- function(input, output, session) {
   })
   
   #############-
-  # Add BUSCO lib----
-  #############-
-  
-  
-  observeEvent(input$teBuscoAdd, {
-    buscoFiles <- teBuscoLibs()
-    showModal(
-      modalDialog(
-        title = "Download BUSCO lib",
-        
-        textInput(inputId = "teBuscoUrl", label = "BUSCO url", placeholder = "https://busco-data.ezlab.org/v5/data/lineages/")
-        # req(input$teBuscoUrl)
-        # Elemento interactivo para seleccionar archivo
-        # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
-        , selectInput("teBuscoFile", "Archivos disponibles:", choices = buscoFiles),
-        
-        # Botn para ejecutar accin
-        actionButton("teDownloadBusco", "Download BUSCO lib")
-        
-        , verbatimTextOutput("teBuscoLog")
-        
-        , footer = tagList(
-          modalButton("Close") # Botn para cerrar el modal
-        )
-      )
-    )
-  })
-  
-  observeEvent(input$teDownloadBusco, {
-    libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
-    buscoLib <- paste0(libName, "_ALL.hmm")
-    if(!file.exists(buscoLib)){
-      dir.create("data/BUSCO_libs")
-      cat("BUSCO library for nematode not found, downloading version 10 ----\n")
-      system(paste0(
-        "wget https://busco-data.ezlab.org/v5/data/lineages/", input$teBuscoFile
-        , " -O - > data/BUSCO_libs/", input$teBuscoFile
-        , " && cd data/BUSCO_libs && tar xzf ", input$teBuscoFile)
-      )
-      system(paste0("cat data/BUSCO_libs/", libName, "/hmms/*.hmm > data/BUSCO_libs/", buscoLib))
-      cat("Cleanning intermediate files ----\n")
-      system(paste0("rm -rd data/BUSCO_libs/", input$teBuscoFile,  " data/BUSCO_libs/", libName))
-      updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
-      buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
-    }else{cat("BUSCO lib already existing")
-              buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
-    output$teBuscoLog <- renderText({buscoLog})
-  })
-  
-  #############-
   # Main for MCHelper pipeline----
   #############-
   
-  teData <- reactive({
-    data <- tryCatch({
-      tmpData <- data.frame(file_name = fileNames$teRm2Files) %>%
-        mutate(
-          Species = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-          , Strain = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-          , Raw_lib = file_name %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 6) %>% unlist()
-        )
-      tmpData$Status <- lapply(1:nrow(tmpData), function(i) getMchStatus(tmpData$Species[i], tmpData$Strain[i], tmpData$Raw_lib[i], outDir = "./data/MCH_output")) %>% unlist()
-      tmpData
-    }, error = function(e) data.frame(Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"))
-    # data
-    data <- merge(
-      data, genomeData()
-    )
-    data
-  })
+  teData <- reactive({buildTeData(fileNames, genomeData())})
   
   output$teData <- renderDT({
     data_with_progress <- teData()
@@ -679,79 +465,16 @@ mchelper_server <- function(input, output, session) {
   
   ## Select TE lib to continue analyzing----
   observeEvent(input$teData_rows_selected, {
-    # req(input$teData_cells_selected)
-    # fileNames <- list() #debugging
-    # updateSelectizeInput(session, inputId = "teManualSeq", selected = NULL, choices = NULL)
-    selectedRow <- input$teData_rows_selected
-    species <- teData()[selectedRow, "Species"]
-    strain <- teData()[selectedRow, "Strain"]
-    status <- teData()[selectedRow, "Status"]
-    fileNames$teGenome <- teData()[selectedRow, "Genome_file"]
-    fileNames$teRepeatLib <- teData()[selectedRow, "file_name"]
-    # selectedRow <- 2 #debugging
-    # species <- data[selectedRow, "Species"] #debugging
-    # strain <- data[selectedRow, "Strain"] #debugging
-    # status <- data[selectedRow, "Status"]#debugging
-    # fileNames$teGenome <- data[selectedRow, "Genome_file"] #debugging
-    # fileNames$teRepeatLib <- data[selectedRow, "file_name"] #debugging
-    # # # #
-
-    fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/")
-    fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/")
-    fileNames$teManualMchLog <- gsub(pattern = "automatic", replacement = "manual", x = fileNames$teAutoMchLog)
-    # fileNames$teRepeatLib <- paste("./RM2_output", species, strain, "N2_test-families.fa", sep = "/") #debugging
-    fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa")
     
-    fileNames$teAutoCuratedLib <- paste0(fileNames$teOutDir, "/curated_sequences_NR.fa")
-    
-    fileNames$teManualOutDir <- paste0(fileNames$teOutDir,"/1_MI_MCH")
-    fileNames$teManualTrimDir <- paste0(fileNames$teManualOutDir, "/trimming")
-    fileNames$teCompleteModelsLib <- paste0(fileNames$teManualOutDir, "/complete_models.fa")
-    fileNames$teIncompleteModelsLib <- paste0(fileNames$teManualOutDir, "/incomplete_models.fa")
-    # fileNames$teManualSplittedLib <- paste0(fileNames$teManualOutDir, "/splitted_curated_sequences_NR.fa")
-    fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teManualOutDir, "/tmp_curated_sequences_NR.fa")
-    fileNames$teManualDiscardedLib <- paste0(fileNames$teManualOutDir, "/discarded_sequences.fa")
-    
-    fileNames$te80Lib <- paste0(fileNames$teManualOutDir, "/complete_808080.fa")
-    
-    # fileNames$te80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080.fa")
-    
-    fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
-    fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
-    fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
-    fileNames$teNon80TmpLib <- paste0(fileNames$te80OutDir, "/tmp_non808080.fa")
-    fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
-    fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
-    
-    fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
-    fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
-    fileNames$te80MchLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "mchelper_manual.log")
-    
-    fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
-    fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)
-    fileNames$te70FilterLog <- gsub(fileNames$te70Lib, pattern = "standby_707070.fa", replacement = "707070_filter.log")
-
-    fileNames$teIncompleteNon80 <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_non808080.fa")
-    fileNames$teIncompleteNewfam <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH/incomplete_newfam.fa")
-    fileNames$teIncompleteRecovLib <- gsub(x = fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "incomplete_808080_recovered.fa")
-    fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
-    
-    fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
-    
-    fileNames$teIncompleteOutDir <- paste0(fileNames$teManualOutDir, "/3_MI_MCH")
-    fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
-    
-    fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
-    fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
-    
-    fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
+    updateFileNames(fileNames, teData(), input$teData_rows_selected)
     
     output$teNonCurated <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
     })
+    status <- teData()[input$teData_rows_selected, "Status"]
     updateTabsetPanel(session, inputId = "mchTabs"
-                      , selected = ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
-                                          , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
+                      , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
+                                          , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
     )
     loadLibs(fileNames, teLibs)
   }, once = FALSE)
@@ -797,789 +520,37 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
-  observeEvent(input$teRestart2yes, {
-    cat("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib, "----\n")
-    showModal(modalDialog(
-      title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
-    ))
-    system2("rm"
-            , args = c(
-              "-rd"
-              , paste0(fileNames$teOutDir, "/*")
-            ))
-    nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
-  })
-  observeEvent(input$teRestart, {
-    showModal(modalDialog(
-      title = "Are you sure you want to remove MCHelper automatic?"
-      , actionButton("teRestart2yes", "Yes, restart")
-      , modalButton("No, cancel") # Botn para cerrar el modal
-      , footer = NULL
-    ))
-  })
-  observeEvent(input$teReset, {
-    cat("Removing MI automatic classified models for", fileNames$teAutoCuratedLib, "----\n")
-    showModal(modalDialog(
-      title = paste0("Removing MI automatic classified models for ", fileNames$teAutoCuratedLib)
-    ))
-    system2("rm"
-            , args = c(
-              "-rd"
-              , paste0(fileNames$teManualOutDir, "/complete_*")
-              , fileNames$teAutoCuratedTmpLib #tmp_curated_sequences_NR.fa
-              , fileNames$teManualTrimDir #MCH_output$C.elegans/N2/1_MI_MCH/trimming
-              , fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
-              , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-              , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
-              , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
-              , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
-              , paste0(fileNames$teManualOutDir, "/*incomplete_*")
-              , fileNames$teFinalMchDir
-            ))
-  })
-  observeEvent(input$teAutoModuleRun, {
-    cat("Automatic module executing ----\n")
-    cat("Using ", fileNames$teMchDb, "as MCH database ----\n")
-    if(file.exists(fileNames$teAutoMchLog)){# looks like the automatic module has been run
-      cat("Automatic module ran ----\n")
-      if(file.exists(fileNames$teManualMchLog)){# if manual module has been executed
-        logFile <- readLines(fileNames$teManualMchLog)
-        #if MCHelper manual has ended, log file will have a particular string in the last line
-        if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
-          output$teManualInputLib <- renderText({fileNames$teAutoCuratedLib})#automatic curated lib under inspection
-          if(file.exists(fileNames$teCompleteModelsLib)){
-            cat("Esta ejecutando como si existiera la libreria completa----\n")
-            teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib)
-            updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-            if(length(teLibs$teAutoCuratedTmp) == 0) {
-              showModal(modalDialog(
-                title = "Looks like you already reviewed the automatic curated TE models!!",
-                # div(textOutput(outputId = "teMessage"))
-                paste0("There are no sequences to analyze in selected library: "
-                       , gsub(pattern = "curated_sequences_NR.fa", replacement = "1_MI_MCH/tmp_curated_sequences_NR.fa", fileNames$teAutoCuratedLib)
-                       , "\nPlease change your input library for Manual Inspection models"
-                )
-              ))
-              updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-              loadLibs(fileNames, teLibs)
-            }
-          } else{#if no manual inspection has been done yet
-            cat("La libreria temporal automatica se carga por primera vez ----\n")
-            teLibs$teAutoCuratedTmp <- Biostrings::readDNAStringSet(fileNames$teAutoCuratedLib)
-            updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-            # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#for debugging
-          }
-        } else{#if MCHelper manual has not ended, show a message
-          cat("MCHelper automatic module still running---\n", fileNames$teAutoCuratedLib, "\n")#show modeldialog
-          # showModal(modalDialog(
-          #   title = "Looks like MCHelper Manual module is still running!!",
-          #   paste0("Wait until MCHelper processes: "
-          #          , fileNames$teAutoCuratedLib
-          #          , "\n or please change your input library for Manual Inspection models"
-          #   )
-          # ))
-          logModalServer("mchManual", log_path = fileNames$teManualMchLog, title = "Manual inspection running...")
-        }
-      }
-      if(file.exists(fileNames$teAutoCuratedLib)){#if curated sequences library exists
-        teLibs$teAutoCuratedLib <- teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
-        output$teNonCurated <- renderPlotly({
-          tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
-        })
-        paste(c("MCHelper automatic seems to have been run\n" #it may be running too
-                , readLines(fileNames$teAutoMchLog)), collapse = "\n")
-      } else{#automatic module has not ended
-        logModalServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "Automatic curation running...")
-      }
-      #
-    } else{#run automatic module
-      showModal(modalDialog(
-        title = paste0("Running Automatic curation of MCHelper automatic for ", fileNames$teCleanLib)
-        , footer = modalButton("Close")
-      ))
-      cat("########\n## Indexing genome ", fileNames$teGenome, "\n########")
-      # cat("Creating database index----\n")
-      system2(
-        "conda"
-        , args = c(
-          "run -n MCHelper makeblastdb -in"
-          , fileNames$teGenome
-          , "-dbtype nucl"
-        )
-      )
-      cat("########\n##Running automatic module for ", fileNames$teCleanLib, "\n########")
-      system2(
-        "conda",
-        args = c(
-          "run",
-          "-n", "MCHelper",
-          "--no-capture-output",
-          "python3",
-          "mchelper-ats/MCHelper.py",
-          "-r", "A",
-          "-a", "F",
-          "--input_type", "fasta",
-          "-l", fileNames$teCleanLib,
-          "-g", fileNames$teGenome #fileNames$teGenomes[grepl(pattern = strain, x = fileNames$teGenomes)]
-          ,"-o", fileNames$teOutDir,
-          "-c", "1",
-          "-t", input$teAutoModuleCores,
-          "-b", paste0("./data/BUSCO_libs/", input$teBuscoLib)
-          , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
-          , "&& conda run -n MCHelper --no-capture-output python3",
-          "mchelper-ats/MCHelper.py"
-          ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
-          , "--input_type", "fasta",
-          "-l", fileNames$teAutoCuratedLib,
-          "-g", fileNames$teGenome
-          , "-o", fileNames$teManualOutDir,
-          "-t", input$teAutoModuleCores
-          , "-v", "Y > ", fileNames$teManualMchLog
-        )
-        , wait = FALSE
-      )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
-    }
-    # showModal(modalDialog(
-    #   title = paste0("Finished MCHelper automatic for ", fileNames$teCleanLib)
-    #   , footer = modalButton("Close")
-    # ))This needs and observe of the file mchelper_manual.log
-    output$teManualStats <- renderTable({
-      # teList <- teLibs #debugging
-      teList <- reactiveValuesToList(teLibs)
-      teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Auto", value = TRUE)])#list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib, teLibs$teAutoCuratedTmp)
-    }, rownames = TRUE)
-  })
-  
-  
-  observeEvent(input$teManualSeq, {
-    # input$teManualSeq <- names(teLibs$teAutoCuratedTmp)[1]#[length(teLibs$teAutoCuratedTmp)] #debugging
-    req(input$teManualSeq)
-    clickData$click1 <- NULL
-    clickData$click2 <- NULL
-    teAnnotation <- input$teManualSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
-    updateSelectInput(session, inputId = "teDecision"
-                      , selected = teAnnotation)
-    seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-    teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
-
-    # input$teDecision <- teAnnotation #for debugging
-    # fileNames$te_aidGenomeBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-    # fileNames$te_aidSelfBnFiles <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-    # teTable <- teTables$manualCuratedClassif
-    teTable <- read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-    teTables <- tryCatch({
-      list.files(pattern = "denovo", path = fileNames$teManualOutDir, recursive = TRUE, full.names = TRUE) %>%
-        grep(pattern = seqName, value = TRUE) %>%
-        read.table(sep = "\t", header = TRUE)
-    }
-    , error = function(e) read.table(paste0(fileNames$teManualOutDir, "/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-    )
-    teBlastGenome <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-    teBlastSelf <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) #%>% tail(1)
-
-
-    updateNumericInput(inputId = "leftTrim", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    updateNumericInput(inputId = "rightTrim", value = Biostrings::width(teSeq), min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-
-    output$teManualCuratedClass <- renderTable({
-      teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
-    })
-    output$teManualClass <- renderTable({
-      teClassOutput(teTables, seqName)$teInfo
-    })
-    output$teManualCoding <- renderTable({
-      teClassOutput(teTables, seqName)$teCoding
-      }, colnames = FALSE
-    )
-    output$teManualStructure <- renderTable({
-      teClassOutput(teTables, seqName)$teStruc
-    })
-
-
-    output$teConsDivergence <- renderPlot({
-      teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-    })
-    output$teConsCoverage <- renderPlotly({
-      teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim, source = "A")
-    })
-    output$teConsSelf <- renderPlot({
-      teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-    })
-    output$teConsStructure <- renderPlot({
-      teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-    })
-
-  })
-
-  ######-
-  #### Capture for trimming sequences----
-  ######-
-  clickData <- reactiveValues(
-    click1 = NULL, #this should be x=0
-    click2 = NULL # this should be x=length(consensus)
+  automaticCurationServer(
+    id = "autoCuration",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores
   )
-    # clickData$click1 <- list(x = 1, y = 2) #debugging
-    # clickData$click2 <- list(x = 20, y = 2)
-  # Capturar clics del grafico
-  observeEvent(event_data("plotly_click", source = "A"), {
-    click <- event_data("plotly_click", source = "A")
-
-    if (is.null(clickData$click1)) {
-      # Primer clic
-      clickData$click1 <- list(x = click$x, y = click$y)
-      # Actualiza los valores de los numericInput
-      if(is.null(clickData$click2)){#this is if it is the first click
-        updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-      } else{
-        updateNumericInput(session, "leftTrim", value = min(clickData$click1$x, clickData$click2$x))
-        updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-      }
-
-      # nulificamos el segundo click para que escuche de nuevo el click
-      clickData$click2 <- NULL
-      # Actualiza los valores de los numericInput
-    } else if (is.null(clickData$click2)) {
-      # Segundo clic
-      clickData$click2 <- list(x = click$x, y = click$y)
-      # nulificamos el primer click para que escuche de nuevo el click
-      # Actualiza los valores de los numericInput
-      updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-      updateNumericInput(session, "leftTrim", value = min(clickData$click1$x, clickData$click2$x))
-      clickData$click1 <- NULL
-    }
-
-  })
-
-  #### Reannotating TE ------
-  observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
-    req(length(teLibs$teAutoCuratedTmp) != 0)
-    output$teTrimError <- NULL #to remove message of trimming
-    seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
-    teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
-    newAnnotation <- paste(
-      seqName 
-      , input$teDecision
-      , sep = "#"
-    )
-    #re-naming in manual.v2
-    names(teSeq) <- newAnnotation
-    # Check if TE has been trimmed and use the same Trim if present
-    tryCatch({
-      teBlastGenome <- list.files(fileNames$teManualOutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
-      trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
-        strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-        paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-        read.table(header = TRUE, sep = "\t")
-      teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
-      teSeq
-    }, error = function(e) teSeq)
-    if(grepl(pattern = "_inc|_unconfirmed", x = names(teSeq))) {
-      #it is an incomplete or unconfirmed model
-      cat("Writting incomplete model curated library----\n")
-      Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteModelsLib, append = TRUE)
-      # teLibs$teCompleteModelsLib[newAnnotation] <- NULL
-    }else{
-      #it is a complete model
-      cat("Writting complete model curated library----\n")
-      Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteModelsLib, append = TRUE)
-    }
-
-    #remove original seq from automatic annotated lib
-    teLibs$teAutoCuratedTmp[input$teManualSeq] <- NULL
-    cat("Writting temporary analyzed library----\n")
-    Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
-    clickData$click1 <- NULL
-    clickData$click2 <- NULL
-
-    #update the TE seq to analyze
-    updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-
-    if(length(teLibs$teAutoCuratedTmp) == 0) {
-      updateSelectizeInput(session, inputId = "te80InputLib"
-                           , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-                           , server = TRUE)
-      showModal(modalDialog(
-        title = "You finished reviewing the automatic curated TE models!!",
-        # div(textOutput(outputId = "teMessage"))
-        paste0("There are no more sequences to analyze in selected library: "
-               , fileNames$teAutoCuratedTmpLib
-               , "\nPlease change your input library for Manual Inspection models"
-        )
-      ))
-      #update to 808080 models tab
-      updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-      loadLibs(fileNames, teLibs)#trial to load libs automatically
-      # file.remove(fileNames$teAutoCuratedTmpLib)
-    }
-  }, once = FALSE) #eliminate the observe for the re-annotation button
-
-  #### Trim TE ------
-  observeEvent(input$teTrim, {
-    teTrim(inputId = "teManualSeq", trimDir = fileNames$teManualTrimDir
-           , seqId = input$teManualSeq, teLib = teLibs$teAutoCuratedTmp, leftTrim = input$leftTrim
-           , rightTrim = input$rightTrim, teGenome = fileNames$teGenome)
-  })
   
-  #### Undo trimming ----
-  observeEvent(input$teTrimDiscard, {
-    seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-    seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
-    trimUndo(seqFa, inputId = "teManualSeq", teLib = teLibs$teAutoCuratedTmp)
-  })
-
-  #### Discard TE model --------
-  observeEvent(input$teDiscard, {
-    req(length(teLibs$teAutoCuratedTmp) != 0)
-    teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
-    cat("Writting discarded library----\n")
-    Biostrings::writeXStringSet(teSeq, file = fileNames$teManualDiscardedLib, append = TRUE)
-    #remove original seq from automatic annotated lib
-    teLibs$teAutoCuratedTmp[input$teManualSeq] <- NULL
-    cat("Writting temporary analyzed library----\n")
-    Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
-    updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-    if(length(teLibs$teAutoCuratedTmp) == 0) {
-      updateSelectizeInput(session, inputId = "te80InputLib"
-                           , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-                           , server = TRUE)
-      showModal(modalDialog(
-        title = "You finished reviewing the automatic curated TE models!!",
-        # div(textOutput(outputId = "teMessage"))
-        paste0("There are no more sequences to analyze in selected library: "
-               , fileNames$teAutoCuratedTmpLib
-               , "\nPlease change your input library for Manual Inspection models"
-        )
-      ))
-      #update to 808080 models tab
-      updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-      loadLibs(fileNames, teLibs)
-      # file.remove(fileNames$teAutoCuratedTmpLib)
-    }
-  })
-
-  output$te80InputLib <- renderText({fileNames$teCompleteModelsLib})
-  output$te80InputPlot <- renderPlotly({
-    tePlotLib(teLibList = list(teLibs$teAutoCuratedLib, teLibs$teCompleteModelsLib, teLibs$te80Lib))
-  })
+  # #### Undo trimming ----
+  # observeEvent(input$teTrimDiscard, {
+  #   seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+  #   seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
+  #   trimUndo(seqFa, inputId = "teManualSeq", teLib = teLibs$teAutoCuratedTmp)
+  # })
 
   ## 3 Blastn 80-80-80 module for complete models ----
-  observeEvent(input$te80Restart, {
-    cat("Removing 808080 models for", fileNames$teCompleteModelsLib, "----\n")
-    showModal(modalDialog(
-      title = paste0("Removing 808080 models for ", fileNames$teCompleteModelsLib)
-    ))
-    system2("rm"
-    , args = c(
-      "-rd"
-      , fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
-      , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-      , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
-      , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
-      , gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "3_MI_MCH") # fileNames$teIncompleteDir
-    ))
-  })
-  output$teMchDb <- renderPrint(fileNames$teMchDb)
-  observeEvent(input$te80ModuleRun,{
-    # req(teLibs$teAutoCuratedTmp)
-    if(length(teLibs$teAutoCuratedTmp) != 0){
-      showModal(modalDialog(
-        title = "Please finish with the Manual Inspection module before proceeding!"
-        , paste0("You must have reviewed all the sequences before going to 80-80-80 model. There are still sequences in the curated library to review manually: \n"
-                 , fileNames$teAutoCuratedTmpLib
-        )
-      ))
-    } else{#if the curated library has been completely reviewed
-      cat("The temporary curated library is empty, executing the 808080 module\n")
-  # #
-      strain <- fileNames$teCompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() #"N2" #input$teStrain
-  # #     # species <- fileNames$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist() #"C. elegans"#input$teSpecies
-      fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
-      if(file.exists(fileNames$te80BlastLog)){
-        #if blast 808080 outputs are present, raise a warning
-        warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teCompleteModelsLib, ", please check\n"))
-  # #       logFileBlast <- readLines(fileNames$te80BlastLog)
-      }else{#if blast 808080 outputs are not present, do the blast
-        cat("Performing the blast --------------- \n")
-        system2(
-          "conda",
-          args = c(
-            "run"
-            , "-n", "MCHelper"
-            , "--no-capture-output"
-            , "blastn"
-            ,"-query", fileNames$teCompleteModelsLib
-            ,"-db", fileNames$teMchDb
-            , "-num_threads", input$teAutoModuleCores
-            , "-outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1"
-            , "-out", fileNames$te80Blast
-          )
-          , stdout = fileNames$te80BlastLog
-          , stderr = fileNames$te80BlastLog
-          , wait = TRUE
-        )
-  # #       # conda run -n MCHelper --no-capture-output blastn -query MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa -db mchelper-ats/db/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -qcov_hsp_perc 80 -perc_identity 80 -max_hsps 1 -out MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast
-        cat("Blast successfully run --------------- \n")
-  # #       logFileBlast <- fileNames$te80BlastLog
-      }
-
-      fileNames$te80Assign <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "")
-      if(file.exists(fileNames$te80AssignLog)){
-  # #       #if assign_families outputs are present, raise a warning
-        warning(paste0("Looks like assign_families has been already executed for library", fileNames$teCompleteModelsLib, ", please check\n"))
-  # #       logFileAssign <- readLines(fileNames$te80AssignLog)
-      }else{#if assign_families has not been executed, execute it
-        cat("Running assign_families --------------- \n")
-        system2(
-          "conda"
-          , args = c(
-            "run"
-            , "-n", "MCHelper"
-            , "--no-capture-output"
-            , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
-            , "assign_families" #curation toolkit module
-            , strain #strainID
-            , fileNames$teCompleteModelsLib #complete TE library
-            , fileNames$te80Blast #blast result
-            , gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete") # output files prefix
-          )
-          , stdout = fileNames$te80AssignLog
-          , stderr = fileNames$te80AssignLog
-          , wait = TRUE
-        )
-  # #       # conda run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py assign_families N2-test MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/complete_models.fa MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_vs_allDBs.blast MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_complete
-        cat("Assign families successfully run --------------- \n")
-  # #       # system("# copy 808080.fa file to the 808080_recovered.fa") #let's do it in the mchelper curation_toolkit side
-  # #       logFileAssign <- readLines(fileNames$te80AssignLog)
-      }
-  # #
-  # #     ### Run MCHelper on non808080.fa
-
-      output$teNon80Lib <- renderText(fileNames$teNon80Lib)
-      if(!file.exists(fileNames$te80MchLog)){# if manual module has not run (does the log file exist?), run it
-        cat("Running MCHelper in T mode for non808080 sequence, please be patient...\nInput library:", fileNames$teNon80Lib)
-        system2(
-          "conda"
-          , args = c(
-            "run",
-            "-n", "MCHelper",
-            "--no-capture-output",
-            "python3",
-            "mchelper-ats/MCHelper.py"
-            # "-a", "F"
-            ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
-            , "--input_type", "fasta",
-            "-l", fileNames$teNon80Lib
-            , "-g", fileNames$teGenome
-            , "-o", fileNames$te80OutDir,
-            "-t", input$teAutoModuleCores
-            , "-v", "Y"
-          )
-          , stdout = fileNames$te80MchLog
-          , stderr = fileNames$te80MchLog
-          , wait = FALSE #avoid frozen app while running MCHelper (send process to background)
-        )
-        cat("MCHelper manual inspection module to background for ", fileNames$teNon80Lib, "----\n")
-  # #       logFile80 <- "MCHelper manual inspection module sent to background"
-      } else{#looks like the automatic module has been run
-        logFile80 <- readLines(fileNames$te80MchLog)
-        req(logFile80[length(logFile80)] == "MCHelper with TE-Aid successfully run")
-        #   #if manual curation stamp is present
-        if(file.exists(fileNames$teNon80TmpLib)){
-          cat("There is a temporal stamp for manual curation of incomplete models ----\n")
-          teLibs$teNon80TmpLib <- Biostrings::readDNAStringSet(fileNames$teNon80TmpLib)
-  # #         # # teLibs$non808080Manual <- Biostrings::readDNAStringSet(gsub(fileNames$te80InputLib, pattern = "complete_models.fa", replacement = "2_MI_MCH/complete_newfam.fa"))
-  # #         # teLibs$non808080StandbyLib <- Biostrings::readDNAStringSet(gsub(fileNames$te80InputLib, pattern = "complete_models.fa", replacement = "2_MI_MCH/standby_complete.fa"))
-          updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-          # # input$te80Seq <- names(teLibs$non808080Tmp)[1] #debugging
-          if(length(teLibs$teNon80TmpLib) == 0){
-            showModal(modalDialog(
-              title = "Looks like you already reviewed the non808080 TE models! Moving to 70-70-70 models",
-              paste0("There are no sequences to analyze in selected library: "
-                     , fileNames$teNon80TmpLib
-                     , "\nPlease change your input library for 808080 models"
-                     )
-              ))
-            updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
-            loadLibs(fileNames, teLibs)
-          }
-        }else{#if no manual review has been saved, initialize temporary DNAstringsets
-          cat("There is NOT a temporal stamp for manual curation of incomplete models ----\n")
-          teLibs$teNon80TmpLib <- Biostrings::readDNAStringSet(fileNames$teNon80Lib)
-  # #         teLibs$teStandbyLib <- Biostrings::DNAStringSet()
-  # #         Biostrings::writeXStringSet(teLibs$teStandbyLib, filepath = fileNames$teStandbyLib, append = FALSE) #append false to ensure a new file is created
-          updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-        }
-        # teTables$te80CuratedClassif <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-        # fileNames$te_aid80GenomeBnFiles <- list.files(fileNames$te80OutDir, pattern = "genome.blastn", recursive = TRUE, full.names = TRUE)
-        # fileNames$te_aid80SelfBnFiles <- list.files(fileNames$te80OutDir, pattern = "self.blastn", recursive = TRUE, full.names = TRUE)
-  # #       logFile80 <- readLines(fileNames$te80MchLog)
-        #   if(input$teManualShowLog){paste(c("MCHelper manual TE-aid seems to have been run, please double check it\n", logFile), collapse = "\n") #it may be running too}
-        if(length(teLibs$teNon80TmpLib) == 0){
-          showModal(modalDialog(
-            title = "There are no sequences in the non808080 library, maybe all of them have a good model, congrats!!",
-            paste0("You can manually check the non 80-80-80 file:"
-                   , fileNames$teNon80Lib
-                   , "or even check the complete models library:", fileNames$teCompleteModelsLib
-                   , "\nPlease change your complete sequences input library to manually inspect the non 80-80-80 models"
-            )
-          ))
-          updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
-          loadLibs(fileNames, teLibs)
-        }
-      }
-    }#end of execute 808080 model
-
-    output$te80Stats <- renderTable({
-      # teList <- teLibs #debugging
-      teList <- reactiveValuesToList(teLibs)
-      teCurationStats(teLibList = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)])#list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib, teLibs$teAutoCuratedTmp)
-    }, rownames = TRUE)
-  # #   #
-  # #   #
-  # #   paste(c("Blast results --------"
-  # #           , fileNames$te80BlastLog
-  # #           , logFileBlast
-  # #           ,"\n\n Assign family results -----"
-  # #           , fileNames$te80AssignLog
-  # #           , logFileAssign
-  # #           , "\n\n MCHelper manual inspection module ----"
-  # #           , logFile80
-  # #   ), collapse = "\n"
-  # #   )
-  })#end of run te80Module
-
-  ######-
-  #### Plotting non808080 sequences-------
-  ######-
-  observeEvent(input$te80Seq, {
-    # input$te80Seq <- names(teLibs$teNon80TmpLib)[1] #[length(teLibs$teNon80TmpLib)] #for debugging
-    req(input$te80Seq)
-    seqName <- input$te80Seq %>% strsplit("#") %>% unlist() %>% head(1)
-    te80Annotation <- input$te80Seq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
-    updateSelectInput(session, inputId = "te80Decision"
-                      , selected = te80Annotation)
-    teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
-    # input$te80Decision <- teAnnotation #for debugging
-    # fileNames$te_aid80GenomeBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-    # fileNames$te_aid80SelfBnFiles <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-    teTable <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
-    teBlastSelf <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE)
-    teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE)
+  completeModelsServer(
+    id        = "completeModels",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    params    = list(cores = nCores())#params_complete
+  )
 
 
-    updateNumericInput(inputId = "leftTrim80", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    updateNumericInput(inputId = "rightTrim80", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-    
-    output$te80CuratedClass <- renderTable({
-      teTable %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
-    })
-    output$te80Class <- renderTable({
-      teClassOutput(teTable, seqName)$teInfo
-    })
-    output$te80Coding <- renderTable({
-      teClassOutput(teTable, seqName)$teCoding
-      }, colnames = FALSE
-    )
-    output$te80Structure <- renderTable({
-      teClassOutput(teTable, seqName)$teStruc
-    })
-    output$te80ConsDivergence <- renderPlot({
-      teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
-    })
-    output$te80ConsCoverage <- renderPlotly({
-      teConsCoveragePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80, source = "B")
-    })
-    output$te80ConsSelf <- renderPlot({
-      teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
-    })
-    output$te80ConsStructure <- renderPlot({
-      teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim80, rightTrim = input$rightTrim80)
-    })
-  })
-
-    ######-
-    #### Capture for trimming sequences-------
-    ######-
-    clickData2 <- reactiveValues(
-      click1 = NULL,
-      click2 = NULL
-    )
-    # clickData$click1 <- list(x = 1, y = 2) #debugging
-    # clickData$click2 <- list(x = 20, y = 2) #debugging
-    # Capturar clics del grafico
-    observeEvent(event_data("plotly_click", source = "B"), {
-      click <- event_data("plotly_click", source = "B")
-
-      if (is.null(clickData2$click1)) {
-        # Primer clic
-        clickData2$click1 <- list(x = click$x, y = click$y)
-        # Actualiza los valores de los numericInput
-        if(is.null(clickData2$click2)){#this is if it is the first click
-          #initially we assign the click to the right trim, just because we need to assign it to any position, if not the plot will not show the line.
-          updateNumericInput(session, "rightTrim80", value = max(clickData2$click1$x, clickData2$click2$x))
-        } else{
-          updateNumericInput(session, "rightTrim80", value = max(clickData2$click1$x, clickData2$click2$x))
-          updateNumericInput(session, "leftTrim80", value = min(clickData2$click1$x, clickData2$click2$x))
-        }
-
-        # nulificamos el segundo click para que escuche de nuevo el click
-        clickData2$click2 <- NULL
-        # Actualiza los valores de los numericInput
-      } else if (is.null(clickData2$click2)) {
-        # Segundo clic
-        clickData2$click2 <- list(x = click$x, y = click$y)
-        # nulificamos el primer click para que escuche de nuevo el click
-        # Actualiza los valores de los numericInput
-        updateNumericInput(session, "rightTrim80", value = max(clickData2$click1$x, clickData2$click2$x))
-        updateNumericInput(session, "leftTrim80", value = min(clickData2$click1$x, clickData2$click2$x))
-        clickData2$click1 <- NULL
-      }
-    })
-    #### Reannotating TE ------
-    observeEvent(input$te80Annotate, {#if no change annotation, new annotation == old annotation
-      req(length(teLibs$teNon80TmpLib) > 0)
-      seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% lapply(head,1)
-      teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
-      # input$te80Decision <- "CLASSI/Prueba" # debugging
-      newAnnotation <- paste(
-        seqName
-        , input$te80Decision
-        , sep = "#"
-      )
-  #     #re-naming in manual.v2
-      names(teSeq) <- newAnnotation
-      
-      # Check if TE has been trimmed and use the same Trim if present
-      tryCatch({
-        teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
-        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
-          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-          read.table(header = TRUE, sep = "\t")
-        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
-        teSeq
-      }, error = function(e) teSeq)
-      
-      # append the sequence to the recovered file
-      Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
-      
-      #remove original seq from automatic annotated lib
-      teLibs$teNon80TmpLib[input$te80Seq] <- NULL
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
-      clickData2$click1 <- NULL
-      clickData2$click2 <- NULL
-
-      #update the TE seq to analyze
-      updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
+    # #### Undo trimming ----
+    # observeEvent(input$te80TrimDiscard, {
+    #   seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+    #   seqFa <- paste0(fileNames$te80TrimDir, "/", seqName,".fa")
+    #   trimUndo(seqFa, inputId = "te80seq", teLib = teLibs$teNon80TmpLib)
+    # })
 
 
-      if(length(teLibs$teNon80TmpLib) == 0){
-        showModal(modalDialog(
-          title = "You finished reviewing the non 80-80-80 TE models!!",
-          paste0("There are sequences to analyze in selected library: "
-                 , fileNames$teNon80TmpLib
-                 , "\nPlease change your input library for 80-80-80 models"
-          )
-        ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
-        loadLibs(fileNames, teLibs)
-      }
-      updateSelectizeInput(session, inputId = "te70InputLib"
-                           , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
-                           , server = TRUE)
-    }, once = FALSE) #eliminate the observe for the re-annotation button
-
-    ### Trim TE ------
-    # input$te80Seq <- names(teLibs$teNon80TmpLib[1])#debugging
-    observeEvent(input$te80Trim, {
-      teTrim(seqId = input$te80Seq, inputId = "te80Seq", trimDir = fileNames$te80TrimDir
-             , teLib = teLibs$teNon80TmpLib, leftTrim = input$leftTrim80
-             , rightTrim = input$rightTrim80, teGenome = fileNames$teGenome)
-    })
-    
-    #### Undo trimming ----
-    observeEvent(input$te80TrimDiscard, {
-      seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-      seqFa <- paste0(fileNames$te80TrimDir, "/", seqName,".fa")
-      trimUndo(seqFa, inputId = "te80seq", teLib = teLibs$teNon80TmpLib)
-    })
-
-    #### Standby TE model --------
-    observeEvent(input$te80Stand, {
-      req(length(teLibs$teNon80TmpLib) > 0)
-      seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
-      teSeq <- teLibs$teNon80TmpLib[input$te80Seq]
-      #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-      # input$te80Decision <- "CLASSI/Prueba" # debugging
-      newAnnotation <- paste(
-        seqName
-        , input$te80Decision
-        , sep = "#"
-      )
-      names(teSeq) <- newAnnotation
-      
-      # Check if TE has been trimmed and use the same Trim if present
-      tryCatch({
-        teBlastGenome <- list.files(fileNames$te80OutDir, pattern = glob2rx(paste0(seqName, "*.fa*genome.blast*")), recursive = TRUE, full.names = TRUE)
-        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
-          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-          read.table(header = TRUE, sep = "\t")
-        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
-        teSeq
-      }, error = function(e) teSeq)
-      
-      #remove original seq from automatic annotated lib
-      cat("Sending the sequence to stand by model library----- \n")
-      Biostrings::writeXStringSet(teSeq, file = fileNames$teStandbyLib, append = TRUE)
-      teLibs$teNon80TmpLib[input$te80Seq] <- NULL
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
-      #update clickData
-      clickData2$click1 <- NULL
-      clickData2$click2 <- NULL
-
-      updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-      if(length(teLibs$teNon80TmpLib) == 0){
-        showModal(modalDialog(
-          title = "You finished reviewing the non 80-80-80 TE models!!",
-          paste0("There are sequences to analyze in selected library: "
-                 , fileNames$teNon80TmpLib
-                 , "\nPlease change your input library for 80-80-80 models"
-          )
-        ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
-        loadLibs(fileNames, teLibs)
-      }
-      updateSelectizeInput(session, inputId = "te70InputLib"
-                           , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
-                           , server = TRUE)
-    })
-
-    #### Discard TE model --------
-    observeEvent(input$te80Discard, {
-      req(length(teLibs$teNon80TmpLib) > 0)
-      #remove original seq from automatic annotated lib
-      cat("Discarding the sequence and sending it to discarded fasta----- \n")
-      Biostrings::writeXStringSet(teLibs$teNon80TmpLib[input$te80Seq], filepath = gsub(fileNames$teNon80TmpLib, pattern = "tmp_non808080.fa", replacement = "discarded_non808080.fa"), append = TRUE)
-      teLibs$teNon80TmpLib[input$te80Seq] <- NULL
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLibs$teNon80TmpLib, file = fileNames$teNon80TmpLib)
-
-      updateSelectizeInput(session, inputId = "te80Seq", choices = names(teLibs$teNon80TmpLib))
-      if(length(teLibs$teNon80TmpLib) == 0){
-        showModal(modalDialog(
-          title = "You finished reviewing the non 80-80-80 TE models!!",
-          paste0("There are sequences to analyze in selected library: "
-                 , fileNames$teNon80TmpLib
-                 , "\nPlease change your input library for 80-80-80 models"
-          )
-        ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
-        loadLibs(fileNames, teLibs)
-      }
-      })
 
 
     ## 4 Blastn 70-70-70 module for complete models ----
@@ -1645,7 +616,7 @@ mchelper_server <- function(input, output, session) {
               , "blastn"
               ,"-query", fileNames$teStandbyLib
               ,"-db", fileNames$te70InputDb
-              , "-num_threads", input$teAutoModuleCores
+              , "-num_threads", nCores()
               , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
               , "-out", fileNames$teStandBlast
             )
@@ -1690,7 +661,7 @@ mchelper_server <- function(input, output, session) {
         showModal(modalDialog(
           title = "You already run 70-70-70, moving to Incomplete models!"
         ))
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "8")
+        updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
         loadLibs(fileNames, teLibs)
       }
       # #
