@@ -9,7 +9,7 @@ automaticCurationUI <- function(id) {
         sidebarPanel = sidebarPanel(
           width = 4
           , fluidRow(
-            column(6, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
+            column(6, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
             , column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
             , column(6, actionButton(ns("run"), label = "Run Automatic Curation"))
             , column(6, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
