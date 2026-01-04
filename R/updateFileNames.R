@@ -21,8 +21,26 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   ## Automatic MI folder ---- # This is the folder for MI module
   fileNames$teAutoMiDir <- paste0(fileNames$teAutoDir,"/1_MI_MCH") #./data/MCH_output/species/strain/AutoCurated/1_MI_MCH
   fileNames$teManualTrimDir <- paste0(fileNames$teAutoMiDir, "/trimming")
-  fileNames$teCompleteModelsLib <- paste0(fileNames$teAutoMiDir, "/complete_models.fa")
-  fileNames$teIncompleteModelsLib <- paste0(fileNames$teAutoMiDir, "/incomplete_models.fa")
+  
+  ## Complete Models folder ----
+  fileNames$teCompleteDir <- paste0(fileNames$teOutDir, "/CompleteModels")
+  fileNames$teCompleteModelsLib <- paste0(fileNames$teCompleteDir, "/complete_models.fa")
+  
+  ## StandBy Models folder ----
+  fileNames$teStandbyDir <- paste0(fileNames$teOutDir, "/StandByModels")
+  fileNames$teStandbyLib <- paste0(fileNames$teStandbyDir, "/standby_sequences.fa")
+  
+  
+  ## Incomplete Models folder ----
+  fileNames$teIncompleteOutDir <- paste0(fileNames$teOutDir, "/IncompleteModels")
+  fileNames$teIncompleteModelsLib <- paste0(fileNames$teIncompleteOutDir, "/incomplete_models.fa")
+  
+  
+  
+  
+  fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
+  
+  
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- paste0(fileNames$teAutoMiDir, "/splitted_curated_sequences_NR.fa")
   fileNames$teManualDiscardedLib <- paste0(fileNames$teAutoMiDir, "/discarded_sequences.fa")
@@ -37,7 +55,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te80OutDir <- gsub(fileNames$teNon80Lib, pattern = "complete_non808080.fa", replacement = "2_MI_MCH")
   fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
   fileNames$te80RecovLib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_808080_recovered.fa")
-  fileNames$teStandbyLib <- paste0(fileNames$te80OutDir, "/standby_sequences.fa")
+  
   
   fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
   fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
@@ -55,9 +73,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teIncompleteNon80Tmp <- gsub(pattern = "incomplete_newfam.fa", replacement = "tmp_incomplete_non808080.fa", fileNames$teIncompleteNewfam)
   
   fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
-  
-  fileNames$teIncompleteOutDir <- paste0(fileNames$teAutoMiDir, "/3_MI_MCH")
-  fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
   
   fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
   fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
