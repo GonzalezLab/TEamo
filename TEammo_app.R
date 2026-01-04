@@ -185,67 +185,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Incomplete models", value = "9"
-            , fluidRow(
-              sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 4
-                  , fluidRow(
-                    h5("Incomplete TE library")
-                    , verbatimTextOutput("teIncompleteInputLib", placeholder = TRUE)
-                    , column(4, actionButton("teIncompleteModuleRun", label = "Run Incomplete module"))
-                    , column(offset = 2, 4, actionButton("teIncompleteModuleRestart", label = "Restart Incomplete Module"))
-                  )
-                )# end of sidebarPanel for Incomplete-Incomplete-Incomplete models
-                , mainPanel = mainPanel(
-                  # column(6, plotOutput("teIncompleteInputPlot"))
-                  # , column(6, verbatimTextOutput("teIncompleteModelLog", placeholder = TRUE))
-                  plotlyOutput("teIncompleteInputPlot")
-                )#end of mainPanel for Incomplete-Incomplete-Incomplete models input
-              )#end of sidebarLayout for Incomplete-Incomplete-Incomplete input
-            )#end of fluidRow for contain run IncompleteIncompleteIncomplete models
-            , fluidRow(
-              h1("TE Aid plots for curation")
-              , sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 4
-                  , h3("Manual reannotation")
-                  , h5("TE library under inspection")
-                  , verbatimTextOutput("teIncompleteNon80InputLib", placeholder = TRUE)
-                  , selectizeInput("teIncompleteSeq", label = "Select sequence to inspect", choices = NULL)
-                  , textOutput("teIncompleteMessage")
-                  , fluidRow(
-                    column(3, numericInput("leftTrimIncomplete", "Left trim", value = 0))
-                    , column(3, numericInput("rightTrimIncomplete", "Right trim", value = 0))
-                    , column(6, selectizeInput("teIncompleteDecision", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                  )
-                  , fluidRow(
-                    column(3, actionButton("teIncompleteTrim", label = "Trim seq"))
-                    , column(3, actionButton("teIncompleteDiscard", label = "Discard seq"))
-                    # , column(3, actionButton("teIncompleteStand", label = "Stand by seq"))
-                    , column(3, actionButton("teIncompleteAnnotate", label = "Save seq"))
-                  )
-                  # , tableOutput("teIncompleteClass")
-                  , h4("TE coding")
-                  , tableOutput("teIncompleteCoding")
-                  , h4("TE structure")
-                  , tableOutput("teIncompleteStructure")
-                  , verbatimTextOutput("teIncompleteTrimError")
-                  , tableOutput("teIncompleteStats")
-                ) #end sidebarPanel for MCHelper_test
-                , mainPanel = mainPanel(
-                  width = 8
-                  , fluidRow(
-                    column(6, plotOutput("teIncompleteConsDivergence"))
-                    , column(6, plotlyOutput("teIncompleteConsCoverage"))
-                  )
-                  , fluidRow(
-                    column(6, plotOutput("teIncompleteConsSelf"))
-                    , column(6, plotOutput("teIncompleteConsStructure"))
-                  )
-                )# end of mainPanel for MCHelper
-              )#end sidebarLayout for MCHelper
-            )#end of fluidRow for nonIncompleteIncompleteIncomplete Manual inspection
-            
+            , incompleteModelsUI("incompleteModels")
           )# end of tabPanel for Incomplete
           # #############-
           # ## MCHelper Final UI----
@@ -668,6 +608,13 @@ mchelper_server <- function(input, output, session) {
     })#end of run te70Module
 
     ## 5 Blastn Incomplete module for complete models ----
+    incompleteModelsServer(
+      id        = "incompleteModels",
+      fileNames = fileNames,
+      teLibs    = teLibs,
+      params    = list(cores = nCores())#params_complete
+    )
+    
     observeEvent(input$teIncompleteModuleRestart, {
       #Restart Incomplete Module button
       # IT IS VERY IMPORTANT THAT teLibs object is RESTARTED WHEN CLICKING INTO INPUT DATA TABSETPANEL, IF NOT IT COULD LEAD TO WRITTING WRONGLY LOADED LIBRARIES INTO OTHER SPECIES ENTRIES
@@ -694,8 +641,6 @@ mchelper_server <- function(input, output, session) {
       strain <- fileNames$teIncompleteModelsLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist() #"N2" #input$teStrain
       fileNames$teIncompleteBlast <- gsub(x = fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "incomplete_models_vs_allDBs.blast")
       fileNames$teIncompleteBlastLog <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "blast808080_incomplete.log")
-      fileNames$teIncompleteNon80Log <- gsub(fileNames$teIncompleteNon80, pattern = "incomplete_non808080.fa", replacement = "mchelper_manual_incomplete.log")
-      fileNames$teIncompleteAssignLog <- gsub(fileNames$teIncompleteModelsLib, pattern = "incomplete_models.fa", replacement = "assign_families_incomplete.log")
       if(length(teLibs$teAutoCuratedTmp) != 0){
         showModal(modalDialog(
           title = "Please finish with the Manual Inspection of Automatic module until before proceeding!"
