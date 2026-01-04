@@ -795,13 +795,6 @@ mchelper_server <- function(input, output, session) {
     }
   }, once = FALSE) #eliminate the observe for the re-annotation button
 
-  #### Trim TE ------
-  observeEvent(input$teTrim, {
-    teTrim(inputId = "teManualSeq", trimDir = fileNames$teManualTrimDir
-           , seqId = input$teManualSeq, teLib = teLibs$teAutoCuratedTmp, leftTrim = input$leftTrim
-           , rightTrim = input$rightTrim, teGenome = fileNames$teGenome)
-  })
-
   #### Undo trimming ----
   observeEvent(input$teTrimDiscard, {
     seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)

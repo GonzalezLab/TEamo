@@ -25,7 +25,8 @@ manualInspectionUI <- function(
         )
         , fluidRow(
           if (showTrim)
-            column(3, actionButton(ns("teTrim"), "Trim seq")),
+            column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE)),
+            column(2, actionButton(ns("teTrim"), "Trim seq")),
           if (showDiscard)
             column(3, actionButton(ns("teDiscard"), "Discard seq")),
           if (showStand)
@@ -58,7 +59,7 @@ manualInspectionUI <- function(
   )
 }
 
-manualInspectionServer <- function(id, fileName, teLib, teStats) {
+manualInspectionServer <- function(id, fileName, teLib, teStats, genome) {
   
   moduleServer(id, function(input, output, session) {
     
@@ -137,6 +138,14 @@ manualInspectionServer <- function(id, fileName, teLib, teStats) {
         clickData$click1 <- NULL
       }
       
+    })
+    
+    #### Trim TE ------
+    observeEvent(input$teTrim, {
+      teTrim(trimDir = paste0(dirname(fileName()), "/1_MI_MCH/trimming")
+             , seqId = input$teSeq, teLib = teLib(), leftTrim = input$leftTrim
+             , rightTrim = input$rightTrim, teGenome = genome(),
+             wait = input$waitTrim)
     })
       
       
