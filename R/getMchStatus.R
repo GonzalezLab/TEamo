@@ -19,11 +19,12 @@ getMchStatus <- function(fileNames){
     Biostrings::writeXStringSet(teCleanLib, filepath = teCleanFile)
   }
   
-  status <- 1
+  status <- 0
   if(file.exists(fileNames$teAutoMchLog)){
-    status <- 2 #MCHelper automatic module has been executed
+    status <- 1 #MCHelper automatic module has been executed
   } 
   if (file.exists(fileNames$teAutoMiLog)){
+    status <- 2
     logFile <- readLines(fileNames$teAutoMiLog)
     if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
       #mchelper manual inspection finished, time to review manually

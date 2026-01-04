@@ -23,7 +23,7 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
-plan(multisession)
+plan(multisession, workers = 1)
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 use_condaenv("MCHelper")
@@ -136,7 +136,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper curated UI----
           # #############-
           , tabPanel(
-            title = "Automatic curation", value = "1234"
+            title = "Automatic curation", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
             , automaticCurationUI("autoCuration")
             # , h3("Manual reannotation")
@@ -507,7 +507,7 @@ mchelper_server <- function(input, output, session) {
     })
     status <- teData()[input$teData_rows_selected, "Status"]
     updateTabsetPanel(session, inputId = "mchTabs"
-                      , selected = ifelse(grepl(as.character(status), x = "1234"), yes = "1234"
+                      , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
                                           , no = ifelse(grepl(as.character(status), x = "56"), yes = "56", no = as.character(status)))
     )
     loadLibs(fileNames, teLibs)
@@ -558,7 +558,7 @@ mchelper_server <- function(input, output, session) {
     id = "autoCuration",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = nCores)
+    nCores = nCores
   )
   
   observeEvent(input$teAutoModuleRun, {
