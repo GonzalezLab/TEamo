@@ -94,13 +94,22 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
     observeEvent(input$run, {
       fn <- fileNames
       if(getMchStatus(fileNames) == 5) {
+        showModal(modalDialog(
+          title = paste("Running Complete models pipeline")
+          , tags$div(
+            style = "text-align: center;",
+            icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+            tags$p("Please be patient")
+          )
+          , footer = NULL
+          , easyClose = FALSE
+        ))
         future({
           run_complete_models_pipeline(fn, teLibs, cores = params$cores)
           dir.create(fileNames$teStandbyDir)
           TRUE
         }) %...>% {
           message("Complete Models pipeline completed")
-          state$completed <- TRUE
         } %...!% {
           
           # ERROR
@@ -108,7 +117,10 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
           message("Pipeline failed")
           
         }
+        removeModal()
       } else if(getMchStatus(fileNames) == 6) {
+        logModalServer("non80", log_path = fileNames$te80MchLog, title = "MI module running...")
+      } else if(getMchStatus(fileNames) == 7) {
         state$completed <- TRUE
       }
     })
