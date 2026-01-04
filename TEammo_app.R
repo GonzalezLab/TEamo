@@ -782,36 +782,6 @@ mchelper_server <- function(input, output, session) {
     trimUndo(seqFa, inputId = "teManualSeq", teLib = teLibs$teAutoCuratedTmp)
   })
 
-  #### Discard TE model --------
-  observeEvent(input$teDiscard, {
-    req(length(teLibs$teAutoCuratedTmp) != 0)
-    teSeq <- teLibs$teAutoCuratedTmp[input$teManualSeq]
-    cat("Writting discarded library----\n")
-    Biostrings::writeXStringSet(teSeq, file = fileNames$teManualDiscardedLib, append = TRUE)
-    #remove original seq from automatic annotated lib
-    teLibs$teAutoCuratedTmp[input$teManualSeq] <- NULL
-    cat("Writting temporary analyzed library----\n")
-    Biostrings::writeXStringSet(teLibs$teAutoCuratedTmp, file = fileNames$teAutoCuratedTmpLib)
-    updateSelectizeInput(session, inputId = "teManualSeq", choices = names(teLibs$teAutoCuratedTmp))
-    if(length(teLibs$teAutoCuratedTmp) == 0) {
-      updateSelectizeInput(session, inputId = "te80InputLib"
-                           , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-                           , server = TRUE)
-      showModal(modalDialog(
-        title = "You finished reviewing the automatic curated TE models!!",
-        # div(textOutput(outputId = "teMessage"))
-        paste0("There are no more sequences to analyze in selected library: "
-               , fileNames$teAutoCuratedTmpLib
-               , "\nPlease change your input library for Manual Inspection models"
-        )
-      ))
-      #update to 808080 models tab
-      updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-      loadLibs(fileNames, teLibs)
-      # file.remove(fileNames$teAutoCuratedTmpLib)
-    }
-  })
-
   ## 3 Blastn 80-80-80 module for complete models ----
   completeModelsServer(
     id        = "completeModels",

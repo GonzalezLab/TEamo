@@ -148,6 +148,43 @@ manualInspectionServer <- function(id, fileName, teStats, genome) {
              wait = input$waitTrim)
     })
     
+    #### Discard TE model --------
+    observeEvent(input$teDiscard, {
+      req(length(teLib()) != 0)
+      teSeq <- teLib()[input$teSeq]
+      cat("Writting discarded library----\n")
+      discardedLib <- paste0(dirname(fileName()), "/MI_MCH/discarded_sequences.fa")
+      Biostrings::writeXStringSet(teSeq, file = discardedLib, append = TRUE)
+      #remove original seq from automatic annotated lib
+      cat("Removing seq from temporal Lib")
+      teLib(teLib()[names(teLib()) != input$teSeq])
+      cat("Writting temporary analyzed library----\n")
+      Biostrings::writeXStringSet(teLib(), file = fileName())
+      clickData$click1 <- NULL
+      clickData$click2 <- NULL
+      
+      #update the TE seq to analyze
+      updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+      
+      # if(length(teLibs$teAutoCuratedTmp) == 0) {
+      #   updateSelectizeInput(session, inputId = "te80InputLib"
+      #                        , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
+      #                        , server = TRUE)
+      #   showModal(modalDialog(
+      #     title = "You finished reviewing the automatic curated TE models!!",
+      #     # div(textOutput(outputId = "teMessage"))
+      #     paste0("There are no more sequences to analyze in selected library: "
+      #            , fileNames$teAutoCuratedTmpLib
+      #            , "\nPlease change your input library for Manual Inspection models"
+      #     )
+      #   ))
+      #   #update to 808080 models tab
+      #   updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
+      #   loadLibs(fileNames, teLibs)
+      #   # file.remove(fileNames$teAutoCuratedTmpLib)
+      # }
+    })
+    
     #### Reannotating TE ------
     observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
       req(length(teLib()) != 0)
