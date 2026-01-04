@@ -63,7 +63,7 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       } else if (!is.null(state$error)) {
         paste("Error:", state$error)
       } else if (state$completed) {
-        "CompleteModels finished successfully"
+        "Complete Models finished successfully"
       } else {
         "Idle"
       }
@@ -72,7 +72,8 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
     output$libPlot <- renderPlotly({
       tePlotLib(list(
         teLibs$teAutoCuratedLib,
-        teLibs$te80Lib
+        teLibs$te80Lib,
+        teLibs$te80RecovLib
       ))
     })
     
@@ -89,49 +90,56 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
     
     ## ---- Run Pipeline ----
     observeEvent(input$run, {
-      
-      req(!state$running)
-      
-      state$running <- TRUE
-      state$error <- NULL
-      
-      tryCatch({
-        validate_complete_models(fileNames, teLibs)
-        run_complete_models_pipeline(
-          fileNames = fileNames,
-          teLibs    = teLibs,
-          params    = params
-        )
+      fn <- fileNames
+      if(getMchStatus(fileNames) == 5) {
+        future({
+          run_complete_models_pipeline(fn, teLibs, cores = params$cores)
+          dir.create(fileNames$teStandbyDir)
+          TRUE
+        }) %...>% {
+          message("Complete Models pipeline completed")
+          state$completed <- TRUE
+        } %...!% {
+          
+          # ERROR
+          state$error <- .$message
+          message("Pipeline failed")
+          
+        }
+      } else if(getMchStatus(fileNames) == 6) {
         state$completed <- TRUE
-      }, error = function(e) {
-        state$error <- e$message
-      })
-      
-      state$running <- FALSE
+      }
     })
     
-    # When pipeline is completed ----
-    observeEvent(state$completed, {
-      req(state$completed)
-      teList <- reactiveValuesToList(teLibs)
-      manualInspectionServer(
-        id = "inspection"
-        , fileName = reactive(fileNames$teNon80Lib)
-        , teLib = reactive(teLibs$teNon80TmpLib)
-        , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
-      )
-    })
-    
-    ## ---- Submodulo UI ----
+    #############-
+    # MI module ----
+    #############-
     output$manualInspection <- renderUI({
+      
       req(state$completed)
       
       manualInspectionUI(
         session$ns("inspection"),
         showTrim     = TRUE,
-        showDiscard  = FALSE,
+        showDiscard  = TRUE,
         showStand    = TRUE,
         showAnnotate = TRUE
+      )
+    })
+    
+    #############-
+    # MI server ----
+    #############-
+    
+    observeEvent(state$completed, {
+      req(state$completed)
+      # teList <- reactiveValuesToList(teLibs)
+      manualInspectionServer(
+        id = "inspection"
+        , fileName = reactive(fileNames$teNon80TmpLib)
+        , genome = reactive(fileNames$teGenome)
+        , fileNames = fileNames
+        # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
       )
     })
   })
