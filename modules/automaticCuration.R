@@ -1,5 +1,6 @@
 
 automaticCurationUI <- function(id) {
+  
   ns <- NS(id)
   
   tagList(
@@ -10,7 +11,7 @@ automaticCurationUI <- function(id) {
           , fluidRow(
             column(6, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
             , column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
-            , column(6, actionButton(ns("run"), label = "Run or load\nautomatic module"))
+            , column(6, actionButton(ns("run"), label = "Run Automatic Curation"))
             , column(6, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
             , column(4, offset = 2, actionButton(ns("teRestart"), label = "Restart Curation")) #this removes all curation folders
             , column(4, offset = 1, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
@@ -38,12 +39,14 @@ automaticCurationBehaviour <- function() {
 automaticCurationServer <- function(id, fileNames, teLibs, params) {
   moduleServer(id, function(input, output, session){
     ns <- session$ns
+    
     state <- automaticCurationBehaviour()
     
     
     output$libPlot <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
     })
+    
     
     #############-
     # Add BUSCO lib----
@@ -93,6 +96,40 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
       }else{cat("BUSCO lib already existing")
         buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
       output$teBuscoLog <- renderText({buscoLog})
+    })
+    
+    ## ---- Run Pipeline ----
+    observeEvent(input$run, {
+      
+      req(!state$running)
+      
+      message("Running Automatic curation pipeline")
+      
+      state$running <- TRUE
+      state$error <- NULL
+      run_MCH_automatic(
+        libPath = fileNames$teCleanLib
+        , genome = fileNames$teGenome
+        , outDir = fileNames$teAutoDir
+        , cores = params$cores #input$teAutoCores
+        , logFile = fileNames$teAutoMchLog
+        , buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
+      )
+      
+      tryCatch({
+        validate_raw_lib(fileNames, teLibs)
+        run_automatic_curation_pipeline(
+          fileNames = fileNames,
+          teLibs    = teLibs,
+          buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib),
+          params    = list(cores = 8)
+        )
+        state$completed <- TRUE
+      }, error = function(e) {
+        state$error <- e$message
+      })
+      
+      state$running <- FALSE
     })
     
   })
