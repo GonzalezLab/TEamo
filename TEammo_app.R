@@ -23,6 +23,7 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
+plan(multisession)
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 use_condaenv("MCHelper")
@@ -557,7 +558,7 @@ mchelper_server <- function(input, output, session) {
     id = "autoCuration",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = 8)
+    params    = list(cores = nCores)
   )
   
   observeEvent(input$teAutoModuleRun, {

@@ -38,6 +38,7 @@ automaticCurationBehaviour <- function() {
 
 automaticCurationServer <- function(id, fileNames, teLibs, params) {
   moduleServer(id, function(input, output, session){
+    nCores(input$teCores)
     ns <- session$ns
     
     state <- automaticCurationBehaviour()
@@ -139,34 +140,42 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
       
       req(!state$running)
       
-      message("Running Automatic curation pipeline")
+      state$running   <- TRUE
+      state$error     <- NULL
+      state$completed <- FALSE
       
-      state$running <- TRUE
-      state$error <- NULL
-      run_MCH_automatic(
-        libPath = fileNames$teCleanLib
-        , genome = fileNames$teGenome
-        , outDir = fileNames$teAutoDir
-        , cores = params$cores #input$teAutoCores
-        , logFile = fileNames$teAutoMchLog
-        , buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
-      )
+      message("Launching pipeline")
       
-      tryCatch({
+      future({
         validate_raw_lib(fileNames, teLibs)
+        
         run_automatic_curation_pipeline(
           fileNames = fileNames,
           teLibs    = teLibs,
-          buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib),
+          buscoLib  = paste0("./data/BUSCO_libs/", input$teBuscoLib),
           params    = list(cores = input$teCores)
         )
+        
+        TRUE
+      }) %...>% {
+        
+        # SUCCESS (esto vuelve al hilo Shiny)
         state$completed <- TRUE
-      }, error = function(e) {
-        state$error <- e$message
-      })
+        message("Pipeline completed successfully")
+        
+      } %...!% {
+        
+        # ERROR
+        state$error <- .$message
+        message("Pipeline failed")
+        
+      } %finally% {
+        
+        state$running <- FALSE
+      }
       
-      state$running <- FALSE
     })
+    
     
     
     #############-
