@@ -182,6 +182,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params) {
         id = "inspection"
         , fileName = reactive(fileNames$teAutoCuratedLib)
         , teLib = reactive(teLibs$teAutoCuratedTmp)
+        , genome = reactive(fileNames$teGenome)
         # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
       )
     })
