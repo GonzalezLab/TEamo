@@ -600,6 +600,12 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
+  automaticCurationServer(
+    id = "autoCuration",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    params    = list(cores = 8)
+  )
   observeEvent(input$teRestart2yes, {
     cat("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib, "----\n")
     showModal(modalDialog(

@@ -26,3 +26,24 @@ automaticCurationUI <- function(id) {
     )
   )
 }
+
+automaticCurationBehaviour <- function() {
+  reactiveValues(
+    running   = FALSE,
+    completed = FALSE,
+    error     = NULL
+  )
+}
+
+automaticCurationServer <- function(id, fileNames, teLibs, params) {
+  moduleServer(id, function(input, output, session){
+    
+    state <- automaticCurationBehaviour()
+    
+    
+    output$libPlot <- renderPlotly({
+      tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
+    })
+    
+  })
+}
