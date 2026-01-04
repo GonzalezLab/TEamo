@@ -168,11 +168,15 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
         logModalServer("mchAuto", log_path = fileNames$teAutoMiLog, title = "MI module running...")
       } else if(getMchStatus(fileNames) == 3) {
         file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib, overwrite = TRUE)
+        dir.create(fileNames$teCompleteDir)
+        dir.create(fileNames$teIncompleteOutDir)
         message("Pipeline completed successfully")
         state$completed <- TRUE
       } else if(getMchStatus(fileNames) == 4) {
         file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib) #no overwrite to prevent MI restart
         message("Pipeline completed successfully")
+        dir.create(fileNames$teCompleteDir)
+        dir.create(fileNames$teIncompleteOutDir)
         state$completed <- TRUE
       }
         
@@ -206,6 +210,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
         id = "inspection"
         , fileName = reactive(fileNames$teAutoCuratedTmpLib) #it can also be fileNames$teAutoCuratedLib, but temporal is easier for development
         , genome = reactive(fileNames$teGenome)
+        , fileNames = fileNames
         # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
       )
     })
