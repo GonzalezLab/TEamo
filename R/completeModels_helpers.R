@@ -18,6 +18,11 @@ restart_complete_models <- function(fileNames, teLibs) {
     , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
     , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
     , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
+    , fileNames$te80Lib
+    , fileNames$teNon80TmpLib
+    , fileNames$te80Blast
+    , fileNames$te80RecovLib
+    , fileNames$teNon80Lib
   ) %>%
   unlink(recursive = TRUE)
   
@@ -26,7 +31,7 @@ restart_complete_models <- function(fileNames, teLibs) {
   loadLibs(fileNames, teLibs) #re-load libraries in the app
 }
 
-run_complete_models_pipeline <- function(fileNames, teLibs, params) {
+run_complete_models_pipeline <- function(fileNames, teLibs, cores) {
   
   message("Running completeModels pipeline")
   
@@ -54,7 +59,7 @@ run_complete_models_pipeline <- function(fileNames, teLibs, params) {
     libPath = fileNames$teNon80Lib
     , genome = fileNames$teGenome
     , outDir = fileNames$te80OutDir
-    , cores = params$cores
+    , cores = cores
     , logFile = fileNames$te80MchLog
   )
   file.copy(fileNames$teNon80Lib, fileNames$teNon80TmpLib)
