@@ -85,6 +85,21 @@ run_complete_models_pipeline(
 )
 
 
+# Running for Incomplete models
+run_808080_pipeline(
+  teLib = fileNames$teIncompleteModelsLib
+  , fileNames = fileNames
+  , teLibs = teLibs
+  , cores = nCores
+  , dbFile = fileNames$te70InputDb
+  , blastFile = fileNames$teStandBlast
+  , blastLog = fileNames$teStandBlastLog
+  , assignLog = fileNames$teIncompleteAssignLog
+  , non80Lib = fileNames$teIncompleteNon80
+  , tmpLib = fileNames$teIncompleteNon80Tmp
+  , miDir = fileNames$teIncompleteMiDir
+  , mchLog = fileNames$teIncompleteNon80Log
+)
 
 
 
