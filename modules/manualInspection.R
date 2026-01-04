@@ -72,7 +72,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome) {
     
     observeEvent(input$teSeq, {
       # input$teSeq <- names(teLibs$teAutoCuratedTmp)[1] #for debugging
-      req(input$teSeq)
+      req(input$teSeq != "")
       seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teAnnotation <- input$teSeq %>% strsplit("#") %>% unlist() %>% tail(1)
       
