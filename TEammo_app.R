@@ -481,7 +481,7 @@ mchelper_server <- function(input, output, session) {
     id        = "completeModels",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = nCores())#params_complete
+    nCores = nCores()
   )
 
 
