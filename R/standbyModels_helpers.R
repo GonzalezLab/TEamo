@@ -11,28 +11,26 @@ restart_standby_models <- function(fileNames, teLibs) {
   ) %>%
     unlink(recursive = TRUE)
   
-  # restart_incomplete_models(fileNames, teLibs)
+  restart_incomplete_models(fileNames, teLibs)
   
   loadLibs(fileNames, teLibs) #re-load libraries in the app
 }
 
 run_standby_pipeline <- function(
-    libFile,
-    # dbFile,
     fileNames,
-    blastFile,
-    blastLog,
-    filteredLib,
-    genome,
     nCores
+    , modal = FALSE
 ) {
   
   message("=== Running standby pipeline ===")
   
+  ## 1 Grow database
+  
   grow_database(
-    libFile = libFile
+    libFile = fileNames$te80RecovLib
     , dbFile = fileNames$teMchDb
     , newDbFile = fileNames$te70InputDb
+    , modal = modal
   )
   
   run_blast_707070(
@@ -41,12 +39,15 @@ run_standby_pipeline <- function(
     , cores = nCores
     , blastFile = fileNames$teStandBlast
     , blastLog = fileNames$teStandBlastLog
+    , recovLib = fileNames$te70Lib
+    , modal = modal
   )
   
   filter_70(
-    blastFile  = blastFile,
-    teLib      = teLib,
-    outLib     = filteredLib
+    recovFile = fileNames$te70Lib
+    , filteredLib = fileNames$te70FiltLib
+    , filterLog = fileNames$te70FilterLog
+    , modal = modal
   )
   
   message("=== Standby pipeline completed ===")
@@ -91,9 +92,13 @@ run_blast_707070 <- function(
     blastFile,
     blastLog,
     cores
+    , recovLib
     , modal = FALSE
 ) {
-  
+  if (file.exists(blastLog)) {
+    warning("Blast already executed, skipping")
+    return(invisible(FALSE))
+  }
   message("Running BLAST 70-70-70")
   if(modal) {
     showModal(modalDialog(
@@ -116,7 +121,7 @@ run_blast_707070 <- function(
       , "--no-capture-output"
       , "blastn"
       ,"-query", query
-      ,"-db", fileNames$te70InputDb
+      ,"-db", dbFile
       , "-num_threads", cores
       , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
       , "-out", blastFile
@@ -125,8 +130,62 @@ run_blast_707070 <- function(
     , stderr = blastLog
     , wait = TRUE
   )
+  
+  # Write 707070 library
+  
+  hits70 <- read.table(
+    blastFile, sep = "\t", comment.char = ""
+    , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")
+  )$qseqid %>% unique()
+  
+  teLib <- Biostrings::readDNAStringSet(query)
+  
+  teLib[hits70] %>%
+    Biostrings::writeXStringSet(filepath = recovLib)
+  
   if(modal) removeModal()
   invisible(TRUE)
 }
 
+
+
+filter_70 <- function(
+    recovFile
+    , filteredLib
+    , filterLog
+    , modal = FALSE
+) {
+  
+  if (file.exists(filterLog)) {
+    warning("Filtering already executed, skipping")
+    return(invisible(FALSE))
+  }
+  
+  if(modal) {
+    showModal(modalDialog(
+      title = paste("Running filtering on 707070 models")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+        tags$p("Running cross match with MCHelper module")
+      )
+      , footer = NULL
+      , easyClose = FALSE
+    ))
+  }
+  
+  system2(
+    "conda"
+    , args = c(
+      "run -n MCHelper"
+      , "python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
+      , recovFile #input lib path
+      , filteredLib #output lib path
+    )
+    , stdout = filterLog
+    , stderr = filterLog
+    , wait = TRUE
+  )
+  if(modal) removeModal()
+}
 

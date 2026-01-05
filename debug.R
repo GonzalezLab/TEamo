@@ -95,7 +95,14 @@ if(validate_complete_models(fileNames, teLibs)) {
 
 ## 3 Standby models ----
 
+restart_standby_models(fileNames, teLibs)
 
+run_standby_pipeline(
+    fileNames
+    , nCores = nCores
+    , modal = FALSE
+)
+  
 ## 4 Incomplete models ----
 
 # Running for Incomplete models

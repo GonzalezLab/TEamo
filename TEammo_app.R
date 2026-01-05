@@ -503,90 +503,14 @@ mchelper_server <- function(input, output, session) {
     teLibs    = teLibs,
     nCores = nCores()#params_complete
   )
-    # observeEvent(input$te70ModuleRun,{
-    #   if(length(teLibs$teNon80TmpLib) != 0){
-    #     cat("Please finish with the manual inspection of non 808080 models", fileNames$teNon80TmpLib)
-    #     showModal(modalDialog(
-    #       title = "Please finish with the Manual Inspection of 808080 models before proceeding!"
-    #       , paste0("You must have reviewed all the sequences before going to 70-70-70 model. There are still sequences in the non808080 library to review manually: \n"
-    #                , gsub(pattern = "standby_complete.fa", replacement = "tmp_non808080.fa", fileNames$te70InputLib)
-    #       )
-    #     ))
-    #   } else{#if the curated library has been completely reviewed
-    #     cat("The temporary curated library is empty, executing the 707070 module\n")
-    #     # #       req(file.exists(fileNames$teStandbyLib))
-    # 
-    #     if(file.exists(fileNames$teStandBlastLog)){
-    #       #if blast 707070 outputs are present, raise a warning
-    #       warning(paste0("Looks like blast agains TE database has been already executed for library ", fileNames$teStandbyLib, ", please check\n"))
-    #       # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
-    #     }else{#if blast 707070 outputs are not present, do the blast
-    #       cat("Adding high confidence models to the original database----\nMerging ", fileNames$teMchDb, " with ", fileNames$te80RecovLib)
-    #       system(
-    #         paste0("cat ", fileNames$teMchDb, " "
-    #                , fileNames$te80RecovLib #gsub(pattern = "2_MI_MCH/standby_complete.fa", replacement = "N2-test_808080_recovered.fa", x = fileNames$te70InputLib)#MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/N2-test_808080_recovered.fa >,
-    #                , " > "
-    #                , fileNames$te70InputDb #"MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/allDatabases.clustered_merged.fa"
-    #         )
-    #       )
-    #       
-    #       # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
-    #     }#end of 707070 blast
-    #     # # #
-    #     #write stand by models with 707070 hits to a fasta file for cross match test
-    #     teTables$teStandBlast <- read.table(file = fileNames$teStandBlast, sep = "\t", comment.char = ""
-    #                                         , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")
-    #     )
-    #     Biostrings::writeXStringSet(teLibs$teStandbyLib[teTables$teStandBlast$qseqid], filepath = fileNames$te70Lib)
-    #     # #
-    #     # #       #run 707070 filtering
-    #     if(file.exists(fileNames$te70FilterLog)){
-    #       warning("Looks like 707070 filtering has been run")
-    #       # #         te70FilterLog <- readLines(fileNames$te70FilterLog)
-    #     } else{
-    #       cat("Running 707070 filtering ------ \n")
-    #       system2(
-    #         "conda"
-    #         , args = c(
-    #           "run -n MCHelper"
-    #           , "python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
-    #           , fileNames$te70Lib #input lib path
-    #           , fileNames$te70FiltLib#output lib path
-    #         )
-    #         , stdout = fileNames$te70FilterLog
-    #         , stderr = fileNames$te70FilterLog
-    #         , wait = TRUE
-    #       )
-    #       te70FilterLog <- readLines(fileNames$te70FilterLog)
-    #     }
-    #   }
-    #   if(file.exists(fileNames$te70FilterLog)) {
-    #     showModal(modalDialog(
-    #       title = "You already run 70-70-70, moving to Incomplete models!"
-    #     ))
-    #     updateTabsetPanel(session, inputId = "mchTabs", selected = "9")
-    #     loadLibs(fileNames, teLibs)
-    #   }
-    #   # #
-    #   # #
-    #   # #     paste(c("Blast results --------"
-    #   # #             , fileNames$teStandBlastLog
-    #   # #             , logFileBlast70
-    #   # #             ,"\n\n Filter 707070 results -----"
-    #   # #             , fileNames$te70FilterLog
-    #   # #             , te70FilterLog
-    #   # #     ), collapse = "\n"
-    #   # #     )
-    # })#end of run te70Module
-
-    ## 5 Blastn Incomplete module for complete models ----
-    incompleteModelsServer(
-      id        = "incompleteModels",
-      fileNames = fileNames,
-      teLibs    = teLibs,
-      params    = list(cores = nCores())#params_complete
-    )
-    
+  ## 5 Blastn Incomplete module for complete models ----
+  incompleteModelsServer(
+    id        = "incompleteModels",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    params    = list(cores = nCores())#params_complete
+  )
+  
       output$teIncompleteStats <- renderTable({
         # teList <- teLibs #debugging
         teList <- reactiveValuesToList(teLibs)
