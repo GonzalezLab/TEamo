@@ -529,15 +529,7 @@ mchelper_server <- function(input, output, session) {
     #                , fileNames$te70InputDb #"MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/allDatabases.clustered_merged.fa"
     #         )
     #       )
-    #       cat("Creating database index----\n")
-    #       system2(
-    #         "conda"
-    #         , args = c(
-    #           "run -n MCHelper makeblastdb -in"
-    #           , fileNames$te70InputDb
-    #           , "-dbtype nucl"
-    #         )
-    #       )
+    #       
     #       cat("Performing the blast --------------- \n")
     #       system2(
     #         "conda",
