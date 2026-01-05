@@ -49,7 +49,7 @@ incompleteModelsBehaviour <- function() {
 }
 
 
-incompleteModelsServer <- function(id, fileNames, teLibs, params) {
+incompleteModelsServer <- function(id, fileNames, teLibs, params, modal = TRUE) {
   moduleServer(id, function(input, output, session) {
     
     state <- incompleteModelsBehaviour()
@@ -127,6 +127,7 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params) {
             , tmpLib = fn$teIncompleteNon80Tmp
             , miDir = fn$teIncompleteMiDir
             , mchLog = fn$teIncompleteNon80Log
+            , modal = modal
           )
           TRUE
         }) %...>% {
