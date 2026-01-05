@@ -1,7 +1,7 @@
 
 run_MCH_MI <- function(libPath, genome, outDir, cores, logFile) {
   if (file.exists(logFile)) {
-    warning("Blast already executed, skipping")
+    warning("MCHelper MI already executed, skipping")
     return(invisible(FALSE))
   }
   
