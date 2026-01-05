@@ -48,7 +48,7 @@ completeModelsBehaviour <- function() {
 }
 
 
-completeModelsServer <- function(id, fileNames, teLibs, params) {
+completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
   moduleServer(id, function(input, output, session) {
     
     state <- completeModelsBehaviour()
@@ -105,7 +105,21 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
           , easyClose = FALSE
         ))
         future({
-          run_complete_models_pipeline(fn, teLibs, cores = params$cores)
+          run_808080_pipeline(
+            teLib = fileNames$teCompleteModelsLib
+            , fileNames = fileNames
+            , teLibs = teLibs
+            , cores = nCores
+            , dbFile = fileNames$teMchDb
+            , blastFile = fileNames$te80Blast
+            , blastLog = fileNames$te80BlastLog
+            , assignLog = fileNames$te80AssignLog
+            , non80Lib = fileNames$teNon80Lib
+            , tmpLib = fileNames$teNon80TmpLib
+            , miDir = fileNames$te80OutDir
+            , mchLog = fileNames$te80MchLog
+            , modal = TRUE
+          )
           dir.create(fileNames$teStandbyDir)
           TRUE
         }) %...>% {
@@ -117,13 +131,13 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
           message("Pipeline failed")
           
         }
-        removeModal()
       } else if(getMchStatus(fileNames) == 6) {
         logModalServer("non80", log_path = fileNames$te80MchLog, title = "MI module running...")
       } else if(getMchStatus(fileNames) == 7) {
         state$completed <- TRUE
       }
     })
+    
     
     #############-
     # MI module ----
@@ -157,5 +171,6 @@ completeModelsServer <- function(id, fileNames, teLibs, params) {
       )
     })
   })
+  
 }
 
