@@ -158,7 +158,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "StandBy models", value = "8"
-            , standbyModelsUI("standby")
+            , standbyModelsUI("standbyModels")
             # , fluidRow(
             #   sidebarLayout(
             #     sidebarPanel = sidebarPanel(
@@ -496,15 +496,13 @@ mchelper_server <- function(input, output, session) {
 
 
 
-    ## 4 Blastn 70-70-70 module for complete models ----
-    # observeEvent(input$te70Restart, {
-    #   restart_standby_models(fileNames, teLibs)
-    # })
-    # output$te70InputPlot <- renderPlotly({
-    #   tePlotLib(teLibList = list(teLibs$teStandbyLib, teLibs$te70Lib, teLibs$te70FiltLib))
-    # })
-    # output$te70InputLib <- renderText(fileNames$teStandbyLib)
-
+  ## 4 Blastn 70-70-70 module for complete models ----
+  standbyModelsServer(
+    id        = "standbyModels",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores()#params_complete
+  )
     # observeEvent(input$te70ModuleRun,{
     #   if(length(teLibs$teNon80TmpLib) != 0){
     #     cat("Please finish with the manual inspection of non 808080 models", fileNames$teNon80TmpLib)
