@@ -77,7 +77,7 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params) {
       tePlotLib(list(
         teLibs$teAutoCuratedLib,
         teLibs$teIncompleteModelsLib
-        # teLibs
+        , teLibs$teIncompleteRecovLib
       ))
     })
     
