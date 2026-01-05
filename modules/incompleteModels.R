@@ -67,7 +67,7 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params) {
       } else if (!is.null(state$error)) {
         paste("Error:", state$error)
       } else if (state$completed) {
-        "Complete Models finished successfully"
+        "Incomplete Models finished successfully"
       } else {
         "Idle"
       }
@@ -120,8 +120,8 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params) {
             , teLibs = teLibs
             , cores = params$cores
             , dbFile = fn$te70InputDb
-            , blastFile = fn$teStandBlast
-            , blastLog = fn$teStandBlastLog
+            , blastFile = fn$teIncompleteBlast
+            , blastLog = fn$teIncompleteBlastLog
             , assignLog = fn$teIncompleteAssignLog
             , non80Lib = fn$teIncompleteNon80
             , tmpLib = fn$teIncompleteNon80Tmp
