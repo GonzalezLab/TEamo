@@ -47,9 +47,9 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teIncompleteNon80Log <- paste0(fileNames$teIncompleteOutDir, "/mchelper_manual_incomplete.log")
   fileNames$teIncompleteRecovLib <- paste0(fileNames$teIncompleteOutDir, "/incomplete_808080_recovered.fa")
   fileNames$teIncompleteNon80 <- paste0(fileNames$teIncompleteOutDir, "/incomplete_non808080.fa")
-  
-  
-  fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteOutDir, "/trimming")
+  fileNames$teIncompleteBlast <- paste0(fileNames$teIncompleteOutDir, "/incomplete_models_vs_allDBs.blast")
+  fileNames$teIncompleteBlastLog <- paste0(fileNames$teIncompleteOutDir, "/blast808080_incomplete.log")
+  fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteMiDir, "/trimming")
   
   
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
