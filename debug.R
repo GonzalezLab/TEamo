@@ -28,6 +28,8 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
+use_condaenv("MCHelper")
+
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
@@ -57,15 +59,68 @@ fileNames <- updateFileNames(fileNames, teData, selectedRow)
 teLibs <- list()
 teLibs <- loadLibs(fileNames, teLibs)
 
-
+## 1 Automatic curation ----
 run_MCH_automatic(
-  libPath = fileNames$teCleanLib
-  , genome = fileNames$teGenome
-  , outDir = fileNames$teAutoDir
-  , cores = nCores #input$teAutoCores
-  , logFile = fileNames$teAutoMchLog
-  , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" #paste0("./data/BUSCO_libs/", input$teBuscoLib)
+  fileNames = fileNames
+  , cores = nCores
+  , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" 
 )
+
+# Now it comes manual inspection with the app
+
+## 2 Complete models ----
+
+restart_complete_models(fileNames, teLibs)
+
+if(validate_complete_models(fileNames, teLibs)) {
+  run_808080_pipeline(
+    teLib = fileNames$teCompleteModelsLib
+    , fileNames = fileNames
+    , teLibs = teLibs
+    , cores = nCores
+    , dbFile = fileNames$teMchDb
+    , blastFile = fileNames$te80Blast
+    , blastLog = fileNames$te80BlastLog
+    , assignLog = fileNames$te80AssignLog
+    , non80Lib = fileNames$teNon80Lib
+    , tmpLib = fileNames$teNon80TmpLib
+    , miDir = fileNames$te80OutDir
+    , mchLog = fileNames$te80MchLog
+  )
+}
+
+
+
+# Now it comes manual inspection with the app
+
+## 3 Standby models ----
+
+
+## 4 Incomplete models ----
+
+# Running for Incomplete models
+
+restart_incomplete_models(fileNames, teLibs)
+
+run_808080_pipeline(
+  teLib = fileNames$teIncompleteModelsLib
+  , fileNames = fileNames
+  , teLibs = teLibs
+  , cores = nCores
+  , dbFile = fileNames$te70InputDb
+  , blastFile = fileNames$teIncompleteBlast
+  , blastLog = fileNames$teIncompleteBlastLog
+  , assignLog = fileNames$teIncompleteAssignLog
+  , non80Lib = fileNames$teIncompleteNon80
+  , tmpLib = fileNames$teIncompleteNon80Tmp
+  , miDir = fileNames$teIncompleteMiDir
+  , mchLog = fileNames$teIncompleteNon80Log
+)
+
+# Now it comes manual inspection with the app
+
+## 5 Final library ----
+
 
 run_MCH_MI(
   libPath = fileNames$teAutoCuratedLib
@@ -74,32 +129,4 @@ run_MCH_MI(
   , cores = nCores
   , logFile = fileNames$teAutoMiLog
 )
-
-# Now it comes manual inspection with the app
-
-validate_complete_models(fileNames, teLibs)
-run_complete_models_pipeline(
-  fileNames = fileNames,
-  teLibs    = teLibs,
-  params    = list(cores = nCores)
-)
-
-
-# Running for Incomplete models
-run_808080_pipeline(
-  teLib = fileNames$teIncompleteModelsLib
-  , fileNames = fileNames
-  , teLibs = teLibs
-  , cores = nCores
-  , dbFile = fileNames$te70InputDb
-  , blastFile = fileNames$teStandBlast
-  , blastLog = fileNames$teStandBlastLog
-  , assignLog = fileNames$teIncompleteAssignLog
-  , non80Lib = fileNames$teIncompleteNon80
-  , tmpLib = fileNames$teIncompleteNon80Tmp
-  , miDir = fileNames$teIncompleteMiDir
-  , mchLog = fileNames$teIncompleteNon80Log
-)
-
-
 
