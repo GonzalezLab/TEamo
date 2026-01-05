@@ -1,5 +1,5 @@
 
-run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFile, blastLog, assignLog, non80Lib, miDir, mchLog, tmpLib) {
+run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFile, blastLog, assignLog, non80Lib, miDir, mchLog, tmpLib, modal = FALSE) {
   
   message("Running completeModels pipeline")
   
@@ -10,6 +10,7 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
     cores   = cores,
     logFile = blastLog
     , blastFile = blastFile
+    , modal = modal
   )
   
   strain <- teLib %>% strsplit(split = "/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
@@ -20,18 +21,21 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
     libPath     = teLib,
     blastFile   = blastFile,
     logFile = assignLog
+    , modal = modal
   )
   
   ## 3. MCHelper
-  showModal(modalDialog(
-    title = paste("Running Manual inspection of non 80 80 80 Incomplete Models")
-    , tags$div(
-      style = "text-align: center;",
-      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      tags$p("You can close this message and press button again to check.")
-    )
-    , footer = modalButton("Close")
-  ))
+  if(modal){
+    showModal(modalDialog(
+      title = paste("Running Manual inspection of non 80 80 80 Incomplete Models")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+        tags$p("You can close this message and press button again to check.")
+      )
+      , footer = modalButton("Close")
+    ))
+  }
   run_MCH_MI(
     libPath = non80Lib
     , genome = fileNames$teGenome
@@ -49,21 +53,23 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
 ## Small helpers, one per tool ----
 
 
-run_808080_blast <- function(query, db, cores, logFile, blastFile) {
+run_808080_blast <- function(query, db, cores, logFile, blastFile, modal) {
   if (file.exists(logFile)) {
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
   }
-  showModal(modalDialog(
-    title = paste("Running Blast 80 80 80 for Incomplete Models")
-    , tags$div(
-      style = "text-align: center;",
-      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      tags$p("Please wait")
-    )
-    , footer = NULL
-    , easyClose = FALSE
-  ))
+  if(modal){
+    showModal(modalDialog(
+      title = paste("Running Blast 80 80 80 for Incomplete Models")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+        tags$p("Please wait")
+      )
+      , footer = NULL
+      , easyClose = FALSE
+    ))
+  }
   system2(
     "conda",
     args = c(
@@ -79,25 +85,27 @@ run_808080_blast <- function(query, db, cores, logFile, blastFile) {
     stderr = logFile,
     wait = TRUE
   )
-  removeModal()
+  if(modal) removeModal()
   invisible(TRUE)
 }
 
-run_assign_families <- function(strain, libPath, blastFile, logFile) {
+run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
   if (file.exists(logFile)) {
     warning("Families already assign, skipping")
     return(invisible(FALSE))
   }
-  showModal(modalDialog(
-    title = paste("Assigning families to consensus...")
-    , tags$div(
-      style = "text-align: center;",
-      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      tags$p("Please wait")
-    )
-    , footer = NULL
-    , easyClose = FALSE
-  ))
+  if(modal){
+    showModal(modalDialog(
+      title = paste("Assigning families to consensus...")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+        tags$p("Please wait")
+      )
+      , footer = NULL
+      , easyClose = FALSE
+    ))
+  }
   system2(
     "conda"
     , args = c(
@@ -115,7 +123,7 @@ run_assign_families <- function(strain, libPath, blastFile, logFile) {
     , stderr = logFile
     , wait = TRUE
   )
-  removeModal()
+  if(modal) removeModal()
   invisible(TRUE)
 }
 
