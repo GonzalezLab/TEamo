@@ -59,6 +59,8 @@ manualInspectionUI <- function(
   )
 }
 
+# One idea to promote advance in the curation steps is that manualInspectionServer returns the value of getMchStatus when the library that is being inspected is empty (no sequences). Then, each module can promote an updateTabsetPanel or even return the value of getMchStatus and the global server promote the updateTabsetPanel
+
 manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
   
   moduleServer(id, function(input, output, session) {
@@ -220,7 +222,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
           cat("Writting complete model curated library----\n")
           Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteModelsLib, append = TRUE)
         }
-      } else if(getMchStatus(fileNames) == 6) {
+      } else if(getMchStatus(fileNames) == 7) {
         # We are analyzing complete models
         cat("Writting a new family curated library----\n")
         Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
