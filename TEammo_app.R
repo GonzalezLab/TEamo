@@ -459,9 +459,6 @@ mchelper_server <- function(input, output, session) {
   })
   
   
-  # 
-  
-  
   ## 1 Automatic module against clean families  from RM2----
   automaticCurationServer(
     id = "autoCuration",
@@ -477,7 +474,7 @@ mchelper_server <- function(input, output, session) {
   #   trimUndo(seqFa, inputId = "teManualSeq", teLib = teLibs$teAutoCuratedTmp)
   # })
 
-  ## 3 Blastn 80-80-80 module for complete models ----
+  ## 2 Complete models module ----
   completeModelsServer(
     id        = "completeModels",
     fileNames = fileNames,
@@ -493,17 +490,15 @@ mchelper_server <- function(input, output, session) {
     #   trimUndo(seqFa, inputId = "te80seq", teLib = teLibs$teNon80TmpLib)
     # })
 
-
-
-
-  ## 4 Blastn 70-70-70 module for complete models ----
+  ## 3 Standby models  ----
   standbyModelsServer(
     id        = "standbyModels",
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores()#params_complete
   )
-  ## 5 Blastn Incomplete module for complete models ----
+  
+  ## 4 Incomplete models module ----
   incompleteModelsServer(
     id        = "incompleteModels",
     fileNames = fileNames,
@@ -511,11 +506,11 @@ mchelper_server <- function(input, output, session) {
     params    = list(cores = nCores())#params_complete
   )
   
-      output$teIncompleteStats <- renderTable({
-        # teList <- teLibs #debugging
-        teList <- reactiveValuesToList(teLibs)
-        teCurationStats(teLibList = teList[grep(names(teList), pattern = "CuratedLib|Incomplete", value = TRUE)])
-      }, rownames = TRUE)
+      # output$teIncompleteStats <- renderTable({
+      #   # teList <- teLibs #debugging
+      #   teList <- reactiveValuesToList(teLibs)
+      #   teCurationStats(teLibList = teList[grep(names(teList), pattern = "CuratedLib|Incomplete", value = TRUE)])
+      # }, rownames = TRUE)
 
 
   #############-
