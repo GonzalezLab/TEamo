@@ -530,27 +530,6 @@ mchelper_server <- function(input, output, session) {
     #         )
     #       )
     #       
-    #       cat("Performing the blast --------------- \n")
-    #       system2(
-    #         "conda",
-    #         args = c(
-    #           "run"
-    #           , "-n", "MCHelper"
-    #           , "--no-capture-output"
-    #           , "blastn"
-    #           ,"-query", fileNames$teStandbyLib
-    #           ,"-db", fileNames$te70InputDb
-    #           , "-num_threads", nCores()
-    #           , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
-    #           , "-out", fileNames$teStandBlast
-    #         )
-    #         , stdout = fileNames$teStandBlastLog
-    #         , stderr = fileNames$teStandBlastLog
-    #         , wait = TRUE
-    #       )
-    #       # conda run -n MCHelper --no-capture-output blastn -query  MCHelper_automatic/C.elegans/N2-test/1_MI_MCH/2_MI_MCH/standby_complete.fa  -db ${species}/curation/complete_models/allDatabases.clustered_rename.fa -num_threads 32 -outfmt 6 -out ${species}/curation/complete_models/${species}_standBy_vs_allDBs.blast -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1
-    #       #
-    #       cat("Blast successfully run --------------- \n")
     #       # #         logFileBlast70 <- readLines(fileNames$teStandBlastLog)
     #     }#end of 707070 blast
     #     # # #

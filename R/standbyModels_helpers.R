@@ -24,7 +24,7 @@ run_standby_pipeline <- function(
     blastLog,
     filteredLib,
     genome,
-    cores
+    nCores
 ) {
   
   message("=== Running standby pipeline ===")
@@ -35,6 +35,19 @@ run_standby_pipeline <- function(
     , newDbFile = fileNames$te70InputDb
   )
   
+  run_blast_707070(
+    query = fileNames$teStandbyLib
+    , dbFile = fileNames$te70InputDb
+    , cores = nCores
+    , blastFile = fileNames$teStandBlast
+    , blastLog = fileNames$teStandBlastLog
+  )
+  
+  filter_70(
+    blastFile  = blastFile,
+    teLib      = teLib,
+    outLib     = filteredLib
+  )
   
   message("=== Standby pipeline completed ===")
   
@@ -72,5 +85,48 @@ grow_database <- function(libFile, dbFile, newDbFile, modal = FALSE) {
   invisible(TRUE)
 }
 
+run_blast_707070 <- function(
+    query,
+    dbFile,
+    blastFile,
+    blastLog,
+    cores
+    , modal = FALSE
+) {
+  
+  message("Running BLAST 70-70-70")
+  if(modal) {
+    showModal(modalDialog(
+      title = paste("Running blast on StandBy models")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+        tags$p("Running blast with 707070 rule")
+      )
+      , footer = NULL
+      , easyClose = FALSE
+    ))
+  }
+  
+  system2(
+    "conda",
+    args = c(
+      "run"
+      , "-n", "MCHelper"
+      , "--no-capture-output"
+      , "blastn"
+      ,"-query", query
+      ,"-db", fileNames$te70InputDb
+      , "-num_threads", cores
+      , "-outfmt 6 -qcov_hsp_perc 70 -perc_identity 70 -max_hsps 1"
+      , "-out", blastFile
+    )
+    , stdout = blastLog
+    , stderr = blastLog
+    , wait = TRUE
+  )
+  if(modal) removeModal()
+  invisible(TRUE)
+}
 
 
