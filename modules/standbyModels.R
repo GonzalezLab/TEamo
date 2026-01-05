@@ -35,3 +35,35 @@ standbyModelsUI <- function(id) {
     )
   )
 }
+
+
+standbyModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
+  moduleServer(id, function(input, output, session) {
+    ## ---- Outputs ----
+    output$inputLib <- renderText({
+      fileNames$teStandbyLib
+    })
+    
+    output$libPlot <- renderPlotly({
+      tePlotLib(list(
+        teLibs$teStandbyLib
+        , teLibs$te70Lib
+        , teLibs$te70FiltLib
+      ))
+    })
+    
+    ## ---- Restart Manual curation ----
+    observeEvent(input$restart, {
+      state$running   <- FALSE
+      state$completed <- FALSE
+      state$error     <- NULL
+      showModal(modalDialog(
+        title = paste0("Removing 808080 models for ", fileNames$teCompleteModelsLib)
+      ))
+      restart_standby_models(fileNames, teLibs)
+    })
+    
+    
+    
+  })
+}
