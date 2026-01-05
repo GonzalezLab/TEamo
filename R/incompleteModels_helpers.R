@@ -5,6 +5,8 @@ restart_incomplete_models <- function(fileNames, teLibs) {
     , fileNames$teIncompleteAssignLog
     , fileNames$teIncompleteMiDir
     , fileNames$teIncompleteNon80Log
+    , fileNames$teIncompleteBlast
+    , fileNames$teIncompleteBlastLog
   ) %>%
     unlink(recursive = TRUE)
   
