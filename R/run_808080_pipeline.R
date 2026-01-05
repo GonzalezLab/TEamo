@@ -27,7 +27,7 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
   ## 3. MCHelper
   if(modal){
     showModal(modalDialog(
-      title = paste("Running Manual inspection of non 80 80 80 Incomplete Models")
+      title = paste("Running Manual inspection of non 80 80 80 Models")
       , tags$div(
         style = "text-align: center;",
         icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
@@ -60,7 +60,7 @@ run_808080_blast <- function(query, db, cores, logFile, blastFile, modal) {
   }
   if(modal){
     showModal(modalDialog(
-      title = paste("Running Blast 80 80 80 for Incomplete Models")
+      title = paste("Running Blast 80 80 80 for ", query)
       , tags$div(
         style = "text-align: center;",
         icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
@@ -96,7 +96,7 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
   }
   if(modal){
     showModal(modalDialog(
-      title = paste("Assigning families to consensus...")
+      title = paste("Assigning families to", libPath)
       , tags$div(
         style = "text-align: center;",
         icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
