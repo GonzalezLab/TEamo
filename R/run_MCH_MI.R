@@ -25,4 +25,5 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile) {
     , stderr = logFile
     , wait = FALSE #FALSE avoidS frozen app while running MCHelper (send process to background)
   )
+  message("MI module sent to background...\n")
 }
