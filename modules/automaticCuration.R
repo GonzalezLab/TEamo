@@ -47,14 +47,15 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores, mchSt
     
     state <- automaticCurationBehaviour()
     
-    
+    ## ---- Outputs ----
     output$libPlot <- renderPlotly({
-      tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
+      teLibList <- reactiveValuesToList(teLibs)
+      tePlotLib(teLibList = teLibList[grepl(teLibList, pattern = "Repeat|Clean|Curated|Complete|Incomplete")])
     })
     
     output$teStats <- renderTable({
       teList <- reactiveValuesToList(teLibs)
-      teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Curated|Complete|Incomplete", value = TRUE)])
+      teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Curated|Complete|IncompleteModels", value = TRUE)])
     }, rownames = TRUE)
     
     #############-
@@ -220,6 +221,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores, mchSt
         , genome = reactive(fileNames$teGenome)
         , fileNames = fileNames
         , mchStatus = mchStatus
+        , teLibs = teLibs
       )
     })
   })

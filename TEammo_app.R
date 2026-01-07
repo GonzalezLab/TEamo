@@ -505,13 +505,6 @@ mchelper_server <- function(input, output, session) {
     , mchStatus = mchStatus
   )
   
-      # output$teIncompleteStats <- renderTable({
-      #   # teList <- teLibs #debugging
-      #   teList <- reactiveValuesToList(teLibs)
-      #   teCurationStats(teLibList = teList[grep(names(teList), pattern = "CuratedLib|Incomplete", value = TRUE)])
-      # }, rownames = TRUE)
-
-
   #############-
   ## 6 Final MCHelper module----
   #############-

@@ -60,9 +60,8 @@ manualInspectionUI <- function(
   )
 }
 
-# One idea to promote advance in the curation steps is that manualInspectionServer returns the value of getMchStatus when the library that is being inspected is empty (no sequences). Then, each module can promote an updateTabsetPanel or even return the value of getMchStatus and the global server promote the updateTabsetPanel
 
-manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus) {
+manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus, teLibs) {
   
   moduleServer(id, function(input, output, session) {
     
@@ -272,6 +271,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+      loadLibs(fileNames, teLibs)
     })
     
     #### Standby TE model --------
