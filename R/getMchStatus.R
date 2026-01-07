@@ -2,7 +2,7 @@
 getMchStatus <- function(fileNames){
   mchDir <- fileNames$teOutDir
   fileNames$teRepeatLib
-  teRepeatLib <- teReadLib(fileNames$teRepeatLib)
+  teRepeatLib <- Biostrings::readDNAStringSet(fileNames$teRepeatLib)
   
   if(!dir.exists(mchDir)) {
     dir.create(mchDir, recursive = TRUE);cat("Output folder created:", mchDir, "\n")
@@ -11,7 +11,7 @@ getMchStatus <- function(fileNames){
   teCleanFile <- fileNames$teCleanLib
   #create clean families if they do not exist
   if(file.exists(teCleanFile)){
-    cat("Clean lib already existing ---- \n")
+    cat("Clean lib already existing:", teCleanFile, "\n")
   } else {
     ### Preparing input
     #we need to exclude some TE families as MCHelper does not manage them
