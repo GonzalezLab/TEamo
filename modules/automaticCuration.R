@@ -16,6 +16,7 @@ automaticCurationUI <- function(id) {
             , column(4, offset = 2, actionButton(ns("teRestart"), label = "Restart Curation")) #this removes all curation folders
             , column(4, offset = 1, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
           )
+          , tableOutput(ns("teStats"))
         )#end of sidebarPanel for automatic tabPanel
         , mainPanel = mainPanel(
           fluidRow(
@@ -50,6 +51,11 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
     output$libPlot <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))
     })
+    
+    output$teStats <- renderTable({
+      teList <- reactiveValuesToList(teLibs)
+      teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Clean|Curated|Complete|Incomplete", value = TRUE)])
+    }, rownames = TRUE)
     
     #############-
     # Restart Automatic curation ----
@@ -211,7 +217,6 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
         , fileName = reactive(fileNames$teAutoCuratedTmpLib) #it can also be fileNames$teAutoCuratedLib, but temporal is easier for development
         , genome = reactive(fileNames$teGenome)
         , fileNames = fileNames
-        # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
       )
     })
     
