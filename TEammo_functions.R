@@ -456,16 +456,6 @@ moveToLast <- function(teLib, seqID) {
   teLib
 }
 
-trimUndo <- function(seqPath = NULL, inputId = NULL, teLib = NULL){
-  req(!is.null(seqPath))
-  req(!is.null(inputId))
-  req(!is.null(teLib))
-  updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
-  cat("Undoing the trimming of the sequence: ", seqPath)
-  system(paste0("rm -rdf ", seqPath,"*"))
-  updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
-}
-
 nullifyOutput <- function(outIds, output) {
   for(outId in outIds){
     output[[outId]] <- NULL

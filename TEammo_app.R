@@ -467,13 +467,6 @@ mchelper_server <- function(input, output, session) {
     nCores = nCores
   )
   
-  # #### Undo trimming ----
-  # observeEvent(input$teTrimDiscard, {
-  #   seqName <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-  #   seqFa <- paste0(fileNames$teManualTrimDir, "/", seqName,".fa")
-  #   trimUndo(seqFa, inputId = "teManualSeq", teLib = teLibs$teAutoCuratedTmp)
-  # })
-
   ## 2 Complete models module ----
   completeModelsServer(
     id        = "completeModels",
@@ -482,13 +475,6 @@ mchelper_server <- function(input, output, session) {
     nCores = nCores()
   )
 
-
-    # #### Undo trimming ----
-    # observeEvent(input$te80TrimDiscard, {
-    #   seqName <- input$te80Seq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
-    #   seqFa <- paste0(fileNames$te80TrimDir, "/", seqName,".fa")
-    #   trimUndo(seqFa, inputId = "te80seq", teLib = teLibs$teNon80TmpLib)
-    # })
 
   ## 3 Standby models  ----
   standbyModelsServer(

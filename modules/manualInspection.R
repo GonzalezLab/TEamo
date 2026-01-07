@@ -25,6 +25,7 @@ manualInspectionUI <- function(
         )
         , fluidRow(
           if (showTrim)
+            column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming")),
             column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE)),
             column(2, actionButton(ns("teTrim"), "Trim seq")),
           if (showDiscard)
@@ -116,7 +117,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       })
       
       ######-
-      ##### MCH tables ----
+      #### MCH tables ----
       ######-
       
       teTable <- tryCatch({ #this tryCatch is to check for trimming
@@ -184,6 +185,16 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
              , seqId = input$teSeq, teLib = teLib(), leftTrim = input$leftTrim
              , rightTrim = input$rightTrim, teGenome = genome(),
              wait = input$waitTrim)
+    })
+    
+    #### Undo trimming ----
+    observeEvent(input$teTrimDiscard, {
+      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+      seqFa <- paste0(moduleDirs$MI, "/trimming/", seqName, ".fa*")
+      updateSelectizeInput(inputId = "teSeq", selected = "__tmp__", choices = c("__tmp__", names(teLib())))
+      cat("Undoing the trimming of the sequence: ", seqName)
+      unlink(seqFa, recursive = TRUE, expand = TRUE)
+      updateSelectizeInput(inputId = "teSeq", choices = c(names(teLib())))
     })
     
     #### Discard TE model --------
