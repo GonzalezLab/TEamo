@@ -26,6 +26,7 @@ completeModelsUI <- function(id) {
           verbatimTextOutput(ns("teMchDb")),
           hr(),
           textOutput(ns("status"))
+          , tableOutput(ns("teStats"))
         ),
         
         mainPanel(
@@ -79,6 +80,11 @@ completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE, mc
         teLibs$te80RecovLib
       ))
     })
+    
+    output$teStats <- renderTable({
+      teList <- reactiveValuesToList(teLibs)
+      teCurationStats(teLibList = teList[grep(names(teList), pattern = "CuratedLib|Complete|80", value = TRUE)])
+    }, rownames = TRUE)
     
     ## ---- Restart Manual curation ----
     observeEvent(input$restart, {
@@ -171,6 +177,7 @@ completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE, mc
         , fileNames = fileNames
         # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
         , mchStatus = mchStatus
+        , teLibs = teLibs
       )
     })
   })

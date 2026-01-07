@@ -85,7 +85,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     observeEvent(input$teSeq, {
       # input$teSeq <- names(teLibs$teAutoCuratedTmp)[1] #for debugging
-      req(input$teSeq != "")
+      req(input$teSeq)
       seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teAnnotation <- input$teSeq %>% strsplit("#") %>% unlist() %>% tail(1)
       
@@ -213,6 +213,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+      loadLibs(fileNames, teLibs)
     })
     
     #### Reannotating TE ------
