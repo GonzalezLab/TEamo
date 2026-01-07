@@ -89,6 +89,7 @@ completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE, mc
         title = paste0("Removing 808080 models for ", fileNames$teCompleteModelsLib)
       ))
       restart_complete_models(fileNames, teLibs)
+      mchStatus(getMchStatus(fileNames))
     })
     
     ## ---- Run Pipeline ----

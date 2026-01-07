@@ -78,6 +78,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores, mchSt
         title = paste0("Restarting MCHelper pipeline for ", fileNames$teAutoCuratedLib)
       ))
       restart_automatic_curation(fileNames, teLibs)
+      mchStatus(getMchStatus(fileNames))
       nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     
@@ -91,6 +92,7 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores, mchSt
         title = paste0("Removing MI automatic classified models for ", fileNames$teAutoCuratedLib)
       ))
       reset_manual_inspection(fileNames, teLibs)
+      mchStatus(getMchStatus(fileNames))
       nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     

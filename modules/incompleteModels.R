@@ -90,6 +90,7 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params, modal = TRUE, 
         title = paste0("Removing 808080 models for ", fileNames$teCompleteModelsLib)
       ))
       restart_incomplete_models(fileNames, teLibs)
+      mchStatus(getMchStatus(fileNames))
     })
     
     ## ---- Run Pipeline ----

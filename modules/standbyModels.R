@@ -70,6 +70,7 @@ standbyModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE, mch
         title = paste0("Restarting standby pipeline")
       ))
       restart_standby_models(fileNames, teLibs)
+      mchStatus(getMchStatus(fileNames))
     })
     
     ## Run pipeline ----
