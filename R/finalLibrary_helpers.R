@@ -1,4 +1,46 @@
 
+restart_final_pipeline <- function(fileNames, teLibs) {
+  c(
+    fileNames$teFinalMchDir
+  ) %>%
+    unlink(recursive = TRUE)
+  
+  loadLibs(fileNames, teLibs)
+}
+
+run_final_pipeline <- function(fileNames, nCores){
+  
+  dir.create(fileNames$teFinalMchDir)
+  
+  join_curated_libraries(
+    completeRecovered = fileNames$te80RecovLib
+    , standbyLib = fileNames$te70FiltLib
+    , incompleteRecovered = fileNames$teIncompleteRecovLib
+    , finalLib = fileNames$teFinalJoin
+    , logFile = fileNames$teFinalJoinLog
+  )
+  
+  rename_lib(
+    libFile = fileNames$teFinalJoin
+    , renameFile = fileNames$teFinalJoinRename
+    , logFile = fileNames$teFinalRenameLog
+  )
+  
+  run_cd_hit(
+    libFile = fileNames$teFinalJoinRename
+    , nrFile = fileNames$teFinalNR
+    , nCores = nCores
+    , logFile = fileNames$teFinalCdhitLog
+  )
+  
+  run_MCH_MI(
+    libPath = fileNames$teFinalNR
+    , genome = fileNames$teGenome
+    , outDir = fileNames$teFinalMiDir
+    , cores = nCores
+    , logFile = fileNames$teFinalMchLog
+  )
+}
 
 join_curated_libraries <- function(completeRecovered, standbyLib, incompleteRecovered, finalLib, logFile){
   if (file.exists(logFile)) {
@@ -12,16 +54,6 @@ join_curated_libraries <- function(completeRecovered, standbyLib, incompleteReco
   )
   message("Curated libraries joined")
 }
-
-dir.create(fileNames$teFinalMchDir)
-
-join_curated_libraries(
-  completeRecovered = fileNames$te80RecovLib
-  , standbyLib = fileNames$te70FiltLib
-  , incompleteRecovered = fileNames$teIncompleteRecovLib
-  , finalLib = fileNames$teFinalJoin
-  , logFile = fileNames$teFinalJoinLog
-)
 
 rename_lib <- function(libFile, renameFile, logFile){
   if (file.exists(logFile)) {
@@ -44,12 +76,6 @@ rename_lib <- function(libFile, renameFile, logFile){
 }
 
 
-rename_lib(
-  libFile = fileNames$teFinalJoin
-  , renameFile = fileNames$teFinalJoinRename
-  , logFile = fileNames$teFinalRenameLog
-)
-
 run_cd_hit <- function(libFile, nrFile, nCores, logFile) {
   if (file.exists(logFile)) {
     warning("Final lib already clustered, skipping")
@@ -69,19 +95,3 @@ run_cd_hit <- function(libFile, nrFile, nCores, logFile) {
   )
   message("CD-hit executed")
 }
-
-run_cd_hit(
-  libFile = fileNames$teFinalJoinRename
-  , nrFile = fileNames$teFinalNR
-  , nCores = nCores
-  , logFile = fileNames$teFinalCdhitLog
-)
-
-run_MCH_MI(
-  libPath = fileNames$teFinalNR
-  , genome = fileNames$teGenome
-  , outDir = fileNames$teFinalMiDir
-  , cores = nCores
-  , logFile = fileNames$teFinalMchLog
-)
-

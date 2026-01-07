@@ -195,8 +195,11 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Final library", value = "10"
-            # , curationUI(id = "mchFinal"
-            # )
+            , curationUI(
+              id = "mchFinal"
+              , showBusco = FALSE
+              , showFinish = TRUE
+            )
             # , h1("You have to run automatic module to start with annotation")
             # , sidebarLayout(
             #   sidebarPanel = sidebarPanel(
@@ -510,37 +513,20 @@ mchelper_server <- function(input, output, session) {
   #############-
   ## 6 Final MCHelper module----
   #############-
+  curationServer(
+    id = "mchFinal",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores()
+    , mchStatus = mchStatus
+    , selectedLibs = "Auto|Recov|FiltLib|FinalNR"
+  )
   ### Plots for automatic comparison----
-  output$teFinal <- renderPlotly({
-    tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$te80RecovLib, teLibs$te70FiltLib, teLibs$teIncompleteRecovLib, teLibs$teFinalNR), libType = "Final TE libraries to join")
-  })
-  # #   observeEvent(input$teFinalShowLog, {
-  # #     output$debug <- renderUI({
-  # #       if(input$teFinalShowLog){
-  # #         fluidRow(
-  # #           column(6, plotlyOutput("teFinal", height = "120%"))
-  # #           , column(6, verbatimTextOutput("teFinalLog"))
-  # #         )
-  # #       } else {
-  # #         plotlyOutput("teFinal", height = "130%")
-  # #       }
-  # #     })
-  # #   })
-  # #
-  # #
-      output$teFinalLib <- renderText(fileNames$teFinalNR)
-
-
-      output$teFinalStats <- renderTable({
-        # teList <- teLibs #debugging
-        teList <- reactiveValuesToList(teLibs)
-        teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Recov|Filt|Final", value = TRUE)])
-      }, rownames = TRUE)
-      last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
-      teIndex(last_idx)
-      mchLog <- readLines(fileNames$teFinalMchLog)
-      req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
-      updateSelectizeInput(session, inputId = "teFinalSeq", choices = names(teLibs$teFinalNR), selected = names(teLibs$teFinalNR)[last_idx])
+      # last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
+      # teIndex(last_idx)
+      # mchLog <- readLines(fileNames$teFinalMchLog)
+      # req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
+      # updateSelectizeInput(session, inputId = "teFinalSeq", choices = names(teLibs$teFinalNR), selected = names(teLibs$teFinalNR)[last_idx])
   # #     output$teFinalLog <- renderText(
   # #       paste(c("Join libraries already run ---\n"
   # #               , joinLog
@@ -554,92 +540,92 @@ mchelper_server <- function(input, output, session) {
   # #       , collapse = "\n"
   # #       )
   # #     )
-    })
+    # })
   # #
   # #
   # #
-    observeEvent(input$teFinalSeq, {
-      # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
-      # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
-      idx <- match(input$teFinalSeq, names(teLibs$teFinalNR))
-      if (!is.na(idx)) {
-        teIndex(idx)
-      }
-      req(input$teFinalSeq)
-      write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-      teSeq <- teLibs$teFinalNR[teIndex()]
-      seqName <- names(teSeq) %>% strsplit("#") %>% unlist() %>% head(1)
-      teFinalAnnotation <- input$teFinalSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
-      updateSelectInput(session, inputId = "teFinalAnnotation"
-                        , selected = teFinalAnnotation)
-      # input$teFinalDecision <- teAnnotation #for debugging
-      teBlastGenome <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-      teBlastSelf <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*self.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-      # output$teFinalCuratedClass <- renderTable({
-      #   teTables$teFinalCuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
-      # })
-      teTable <- teTables$teFinalCuratedClassif
-      output$teFinalClass <- renderTable({
-        teClassOutput(teTable, seqName)$teInfo
-      })
-      output$teFinalCoding <- renderTable({
-        teClassOutput(teTable, seqName)$teCoding
-        }, colnames = FALSE
-      )
-      output$teFinalStructure <- renderTable({
-        teClassOutput(teTable, seqName)$teStruc
-      })
+    # observeEvent(input$teFinalSeq, {
+    #   # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
+    #   # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
+    #   idx <- match(input$teFinalSeq, names(teLibs$teFinalNR))
+    #   if (!is.na(idx)) {
+    #     teIndex(idx)
+    #   }
+    #   req(input$teFinalSeq)
+    #   write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+    #   teSeq <- teLibs$teFinalNR[teIndex()]
+    #   seqName <- names(teSeq) %>% strsplit("#") %>% unlist() %>% head(1)
+    #   teFinalAnnotation <- input$teFinalSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
+    #   updateSelectInput(session, inputId = "teFinalAnnotation"
+    #                     , selected = teFinalAnnotation)
+    #   # input$teFinalDecision <- teAnnotation #for debugging
+    #   teBlastGenome <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+    #   teBlastSelf <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*self.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+    #   # output$teFinalCuratedClass <- renderTable({
+    #   #   teTables$teFinalCuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
+    #   # })
+    #   teTable <- teTables$teFinalCuratedClassif
+    #   output$teFinalClass <- renderTable({
+    #     teClassOutput(teTable, seqName)$teInfo
+    #   })
+    #   output$teFinalCoding <- renderTable({
+    #     teClassOutput(teTable, seqName)$teCoding
+    #     }, colnames = FALSE
+    #   )
+    #   output$teFinalStructure <- renderTable({
+    #     teClassOutput(teTable, seqName)$teStruc
+    #   })
+    # 
+    #   output$teFinalConsDivergence <- renderPlot({
+    #     teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
+    #   })
+    #   output$teFinalConsCoverage <- renderPlotly({
+    #     teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "D")
+    #   })
+    #   output$teFinalConsSelf <- renderPlot({
+    #     teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+    #   })
+    #   output$teFinalConsStructure <- renderPlot({
+    #     teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+    #   })
+    # }) #end of observeEvent for Final input sequence
 
-      output$teFinalConsDivergence <- renderPlot({
-        teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
-      })
-      output$teFinalConsCoverage <- renderPlotly({
-        teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "D")
-      })
-      output$teFinalConsSelf <- renderPlot({
-        teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
-      })
-      output$teFinalConsStructure <- renderPlot({
-        teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
-      })
-    }) #end of observeEvent for Final input sequence
-
-  teIndex <- reactiveVal(1)
+  # teIndex <- reactiveVal(1)
   # "Next" button
-  observeEvent(input$teFinalNext, {
-    new_idx <- teIndex() + 1
-    if (new_idx >= 1 & new_idx <= length(teLibs$teFinalNR)) {
-      teIndex(new_idx)
-      updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
-    }
-    write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-  })
-  # "Previous" button
-  observeEvent(input$teFinalPrev, {
-    new_idx <- teIndex() - 1
-    if (new_idx >= 1) {
-      teIndex(new_idx)
-      updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
-    }
-    write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-  })
-  observeEvent(input$teFinalDiscard, {
-    Biostrings::writeXStringSet(teLibs$teFinalNR[input$teFinalSeq], filepath = paste0(fileNames$teFinalMchDir, "/discarded_sequences.fa"), append = TRUE)
-    teLibs$teFinalNR[input$teFinalSeq] <- NULL
-    Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
-    updateSelectizeInput(session, inputId = "teFinalSeq", selected = names(teLibs$teFinalNR)[teIndex()])
-  })
-  observeEvent(input$teFinalSave, {
-    seqName <- names(teLibs$teFinalNR)[teIndex()] %>% strsplit("#") %>% unlist() %>% head(1)
-    newAnnotation <- paste(
-      seqName
-      , input$teFinalAnnotation
-      , sep = "#"
-    )
-    names(teLibs$teFinalNR)[teIndex()] <- newAnnotation
-    Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
-    updateSelectizeInput(session, inputId = "teFinalSeq", selected = newAnnotation, choices = names(teLibs$teFinalNR))
-  })
+  # observeEvent(input$teFinalNext, {
+  #   new_idx <- teIndex() + 1
+  #   if (new_idx >= 1 & new_idx <= length(teLibs$teFinalNR)) {
+  #     teIndex(new_idx)
+  #     updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
+  #   }
+  #   write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+  # })
+  # # "Previous" button
+  # observeEvent(input$teFinalPrev, {
+  #   new_idx <- teIndex() - 1
+  #   if (new_idx >= 1) {
+  #     teIndex(new_idx)
+  #     updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
+  #   }
+  #   write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+  # })
+  # observeEvent(input$teFinalDiscard, {
+  #   Biostrings::writeXStringSet(teLibs$teFinalNR[input$teFinalSeq], filepath = paste0(fileNames$teFinalMchDir, "/discarded_sequences.fa"), append = TRUE)
+  #   teLibs$teFinalNR[input$teFinalSeq] <- NULL
+  #   Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
+  #   updateSelectizeInput(session, inputId = "teFinalSeq", selected = names(teLibs$teFinalNR)[teIndex()])
+  # })
+  # observeEvent(input$teFinalSave, {
+  #   seqName <- names(teLibs$teFinalNR)[teIndex()] %>% strsplit("#") %>% unlist() %>% head(1)
+  #   newAnnotation <- paste(
+  #     seqName
+  #     , input$teFinalAnnotation
+  #     , sep = "#"
+  #   )
+  #   names(teLibs$teFinalNR)[teIndex()] <- newAnnotation
+  #   Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
+  #   updateSelectizeInput(session, inputId = "teFinalSeq", selected = newAnnotation, choices = names(teLibs$teFinalNR))
+  # })
 
 
   # #############-
