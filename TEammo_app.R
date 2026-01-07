@@ -195,63 +195,65 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Final library", value = "10"
+            # , curationUI(id = "mchFinal"
+            # )
             # , h1("You have to run automatic module to start with annotation")
-            , sidebarLayout(
-              sidebarPanel = sidebarPanel(
-                width = 3
-                , fluidRow(
-                  column(6, numericInput("teFinalCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
-                  , column(6, actionButton("teAddLibToDb", label = "Add final library to DB"))
-                )
-                , fluidRow(
-                  column(6, actionButton("teFinalModuleRun", label = "Run or load Final module"))
-                  , column(6, checkboxInput(inputId = "teFinalShowLog", label = "Show log file", value = FALSE))
-                )
-              )#end of sidebarPanel for automatic tabPanel
-              , mainPanel = mainPanel(
-                plotlyOutput("teFinal")
-                # uiOutput("debug")
-                # , h2("MCHelper automatic log file")
-              )#end of mainPanel for automatic tabPanle
-            )#end of sidebarLayout for automatic tabpanel
-            , fluidRow(
-              h1("TE Structure information for review")
-              , sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 3
-                  , h3("Manual Review")
-                  , h4("Final TE library")
-                  , verbatimTextOutput("teFinalLib", placeholder = TRUE)
-                  , fluidRow(
-                    column(7, selectizeInput("teFinalSeq", label = "Select sequence to inspect", choices = NULL))
-                    , column(5, selectizeInput("teFinalAnnotation", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                  )
-                  , fluidRow(
-                    column(4, actionButton("teFinalPrev", label = "Previous seq"))
-                    , column(3, actionButton("teFinalNext", label = "Next seq"))
-                    , column(3, actionButton("teFinalDiscard", label = "Discard"))
-                    , column(2, actionButton("teFinalSave", label = "Save"))
-                  )
-                  # , tableOutput("teFinalClass")
-                  , h4("TE coding")
-                  , tableOutput("teFinalCoding")
-                  , h4("TE structure")
-                  , tableOutput("teFinalStructure")
-                  , tableOutput("teFinalStats")
-                ), mainPanel = mainPanel(
-                  width = 9
-                  , tableOutput("teFinalCuratedClass")
-                  , fluidRow(
-                    column(6, plotOutput("teFinalConsDivergence"))
-                    , column(6, plotlyOutput("teFinalConsCoverage"))
-                  )
-                  , fluidRow(
-                    column(6, plotOutput("teFinalConsSelf"))
-                    , column(6, plotOutput("teFinalConsStructure"))
-                  )
-                )
-              )
-            )#end TE Aid plots for the final library
+            # , sidebarLayout(
+            #   sidebarPanel = sidebarPanel(
+            #     width = 3
+            #     , fluidRow(
+            #       column(6, numericInput("teFinalCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
+            #       , column(6, actionButton("teAddLibToDb", label = "Add final library to DB"))
+            #     )
+            #     , fluidRow(
+            #       column(6, actionButton("teFinalModuleRun", label = "Run or load Final module"))
+            #       , column(6, checkboxInput(inputId = "teFinalShowLog", label = "Show log file", value = FALSE))
+            #     )
+            #   )#end of sidebarPanel for automatic tabPanel
+            #   , mainPanel = mainPanel(
+            #     plotlyOutput("teFinal")
+            #     # uiOutput("debug")
+            #     # , h2("MCHelper automatic log file")
+            #   )#end of mainPanel for automatic tabPanle
+            # )#end of sidebarLayout for automatic tabpanel
+            # , fluidRow(
+              # h1("TE Structure information for review")
+              # , sidebarLayout(
+              #   sidebarPanel = sidebarPanel(
+              #     width = 3
+              #     , h3("Manual Review")
+              #     , h4("Final TE library")
+              #     , verbatimTextOutput("teFinalLib", placeholder = TRUE)
+              #     , fluidRow(
+              #       column(7, selectizeInput("teFinalSeq", label = "Select sequence to inspect", choices = NULL))
+              #       , column(5, selectizeInput("teFinalAnnotation", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
+              #     )
+              #     , fluidRow(
+              #       column(4, actionButton("teFinalPrev", label = "Previous seq"))
+              #       , column(3, actionButton("teFinalNext", label = "Next seq"))
+              #       , column(3, actionButton("teFinalDiscard", label = "Discard"))
+              #       , column(2, actionButton("teFinalSave", label = "Save"))
+              #     )
+              #     # , tableOutput("teFinalClass")
+              #     , h4("TE coding")
+              #     , tableOutput("teFinalCoding")
+              #     , h4("TE structure")
+              #     , tableOutput("teFinalStructure")
+              #     , tableOutput("teFinalStats")
+              #   ), mainPanel = mainPanel(
+              #     width = 9
+              #     , tableOutput("teFinalCuratedClass")
+              #     , fluidRow(
+              #       column(6, plotOutput("teFinalConsDivergence"))
+              #       , column(6, plotlyOutput("teFinalConsCoverage"))
+              #     )
+              #     , fluidRow(
+              #       column(6, plotOutput("teFinalConsSelf"))
+              #       , column(6, plotOutput("teFinalConsStructure"))
+              #     )
+              #   )
+              # )
+            # )#end TE Aid plots for the final library
           )# end of tabPanel for Final lib construction and inspection
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
