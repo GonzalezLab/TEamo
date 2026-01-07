@@ -64,12 +64,23 @@ manualInspectionUI <- function(
 manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
   
   moduleServer(id, function(input, output, session) {
+    
     teLib <- reactiveVal(teReadLib(fileName()))
-    ## ---- Mostrar fichero actual ----
+    
+    moduleDirs <- reactiveValues(
+      moudle = dirname(fileName())
+      , MI = paste0(dirname(fileName()), "/MI_MCH")
+    )
+    
+    ######-
+    #### Outputs ----
+    ######-
+    
     output$teLibReview <- renderText({
       req(fileName())
       fileName()
     })
+    
     updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
     
     observeEvent(input$teSeq, {
@@ -88,7 +99,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       
-      ## ---- Plots ----
+      ######-
+      ##### TE-Aid plots ----
+      ######-
       output$teConsDivergence <- renderPlot({
         teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
       })
@@ -100,6 +113,29 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       })
       output$teConsStructure <- renderPlot({
         teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
+      })
+      
+      ######-
+      ##### MCH tables ----
+      ######-
+      
+      teTable <- tryCatch({ #this tryCatch is to check for trimming
+        list.files(pattern = "denovo", path = moduleDirs$MI, recursive = TRUE, full.names = TRUE) %>%
+          grep(pattern = seqName, value = TRUE) %>%
+          read.table(sep = "\t", header = TRUE)
+      }
+      , error = function(e) read.table(paste0(moduleDirs$MI,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
+      )
+      
+      output$telClass <- renderTable({
+        teClassOutput(teTable, seqName)$teInfo
+      })
+      output$teCoding <- renderTable({
+        teClassOutput(teTable, seqName)$teCoding
+      }, colnames = FALSE
+      )
+      output$teStructure <- renderTable({
+        teClassOutput(teTable, seqName)$teStruc
       })
     })
     
@@ -318,8 +354,5 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       #                      , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
       #                      , server = TRUE)
     })
-
-
-      # teTable <- read.table(paste0(fileNames$te80OutDir,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
   })#end of moduleServer
 }
