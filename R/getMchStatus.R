@@ -57,11 +57,11 @@ getMchStatus <- function(fileNames){
     status <- 9
   }
   
-  # if (file.exists(fileNames$teIncompleteNon80Tmp)){
-  #   if(length(Biostrings::readDNAStringSet(fileNames$teIncompleteNon80Tmp)) == 0){
-  #     status <- 9
-  #   }
-  # }
+  if (file.exists(fileNames$teIncompleteNon80Tmp)){
+    if(length(Biostrings::readDNAStringSet(fileNames$teIncompleteNon80Tmp)) == 0){
+      status <- 10
+    }
+  }
   status
 }
 
