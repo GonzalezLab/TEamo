@@ -98,5 +98,8 @@ loadLibs <- function(fileNames, teLibs) {
   teLibs$teFinalNR <-
     teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
   
+  teLibs$teIncompleteNon80Tmp <- 
+    teReadLib(fileNames$teIncompleteNon80Tmp, libIdentifier = "Non 80-80-80 temporal lib")
+  
   teLibs
 }
