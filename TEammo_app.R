@@ -418,10 +418,6 @@ mchelper_server <- function(input, output, session) {
     })
     status <- teData()[input$teData_rows_selected, "Status"]
     mchStatus(status)
-    # updateTabsetPanel(session, inputId = "mchTabs"
-    #                   , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
-    #                                       , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
-    # )
     loadLibs(fileNames, teLibs)
   }, once = FALSE)
   
@@ -432,9 +428,7 @@ mchelper_server <- function(input, output, session) {
                       , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
                                           , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
     )
-    # if(status != "mchInput"){
-    #   loadLibs(fileNames, teLibs)
-    # }
+      loadLibs(fileNames, teLibs)
   })
   
   ## Upload TE lib data----
