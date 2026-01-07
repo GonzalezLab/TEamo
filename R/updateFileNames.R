@@ -51,6 +51,17 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teIncompleteBlastLog <- paste0(fileNames$teIncompleteOutDir, "/blast808080_incomplete.log")
   fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteMiDir, "/trimming")
   
+  ## Final library folder ----
+  fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/FinalLib")
+  fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
+  fileNames$teFinalJoinLog <- paste0(x = fileNames$teFinalMchDir, "/join_libraries.log")
+  fileNames$teFinalJoin <- paste0(x = fileNames$teFinalMchDir, "/final_curated_R_tmp.fa")
+  fileNames$teFinalJoinRename <- paste0(fileNames$teFinalMchDir, "/final_curated_R.fa")
+  fileNames$teFinalRenameLog <- paste0(fileNames$teFinalMchDir, "/rename_libraries.log")
+  fileNames$teFinalCdhitLog <- paste0(fileNames$teFinalMchDir, "/cd-hit_final.log")
+  fileNames$teFinalMchLog <- paste0(fileNames$teFinalMchDir, "/mchelper_manual_final.log")
+  fileNames$teFinalMiDir <- paste0(fileNames$teFinalMchDir, "/MI_MCH")
+  
   
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- paste0(fileNames$teAutoMiDir, "/splitted_curated_sequences_NR.fa")
@@ -76,8 +87,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
   
-  fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/MCH_final")
-  fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
   
   fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
   fileNames
