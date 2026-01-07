@@ -49,7 +49,7 @@ incompleteModelsBehaviour <- function() {
 }
 
 
-incompleteModelsServer <- function(id, fileNames, teLibs, params, modal = TRUE) {
+incompleteModelsServer <- function(id, fileNames, teLibs, params, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session) {
     
     state <- incompleteModelsBehaviour()
@@ -171,6 +171,7 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params, modal = TRUE) 
         , genome = reactive(fileNames$teGenome)
         , fileNames = fileNames
         # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
+        , mchStatus = mchStatus
       )
     })
   })

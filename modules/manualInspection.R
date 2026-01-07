@@ -62,7 +62,7 @@ manualInspectionUI <- function(
 
 # One idea to promote advance in the curation steps is that manualInspectionServer returns the value of getMchStatus when the library that is being inspected is empty (no sequences). Then, each module can promote an updateTabsetPanel or even return the value of getMchStatus and the global server promote the updateTabsetPanel
 
-manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
+manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus) {
   
   moduleServer(id, function(input, output, session) {
     
@@ -214,24 +214,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
-      
-      # if(length(teLibs$teAutoCuratedTmp) == 0) {
-      #   updateSelectizeInput(session, inputId = "te80InputLib"
-      #                        , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-      #                        , server = TRUE)
-      #   showModal(modalDialog(
-      #     title = "You finished reviewing the automatic curated TE models!!",
-      #     # div(textOutput(outputId = "teMessage"))
-      #     paste0("There are no more sequences to analyze in selected library: "
-      #            , fileNames$teAutoCuratedTmpLib
-      #            , "\nPlease change your input library for Manual Inspection models"
-      #     )
-      #   ))
-      #   #update to 808080 models tab
-      #   updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-      #   loadLibs(fileNames, teLibs)
-      #   # file.remove(fileNames$teAutoCuratedTmpLib)
-      # }
     })
     
     #### Reannotating TE ------
@@ -290,24 +272,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
-      
-      # if(length(teLibs$teAutoCuratedTmp) == 0) {
-      #   updateSelectizeInput(session, inputId = "te80InputLib"
-      #                        , choices = list.files(pattern = "^complete_models.fa", recursive = TRUE, full.names = TRUE)
-      #                        , server = TRUE)
-      #   showModal(modalDialog(
-      #     title = "You finished reviewing the automatic curated TE models!!",
-      #     # div(textOutput(outputId = "teMessage"))
-      #     paste0("There are no more sequences to analyze in selected library: "
-      #            , fileNames$teAutoCuratedTmpLib
-      #            , "\nPlease change your input library for Manual Inspection models"
-      #     )
-      #   ))
-      #   #update to 808080 models tab
-      #   updateTabsetPanel(session, inputId = "mchTabs", selected = "56")
-      #   loadLibs(fileNames, teLibs)#trial to load libs automatically
-      #   # file.remove(fileNames$teAutoCuratedTmpLib)
-      # }
     })
     
     #### Standby TE model --------
@@ -350,20 +314,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames) {
       clickData$click2 <- NULL
       
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
-      # if(length(teLibs$teNon80TmpLib) == 0){
-      #   showModal(modalDialog(
-      #     title = "You finished reviewing the non 80-80-80 TE models!!",
-      #     paste0("There are sequences to analyze in selected library: "
-      #            , fileNames$teNon80TmpLib
-      #            , "\nPlease change your input library for 80-80-80 models"
-      #     )
-      #   ))
-      #   updateTabsetPanel(session, inputId = "mchTabs", selected = "7")
-      #   loadLibs(fileNames, teLibs)
-      # }
-      # updateSelectizeInput(session, inputId = "te70InputLib"
-      #                      , choices = list.files(pattern = "^standby_sequences.fa", recursive = TRUE, full.names = TRUE)
-      #                      , server = TRUE)
+    })
+    
+    ######-
+    #### Update curation step ----
+    ######-
+    observe({
+      if(length(teLib()) == 0) {
+        mchStatus(getMchStatus(fileNames))
+      }
     })
   })#end of moduleServer
 }

@@ -37,7 +37,7 @@ automaticCurationBehaviour <- function() {
   )
 }
 
-automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
+automaticCurationServer <- function(id, fileNames, teLibs, params, nCores, mchStatus) {
   moduleServer(id, function(input, output, session){
     observeEvent(input$teCores, {
       nCores(input$teCores)
@@ -217,8 +217,8 @@ automaticCurationServer <- function(id, fileNames, teLibs, params, nCores) {
         , fileName = reactive(fileNames$teAutoCuratedTmpLib) #it can also be fileNames$teAutoCuratedLib, but temporal is easier for development
         , genome = reactive(fileNames$teGenome)
         , fileNames = fileNames
+        , mchStatus = mchStatus
       )
     })
-    
   })
 }

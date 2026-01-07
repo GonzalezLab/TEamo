@@ -406,6 +406,8 @@ mchelper_server <- function(input, output, session) {
     
   })
   
+  mchStatus <- reactiveVal("mchInput")
+  
   ## Select TE lib to continue analyzing----
   observeEvent(input$teData_rows_selected, {
     
@@ -415,12 +417,25 @@ mchelper_server <- function(input, output, session) {
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
     })
     status <- teData()[input$teData_rows_selected, "Status"]
+    mchStatus(status)
+    # updateTabsetPanel(session, inputId = "mchTabs"
+    #                   , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
+    #                                       , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
+    # )
+    loadLibs(fileNames, teLibs)
+  }, once = FALSE)
+  
+  observe({
+    status <- mchStatus()
+    req(status != "mchInput")
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
                                           , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
     )
-    loadLibs(fileNames, teLibs)
-  }, once = FALSE)
+    # if(status != "mchInput"){
+    #   loadLibs(fileNames, teLibs)
+    # }
+  })
   
   ## Upload TE lib data----
   observeEvent(input$teSubmit, {
@@ -465,6 +480,7 @@ mchelper_server <- function(input, output, session) {
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores
+    , mchStatus = mchStatus
   )
   
   ## 2 Complete models module ----
@@ -473,6 +489,7 @@ mchelper_server <- function(input, output, session) {
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores()
+    , mchStatus = mchStatus
   )
 
 
@@ -482,6 +499,7 @@ mchelper_server <- function(input, output, session) {
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores()#params_complete
+    , mchStatus = mchStatus
   )
   
   ## 4 Incomplete models module ----
@@ -490,6 +508,7 @@ mchelper_server <- function(input, output, session) {
     fileNames = fileNames,
     teLibs    = teLibs,
     params    = list(cores = nCores())#params_complete
+    , mchStatus = mchStatus
   )
   
       # output$teIncompleteStats <- renderTable({

@@ -29,7 +29,6 @@ standbyModelsUI <- function(id) {
         
         mainPanel(
           plotlyOutput(ns("libPlot"))
-          # , tableOutput(ns("teCurationStats"))
         )
       )
     )
@@ -44,7 +43,7 @@ standbyModelsBehaviour <- function() {
   )
 }
 
-standbyModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
+standbyModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session) {
     
     state <- standbyModelsBehaviour()
@@ -92,7 +91,10 @@ standbyModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
             , footer = modalButton("Close")
             , easyClose = TRUE
           ))
-          # updateTabsetPanel(inputId = "mchTabs", selected = "01234") # does not work as we are not in the global server
+          ######-
+          #### Update curation step ----
+          ######-
+          mchStatus(getMchStatus(fileNames))
           teLibs <- loadLibs(fileNames, teLibs)
         } %...!% {
           

@@ -48,7 +48,7 @@ completeModelsBehaviour <- function() {
 }
 
 
-completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
+completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session) {
     
     state <- completeModelsBehaviour()
@@ -74,6 +74,7 @@ completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
     output$libPlot <- renderPlotly({
       tePlotLib(list(
         teLibs$teAutoCuratedLib,
+        teLibs$teCompleteModelsLib,
         teLibs$te80Lib,
         teLibs$te80RecovLib
       ))
@@ -168,6 +169,7 @@ completeModelsServer <- function(id, fileNames, teLibs, nCores, modal = TRUE) {
         , genome = reactive(fileNames$teGenome)
         , fileNames = fileNames
         # , teStats = teList[grep(names(teList), pattern = "Complete|80Lib|80Tmp|Stand", value = TRUE)]
+        , mchStatus = mchStatus
       )
     })
   })
