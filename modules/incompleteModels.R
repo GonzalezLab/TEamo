@@ -139,7 +139,6 @@ incompleteModelsServer <- function(id, fileNames, teLibs, params, modal = TRUE) 
           message("Pipeline failed")
           
         }
-        removeModal()
       }
     })
     
