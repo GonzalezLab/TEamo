@@ -425,32 +425,6 @@ nullifyOutput <- function(outIds, output) {
 }
 
 
-buildTeData <- function(fileNames, genomeData) {
-  teFiles <- fileNames$teRm2Files
-  
-  if (length(teFiles) == 0) {
-    return(
-      data.frame(
-        Message = "No libraries available. Please upload them or run RM2 on the genomes and refresh the page!"
-      )
-    )
-  }
-  
-  teData <- parseTePaths(teFiles)
-  
-  teData <- dplyr::left_join(teData, genomeData,
-                   by = c("Species", "Strain")) %>%
-    data.frame()
-  
-  teData$Status  <- lapply(1:nrow(teData), function(i){
-    fn <- list()
-    fn <- updateFileNames(fn, teData, i) 
-        getMchStatus(fn) 
-      }) %>% unlist()
-  teData
-}
-
-
 # teBuscoLibs("")
 # teBuscoLibs()
 # Mostrar los archivos

@@ -23,6 +23,7 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
+
 plan(multisession, workers = 1)
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
@@ -279,8 +280,6 @@ mchelper_server <- function(input, output, session) {
   # Main for MCHelper pipeline----
   #############-
   
-  teData <- reactive({buildTeData(fileNames, genomeData())})
-  
   output$teData <- renderDT({
     masterTable() %>%
       dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress) %>%
@@ -303,12 +302,12 @@ mchelper_server <- function(input, output, session) {
   ## Select TE lib to continue analyzing----
   observeEvent(input$teData_rows_selected, {
     
-    updateFileNames(fileNames, teData(), input$teData_rows_selected)
+    updateFileNames(fileNames, masterTable(), input$teData_rows_selected)
     
     output$teNonCurated <- renderPlotly({
       tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
     })
-    status <- teData()[input$teData_rows_selected, "Status"]
+    status <- masterTable()[input$teData_rows_selected, "Status"]
     mchStatus(status)
     loadLibs(fileNames, teLibs)
   }, once = FALSE)
