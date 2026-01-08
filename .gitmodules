@@ -4,3 +4,6 @@
 [submodule "OneCodeToFindThemAll"]
 	path = OneCodeToFindThemAll
 	url = git@github.com:AdriTara/OneCodeToFindThemAll.git
+[submodule "heliano"]
+	path = heliano
+	url = https://github.com/Zhenlisme/heliano.git
