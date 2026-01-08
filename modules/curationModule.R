@@ -26,7 +26,7 @@ curationUI <- function(
               , column(3, offset = 1, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
               , column(3, offset = 1, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
             )
-            , tableOutput(ns("teStats"))
+            # , tableOutput(ns("teStats"))
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(
             fluidRow(
