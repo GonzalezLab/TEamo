@@ -9,7 +9,7 @@ restart_final_pipeline <- function(fileNames, teLibs) {
   message("Final pipeline restarted")
 }
 
-run_final_pipeline <- function(fileNames, nCores){
+run_final_pipeline <- function(fileNames, nCores, modal){
   
   dir.create(fileNames$teFinalMchDir)
   
@@ -19,12 +19,14 @@ run_final_pipeline <- function(fileNames, nCores){
     , incompleteRecovered = fileNames$teIncompleteRecovLib
     , finalLib = fileNames$teFinalJoin
     , logFile = fileNames$teFinalJoinLog
+    , modal = modal
   )
   
   rename_lib(
     libFile = fileNames$teFinalJoin
     , renameFile = fileNames$teFinalJoinRename
     , logFile = fileNames$teFinalRenameLog
+    , modal = modal
   )
   
   run_cd_hit(
@@ -32,8 +34,9 @@ run_final_pipeline <- function(fileNames, nCores){
     , nrFile = fileNames$teFinalNR
     , nCores = nCores
     , logFile = fileNames$teFinalCdhitLog
+    , modal = modal
   )
-  
+  if(modal)removeModal()
   run_MCH_MI(
     libPath = fileNames$teFinalNR
     , genome = fileNames$teGenome
@@ -43,10 +46,20 @@ run_final_pipeline <- function(fileNames, nCores){
   )
 }
 
-join_curated_libraries <- function(completeRecovered, standbyLib, incompleteRecovered, finalLib, logFile){
+join_curated_libraries <- function(completeRecovered, standbyLib, incompleteRecovered, finalLib, logFile, modal){
   if (file.exists(logFile)) {
     warning("Curated libraries already joined, skipping")
     return(invisible(FALSE))
+  }
+  if(modal){
+    showModal(modalDialog(
+      title = paste("Joining curated libraries")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      )
+      , footer = NULL
+    ))
   }
   system2("cat"
           , args = c(completeRecovered, standbyLib, incompleteRecovered)
@@ -56,12 +69,21 @@ join_curated_libraries <- function(completeRecovered, standbyLib, incompleteReco
   message("Curated libraries joined")
 }
 
-rename_lib <- function(libFile, renameFile, logFile){
+rename_lib <- function(libFile, renameFile, logFile, modal){
   if (file.exists(logFile)) {
     warning("Final lib already renamed, skipping")
     return(invisible(FALSE))
   }
-  
+  if(modal){
+    showModal(modalDialog(
+      title = paste("Renaming sequences")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      )
+      , footer = NULL
+    ))
+  }
   system2(
     "conda"
     , args = c(
@@ -77,10 +99,20 @@ rename_lib <- function(libFile, renameFile, logFile){
 }
 
 
-run_cd_hit <- function(libFile, nrFile, nCores, logFile) {
+run_cd_hit <- function(libFile, nrFile, nCores, logFile, modal) {
   if (file.exists(logFile)) {
     warning("Final lib already clustered, skipping")
     return(invisible(FALSE))
+  }
+  if(modal){
+    showModal(modalDialog(
+      title = paste("Running CD-hit")
+      , tags$div(
+        style = "text-align: center;",
+        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+      )
+      , footer = NULL
+    ))
   }
   system2(
     "conda"

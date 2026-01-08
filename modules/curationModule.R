@@ -176,8 +176,8 @@ curationServer <- function(
         logState(logPanelServer("final", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step"))
         fileNameTmp(fileNames$teIncompleteNon80Tmp)
       }
-      if(getMchStatus(fileNames) == 10){
-        run_final_pipeline(fileNames, nCores = nCores)
+      if(id == "mchFinal"){
+        run_final_pipeline(fileNames, nCores = nCores, modal = modal)
         logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step"))
         fileNameTmp(fileNames$teFinalNR)
       }

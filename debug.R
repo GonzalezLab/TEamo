@@ -59,6 +59,8 @@ fileNames <- updateFileNames(fileNames, teData, selectedRow)
 teLibs <- list()
 teLibs <- loadLibs(fileNames, teLibs)
 
+teData
+
 ## 1 Automatic curation ----
 run_MCH_automatic(
   fileNames = fileNames
