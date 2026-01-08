@@ -112,19 +112,19 @@ logPanelServer <- function(id, log_path,
     finished_once <- reactiveVal(FALSE)
     observe({
       
-      req(!finished_once())   # 👈 solo si no ha ocurrido aún
+      req(!finished_once())  
       
       lines <- log_lines()
       req(length(lines) > 0)
       
-      last_line <- trimws(tail(lines, 1))
+      last_line <- tail(lines, 1)
       
-      if (identical(last_line, finished_token)) {
-        finished_once(TRUE)   # 👈 marca como hecho
+      if (last_line == finished_token) {
+        finished_once(TRUE)  
         removeUI(selector = paste0("#", panel_id))
         showNotification("Process finished", type = "message")
       }
     })
-    
+    return(list(finished = finished_once))
   })
 }

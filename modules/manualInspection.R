@@ -6,6 +6,8 @@ manualInspectionUI <- function(
     showDiscard  = TRUE,
     showStand    = FALSE,
     showAnnotate = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
 ){
   
   ns <- NS(id)
@@ -24,10 +26,13 @@ manualInspectionUI <- function(
           , column(6, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
         )
         , fluidRow(
-          if (showTrim)
-            column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming")),
-            column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE)),
-            column(2, actionButton(ns("teTrim"), "Trim seq")),
+          if (showTrim) {
+            column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
+            column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE))
+            column(2, actionButton(ns("teTrim"), "Trim seq"))
+          },
+          if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq")),
+          if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq")),
           if (showDiscard)
             column(2, actionButton(ns("teDiscard"), "Discard seq")),
           if (showStand)

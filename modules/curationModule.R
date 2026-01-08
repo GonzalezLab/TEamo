@@ -35,12 +35,12 @@ curationUI <- function(
             )
           )#end of mainPanel for automatic tabPanle
         )#end of sidebarLayout for automatic tabpanel
-        # , uiOutput(ns("manualInspection"))
+        , uiOutput(ns("manualInspection"))
       )
     )
 }
 
-curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus) {
+curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = FALSE, showNext = FALSE, showPrev = FALSE) {
   moduleServer(id, function(input, output, session){
     
     ns <- session$ns
@@ -81,19 +81,65 @@ curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, 
         restart_final_pipeline(fileNames, teLibs)
       }
       mchStatus(getMchStatus(fileNames))
+      pipeState(FALSE)
       # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     
+    logState <- reactiveVal(NULL)
+    pipeState <- reactiveVal(FALSE)
     observeEvent(input$run, {
       
       if(getMchStatus(fileNames) == 10){
         run_final_pipeline(fileNames, nCores = nCores)
-        logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Prueba")
+        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Prueba"))
+        # pipeState(state$finished())
       }
     })
-    # observe({
-    #   status <- mchStatus()
-    #   if(status == 11){showModal(modalDialog(title = "Finished"))}
-    # })
+    
+    observeEvent(logState(), {
+      req(logState())
+      
+      observeEvent(logState()$finished(), {
+        req(logState()$finished())
+        pipeState(TRUE)
+      }, once = TRUE)
+      
+    }, once = FALSE)
+    
+    #############-
+    # MI module ----
+    #############-
+    output$manualInspection <- renderUI({
+      req(pipeState())
+      
+      manualInspectionUI(
+        session$ns("inspection"),
+        showTrim     = showTrim,
+        showDiscard  = TRUE,
+        showStand    = FALSE,
+        showAnnotate = TRUE
+        , showNext = showNext
+        , showPrev = showPrev
+      )
+    })
+    
+    
+    #############-
+    # MI server ----
+    #############-
+    
+    observeEvent(pipeState(), {
+      req(pipeState())
+      # teList <- reactiveValuesToList(teLibs)
+      manualInspectionServer(
+        id = "inspection"
+        , fileName = reactive(fileNames$teFinalNR)
+        , genome = reactive(fileNames$teGenome)
+        , fileNames = fileNames
+        , mchStatus = mchStatus
+        , teLibs = teLibs
+      )
+    })
+    
   }) # End of moduleServer
 }

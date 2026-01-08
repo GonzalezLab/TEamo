@@ -511,7 +511,7 @@ mchelper_server <- function(input, output, session) {
   )
   
   #############-
-  ## 6 Final MCHelper module----
+  ## 5 Final MCHelper module----
   #############-
   curationServer(
     id = "mchFinal",
@@ -520,6 +520,9 @@ mchelper_server <- function(input, output, session) {
     nCores = nCores()
     , mchStatus = mchStatus
     , selectedLibs = "Auto|Recov|FiltLib|FinalNR"
+    , showTrim = FALSE
+    , showNext = TRUE
+    , showPrev = TRUE
   )
   ### Plots for automatic comparison----
       # last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
