@@ -5,7 +5,12 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   strain <- teData[selectedRow, "Strain"]
   
   fileNames$teGenome <- teData[selectedRow, "Genome_file"]
-  fileNames$teRepeatLib <- teData[selectedRow, "file_name"]
+  fileNames$teRepeatLib <- teData[selectedRow, "Raw_file"]
+  
+  ## Repeat Modelling folder ----
+  fileNames$rm2Dir <- paste("./data/RM2_output", species, strain, sep = "/")
+  fileNames$helOutDir <- paste0(fileNames$rm2Dir, "/heliano")
+  
   
   ## Base folder ----
   fileNames$teOutDir <- paste("./data/MCH_output", species, strain, sep = "/") #./data/MCH_output/species/strain

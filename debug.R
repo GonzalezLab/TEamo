@@ -41,25 +41,18 @@ teClassification <- rbind(
 input <- list()
 output <- list()
 nCores <- ceiling(min(parallel::detectCores()/2, 10))
-fileNames <- list(teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-                  , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
-                  , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
-                                     , yes = "./data/db/allDatabases.clustered_rename.fa" #use the growed database
-                                     , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
-                  )
-)
+fileNames <- initFiles()
 
-genomeData <- buildGenomeData(fileNames)
+masterTable <- buildMasterTable(fileNames)
 
-teData <- buildTeData(fileNames, genomeData)
+selectedRow <- 1
 
-selectedRow <- 3
+fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
+# masterTable <- remove_assembly(fileNames)
 
-fileNames <- updateFileNames(fileNames, teData, selectedRow)
-teLibs <- list()
-teLibs <- loadLibs(fileNames, teLibs)
+## 0 Run repeat modeling ----
 
-teData
+
 
 ## 1 Automatic curation ----
 run_MCH_automatic(

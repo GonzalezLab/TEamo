@@ -7,6 +7,14 @@ library(stringr)
 
 # ---- Helpers ------------------------------------------------------------
 
+parsePath <- function(path, position = NULL) {
+  if(is.null(position)) {
+    stop("You must specify a position in the path")
+  }
+  parts <- fs::path_split(path) %>% unlist()
+  parts[position]
+}
+
 parseGenomePaths <- function(paths) {
   parts <- fs::path_split(paths)
   

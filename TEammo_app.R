@@ -227,6 +227,12 @@ mchelper_server <- function(input, output, session) {
   
   nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
   
+  # ---- Master reactive table --------------------------------------------
+  masterTable <- reactive(
+    buildMasterTable(fileNames) %>%
+      addActionButton()
+  )
+  
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
   teTables <- reactiveValues()
@@ -237,96 +243,33 @@ mchelper_server <- function(input, output, session) {
   
   ## Render genomeData table ----
   
-  genomeData <- reactive({buildGenomeData(fileNames)})
-  
   output$genomeData <- renderDT({
-    datatable(
-      genomeData() %>% select(Species, Strain, Genome_file, Action)
-      , escape = FALSE # Permite HTML en la tabla
-      , callback = JS(
-        "table.on('click', 'button', function() {",
-        "  var btn_id = this.id;", # Get the ID of the button
-        "  Shiny.setInputValue('selectedGenome', btn_id, {priority: 'event'});", # Send button ID to shiny server
-        "});"
-      ),
-      options = list(autoWidth = TRUE, dom = "t"), 
-      selection = "single" # Permitir selección de una sola celda
-      , rownames = FALSE
-    )
+    masterTable() %>%
+      select(Species, Strain, Genome_file, Action) %>%
+      datatable(
+        escape = FALSE # Permite HTML en la tabla
+        , rownames = FALSE
+        , selection = "single" # Only one cell selection
+        , options = list(autoWidth = TRUE, dom = "t")
+        , callback = JS(
+          "table.on('click', 'button', function() {",
+          "  var btn_id = this.id;", # Get the ID of the button
+          "  Shiny.setInputValue('selectedGenome', btn_id, {priority: 'event'});", # Send button ID to shiny server
+          "});"
+        ),
+      )
   })
   
   ## Select genomeData ----
   observeEvent(input$selectedGenome, {
-    selectedRow <- input$selectedGenome %>% gsub(pattern = "run_", replacement = "", fixed = TRUE) %>% as.numeric()
-    species <- genomeData()[selectedRow, "Species"]
-    strain <- genomeData()[selectedRow, "Strain"]
-    # status <- genomeData()[selectedRow, "Status"]
-    fileNames$teGenome <- genomeData()[selectedRow, "Genome_file"]
-    # selectedRow <- 1
-    # species <- genomeData[selectedRow, "Species"]
-    # strain <- genomeData[selectedRow, "Strain"]
-    # # status <- genomeData[selectedRow, "Status"]
-    # fileNames$teGenome <- genomeData[selectedRow, "Genome_file"]
-    genomeDir <- fileNames$teGenome %>% strsplit("/", fixed = TRUE) %>% unlist() %>%
-      head(5) %>% paste(collapse = "/")
-    rm2Dir <- paste("./data/RM2_output", species, strain, sep = "/")
-    fileNames$helOutDir <- paste0(rm2Dir, "/heliano")
-    rm2Log <- paste0(strain, "-rmod.log")
-    dir.create(rm2Dir, recursive = TRUE) #folder for RM2 output
-    if(!file.exists(paste0(rm2Dir, "/", rm2Log))) {#If there is no RM2 log
-      # Check if there is an intermediate folder
-      tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(rm2Dir, recursive = FALSE), value = TRUE)
-      if(length(tmpRm2) > 0) {
-        logModalServer("rmLog", paste0(tmpRm2, "/rmod.log"), title = "Repeat modeller still running")
-      } else{ #if there is no intermediate and no log, execute
-        # 1st execute heliano cause it seems to be way faster than RM2
-        system2(
-          "heliano"
-          , args = c(
-            "-g", fileNames$teGenome
-            , "-o", fileNames$helOutDir
-            , "-n", parallel::detectCores()/2
-            , "&& heliano_cons"
-            , "-g", fileNames$teGenome
-            , "-r", paste0(fileNames$helOutDir, "/RC.representative.bed")
-            , "-o", paste0(fileNames$helOutDir, "/heliano_cons")
-            , "-n", parallel::detectCores()/2
-            # Need to assign family
-            , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@'", paste0(fileNames$helOutDir, "/heliano_cons/RC.representative.cons.fa")
-          )
-          , wait = FALSE
-        )
-        # Execute RM2
-        system2(
-          "conda"
-          , args = c(
-            "run -n tetools --no-capture-output BuildDatabase -name"
-            , paste0(rm2Dir, "/", strain)
-            , fileNames$teGenome
-          )
-          , wait = TRUE
-        )
-        system2(
-          "cd"
-          , args = c(
-            rm2Dir
-            , "&& conda run -n tetools --no-capture-output RepeatModeler -database"
-            , strain
-            , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
-            , "&& cat"
-            , paste0(strain, "-families.fa")
-            , paste0("heliano/heliano_cons/RC.representative.cons.fa")
-            , "> ", paste0("RM2-Heliano-families.fa")
-          )
-          , wait = FALSE)
-        showModal(modalDialog(
-          title = paste0("Running Repeat Modeler 2 for ", fileNames$teGenome)
-          , footer = modalButton("Close")
-        ))
-      }
-    } else { #there is a log of a RM2 process
-      # if RM2 log is present, RM2 has finished
-      logModalServer("rmLog2", paste0(rm2Dir, "/", rm2Log), title = "Repeat modeller finished. Move to MCHelper tab for next step", nLines = 10)
+    selectedRow <- input$selectedGenome %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
+    fn <- updateFileNames(fileNames, masterTable(), selectedRow)
+    if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
+      message("Executing repeat modelling")
+      run_repeat_modeling(fn, nCores = nCores(), modal = TRUE)
+    } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
+      message("Removing assembly")
+      remove_assembly(fn)
     }
   })
   
