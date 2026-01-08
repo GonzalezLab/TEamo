@@ -35,7 +35,9 @@ teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./
 tePlotLib <- function(teLibList, libType = "Please identify the library plot!!", libIdentifier = "Please identify the library"){
   if(class(teLibList) == "list"){
     # cat("This is executed")
+    teLibList <- teLibList[!grepl(pattern = "Tmp", x = names(teLibList))]
     inputDataComb <- lapply(teLibList, function(teLib){
+      # teLib <- teLibList[[6]] #debug
       if(length(teLib) >= 1){
         inputData <- data.frame(
           element = teLib@ranges@metadata$repetitiveType
