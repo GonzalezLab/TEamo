@@ -23,14 +23,15 @@ curationUI <- function(
             )
             , fluidRow(
               column(3, actionButton(ns("run"), label = "Run pipeline"))
-              , column(3, offset = 1, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
-              , column(3, offset = 1, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
+              , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
+              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
+              , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
             )
             # , tableOutput(ns("teStats"))
           )#end of sidebarPanel for automatic tabPanel
-          , mainPanel = mainPanel(
+          , mainPanel = mainPanel(width = 8,
             fluidRow(
-              plotlyOutput(ns("libPlot"))
+              column(10, plotlyOutput(ns("libPlot")))
             )
           )#end of mainPanel for automatic tabPanle
         )#end of sidebarLayout for automatic tabpanel
@@ -42,10 +43,16 @@ curationUI <- function(
 curationServer <- function(
     id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
-    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE) {
+    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL) {
   moduleServer(id, function(input, output, session){
     
     ns <- session$ns
+    
+    markdownInfoServer(
+      id = "mchInfo",
+      md_path = md_path,
+      title = "Pipeline help"
+    )
     
     fileNameTmp <- reactiveVal(NULL)
     

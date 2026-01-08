@@ -330,6 +330,7 @@ mchelper_server <- function(input, output, session) {
     }
   })
   
+  
   #############-
   # Main for MCHelper pipeline----
   #############-
@@ -435,6 +436,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , showStand = FALSE
+    , md_path = "docs/autoCurationHelp.md"
   )
   
   ## 2 Complete models module ----
