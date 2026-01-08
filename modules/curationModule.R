@@ -40,7 +40,10 @@ curationUI <- function(
     )
 }
 
-curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE, showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE, showAnnotate = FALSE, showStand = FALSE) {
+curationServer <- function(
+    id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE
+    , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
+    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE) {
   moduleServer(id, function(input, output, session){
     
     ns <- session$ns
@@ -59,13 +62,14 @@ curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, 
     }, rownames = TRUE)
     
     #############-
-    # Restart Automatic curation ----
+    # Restart pipeline ----
     #############-
     
     observeEvent(input$teRestart, {
       observeEvent(input$teRestart, {
         showModal(modalDialog(
           title = "Are you sure you want to restart full pipeline?"
+          , tags$p(paste0("You clicked on module: ", id))
           , actionButton(ns("teRestart2yes"), "Yes, restart")
           , modalButton("No, cancel") # Botn para cerrar el modal
           , footer = NULL
@@ -74,26 +78,45 @@ curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, 
     })
     
     observeEvent(input$teRestart2yes, {
-      
-      if(getMchStatus(fileNames) >= 10) {
-        cat("Removing Final pipeline ----\n")
-        showModal(modalDialog(
-          title = paste0("Restarting Final pipeline")
-        ))
-        restart_final_pipeline(fileNames, teLibs)
-      }
+      # if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
+      # if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
+      # if(id == "mchStand") restart_standby_models(fileNames, teLibs)
+      if(id == "mchIncomplete") restart_incomplete_models(fileNames, teLibs)
+      if(id == "mchFinal") restart_final_pipeline(fileNames, teLibs)
+      showModal(modalDialog(
+        title = "Restarted pipeline"
+        , footer = modalButton("Close")
+        , easyClose = TRUE
+      ))
       mchStatus(getMchStatus(fileNames))
       pipeState(FALSE)
-      # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     observeEvent(input$run, {
-      
+      if(id == "mchIncomplete") {
+        run_808080_pipeline(
+          teLib = fileNames$teIncompleteModelsLib
+          , fileNames = fileNames
+          , teLibs = teLibs
+          , cores = nCores
+          , dbFile = fileNames$te70InputDb
+          , blastFile = fileNames$teIncompleteBlast
+          , blastLog = fileNames$teIncompleteBlastLog
+          , assignLog = fileNames$teIncompleteAssignLog
+          , non80Lib = fileNames$teIncompleteNon80
+          , tmpLib = fileNames$teIncompleteNon80Tmp
+          , miDir = fileNames$teIncompleteMiDir
+          , mchLog = fileNames$teIncompleteNon80Log
+          , modal = modal
+        )
+        logState(logPanelServer("final", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step"))
+        fileNameTmp(fileNames$teIncompleteNon80Tmp)
+      }
       if(getMchStatus(fileNames) == 10){
         run_final_pipeline(fileNames, nCores = nCores)
-        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Prueba"))
+        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step"))
         fileNameTmp(fileNames$teFinalNR)
       }
     })

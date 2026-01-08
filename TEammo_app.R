@@ -186,7 +186,14 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Incomplete models", value = "9"
-            , incompleteModelsUI("incompleteModels")
+            # , incompleteModelsUI("incompleteModels")
+            , curationUI(
+              id = "mchIncomplete"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
           )# end of tabPanel for Incomplete
           
           
@@ -502,12 +509,28 @@ mchelper_server <- function(input, output, session) {
   )
   
   ## 4 Incomplete models module ----
-  incompleteModelsServer(
-    id        = "incompleteModels",
+  # incompleteModelsServer(
+  #   id        = "incompleteModels",
+  #   fileNames = fileNames,
+  #   teLibs    = teLibs,
+  #   params    = list(cores = nCores())#params_complete
+  #   , mchStatus = mchStatus
+  # )
+  
+  curationServer(
+    id = "mchIncomplete",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = nCores())#params_complete
+    nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "CuratedLib|Incomplete"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = FALSE
   )
   
   #############-
