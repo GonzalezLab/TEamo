@@ -350,20 +350,6 @@ teConsStructurePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTri
 
 
 
-create_progress_bar <- function(status) {
-  steps <- c("Not started", "MCHelper automatic running", "MI for Auto curation", "MI started", "MI finished", 
-             "Non 80 MI started", "70 models", "Incomplete Models", "Step 9")
-  
-  current_step <- steps[status]
-  
-  # Crear un elemento HTML para la barra de progreso
-  sprintf(
-    '<div class="progress-container" style="width: 100%%; cursor: pointer;" title="%s" data-step="%s" onclick="Shiny.setInputValue(\'progress_clicked\', this.getAttribute(\'data-step\'), {priority: \'event\'})">
-       <div class="progress-bar" style="width: %.0f%%; background-color: #007bff;">%d</div>
-     </div>',
-    current_step, current_step, (status / length(steps)) * 100, status
-  )
-}
 
 # deNovoClass <- read.table("MCHelper/Anopheles/gambiae/1_MI_MCH/denovoLibTEs_PC.classif", sep = "\t", header = TRUE)
 # seqName <- "rnd-6_family-30"

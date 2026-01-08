@@ -230,7 +230,8 @@ mchelper_server <- function(input, output, session) {
   # ---- Master reactive table --------------------------------------------
   masterTable <- reactive(
     buildMasterTable(fileNames) %>%
-      addActionButton()
+      addActionButton() %>%
+      addProgressBar()
   )
   
   teLibs <- reactiveValues()
@@ -281,25 +282,19 @@ mchelper_server <- function(input, output, session) {
   teData <- reactive({buildTeData(fileNames, genomeData())})
   
   output$teData <- renderDT({
-    data_with_progress <- teData()
-    if("Message" %in% colnames(data_with_progress)) {
-      data_with_progress[1,] %>% select(Message) %>% datatable(rownames = FALSE, options = list(dom = "t"))
-    } else {
-      data_with_progress$Status <- lapply(data_with_progress$Status, create_progress_bar)
+    masterTable() %>%
       datatable(
-        data_with_progress %>% dplyr::select(Species, Strain, Genome_file, Raw_lib, Status),
-        escape = FALSE, # Permite HTML en la tabla
-        options = list(autoWidth = TRUE, dom = "t"),
-        selection = "single" # Permitir selección de una sola celda
-        , rownames = FALSE
+        rownames = FALSE
+        , escape = FALSE
+        , options = list(autoWidth = TRUE, dom = "t")
+        , selection = "single" # Permitir selección de una sola celda
+        
       ) %>%
-        formatStyle(
-          "Status",
-          target = "row",
-          backgroundColor = styleColorBar(c(0, 100), "#4caf50")
-        )
-    }
-    
+      formatStyle(
+        "Progress",
+        target = "row",
+        backgroundColor = styleColorBar(c(0, 100), "#4caf50")
+      )
   })
   
   mchStatus <- reactiveVal("mchInput")
