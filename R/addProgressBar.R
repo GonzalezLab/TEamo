@@ -10,9 +10,9 @@ addProgressBar <- function(tbl) {
     # Crear un elemento HTML para la barra de progreso
     sprintf(
       '<div class="progress-container" style="width: 100%%; cursor: pointer;" title="%s" data-step="%s"">
-       <div class="progress-bar" style="width: %.0f%%; background-color: #007bff;">%d</div>
+       <div class="progress-bar" style="width: %.0f%%; background-color: #007bff;">"%s"</div>
      </div>',
-      current_step, current_step, (status / length(steps)) * 100, status
+      current_step, current_step, (status / length(steps)) * 100, current_step
     )
     
   }, character(1))
