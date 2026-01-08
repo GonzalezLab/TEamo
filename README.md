@@ -46,13 +46,14 @@ sudo apt install cd-hit mafft hmmer genometools bedtools emboss ncbi-blast+ -y #
 3.3 Install python dependencies
 
 ```
+conda activate MCHelper
 pip install --break-system-packages pdf2image Bio cialign pybedtools
 ```
 
 3.4 Install R dependencies
 
 ```
-Rscript -e 'install.packages("remotes");remotes::install_github("PhanstielLab/bedtoolsr");'
+Rscript -e 'install.packages(c("remotes", "seqinr"), repos = "https://cloud.r-project.org"); remotes::install_github("PhanstielLab/bedtoolsr")'
 ```
 
 3.5 Clone heliano repo and make executables
