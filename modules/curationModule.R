@@ -201,7 +201,6 @@ curationServer <- function(
           , mchLog = fileNames$te80MchLog
           , modal = TRUE
         )
-        dir.create(fileNames$teStandbyDir)
         logState(logPanelServer("final", log_path = fileNames$te80MchLog, title = "Log of MI for Incomplete step"))
         fileNameTmp(fileNames$teNon80TmpLib)
       }
