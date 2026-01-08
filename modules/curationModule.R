@@ -40,10 +40,12 @@ curationUI <- function(
     )
 }
 
-curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = FALSE, showNext = FALSE, showPrev = FALSE) {
+curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE, showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE, showAnnotate = FALSE, showStand = FALSE) {
   moduleServer(id, function(input, output, session){
     
     ns <- session$ns
+    
+    fileNameTmp <- reactiveVal(NULL)
     
     ## ---- Outputs ----
     output$libPlot <- renderPlotly({
@@ -92,7 +94,7 @@ curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, 
       if(getMchStatus(fileNames) == 10){
         run_final_pipeline(fileNames, nCores = nCores)
         logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Prueba"))
-        # pipeState(state$finished())
+        fileNameTmp(fileNames$teFinalNR)
       }
     })
     
@@ -115,9 +117,9 @@ curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, 
       manualInspectionUI(
         session$ns("inspection"),
         showTrim     = showTrim,
-        showDiscard  = TRUE,
-        showStand    = FALSE,
-        showAnnotate = TRUE
+        showDiscard  = showDiscard,
+        showStand    = showStand,
+        showSave = showSave
         , showNext = showNext
         , showPrev = showPrev
       )
@@ -133,7 +135,7 @@ curationServer <- function(id, selectedLibs, fileNames, teLibs, params, nCores, 
       # teList <- reactiveValuesToList(teLibs)
       manualInspectionServer(
         id = "inspection"
-        , fileName = reactive(fileNames$teFinalNR)
+        , fileName = fileNameTmp
         , genome = reactive(fileNames$teGenome)
         , fileNames = fileNames
         , mchStatus = mchStatus

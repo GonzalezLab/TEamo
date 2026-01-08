@@ -523,6 +523,10 @@ mchelper_server <- function(input, output, session) {
     , showTrim = FALSE
     , showNext = TRUE
     , showPrev = TRUE
+    , showAnnotate = TRUE
+    , showSave = FALSE
+    , showDiscard = TRUE
+    , showStand = FALSE
   )
   ### Plots for automatic comparison----
       # last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
