@@ -140,7 +140,6 @@ mchelper_ui <- dashboardPage(
           , tabPanel(
             title = "Automatic curation", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
-            # , automaticCurationUI("autoCuration")
             , curationUI(
               id = "mchAuto"
               , showBusco = TRUE
@@ -156,7 +155,6 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Complete models", value = "567"
-            # , completeModelsUI("completeModels")
             , curationUI(
               id = "mchComplete"
               , showBusco = FALSE
@@ -172,7 +170,6 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "StandBy models", value = "8"
-            # , standbyModelsUI("standbyModels")
             , curationUI(
               id = "mchStandby"
               , showBusco = FALSE
@@ -187,7 +184,6 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Incomplete models", value = "9"
-            # , incompleteModelsUI("incompleteModels")
             , curationUI(
               id = "mchIncomplete"
               , showBusco = FALSE
@@ -208,63 +204,6 @@ mchelper_ui <- dashboardPage(
               , showBusco = FALSE
               , showFinish = TRUE
             )
-            # , h1("You have to run automatic module to start with annotation")
-            # , sidebarLayout(
-            #   sidebarPanel = sidebarPanel(
-            #     width = 3
-            #     , fluidRow(
-            #       column(6, numericInput("teFinalCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
-            #       , column(6, actionButton("teAddLibToDb", label = "Add final library to DB"))
-            #     )
-            #     , fluidRow(
-            #       column(6, actionButton("teFinalModuleRun", label = "Run or load Final module"))
-            #       , column(6, checkboxInput(inputId = "teFinalShowLog", label = "Show log file", value = FALSE))
-            #     )
-            #   )#end of sidebarPanel for automatic tabPanel
-            #   , mainPanel = mainPanel(
-            #     plotlyOutput("teFinal")
-            #     # uiOutput("debug")
-            #     # , h2("MCHelper automatic log file")
-            #   )#end of mainPanel for automatic tabPanle
-            # )#end of sidebarLayout for automatic tabpanel
-            # , fluidRow(
-              # h1("TE Structure information for review")
-              # , sidebarLayout(
-              #   sidebarPanel = sidebarPanel(
-              #     width = 3
-              #     , h3("Manual Review")
-              #     , h4("Final TE library")
-              #     , verbatimTextOutput("teFinalLib", placeholder = TRUE)
-              #     , fluidRow(
-              #       column(7, selectizeInput("teFinalSeq", label = "Select sequence to inspect", choices = NULL))
-              #       , column(5, selectizeInput("teFinalAnnotation", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-              #     )
-              #     , fluidRow(
-              #       column(4, actionButton("teFinalPrev", label = "Previous seq"))
-              #       , column(3, actionButton("teFinalNext", label = "Next seq"))
-              #       , column(3, actionButton("teFinalDiscard", label = "Discard"))
-              #       , column(2, actionButton("teFinalSave", label = "Save"))
-              #     )
-              #     # , tableOutput("teFinalClass")
-              #     , h4("TE coding")
-              #     , tableOutput("teFinalCoding")
-              #     , h4("TE structure")
-              #     , tableOutput("teFinalStructure")
-              #     , tableOutput("teFinalStats")
-              #   ), mainPanel = mainPanel(
-              #     width = 9
-              #     , tableOutput("teFinalCuratedClass")
-              #     , fluidRow(
-              #       column(6, plotOutput("teFinalConsDivergence"))
-              #       , column(6, plotlyOutput("teFinalConsCoverage"))
-              #     )
-              #     , fluidRow(
-              #       column(6, plotOutput("teFinalConsSelf"))
-              #       , column(6, plotOutput("teFinalConsStructure"))
-              #     )
-              #   )
-              # )
-            # )#end TE Aid plots for the final library
           )# end of tabPanel for Final lib construction and inspection
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
@@ -482,13 +421,6 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
-  # automaticCurationServer(
-  #   id = "autoCuration",
-  #   fileNames = fileNames,
-  #   teLibs    = teLibs,
-  #   nCores = nCores
-  #   , mchStatus = mchStatus
-  # )
   curationServer(
     id = "mchAuto",
     fileNames = fileNames,
@@ -506,14 +438,6 @@ mchelper_server <- function(input, output, session) {
   )
   
   ## 2 Complete models module ----
-  # completeModelsServer(
-  #   id        = "completeModels",
-  #   fileNames = fileNames,
-  #   teLibs    = teLibs,
-  #   nCores = nCores()
-  #   , mchStatus = mchStatus
-  # )
-  
   curationServer(
     id = "mchComplete",
     fileNames = fileNames,
@@ -532,14 +456,6 @@ mchelper_server <- function(input, output, session) {
 
 
   ## 3 Standby models  ----
-  # standbyModelsServer(
-  #   id        = "standbyModels",
-  #   fileNames = fileNames,
-  #   teLibs    = teLibs,
-  #   nCores = nCores()#params_complete
-  #   , mchStatus = mchStatus
-  # )
-  
   curationServer(
     id = "mchStandby",
     fileNames = fileNames,
@@ -557,14 +473,6 @@ mchelper_server <- function(input, output, session) {
   )
   
   ## 4 Incomplete models module ----
-  # incompleteModelsServer(
-  #   id        = "incompleteModels",
-  #   fileNames = fileNames,
-  #   teLibs    = teLibs,
-  #   params    = list(cores = nCores())#params_complete
-  #   , mchStatus = mchStatus
-  # )
-  
   curationServer(
     id = "mchIncomplete",
     fileNames = fileNames,
