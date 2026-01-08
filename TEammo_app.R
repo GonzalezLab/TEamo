@@ -140,7 +140,14 @@ mchelper_ui <- dashboardPage(
           , tabPanel(
             title = "Automatic curation", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
-            , automaticCurationUI("autoCuration")
+            # , automaticCurationUI("autoCuration")
+            , curationUI(
+              id = "mchAuto"
+              , showBusco = TRUE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
           ) #end tabPanel for Curated UI
           
           
@@ -475,12 +482,27 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
-  automaticCurationServer(
-    id = "autoCuration",
+  # automaticCurationServer(
+  #   id = "autoCuration",
+  #   fileNames = fileNames,
+  #   teLibs    = teLibs,
+  #   nCores = nCores
+  #   , mchStatus = mchStatus
+  # )
+  curationServer(
+    id = "mchAuto",
     fileNames = fileNames,
     teLibs    = teLibs,
-    nCores = nCores
+    nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "Repeat|Clean|Curated|Complete|Incomplete"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = FALSE
   )
   
   ## 2 Complete models module ----

@@ -16,10 +16,9 @@ curationUI <- function(
             width = 4
             , fluidRow(
               column(3, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
-              , if(showBusco){
-                column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
-                column(3, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
-              }
+              , if(showBusco) column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
+              , if(showBusco) column(3, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
+              
               , if(showFinish) column(3, actionButton(ns("teFinish"), label = "Finish curation"))
             )
             , fluidRow(
@@ -78,7 +77,7 @@ curationServer <- function(
     })
     
     observeEvent(input$teRestart2yes, {
-      # if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
+      if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
       if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
       if(id == "mchStandby") restart_standby_models(fileNames, teLibs)
       if(id == "mchIncomplete") restart_incomplete_models(fileNames, teLibs)
@@ -93,13 +92,33 @@ curationServer <- function(
     })
     
     #############-
+    # Restart Manual Inspection ----
+    #############-
+    
+    observeEvent(input$teReset, {
+      cat("Removing MI ----\n")
+      if(id == "mchAuto")reset_manual_inspection(fileNames, teLibs); status <- "Automatic curation"
+      showModal(modalDialog(
+        title = paste0("Removing MI automatic classified models for ", status)
+      ))
+      mchStatus(getMchStatus(fileNames))
+      # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
+    })
+    
+    #############-
     # Run pipeline ----
     #############-
     
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     observeEvent(input$run, {
-      
+      if(id == "mchAuto") {
+        validate_raw_lib(fileNames, teLibs)
+        run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores)
+        logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log")
+        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs"))
+        fileNameTmp(fileNames$teAutoCuratedTmpLib)
+      }
       if(id == "mchComplete") {
         showModal(modalDialog(
           title = paste("Running Complete models pipeline")
