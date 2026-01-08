@@ -79,7 +79,7 @@ curationServer <- function(
     
     observeEvent(input$teRestart2yes, {
       # if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
-      # if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
+      if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
       if(id == "mchStandby") restart_standby_models(fileNames, teLibs)
       if(id == "mchIncomplete") restart_incomplete_models(fileNames, teLibs)
       if(id == "mchFinal") restart_final_pipeline(fileNames, teLibs)
@@ -99,6 +99,37 @@ curationServer <- function(
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     observeEvent(input$run, {
+      
+      if(id == "mchComplete") {
+        showModal(modalDialog(
+          title = paste("Running Complete models pipeline")
+          , tags$div(
+            style = "text-align: center;",
+            icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+            tags$p("Please be patient")
+          )
+          , footer = NULL
+          , easyClose = FALSE
+        ))
+        run_808080_pipeline(
+          teLib = fileNames$teCompleteModelsLib
+          , fileNames = fileNames
+          , teLibs = teLibs
+          , cores = nCores
+          , dbFile = fileNames$teMchDb
+          , blastFile = fileNames$te80Blast
+          , blastLog = fileNames$te80BlastLog
+          , assignLog = fileNames$te80AssignLog
+          , non80Lib = fileNames$teNon80Lib
+          , tmpLib = fileNames$teNon80TmpLib
+          , miDir = fileNames$te80OutDir
+          , mchLog = fileNames$te80MchLog
+          , modal = TRUE
+        )
+        dir.create(fileNames$teStandbyDir)
+        logState(logPanelServer("final", log_path = fileNames$te80MchLog, title = "Log of MI for Incomplete step"))
+        fileNameTmp(fileNames$teNon80TmpLib)
+      }
       if(id == "mchStandby") {
         run_standby_pipeline(
           fileNames = fileNames

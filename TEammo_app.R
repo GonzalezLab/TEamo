@@ -149,7 +149,14 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Complete models", value = "567"
-            , completeModelsUI("completeModels")
+            # , completeModelsUI("completeModels")
+            , curationUI(
+              id = "mchComplete"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
           )# end of tabPanel for 80-80-80
           
           
@@ -477,12 +484,28 @@ mchelper_server <- function(input, output, session) {
   )
   
   ## 2 Complete models module ----
-  completeModelsServer(
-    id        = "completeModels",
+  # completeModelsServer(
+  #   id        = "completeModels",
+  #   fileNames = fileNames,
+  #   teLibs    = teLibs,
+  #   nCores = nCores()
+  #   , mchStatus = mchStatus
+  # )
+  
+  curationServer(
+    id = "mchComplete",
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "CuratedLib|Complete|80"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = TRUE
   )
 
 
