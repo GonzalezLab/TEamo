@@ -12,8 +12,7 @@ restart_standby_models <- function(fileNames, teLibs) {
     unlink(recursive = TRUE)
   
   restart_incomplete_models(fileNames, teLibs)
-  
-  loadLibs(fileNames, teLibs) #re-load libraries in the app
+  message("Standby models restarted")
 }
 
 run_standby_pipeline <- function(

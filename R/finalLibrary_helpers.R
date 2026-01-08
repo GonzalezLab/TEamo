@@ -6,6 +6,7 @@ restart_final_pipeline <- function(fileNames, teLibs) {
     unlink(recursive = TRUE)
   
   loadLibs(fileNames, teLibs)
+  message("Final pipeline restarted")
 }
 
 run_final_pipeline <- function(fileNames, nCores){
