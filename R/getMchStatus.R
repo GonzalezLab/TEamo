@@ -1,14 +1,18 @@
 
-getMchStatus <- function(fileNames){
-  mchDir <- fileNames$teOutDir
-  fileNames$teRepeatLib
-  teRepeatLib <- Biostrings::readDNAStringSet(fileNames$teRepeatLib)
+getMchStatus <- function(fn){
+  mchDir <- fn$teOutDir
+  # fn$teRepeatLib
+  if(!file.exists(fn$teRepeatLib)){
+    warning("There is no repeat library for selected species and strain")
+    return(-1)
+  }
+  teRepeatLib <- Biostrings::readDNAStringSet(fn$teRepeatLib)
   
   if(!dir.exists(mchDir)) {
     dir.create(mchDir, recursive = TRUE);cat("Output folder created:", mchDir, "\n")
   }else{cat("Output dir already existing:", mchDir, "\n")}
   
-  teCleanFile <- fileNames$teCleanLib
+  teCleanFile <- fn$teCleanLib
   #create clean families if they do not exist
   if(file.exists(teCleanFile)){
     cat("Clean lib already existing:", teCleanFile, "\n")
@@ -20,25 +24,25 @@ getMchStatus <- function(fileNames){
   }
   
   status <- 0
-  if(file.exists(fileNames$teAutoMchLog)){
+  if(file.exists(fn$teAutoMchLog)){
     status <- 1 #MCHelper automatic module has been executed
   } 
-  if (file.exists(fileNames$teAutoMiLog)){
+  if (file.exists(fn$teAutoMiLog)){
     status <- 2
-    logFile <- readLines(fileNames$teAutoMiLog)
+    logFile <- readLines(fn$teAutoMiLog)
     if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
       #mchelper manual inspection finished, time to review manually
       status <- 3
     }
   }
-  if (file.exists(fileNames$teAutoCuratedTmpLib)) {
+  if (file.exists(fn$teAutoCuratedTmpLib)) {
     #manual review started
     status <- 4
-    if (length(Biostrings::readDNAStringSet(fileNames$teAutoCuratedTmpLib)) == 0) {
+    if (length(Biostrings::readDNAStringSet(fn$teAutoCuratedTmpLib)) == 0) {
       status <- 5
     }
   }
-  non80MiLog <- fileNames$te80MchLog
+  non80MiLog <- fn$te80MchLog
   if(file.exists(non80MiLog)) {
     # Complete models under execution
     status <- 6
@@ -47,23 +51,23 @@ getMchStatus <- function(fileNames){
       status <- 7
     }
   }
-  if (file.exists(fileNames$teNon80TmpLib)){
-    if(length(Biostrings::readDNAStringSet(fileNames$teNon80TmpLib)) == 0){
+  if (file.exists(fn$teNon80TmpLib)){
+    if(length(Biostrings::readDNAStringSet(fn$teNon80TmpLib)) == 0){
       status <- 8
     }
   }
   
-  if (file.exists(fileNames$teStandBlastLog)){
+  if (file.exists(fn$teStandBlastLog)){
     status <- 9
   }
   
-  if (file.exists(fileNames$teIncompleteNon80Tmp)){
-    if(length(Biostrings::readDNAStringSet(fileNames$teIncompleteNon80Tmp)) == 0){
+  if (file.exists(fn$teIncompleteNon80Tmp)){
+    if(length(Biostrings::readDNAStringSet(fn$teIncompleteNon80Tmp)) == 0){
       status <- 10
     }
   }
   status
 }
 
-# getMchStatus(teData, fileNames,selectedRow = 3)
-# lapply(1:nrow(teData), function(i) getMchStatus(teData, fileNames, i)) %>% unlist()
+# getMchStatus(teData, fn,selectedRow = 3)
+# lapply(1:nrow(teData), function(i) getMchStatus(teData, fn, i)) %>% unlist()
