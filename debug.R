@@ -59,6 +59,8 @@ fileNames <- updateFileNames(fileNames, teData, selectedRow)
 teLibs <- list()
 teLibs <- loadLibs(fileNames, teLibs)
 
+teData
+
 ## 1 Automatic curation ----
 run_MCH_automatic(
   fileNames = fileNames
@@ -128,6 +130,9 @@ run_808080_pipeline(
 
 ## 5 Final library ----
 
+restart_final_pipeline(fileNames, teLibs)
+
+run_final_pipeline(fileNames, nCores = nCores)
 
 run_MCH_MI(
   libPath = fileNames$teAutoCuratedLib

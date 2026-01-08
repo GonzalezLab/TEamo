@@ -140,7 +140,13 @@ mchelper_ui <- dashboardPage(
           , tabPanel(
             title = "Automatic curation", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
-            , automaticCurationUI("autoCuration")
+            , curationUI(
+              id = "mchAuto"
+              , showBusco = TRUE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
           ) #end tabPanel for Curated UI
           
           
@@ -149,7 +155,13 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Complete models", value = "567"
-            , completeModelsUI("completeModels")
+            , curationUI(
+              id = "mchComplete"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
           )# end of tabPanel for 80-80-80
           
           
@@ -158,35 +170,27 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "StandBy models", value = "8"
-            , standbyModelsUI("standbyModels")
-            # , fluidRow(
-            #   sidebarLayout(
-            #     sidebarPanel = sidebarPanel(
-            #       width = 4
-            #       , h5("TE library under inspection")
-            #       , verbatimTextOutput("te70InputLib", placeholder = TRUE)
-            #       # , selectizeInput(inputId = "te70InputLib", label = "Complete sequences Input"
-            #       #                  , choices = list.files(pattern = "standby_complete.fa", recursive = TRUE, full.names = TRUE)
-            #       # )
-            #       , actionButton("te70ModuleRun", label = "Run 70-70-70 model")
-            #       , actionButton("te70Restart", label = "Restart 70 models")
-            #     )# end of sidebarPanel for 70-70-70 models
-            #     , mainPanel = mainPanel(
-            #       plotlyOutput("te70InputPlot")
-            #       # column(6, plotOutput("te70InputPlot"))
-            #       # , column(6, verbatimTextOutput("te70ModelLog", placeholder = TRUE))
-            #     )#end of mainPanel for 70-70-70 models input
-            #   )#end of sidebarLayout for 70-70-70 input
-            # )#end of fluidRow for contain run 707070 models
-          )# end of tabPanel for 70-70-70
-          
+            , curationUI(
+              id = "mchStandby"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = FALSE
+            )
+          )
           
           # #############-
           # ## MCHelper Incomplete UI----
           # #############-
           , tabPanel(
             title = "Incomplete models", value = "9"
-            , incompleteModelsUI("incompleteModels")
+            , curationUI(
+              id = "mchIncomplete"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
           )# end of tabPanel for Incomplete
           
           
@@ -195,63 +199,11 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Final library", value = "10"
-            # , h1("You have to run automatic module to start with annotation")
-            , sidebarLayout(
-              sidebarPanel = sidebarPanel(
-                width = 3
-                , fluidRow(
-                  column(6, numericInput("teFinalCores", label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(parallel::detectCores()/6), width = "80%"))
-                  , column(6, actionButton("teAddLibToDb", label = "Add final library to DB"))
-                )
-                , fluidRow(
-                  column(6, actionButton("teFinalModuleRun", label = "Run or load Final module"))
-                  , column(6, checkboxInput(inputId = "teFinalShowLog", label = "Show log file", value = FALSE))
-                )
-              )#end of sidebarPanel for automatic tabPanel
-              , mainPanel = mainPanel(
-                plotlyOutput("teFinal")
-                # uiOutput("debug")
-                # , h2("MCHelper automatic log file")
-              )#end of mainPanel for automatic tabPanle
-            )#end of sidebarLayout for automatic tabpanel
-            , fluidRow(
-              h1("TE Structure information for review")
-              , sidebarLayout(
-                sidebarPanel = sidebarPanel(
-                  width = 3
-                  , h3("Manual Review")
-                  , h4("Final TE library")
-                  , verbatimTextOutput("teFinalLib", placeholder = TRUE)
-                  , fluidRow(
-                    column(7, selectizeInput("teFinalSeq", label = "Select sequence to inspect", choices = NULL))
-                    , column(5, selectizeInput("teFinalAnnotation", label = "TE annotation", choices = teClassification$AppName))#Server side loading as we want to show current annotation # numericInput("teDecision", "Decision (1-42):", value = NA, min = 1, max = 42))
-                  )
-                  , fluidRow(
-                    column(4, actionButton("teFinalPrev", label = "Previous seq"))
-                    , column(3, actionButton("teFinalNext", label = "Next seq"))
-                    , column(3, actionButton("teFinalDiscard", label = "Discard"))
-                    , column(2, actionButton("teFinalSave", label = "Save"))
-                  )
-                  # , tableOutput("teFinalClass")
-                  , h4("TE coding")
-                  , tableOutput("teFinalCoding")
-                  , h4("TE structure")
-                  , tableOutput("teFinalStructure")
-                  , tableOutput("teFinalStats")
-                ), mainPanel = mainPanel(
-                  width = 9
-                  , tableOutput("teFinalCuratedClass")
-                  , fluidRow(
-                    column(6, plotOutput("teFinalConsDivergence"))
-                    , column(6, plotlyOutput("teFinalConsCoverage"))
-                  )
-                  , fluidRow(
-                    column(6, plotOutput("teFinalConsSelf"))
-                    , column(6, plotOutput("teFinalConsStructure"))
-                  )
-                )
-              )
-            )#end TE Aid plots for the final library
+            , curationUI(
+              id = "mchFinal"
+              , showBusco = FALSE
+              , showFinish = TRUE
+            )
           )# end of tabPanel for Final lib construction and inspection
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
@@ -469,76 +421,98 @@ mchelper_server <- function(input, output, session) {
   
   
   ## 1 Automatic module against clean families  from RM2----
-  automaticCurationServer(
-    id = "autoCuration",
-    fileNames = fileNames,
-    teLibs    = teLibs,
-    nCores = nCores
-    , mchStatus = mchStatus
-  )
-  
-  ## 2 Complete models module ----
-  completeModelsServer(
-    id        = "completeModels",
+  curationServer(
+    id = "mchAuto",
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "Repeat|Clean|Curated|Complete|Incomplete"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = FALSE
+  )
+  
+  ## 2 Complete models module ----
+  curationServer(
+    id = "mchComplete",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores()
+    , mchStatus = mchStatus
+    , selectedLibs = "CuratedLib|Complete|80"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = TRUE
   )
 
 
   ## 3 Standby models  ----
-  standbyModelsServer(
-    id        = "standbyModels",
+  curationServer(
+    id = "mchStandby",
     fileNames = fileNames,
     teLibs    = teLibs,
-    nCores = nCores()#params_complete
+    nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "Standby|70"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = FALSE
   )
   
   ## 4 Incomplete models module ----
-  incompleteModelsServer(
-    id        = "incompleteModels",
+  curationServer(
+    id = "mchIncomplete",
     fileNames = fileNames,
     teLibs    = teLibs,
-    params    = list(cores = nCores())#params_complete
+    nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "CuratedLib|Incomplete"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = FALSE
   )
   
   #############-
-  ## 6 Final MCHelper module----
+  ## 5 Final MCHelper module----
   #############-
+  curationServer(
+    id = "mchFinal",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores()
+    , mchStatus = mchStatus
+    , selectedLibs = "Auto|Recov|FiltLib|FinalNR"
+    , showTrim = FALSE
+    , showNext = TRUE
+    , showPrev = TRUE
+    , showAnnotate = TRUE
+    , showSave = FALSE
+    , showDiscard = TRUE
+    , showStand = FALSE
+  )
   ### Plots for automatic comparison----
-  output$teFinal <- renderPlotly({
-    tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$te80RecovLib, teLibs$te70FiltLib, teLibs$teIncompleteRecovLib, teLibs$teFinalNR), libType = "Final TE libraries to join")
-  })
-  # #   observeEvent(input$teFinalShowLog, {
-  # #     output$debug <- renderUI({
-  # #       if(input$teFinalShowLog){
-  # #         fluidRow(
-  # #           column(6, plotlyOutput("teFinal", height = "120%"))
-  # #           , column(6, verbatimTextOutput("teFinalLog"))
-  # #         )
-  # #       } else {
-  # #         plotlyOutput("teFinal", height = "130%")
-  # #       }
-  # #     })
-  # #   })
-  # #
-  # #
-      output$teFinalLib <- renderText(fileNames$teFinalNR)
-
-
-      output$teFinalStats <- renderTable({
-        # teList <- teLibs #debugging
-        teList <- reactiveValuesToList(teLibs)
-        teCurationStats(teLibList = teList[grep(names(teList), pattern = "Repeat|Recov|Filt|Final", value = TRUE)])
-      }, rownames = TRUE)
-      last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
-      teIndex(last_idx)
-      mchLog <- readLines(fileNames$teFinalMchLog)
-      req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
-      updateSelectizeInput(session, inputId = "teFinalSeq", choices = names(teLibs$teFinalNR), selected = names(teLibs$teFinalNR)[last_idx])
+      # last_idx <- tryCatch({read.table(paste0(fileNames$teFinalMchDir, "/last_index.txt"))$V1}, error = function(e) 1)
+      # teIndex(last_idx)
+      # mchLog <- readLines(fileNames$teFinalMchLog)
+      # req(mchLog[length(mchLog)] == "MCHelper with TE-Aid successfully run")
+      # updateSelectizeInput(session, inputId = "teFinalSeq", choices = names(teLibs$teFinalNR), selected = names(teLibs$teFinalNR)[last_idx])
   # #     output$teFinalLog <- renderText(
   # #       paste(c("Join libraries already run ---\n"
   # #               , joinLog
@@ -552,92 +526,92 @@ mchelper_server <- function(input, output, session) {
   # #       , collapse = "\n"
   # #       )
   # #     )
-    })
+    # })
   # #
   # #
   # #
-    observeEvent(input$teFinalSeq, {
-      # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
-      # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
-      idx <- match(input$teFinalSeq, names(teLibs$teFinalNR))
-      if (!is.na(idx)) {
-        teIndex(idx)
-      }
-      req(input$teFinalSeq)
-      write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-      teSeq <- teLibs$teFinalNR[teIndex()]
-      seqName <- names(teSeq) %>% strsplit("#") %>% unlist() %>% head(1)
-      teFinalAnnotation <- input$teFinalSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
-      updateSelectInput(session, inputId = "teFinalAnnotation"
-                        , selected = teFinalAnnotation)
-      # input$teFinalDecision <- teAnnotation #for debugging
-      teBlastGenome <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-      teBlastSelf <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*self.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
-      # output$teFinalCuratedClass <- renderTable({
-      #   teTables$teFinalCuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
-      # })
-      teTable <- teTables$teFinalCuratedClassif
-      output$teFinalClass <- renderTable({
-        teClassOutput(teTable, seqName)$teInfo
-      })
-      output$teFinalCoding <- renderTable({
-        teClassOutput(teTable, seqName)$teCoding
-        }, colnames = FALSE
-      )
-      output$teFinalStructure <- renderTable({
-        teClassOutput(teTable, seqName)$teStruc
-      })
+    # observeEvent(input$teFinalSeq, {
+    #   # input$teFinalSeq <- names(teLibs$teFinalNon80Tmp)[1] #for debugging
+    #   # input$teFinalSeq <- "Mariner9_CB#CLASSII/MITE"
+    #   idx <- match(input$teFinalSeq, names(teLibs$teFinalNR))
+    #   if (!is.na(idx)) {
+    #     teIndex(idx)
+    #   }
+    #   req(input$teFinalSeq)
+    #   write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+    #   teSeq <- teLibs$teFinalNR[teIndex()]
+    #   seqName <- names(teSeq) %>% strsplit("#") %>% unlist() %>% head(1)
+    #   teFinalAnnotation <- input$teFinalSeq %>% strsplit("#") %>% lapply("[[", 2) %>% unlist()
+    #   updateSelectInput(session, inputId = "teFinalAnnotation"
+    #                     , selected = teFinalAnnotation)
+    #   # input$teFinalDecision <- teAnnotation #for debugging
+    #   teBlastGenome <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*genome.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+    #   teBlastSelf <- list.files(fileNames$teFinalMchDir, pattern = glob2rx(paste0(seqName, ".fa*self.blast*")), recursive = TRUE, full.names = TRUE) %>% tail(1)
+    #   # output$teFinalCuratedClass <- renderTable({
+    #   #   teTables$teFinalCuratedClassif %>% subset(Seq_name == seqName) %>% select(Seq_name, length, class, order, sFamily, struct, coding, other, strand)
+    #   # })
+    #   teTable <- teTables$teFinalCuratedClassif
+    #   output$teFinalClass <- renderTable({
+    #     teClassOutput(teTable, seqName)$teInfo
+    #   })
+    #   output$teFinalCoding <- renderTable({
+    #     teClassOutput(teTable, seqName)$teCoding
+    #     }, colnames = FALSE
+    #   )
+    #   output$teFinalStructure <- renderTable({
+    #     teClassOutput(teTable, seqName)$teStruc
+    #   })
+    # 
+    #   output$teFinalConsDivergence <- renderPlot({
+    #     teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
+    #   })
+    #   output$teFinalConsCoverage <- renderPlotly({
+    #     teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "D")
+    #   })
+    #   output$teFinalConsSelf <- renderPlot({
+    #     teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+    #   })
+    #   output$teFinalConsStructure <- renderPlot({
+    #     teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
+    #   })
+    # }) #end of observeEvent for Final input sequence
 
-      output$teFinalConsDivergence <- renderPlot({
-        teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL)
-      })
-      output$teFinalConsCoverage <- renderPlotly({
-        teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = NULL, rightTrim = NULL, source = "D")
-      })
-      output$teFinalConsSelf <- renderPlot({
-        teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
-      })
-      output$teFinalConsStructure <- renderPlot({
-        teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = NULL, rightTrim = NULL)
-      })
-    }) #end of observeEvent for Final input sequence
-
-  teIndex <- reactiveVal(1)
+  # teIndex <- reactiveVal(1)
   # "Next" button
-  observeEvent(input$teFinalNext, {
-    new_idx <- teIndex() + 1
-    if (new_idx >= 1 & new_idx <= length(teLibs$teFinalNR)) {
-      teIndex(new_idx)
-      updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
-    }
-    write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-  })
-  # "Previous" button
-  observeEvent(input$teFinalPrev, {
-    new_idx <- teIndex() - 1
-    if (new_idx >= 1) {
-      teIndex(new_idx)
-      updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
-    }
-    write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
-  })
-  observeEvent(input$teFinalDiscard, {
-    Biostrings::writeXStringSet(teLibs$teFinalNR[input$teFinalSeq], filepath = paste0(fileNames$teFinalMchDir, "/discarded_sequences.fa"), append = TRUE)
-    teLibs$teFinalNR[input$teFinalSeq] <- NULL
-    Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
-    updateSelectizeInput(session, inputId = "teFinalSeq", selected = names(teLibs$teFinalNR)[teIndex()])
-  })
-  observeEvent(input$teFinalSave, {
-    seqName <- names(teLibs$teFinalNR)[teIndex()] %>% strsplit("#") %>% unlist() %>% head(1)
-    newAnnotation <- paste(
-      seqName
-      , input$teFinalAnnotation
-      , sep = "#"
-    )
-    names(teLibs$teFinalNR)[teIndex()] <- newAnnotation
-    Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
-    updateSelectizeInput(session, inputId = "teFinalSeq", selected = newAnnotation, choices = names(teLibs$teFinalNR))
-  })
+  # observeEvent(input$teFinalNext, {
+  #   new_idx <- teIndex() + 1
+  #   if (new_idx >= 1 & new_idx <= length(teLibs$teFinalNR)) {
+  #     teIndex(new_idx)
+  #     updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
+  #   }
+  #   write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+  # })
+  # # "Previous" button
+  # observeEvent(input$teFinalPrev, {
+  #   new_idx <- teIndex() - 1
+  #   if (new_idx >= 1) {
+  #     teIndex(new_idx)
+  #     updateSelectizeInput(session, "teFinalSeq", selected = names(teLibs$teFinalNR)[new_idx])
+  #   }
+  #   write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+  # })
+  # observeEvent(input$teFinalDiscard, {
+  #   Biostrings::writeXStringSet(teLibs$teFinalNR[input$teFinalSeq], filepath = paste0(fileNames$teFinalMchDir, "/discarded_sequences.fa"), append = TRUE)
+  #   teLibs$teFinalNR[input$teFinalSeq] <- NULL
+  #   Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
+  #   updateSelectizeInput(session, inputId = "teFinalSeq", selected = names(teLibs$teFinalNR)[teIndex()])
+  # })
+  # observeEvent(input$teFinalSave, {
+  #   seqName <- names(teLibs$teFinalNR)[teIndex()] %>% strsplit("#") %>% unlist() %>% head(1)
+  #   newAnnotation <- paste(
+  #     seqName
+  #     , input$teFinalAnnotation
+  #     , sep = "#"
+  #   )
+  #   names(teLibs$teFinalNR)[teIndex()] <- newAnnotation
+  #   Biostrings::writeXStringSet(teLibs$teFinalNR, filepath = fileNames$teFinalNR)
+  #   updateSelectizeInput(session, inputId = "teFinalSeq", selected = newAnnotation, choices = names(teLibs$teFinalNR))
+  # })
 
 
   # #############-

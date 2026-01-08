@@ -10,7 +10,8 @@ restart_incomplete_models <- function(fileNames, teLibs) {
   ) %>%
     unlink(recursive = TRUE)
   
-  # restart_standby_models(fileNames, teLibs)
+  restart_final_pipeline(fileNames, teLibs)
   
   loadLibs(fileNames, teLibs) #re-load libraries in the app
+  message("Incomplete models restarted")
 }

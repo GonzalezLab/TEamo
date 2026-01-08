@@ -1,0 +1,232 @@
+
+curationUI <- function(
+    id
+    , showBusco = FALSE
+    , showRestart = TRUE
+    , showReset = FALSE
+    , showFinish = FALSE
+) {
+    
+    ns <- NS(id)
+    
+    tagList(
+      fluidRow(
+        sidebarLayout(
+          sidebarPanel = sidebarPanel(
+            width = 4
+            , fluidRow(
+              column(3, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
+              , if(showBusco) column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
+              , if(showBusco) column(3, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
+              
+              , if(showFinish) column(3, actionButton(ns("teFinish"), label = "Finish curation"))
+            )
+            , fluidRow(
+              column(3, actionButton(ns("run"), label = "Run pipeline"))
+              , column(3, offset = 1, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
+              , column(3, offset = 1, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
+            )
+            # , tableOutput(ns("teStats"))
+          )#end of sidebarPanel for automatic tabPanel
+          , mainPanel = mainPanel(
+            fluidRow(
+              plotlyOutput(ns("libPlot"))
+            )
+          )#end of mainPanel for automatic tabPanle
+        )#end of sidebarLayout for automatic tabpanel
+        , uiOutput(ns("manualInspection"))
+      )
+    )
+}
+
+curationServer <- function(
+    id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE
+    , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
+    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE) {
+  moduleServer(id, function(input, output, session){
+    
+    ns <- session$ns
+    
+    fileNameTmp <- reactiveVal(NULL)
+    
+    ## ---- Outputs ----
+    output$libPlot <- renderPlotly({
+      teLibList <- reactiveValuesToList(teLibs)
+      tePlotLib(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)], libType = "Final TE libraries to join")
+    })
+    
+    output$teStats <- renderTable({
+      teLibList <- reactiveValuesToList(teLibs)
+      teCurationStats(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)])
+    }, rownames = TRUE)
+    
+    #############-
+    # Restart pipeline ----
+    #############-
+    
+    observeEvent(input$teRestart, {
+      observeEvent(input$teRestart, {
+        showModal(modalDialog(
+          title = "Are you sure you want to restart full pipeline?"
+          , tags$p(paste0("You clicked on module: ", id))
+          , actionButton(ns("teRestart2yes"), "Yes, restart")
+          , modalButton("No, cancel") # Botn para cerrar el modal
+          , footer = NULL
+        ))
+      })
+    })
+    
+    observeEvent(input$teRestart2yes, {
+      if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
+      if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
+      if(id == "mchStandby") restart_standby_models(fileNames, teLibs)
+      if(id == "mchIncomplete") restart_incomplete_models(fileNames, teLibs)
+      if(id == "mchFinal") restart_final_pipeline(fileNames, teLibs)
+      showModal(modalDialog(
+        title = "Restarted pipeline"
+        , footer = modalButton("Close")
+        , easyClose = TRUE
+      ))
+      mchStatus(getMchStatus(fileNames))
+      pipeState(FALSE)
+    })
+    
+    #############-
+    # Restart Manual Inspection ----
+    #############-
+    
+    observeEvent(input$teReset, {
+      cat("Removing MI ----\n")
+      if(id == "mchAuto")reset_manual_inspection(fileNames, teLibs); status <- "Automatic curation"
+      showModal(modalDialog(
+        title = paste0("Removing MI automatic classified models for ", status)
+      ))
+      mchStatus(getMchStatus(fileNames))
+      # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
+    })
+    
+    #############-
+    # Run pipeline ----
+    #############-
+    
+    logState <- reactiveVal(NULL)
+    pipeState <- reactiveVal(FALSE)
+    observeEvent(input$run, {
+      if(id == "mchAuto") {
+        validate_raw_lib(fileNames, teLibs)
+        run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores)
+        logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log")
+        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs"))
+        fileNameTmp(fileNames$teAutoCuratedTmpLib)
+      }
+      if(id == "mchComplete") {
+        showModal(modalDialog(
+          title = paste("Running Complete models pipeline")
+          , tags$div(
+            style = "text-align: center;",
+            icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+            tags$p("Please be patient")
+          )
+          , footer = NULL
+          , easyClose = FALSE
+        ))
+        run_808080_pipeline(
+          teLib = fileNames$teCompleteModelsLib
+          , fileNames = fileNames
+          , teLibs = teLibs
+          , cores = nCores
+          , dbFile = fileNames$teMchDb
+          , blastFile = fileNames$te80Blast
+          , blastLog = fileNames$te80BlastLog
+          , assignLog = fileNames$te80AssignLog
+          , non80Lib = fileNames$teNon80Lib
+          , tmpLib = fileNames$teNon80TmpLib
+          , miDir = fileNames$te80OutDir
+          , mchLog = fileNames$te80MchLog
+          , modal = TRUE
+        )
+        dir.create(fileNames$teStandbyDir)
+        logState(logPanelServer("final", log_path = fileNames$te80MchLog, title = "Log of MI for Incomplete step"))
+        fileNameTmp(fileNames$teNon80TmpLib)
+      }
+      if(id == "mchStandby") {
+        run_standby_pipeline(
+          fileNames = fileNames
+          , nCores = nCores
+          , modal = modal
+        )
+        mchStatus(getMchStatus(fileNames))
+      }
+      if(id == "mchIncomplete") {
+        run_808080_pipeline(
+          teLib = fileNames$teIncompleteModelsLib
+          , fileNames = fileNames
+          , teLibs = teLibs
+          , cores = nCores
+          , dbFile = fileNames$te70InputDb
+          , blastFile = fileNames$teIncompleteBlast
+          , blastLog = fileNames$teIncompleteBlastLog
+          , assignLog = fileNames$teIncompleteAssignLog
+          , non80Lib = fileNames$teIncompleteNon80
+          , tmpLib = fileNames$teIncompleteNon80Tmp
+          , miDir = fileNames$teIncompleteMiDir
+          , mchLog = fileNames$teIncompleteNon80Log
+          , modal = modal
+        )
+        logState(logPanelServer("final", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step"))
+        fileNameTmp(fileNames$teIncompleteNon80Tmp)
+      }
+      if(id == "mchFinal"){
+        run_final_pipeline(fileNames, nCores = nCores, modal = modal)
+        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step"))
+        fileNameTmp(fileNames$teFinalNR)
+      }
+    })
+    
+    observeEvent(logState(), {
+      req(logState())
+      
+      observeEvent(logState()$finished(), {
+        req(logState()$finished())
+        pipeState(TRUE)
+      }, once = TRUE)
+      
+    }, once = FALSE)
+    
+    #############-
+    # MI module ----
+    #############-
+    output$manualInspection <- renderUI({
+      req(pipeState())
+      
+      manualInspectionUI(
+        session$ns("inspection"),
+        showTrim     = showTrim,
+        showDiscard  = showDiscard,
+        showStand    = showStand,
+        showSave = showSave
+        , showNext = showNext
+        , showPrev = showPrev
+      )
+    })
+    
+    
+    #############-
+    # MI server ----
+    #############-
+    
+    observeEvent(pipeState(), {
+      req(pipeState())
+      # teList <- reactiveValuesToList(teLibs)
+      manualInspectionServer(
+        id = "inspection"
+        , fileName = fileNameTmp
+        , genome = reactive(fileNames$teGenome)
+        , fileNames = fileNames
+        , mchStatus = mchStatus
+        , teLibs = teLibs
+      )
+    })
+    
+  }) # End of moduleServer
+}

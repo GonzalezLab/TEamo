@@ -6,6 +6,7 @@ restart_automatic_curation <- function(fileNames, teLibs) {
   ) %>%
     unlink(recursive = TRUE)
   reset_manual_inspection(fileNames, teLibs)
+  message("Automatic curation restarted")
 }
 
 reset_manual_inspection <- function(fileNames, teLibs) {
@@ -21,6 +22,7 @@ reset_manual_inspection <- function(fileNames, teLibs) {
   file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib, overwrite = TRUE)
   # Re-start downstream curation
   restart_complete_models(fileNames, teLibs)
+  message("MI of auto curated restarted")
 }
 
 validate_raw_lib <- function(fileNames, teLibs) {

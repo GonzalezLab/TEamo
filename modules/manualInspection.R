@@ -5,7 +5,10 @@ manualInspectionUI <- function(
     showUndoTrim = TRUE,
     showDiscard  = TRUE,
     showStand    = FALSE,
-    showAnnotate = TRUE
+    showSave = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
 ){
   
   ns <- NS(id)
@@ -24,16 +27,18 @@ manualInspectionUI <- function(
           , column(6, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
         )
         , fluidRow(
-          if (showTrim)
-            column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming")),
-            column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE)),
-            column(2, actionButton(ns("teTrim"), "Trim seq")),
+          if (showTrim) column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
+          , if (showTrim)  column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE))
+          , if (showTrim) column(2, actionButton(ns("teTrim"), "Trim seq"))
+          ,
+          if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq")),
+          if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq")),
           if (showDiscard)
             column(2, actionButton(ns("teDiscard"), "Discard seq")),
           if (showStand)
             column(2, actionButton(ns("teStand"), "To standby")),
-          if (showAnnotate)
-            column(2, actionButton(ns("teAnnotate"), "Save seq"))
+          if (showSave)
+            column(2, actionButton(ns("teSave"), "Save seq"))
         )
         # , verbatimTextOutput("te80TrimError")
         
@@ -217,7 +222,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
     
     #### Reannotating TE ------
-    observeEvent(input$teAnnotate, {#if no change annotation, new annotation == old annotation
+    observeEvent(input$teSave, {#if no change annotation, new annotation == old annotation
       req(length(teLib()) != 0)
       # output$teTrimError <- NULL #to remove message of trimming
       seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
