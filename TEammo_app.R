@@ -283,6 +283,7 @@ mchelper_server <- function(input, output, session) {
   
   output$teData <- renderDT({
     masterTable() %>%
+      dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress) %>%
       datatable(
         rownames = FALSE
         , escape = FALSE
