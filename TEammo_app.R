@@ -158,28 +158,15 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "StandBy models", value = "8"
-            , standbyModelsUI("standbyModels")
-            # , fluidRow(
-            #   sidebarLayout(
-            #     sidebarPanel = sidebarPanel(
-            #       width = 4
-            #       , h5("TE library under inspection")
-            #       , verbatimTextOutput("te70InputLib", placeholder = TRUE)
-            #       # , selectizeInput(inputId = "te70InputLib", label = "Complete sequences Input"
-            #       #                  , choices = list.files(pattern = "standby_complete.fa", recursive = TRUE, full.names = TRUE)
-            #       # )
-            #       , actionButton("te70ModuleRun", label = "Run 70-70-70 model")
-            #       , actionButton("te70Restart", label = "Restart 70 models")
-            #     )# end of sidebarPanel for 70-70-70 models
-            #     , mainPanel = mainPanel(
-            #       plotlyOutput("te70InputPlot")
-            #       # column(6, plotOutput("te70InputPlot"))
-            #       # , column(6, verbatimTextOutput("te70ModelLog", placeholder = TRUE))
-            #     )#end of mainPanel for 70-70-70 models input
-            #   )#end of sidebarLayout for 70-70-70 input
-            # )#end of fluidRow for contain run 707070 models
-          )# end of tabPanel for 70-70-70
-          
+            # , standbyModelsUI("standbyModels")
+            , curationUI(
+              id = "mchStandby"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = FALSE
+            )
+          )
           
           # #############-
           # ## MCHelper Incomplete UI----
@@ -500,12 +487,28 @@ mchelper_server <- function(input, output, session) {
 
 
   ## 3 Standby models  ----
-  standbyModelsServer(
-    id        = "standbyModels",
+  # standbyModelsServer(
+  #   id        = "standbyModels",
+  #   fileNames = fileNames,
+  #   teLibs    = teLibs,
+  #   nCores = nCores()#params_complete
+  #   , mchStatus = mchStatus
+  # )
+  
+  curationServer(
+    id = "mchStandby",
     fileNames = fileNames,
     teLibs    = teLibs,
-    nCores = nCores()#params_complete
+    nCores = nCores()
     , mchStatus = mchStatus
+    , selectedLibs = "Standby|70"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , showStand = FALSE
   )
   
   ## 4 Incomplete models module ----

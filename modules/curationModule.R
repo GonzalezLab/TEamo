@@ -80,7 +80,7 @@ curationServer <- function(
     observeEvent(input$teRestart2yes, {
       # if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
       # if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
-      # if(id == "mchStand") restart_standby_models(fileNames, teLibs)
+      if(id == "mchStandby") restart_standby_models(fileNames, teLibs)
       if(id == "mchIncomplete") restart_incomplete_models(fileNames, teLibs)
       if(id == "mchFinal") restart_final_pipeline(fileNames, teLibs)
       showModal(modalDialog(
@@ -92,9 +92,20 @@ curationServer <- function(
       pipeState(FALSE)
     })
     
+    #############-
+    # Run pipeline ----
+    #############-
+    
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     observeEvent(input$run, {
+      if(id == "mchStandby") {
+        run_standby_pipeline(
+          fileNames = fileNames
+          , nCores = nCores
+          , modal = modal
+        )
+      }
       if(id == "mchIncomplete") {
         run_808080_pipeline(
           teLib = fileNames$teIncompleteModelsLib
