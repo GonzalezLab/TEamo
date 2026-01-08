@@ -36,13 +36,13 @@ teClassification <- rbind(
 )
 
 #check nematoda BUSCO libs
-if(!file.exists("data/BUSCO_libs/nematoda_odb10_ALL.hmm")){
+if(!file.exists("data/BUSCO_libs/diptera_odb12_ALL.hmm")){
   dir.create("data/BUSCO_libs")
   cat("BUSCO library for nematode not found, downloading version 10 ----\n")
-  system("wget https://busco-data.ezlab.org/v5/data/lineages/nematoda_odb10.2024-01-08.tar.gz -O - > data/BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz && cd data/BUSCO_libs && tar xzf nematoda_odb10.2024-01-08.tar.gz")
-  system("cat data/BUSCO_libs/nematoda_odb10/hmms/*.hmm > data/BUSCO_libs/nematoda_odb10_ALL.hmm")
+  system("wget https://busco-data.ezlab.org/v5/data/lineages/diptera_odb12.2025-07-01.tar.gz -O - > data/BUSCO_libs/diptera_odb12.2025-07-01.tar.gz && cd data/BUSCO_libs && tar xzf diptera_odb12.2025-07-01.tar.gz")
+  system("cat data/BUSCO_libs/diptera_odb12/hmms/*.hmm > data/BUSCO_libs/diptera_odb12_ALL.hmm")
   cat("Cleanning intermediate files ----\n")
-  system("rm -rd data/BUSCO_libs/nematoda_odb10.2024-01-08.tar.gz data/BUSCO_libs/nematoda_odb10")
+  system("rm -rd data/BUSCO_libs/*.tar.gz data/BUSCO_libs/diptera_odb12")
 }else{cat("Nematode busco lib already existing")}
 
 #check for MCHelper databases ----
