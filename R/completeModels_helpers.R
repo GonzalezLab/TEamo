@@ -29,5 +29,5 @@ restart_complete_models <- function(fileNames, teLibs) {
   
   restart_standby_models(fileNames, teLibs)
   
-  loadLibs(fileNames, teLibs) #re-load libraries in the app
+  message("Complete models restarted")
 }
