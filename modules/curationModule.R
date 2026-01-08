@@ -105,6 +105,7 @@ curationServer <- function(
           , nCores = nCores
           , modal = modal
         )
+        mchStatus(getMchStatus(fileNames))
       }
       if(id == "mchIncomplete") {
         run_808080_pipeline(
