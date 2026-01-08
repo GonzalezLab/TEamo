@@ -60,6 +60,55 @@ curationServer <- function(
       teCurationStats(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)])
     }, rownames = TRUE)
     
+    
+    #############-
+    # Add BUSCO lib----
+    #############-
+    
+    observeEvent(input$teBuscoAdd, {
+      buscoFiles <- teBuscoLibs()
+      showModal(
+        modalDialog(
+          title = "Download BUSCO lib",
+          textInput(inputId = ns("teBuscoUrl"), label = "BUSCO url", placeholder = "https://busco-data.ezlab.org/v5/data/lineages/")
+          # req(input$teBuscoUrl)
+          # Elemento interactivo para seleccionar archivo
+          # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
+          , selectInput(ns("teBuscoFile"), "Archivos disponibles:", choices = buscoFiles),
+          # Botn para ejecutar accin
+          actionButton(ns("teDownloadBusco"), "Download BUSCO lib")
+          , verbatimTextOutput(ns("teBuscoLog"))
+          , footer = tagList(
+            modalButton("Close") # Botn para cerrar el modal
+          )
+        )
+      )
+    })
+    
+    
+    
+    
+    
+    observeEvent(input$teDownloadBusco, {
+      libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
+      buscoLib <- paste0(libName, "_ALL.hmm")
+      if(!file.exists(buscoLib)){
+        dir.create("data/BUSCO_libs")
+        system(paste0(
+          "wget https://busco-data.ezlab.org/v5/data/lineages/", input$teBuscoFile
+          , " -O - > data/BUSCO_libs/", input$teBuscoFile
+          , " && cd data/BUSCO_libs && tar xzf ", input$teBuscoFile)
+        )
+        system(paste0("cat data/BUSCO_libs/", libName, "/hmms/*.hmm > data/BUSCO_libs/", buscoLib))
+        cat("Cleanning intermediate files ----\n")
+        system(paste0("rm -rd data/BUSCO_libs/", input$teBuscoFile,  " data/BUSCO_libs/", libName))
+        updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
+        buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
+      }else{cat("BUSCO lib already existing")
+        buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
+      output$teBuscoLog <- renderText({buscoLog})
+    })
+    
     #############-
     # Restart pipeline ----
     #############-
