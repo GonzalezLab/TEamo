@@ -438,35 +438,8 @@ nullifyOutput <- function(outIds, output) {
   }
 }
 
-buildGenomeData <- function(fileNames) {
-  genomeData <- data.frame(Genome_file = fileNames$teGenomes) %>% 
-    mutate(
-      Species = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-      , Strain = Genome_file %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-    )
-  genomeData$Action <- sapply(1:nrow(genomeData), function(row_id) {
-    as.character(actionButton(
-      paste0("run_", row_id), label = NULL, icon = icon("paper-plane"), class = "btn-success"
-    ))
-  })
-  genomeData
-}
-
-parseTePaths <- function(paths) {
-  
-  parts <- fs::path_split(paths)
-  
-  tibble::tibble(
-    file_name = paths,
-    Species   = vapply(parts, `[`, "", length(parts[[1]]) - 2),
-    Strain    = vapply(parts, `[`, "", length(parts[[1]]) - 1),
-    Raw_lib   = vapply(parts, `[`, "", length(parts[[1]]))
-  )
-}
-
 
 buildTeData <- function(fileNames, genomeData) {
-  
   teFiles <- fileNames$teRm2Files
   
   if (length(teFiles) == 0) {
