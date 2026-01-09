@@ -16,6 +16,9 @@ dependencies:
   - scikit-learn
   - matplotlib
   - h5py
+  - pdf2image
+  - opencv
+  - psutil
 
   # --- Bio Python ---
   - biopython
