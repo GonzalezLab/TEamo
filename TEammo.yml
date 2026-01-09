@@ -4,14 +4,14 @@ channels:
   - bioconda
 dependencies:
   # --- Core ---
-  - python=3.12
+  - python=3.9
   - pip
   - setuptools
   - wheel
 
   # --- Python scientific ---
-  - numpy
-  - pandas
+  - numpy=1.26.3
+  - pandas=1.5.3
   - scipy
   - scikit-learn
   - matplotlib
@@ -67,15 +67,23 @@ dependencies:
   - openmpi
   - mpi
 
-  # --- R ---
+  # --- R / Shiny stack ---
   - r-base>=4.2
-  - r-ade4
-  - r-seqinr
-  - r-bedtoolsr
+  - r-shiny
+  - r-shinyjs
+  - r-shinydashboard
+  - r-reticulate
+  - r-plotly
   - r-dplyr
-  - r-tibble
-  - r-rlang
-  - r-purrr
+  - r-ggplot2
+  - r-tidyr
+  - r-dt
+  - r-rvest
+  - r-seqinr
+
+  # --- Bioconductor ---
+  - bioconductor-biocparallel
+  - bioconductor-biostrings
 
   # --- Pip-only (minimal) ---
   - pip:
