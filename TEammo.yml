@@ -80,6 +80,11 @@ dependencies:
   - r-dt
   - r-rvest
   - r-seqinr
+  - r-ade4
+  - r-bedtoolsr
+  - r-tibble
+  - r-lang
+  - r-purr
 
   # --- Bioconductor ---
   - bioconductor-biocparallel
