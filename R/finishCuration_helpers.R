@@ -45,8 +45,7 @@ mergeLibraryIntoDb <- function(
     strain
 ) {
   
-  libLog <- paste0(fileNames$teFinalNR, ".log")
-  teLog  <- paste0(fileNames$teMchDb, ".log")
+  libLog <- paste0(fileNames$teFinalMchDir, "/finish_curation.log")
   
   Biostrings::writeXStringSet(renamedLib, fileNames$teFinalRenamed)
   write.table(
