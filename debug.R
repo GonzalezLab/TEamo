@@ -28,8 +28,6 @@ for (i in 1:length(pkgs.list)){
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
-use_condaenv("MCHelper")
-
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
@@ -42,6 +40,7 @@ input <- list()
 output <- list()
 nCores <- ceiling(min(parallel::detectCores()/2, 10))
 fileNames <- initFiles()
+teLibs <- list()
 
 masterTable <- buildMasterTable(fileNames)
 
@@ -49,6 +48,8 @@ selectedRow <- 1
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)
+
+teLibs <- loadLibs(fileNames, teLibs)
 
 ## 0 Run repeat modeling ----
 

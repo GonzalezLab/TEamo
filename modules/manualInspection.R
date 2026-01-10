@@ -343,7 +343,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       if (new_idx >= 1 & new_idx <= length(teLib())) {
         teIndex(new_idx)
       }
-      write.table(teIndex(), file = paste0(dirname(fileNames()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+      write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
     })
     
     # "Previous" button
@@ -352,7 +352,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       if (new_idx >= 1) {
         teIndex(new_idx)
       }
-      write.table(teIndex(), file = paste0(dirname(fileNames()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+      write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
     })
     
     observeEvent(input$teAnnotate, {
