@@ -9,58 +9,24 @@ TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and
 
 0. Pre-requistes: install conda or miniconda.
 
+<!-- docker pull condaforge/miniforge3 -->
+
 1. Clone the repository with the submodules
 
 ```
-git clone -b conda --recurse-submodules git@github.com:AdriTara/TEammo.git
+git clone -b conda --recurse-submodules git@github.com:AdriTara/TEammo.git teammo
 ```
+<!-- docker run -it -v `pwd`/teammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
 
-2. [Install MCHelper](https://github.com/AdriTara/MCHelper?tab=readme-ov-file#installation) with conda.
+2. Create conda environment for TEammo.
 
 ```
 conda env create -f TEammo/mchelper-ats/MCHelper.yml
 ```
 
-3. [Install Heliano]()
-
-Installing heliano through conda has given me a lots of problems while executing. Here are some instructions to install from source, good luck:
-
-3.1 Rnabob dependency. Install it at user level but include it in the path.
+3. Install Heliano
 
 ```
-cd
-mkdir bin #this might exist
-wget http://eddylab.org/software/rnabob/rnabob.tar.gz
-mkdir -p man/man1
-tar -xzf rnabob.tar.gz --no-same-owner && cd rnabob-* && make && make install
-rm -rdf rnabob* #to remove installation files (optional)
-#check rnabob is added
-which rnabob
-```
-
-3.2 CD-hit and mafft.
-
-```
-sudo apt install cd-hit mafft hmmer genometools bedtools emboss ncbi-blast+ -y #or ask to administrator
-```
-
-3.3 Install python dependencies
-
-```
-conda activate MCHelper
-pip install --break-system-packages pdf2image Bio cialign pybedtools
-```
-
-3.4 Install R dependencies
-
-```
-Rscript -e 'install.packages(c("remotes", "seqinr"), repos = "https://cloud.r-project.org"); remotes::install_github("PhanstielLab/bedtoolsr")'
-```
-
-3.5 Clone heliano repo and make executables
-
-```
-git clone https://github.com/Zhenlisme/HELIANO.git heliano
 cd heliano && bash configure.sh
 cp bin/heliano* ~/bin/
 ```
