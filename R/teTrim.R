@@ -7,16 +7,11 @@ teTrim <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL
   } else{cat(trimDir, " created directory ---\n"); dir.create(trimDir)}
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
   seqPath <- paste0(trimDir, "/", seqName, ".fa")
-  showModal(modalDialog(
+  modalSpinner(
     title = paste("Running MCHelper TE-aid for seq", seqName, " ----\n")
-    , tags$div(
-      style = "text-align: center;",
-      icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      tags$p("Please wait while MCHelper is running for the trimmed sequence")
-    )
-    , footer = NULL
-    , easyClose = FALSE
-  ))
+    , text = "Please wait while MCHelper is running for the trimmed sequence"
+    , close = FALSE
+  )
   if((leftTrim>=1) & (rightTrim > leftTrim) & (rightTrim <= Biostrings::width(teSeq))){#if trimming parameters are ok
     req(length(teLib) != 0)
     cat("Trimming sequence-----\n")

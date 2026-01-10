@@ -26,15 +26,19 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
   
   ## 3. MCHelper
   if(modal){
-    showModal(modalDialog(
-      title = paste("Running Manual inspection of non 80 80 80 Models")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("You can close this message and press button again to check.")
-      )
-      , footer = modalButton("Close")
-    ))
+    # Prevent showing modal when MI has already finished
+    if(file.exists(mchLog)) {
+      message("Log file exists")
+      if(tail(readLines(mchLog), 1) == "MCHelper with TE-Aid successfully run"){
+        message("MI has finished")
+        return(invisible(TRUE))
+      }
+    }
+    modalSpinner(
+      title = "Running Manual inspection of non 80 80 80 models"
+      , text = "You can close this message and press button again to check."
+      , close = TRUE
+    )
   }
   run_MCH_MI(
     libPath = non80Lib
@@ -59,16 +63,11 @@ run_808080_blast <- function(query, db, cores, logFile, blastFile, modal) {
     return(invisible(FALSE))
   }
   if(modal){
-    showModal(modalDialog(
+    modalSpinner(
       title = paste("Running Blast 80 80 80 for ", query)
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Please wait")
-      )
-      , footer = NULL
-      , easyClose = FALSE
-    ))
+      , text = "Please wait"
+      , close = FALSE
+    )
   }
   system2(
     "conda",
@@ -95,16 +94,11 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
     return(invisible(FALSE))
   }
   if(modal){
-    showModal(modalDialog(
+    modalSpinner(
       title = paste("Assigning families to", libPath)
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Please wait")
-      )
-      , footer = NULL
-      , easyClose = FALSE
-    ))
+      , text = "Please wait"
+      , close = FALSE
+    )
   }
   system2(
     "conda"
