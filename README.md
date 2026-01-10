@@ -1,4 +1,5 @@
 # TEammo
+
 TEammo: the final toolkit for genome-wide transposable element annotation
 
 
@@ -11,7 +12,7 @@ TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and
 1. Clone the repository with the submodules
 
 ```
-git clone --recurse-submodules git@github.com:AdriTara/TEammo.git
+git clone -b conda --recurse-submodules git@github.com:AdriTara/TEammo.git
 ```
 
 2. [Install MCHelper](https://github.com/AdriTara/MCHelper?tab=readme-ov-file#installation) with conda.

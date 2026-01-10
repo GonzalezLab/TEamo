@@ -8,6 +8,7 @@ dependencies:
   - pip
   - setuptools
   - wheel
+  - unzip
 
   # --- Python scientific ---
   - numpy<=2.0

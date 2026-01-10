@@ -46,7 +46,7 @@ if(!file.exists("data/BUSCO_libs/diptera_odb12_ALL.hmm")){
 if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
   cat("Adding MCHelper databases ----\n")
   system("unzip -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
-  system("conda run -n MCHelper --no-capture-output makeblastdb -in mchelper-ats/db/allDatabases.clustered_rename.fa -dbtype nucl")
+  system("conda run -n TEammo --no-capture-output makeblastdb -in mchelper-ats/db/allDatabases.clustered_rename.fa -dbtype nucl")
   cat("MCHelper databases created (only shown first time executed) ----\n")
 }else{cat("MCHelper databases already exist ----\n")}
 
