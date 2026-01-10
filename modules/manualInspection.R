@@ -39,6 +39,8 @@ manualInspectionUI <- function(
             column(2, actionButton(ns("teStand"), "To standby")),
           if (showSave)
             column(2, actionButton(ns("teSave"), "Save seq"))
+          , if(showAnnotate)
+            column(2, actionButton(ns("teAnnotate"), "Re-annotate"))
         )
         # , verbatimTextOutput("te80TrimError")
         
@@ -338,10 +340,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     ## "Next" button
     observeEvent(input$teNext, {
       new_idx <- teIndex() + 1
-      if (new_idx >= 1 & new_idx <= length(teLibs$teFinalNR)) {
+      if (new_idx >= 1 & new_idx <= length(teLib())) {
         teIndex(new_idx)
       }
-      write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+      write.table(teIndex(), file = paste0(dirname(fileNames()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
     })
     
     # "Previous" button
@@ -350,7 +352,25 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       if (new_idx >= 1) {
         teIndex(new_idx)
       }
-      write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+      write.table(teIndex(), file = paste0(dirname(fileNames()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+    })
+    
+    observeEvent(input$teAnnotate, {
+      lib <- teLib()
+      teIds <- names(lib)
+      teIdx <- which(input$teSeq == teIds)
+      print(teIdx)
+      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+      newAnnotation <- paste(
+        seqName
+        , input$teDecision
+        , sep = "#"
+      )
+      teIds[teIdx] <- newAnnotation
+      names(lib) <- teIds
+      teLib(lib) #update reactive object
+      Biostrings::writeXStringSet(teLib(), filepath = fileName())
+      updateSelectizeInput(session, inputId = "teSeq", selected = newAnnotation, choices = names(teLib()))
     })
     
     ######-

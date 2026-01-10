@@ -260,6 +260,7 @@ curationServer <- function(
         showSave = showSave
         , showNext = showNext
         , showPrev = showPrev
+        , showAnnotate = showAnnotate
       )
     })
     
