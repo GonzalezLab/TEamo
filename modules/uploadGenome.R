@@ -109,7 +109,7 @@ genomeUploadServer <- function(id, fileNames = NULL) {
           species = species_clean,
           shinyInput = input$genomeFile
         )
-        fileNames$teGenomes <- list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta", recursive = TRUE, full.names = TRUE)
+        fileNames$teGenomes <- list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
         log_text <- paste0(log_text, "Genome uploaded successfully.\n", result)
         output$submitGenomeLog <- renderText(log_text)
         
