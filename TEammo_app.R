@@ -13,18 +13,15 @@ invisible(
   )
 )
 
-if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
+# if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
 
 for (i in 1:length(pkgs.list)){
   if(!require(pkgs.list[i], character.only = T)){
-    BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+    # BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
     require(pkgs.list[i], character.only = TRUE)
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
-
-
-plan(multisession, workers = 1)
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)

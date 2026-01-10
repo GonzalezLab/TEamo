@@ -10,7 +10,7 @@ dependencies:
   - wheel
 
   # --- Python scientific ---
-  - numpy
+  - numpy<=2.0
   - pandas
   - scipy
   - scikit-learn
@@ -39,6 +39,7 @@ dependencies:
   - bcftools
   - genometools-genometools
   - rnabob
+  - cialign
 
   # --- Repeats / TE ---
   - repeatmasker
@@ -83,8 +84,7 @@ dependencies:
   - r-ade4
   - r-bedtoolsr
   - r-tibble
-  - r-lang
-  - r-purr
+  - r-purrr
 
   # --- Bioconductor ---
   - bioconductor-biocparallel
