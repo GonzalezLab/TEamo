@@ -33,11 +33,12 @@ run_standby_pipeline <- function(
   )
   if (!file.exists(fileNames$teStandbyLib)) {
     if(modal) {
-      modalSpinner(
+      showModal(modalDialog(
         title = "There are no standby sequences!"
-        , text = "Database has been extended with high confidence models and you can now review the Incomplete models"
-        , close = TRUE
-      )
+        , tags$p("Database has been extended with high confidence models and you can now review the Incomplete models")
+        , footer = modalButton("Close")
+        , easyClose = TRUE
+      ))
     }
     # Create a "fake" log to force pipeline continuity
     writeLines("There are no standby sequences, skipping!", con = fileNames$teStandBlastLog)
