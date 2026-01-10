@@ -9,6 +9,7 @@ dependencies:
   - setuptools
   - wheel
   - unzip
+  - dialign2
 
   # --- Python scientific ---
   - numpy<=2.0
@@ -86,6 +87,7 @@ dependencies:
   - r-bedtoolsr
   - r-tibble
   - r-purrr
+  - r-markdown
 
   # --- Bioconductor ---
   - bioconductor-biocparallel

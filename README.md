@@ -21,14 +21,14 @@ git clone -b conda --recurse-submodules git@github.com:AdriTara/TEammo.git teamm
 2. Create conda environment for TEammo.
 
 ```
-conda env create -f TEammo/mchelper-ats/MCHelper.yml
+cd teammo
+conda env create -f TEammo.yml
 ```
 
-3. Install Heliano
+3. Install Heliano.
 
 ```
 cd heliano && bash configure.sh
-cp bin/heliano* ~/bin/
 ```
 
 Exit or source bashrc to be able to run heliano and dependencies.
@@ -37,13 +37,13 @@ Exit or source bashrc to be able to run heliano and dependencies.
 4. Run the app for the first time
 
 ```
-cd TEammo
+cd ..
 Rscript TEammo_app.R
 ```
 
 # Known bugs
 
-- LTR-retriever doesn't work in tarball installation. [See github issue](https://github.com/Dfam-consortium/RepeatModeler/issues/201)
+- LTR-retriever doesn't work in tarball installation nor in conda installation. [See github issue](https://github.com/Dfam-consortium/RepeatModeler/issues/201)
 
 # Citation
-Dont tcite me
+
