@@ -72,7 +72,7 @@ run_808080_blast <- function(query, db, cores, logFile, blastFile, modal) {
   system2(
     "conda",
     args = c(
-      "run", "-n", "MCHelper", "--no-capture-output",
+      "run -n TEammo --no-capture-output",
       "blastn",
       "-query", query,
       "-db", db,
@@ -103,9 +103,7 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
   system2(
     "conda"
     , args = c(
-      "run"
-      , "-n", "MCHelper"
-      , "--no-capture-output"
+      "run -n Teammo --no-capture-output"
       , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
       , "assign_families" #curation toolkit module
       , strain #strainID

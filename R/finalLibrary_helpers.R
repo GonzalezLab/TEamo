@@ -79,7 +79,7 @@ rename_lib <- function(libFile, renameFile, logFile, modal){
   system2(
     "conda"
     , args = c(
-      "run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+      "run -n TEammo --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
       , "rename_duplicates"
       , libFile
       , renameFile
@@ -105,7 +105,7 @@ run_cd_hit <- function(libFile, nrFile, nCores, logFile, modal) {
   system2(
     "conda"
     , args = c(
-      "run -n MCHelper --no-capture-output cd-hit-est"
+      "run -n TEammo --no-capture-output cd-hit-est"
       ,"-i", libFile
       , "-o", nrFile
       , "-c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0"

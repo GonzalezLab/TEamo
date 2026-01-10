@@ -67,7 +67,7 @@ create_db <- function(teGenome, outDir, strain, modal) {
   system2(
     "conda"
     , args = c(
-      "run -n tetools --no-capture-output BuildDatabase -name"
+      "run -n TEammo --no-capture-output BuildDatabase -name"
       , paste0(outDir, "/", strain)
       , teGenome
     )
@@ -94,7 +94,7 @@ run_RM2 <- function(outDir, strain, nCores, modal, logFile) {
     "cd"
     , args = c(
       outDir
-      , "&& conda run -n tetools --no-capture-output RepeatModeler -database"
+      , "&& conda run -n TEammo --no-capture-output RepeatModeler -database"
       , strain
       , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
       , "&& cat"
