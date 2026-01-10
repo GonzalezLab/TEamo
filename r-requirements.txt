@@ -11,5 +11,3 @@ tidyr
 DT
 rvest
 seqinr
-future
-promises
