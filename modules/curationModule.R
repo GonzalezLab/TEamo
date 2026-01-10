@@ -168,6 +168,7 @@ curationServer <- function(
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     observeEvent(input$run, {
+      pressedStatus <- getMchStatus(fileNames)
       if(id == "mchAuto") {
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores)
@@ -176,16 +177,13 @@ curationServer <- function(
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
       if(id == "mchComplete") {
-        showModal(modalDialog(
-          title = paste("Running Complete models pipeline")
-          , tags$div(
-            style = "text-align: center;",
-            icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-            tags$p("Please be patient")
+        if(pressedStatus < 8) {
+          modalSpinner(
+            title = "Running Complete models pipeline"
+            , text = "Please be patient"
+            , close = TRUE
           )
-          , footer = NULL
-          , easyClose = FALSE
-        ))
+        }
         run_808080_pipeline(
           teLib = fileNames$teCompleteModelsLib
           , fileNames = fileNames
@@ -262,6 +260,7 @@ curationServer <- function(
         showSave = showSave
         , showNext = showNext
         , showPrev = showPrev
+        , showAnnotate = showAnnotate
       )
     })
     
@@ -281,6 +280,14 @@ curationServer <- function(
         , mchStatus = mchStatus
         , teLibs = teLibs
       )
+    })
+    
+    #############-
+    ## Finish and add curated TE lib to DB----
+    #############-
+    
+    observeEvent(input$teFinish, {
+      addLibToDbServer("addLib", fileNames, teLibs)
     })
     
   }) # End of moduleServer

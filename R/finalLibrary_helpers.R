@@ -52,14 +52,10 @@ join_curated_libraries <- function(completeRecovered, standbyLib, incompleteReco
     return(invisible(FALSE))
   }
   if(modal){
-    showModal(modalDialog(
-      title = paste("Joining curated libraries")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      )
-      , footer = NULL
-    ))
+    modalSpinner(
+      title = "Joining curated libraries"
+      , close = FALSE
+    )
   }
   system2("cat"
           , args = c(completeRecovered, standbyLib, incompleteRecovered)
@@ -75,14 +71,10 @@ rename_lib <- function(libFile, renameFile, logFile, modal){
     return(invisible(FALSE))
   }
   if(modal){
-    showModal(modalDialog(
-      title = paste("Renaming sequences")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      )
-      , footer = NULL
-    ))
+    modalSpinner(
+      title = "Renaming sequences"
+      , close = FALSE
+    )
   }
   system2(
     "conda"
@@ -105,14 +97,10 @@ run_cd_hit <- function(libFile, nrFile, nCores, logFile, modal) {
     return(invisible(FALSE))
   }
   if(modal){
-    showModal(modalDialog(
-      title = paste("Running CD-hit")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-      )
-      , footer = NULL
-    ))
+    modalSpinner(
+      title = "Running CD-hit"
+      , close = FALSE
+    )
   }
   system2(
     "conda"

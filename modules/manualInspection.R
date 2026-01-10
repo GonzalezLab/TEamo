@@ -39,6 +39,8 @@ manualInspectionUI <- function(
             column(2, actionButton(ns("teStand"), "To standby")),
           if (showSave)
             column(2, actionButton(ns("teSave"), "Save seq"))
+          , if(showAnnotate)
+            column(2, actionButton(ns("teAnnotate"), "Re-annotate"))
         )
         # , verbatimTextOutput("te80TrimError")
         
@@ -72,6 +74,13 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     teLib <- reactiveVal(teReadLib(fileName()))
     
+    teIndex <- reactiveVal({
+      tryCatch({
+        last_idx <- read.table(paste0(dirname(fileName()), "/last_index.txt"))$V1
+        min(last_idx, length(teLib())) #prevent empty seq when the last one is removed
+      }, error = function(e) 1)
+    }) #initialize index for final review
+    
     moduleDirs <- reactiveValues(
       moudle = dirname(fileName())
       , MI = paste0(dirname(fileName()), "/MI_MCH")
@@ -86,7 +95,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       fileName()
     })
     
-    updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+    observe({
+      updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()), selected = names(teLib())[teIndex()])
+    })
     
     observeEvent(input$teSeq, {
       # input$teSeq <- names(teLibs$teAutoCuratedTmp)[1] #for debugging
@@ -320,6 +331,46 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       clickData$click2 <- NULL
       
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+    })
+    
+    ######-
+    #### Buttons for final review ----
+    ######-
+    
+    ## "Next" button
+    observeEvent(input$teNext, {
+      new_idx <- teIndex() + 1
+      if (new_idx >= 1 & new_idx <= length(teLib())) {
+        teIndex(new_idx)
+      }
+      write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+    })
+    
+    # "Previous" button
+    observeEvent(input$tePrev, {
+      new_idx <- teIndex() - 1
+      if (new_idx >= 1) {
+        teIndex(new_idx)
+      }
+      write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+    })
+    
+    observeEvent(input$teAnnotate, {
+      lib <- teLib()
+      teIds <- names(lib)
+      teIdx <- which(input$teSeq == teIds)
+      print(teIdx)
+      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+      newAnnotation <- paste(
+        seqName
+        , input$teDecision
+        , sep = "#"
+      )
+      teIds[teIdx] <- newAnnotation
+      names(lib) <- teIds
+      teLib(lib) #update reactive object
+      Biostrings::writeXStringSet(teLib(), filepath = fileName())
+      updateSelectizeInput(session, inputId = "teSeq", selected = newAnnotation, choices = names(teLib()))
     })
     
     ######-

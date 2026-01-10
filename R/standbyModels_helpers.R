@@ -31,6 +31,19 @@ run_standby_pipeline <- function(
     , newDbFile = fileNames$te70InputDb
     , modal = modal
   )
+  if (!file.exists(fileNames$teStandbyLib)) {
+    if(modal) {
+      showModal(modalDialog(
+        title = "There are no standby sequences!"
+        , tags$p("Database has been extended with high confidence models and you can now review the Incomplete models")
+        , footer = modalButton("Close")
+        , easyClose = TRUE
+      ))
+    }
+    # Create a "fake" log to force pipeline continuity
+    writeLines("There are no standby sequences, skipping!", con = fileNames$teStandBlastLog)
+    return(invisible(TRUE))
+  }
   
   run_blast_707070(
     query = fileNames$teStandbyLib
@@ -55,19 +68,18 @@ run_standby_pipeline <- function(
 }
 
 grow_database <- function(libFile, dbFile, newDbFile, modal = FALSE) {
+  if(file.exists(newDbFile)) {
+    warning("Database has been grown, skipping")
+    return(invisible(TRUE))
+  }
   
   message("Growing BLAST database")
   if(modal) {
-    showModal(modalDialog(
-      title = paste("Adding high confidence model to database")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Creating and indexing the growed database")
-      )
-      , footer = NULL
-      , easyClose = FALSE
-    ))
+    modalSpinner(
+      title = "Adding high confidence model to database"
+      , text = "Creating and indexing the growed database"
+      , close = FALSE
+    )
   }
   # 1. Grow database
   system(paste("cat", libFile, dbFile, ">", newDbFile))
@@ -98,18 +110,14 @@ run_blast_707070 <- function(
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
   }
+  
   message("Running BLAST 70-70-70")
   if(modal) {
-    showModal(modalDialog(
-      title = paste("Running blast on StandBy models")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Running blast with 707070 rule")
-      )
-      , footer = NULL
-      , easyClose = FALSE
-    ))
+    modalSpinner(
+      title = "Running blastn on StandBy models"
+      , text = "Running blast with 707070 rule"
+      , close = FALSE
+    )
   }
   
   system2(
@@ -161,16 +169,11 @@ filter_70 <- function(
   }
   
   if(modal) {
-    showModal(modalDialog(
-      title = paste("Running filtering on 707070 models")
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Running cross match with MCHelper module")
-      )
-      , footer = NULL
-      , easyClose = FALSE
-    ))
+    modalSpinner(
+      title = "Running filtering on 707070 models"
+      , text = "Running cross match with Curation module"
+      , close = FALSE
+    )
   }
   
   system2(

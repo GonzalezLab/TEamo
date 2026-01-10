@@ -39,16 +39,10 @@ run_heliano <- function(teGenome, outDir, nCores, modal) {
     return(invisible(FALSE))
   }
   if(modal){
-    showModal(modalDialog(
-      title = paste("Running heliano for ", teGenome)
-      , tags$div(
-        style = "text-align: center;",
-        icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
-        tags$p("Please wait")
-      )
-      , footer = NULL
-      , easyClose = TRUE
-    ))
+    modalSpinner(
+      title = paste("Running heliano for", teGenome)
+      , close = TRUE
+    )
   }
   system2(
     "heliano/bin/heliano"
