@@ -282,5 +282,13 @@ curationServer <- function(
       )
     })
     
+    #############-
+    ## Finish and add curated TE lib to DB----
+    #############-
+    
+    observeEvent(input$teFinish, {
+      addLibToDbServer("addLib", fileNames, teLibs)
+    })
+    
   }) # End of moduleServer
 }

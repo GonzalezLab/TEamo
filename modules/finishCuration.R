@@ -1,0 +1,63 @@
+
+
+addLibToDbUI <- function(id) {
+  ns <- NS(id)
+  actionButton(ns("add"), "Add curated library to DB")
+}
+
+
+addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE) {
+  moduleServer(id, function(input, output, session) {
+    message("Finish Curation module is called")
+      
+    req(length(teLibs$teFinalNR) > 0)
+    
+    if (!canAddLibToDb(fileNames)) {
+      showModal(modalDialog(
+        title = "Library already merged",
+        "This curated library has already been added."
+        , footer = modalButton("Close")
+      ))
+      return()
+    }
+    
+    showModal(modalDialog(
+      title = "Choose IDs",
+      textInput(session$ns("id1"), "Lib ID 1"),
+      textInput(session$ns("id2"), "Lib ID 2"),
+      footer = tagList(modalButton("Cancel"), actionButton(session$ns("confirm"), "Merge"))
+    ))
+    
+    observeEvent(input$confirm, {
+      
+      modalSpinner(
+        title = "Assigning names to new families"
+        , close = FALSE
+      )
+      
+      res <- renameFinalLibrary(
+        teLibs$teFinalNR,
+        input$id1,
+        input$id2,
+        teClassification$AppName
+      )
+      
+      modalSpinner(
+        title = "Adding library to database"
+        , text = paste("The app will: 1) Rename library and create a table for traceability", "2) back up previous database", "3) Extend the database, rename duplicates and index it.", sep = "\n")
+        , close = FALSE
+      )
+      
+      mergeLibraryIntoDb(
+        renamedLib = res$renamedLib,
+        relations  = res$relations,
+        fileNames  = fileNames,
+        species    = teLibs$teFinalNR@metadata$species,
+        strain     = teLibs$teFinalNR@metadata$strain
+      )
+      removeModal()
+    #   
+      showNotification("Library successfully added to DB", type = "message")
+    })
+  })
+}
