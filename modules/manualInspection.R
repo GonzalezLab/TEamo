@@ -72,6 +72,13 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     teLib <- reactiveVal(teReadLib(fileName()))
     
+    teIndex <- reactiveVal({
+      tryCatch({
+        last_idx <- read.table(paste0(dirname(fileName()), "/last_index.txt"))$V1
+        min(last_idx, length(teLib())) #prevent empty seq when the last one is removed
+      }, error = function(e) 1)
+    }) #initialize index for final review
+    
     moduleDirs <- reactiveValues(
       moudle = dirname(fileName())
       , MI = paste0(dirname(fileName()), "/MI_MCH")
@@ -86,7 +93,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       fileName()
     })
     
-    updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+    observe({
+      updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()), selected = names(teLib())[teIndex()])
+    })
     
     observeEvent(input$teSeq, {
       # input$teSeq <- names(teLibs$teAutoCuratedTmp)[1] #for debugging
@@ -320,6 +329,28 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       clickData$click2 <- NULL
       
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+    })
+    
+    ######-
+    #### Buttons for final review ----
+    ######-
+    
+    ## "Next" button
+    observeEvent(input$teNext, {
+      new_idx <- teIndex() + 1
+      if (new_idx >= 1 & new_idx <= length(teLibs$teFinalNR)) {
+        teIndex(new_idx)
+      }
+      write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+    })
+    
+    # "Previous" button
+    observeEvent(input$tePrev, {
+      new_idx <- teIndex() - 1
+      if (new_idx >= 1) {
+        teIndex(new_idx)
+      }
+      write.table(teIndex(), file = paste0(fileNames$teFinalMchDir, "/last_index.txt"), row.names = FALSE, col.names = FALSE)
     })
     
     ######-
