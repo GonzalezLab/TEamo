@@ -31,6 +31,23 @@ run_standby_pipeline <- function(
     , newDbFile = fileNames$te70InputDb
     , modal = modal
   )
+  if (!file.exists(fileNames$teStandbyLib)) {
+    if(modal) {
+      showModal(modalDialog(
+        title = paste("There are no standby sequences!")
+        , tags$div(
+          style = "text-align: center;",
+          icon("spinner", class = "fa-spin", style = "font-size: 40px;"),
+          tags$p("Database has been extended with high confidence models and you can review the Incomplete library")
+        )
+        , footer = modalButton("Close")
+        , easyClose = TRUE
+      ))
+    }
+    # Create a "fake" log to force pipeline continuity
+    writeLines("There are no standby sequences, skipping!", con = fileNames$teStandBlastLog)
+    return(invisible(TRUE))
+  }
   
   run_blast_707070(
     query = fileNames$teStandbyLib
@@ -55,6 +72,10 @@ run_standby_pipeline <- function(
 }
 
 grow_database <- function(libFile, dbFile, newDbFile, modal = FALSE) {
+  if(file.exists(newDbFile)) {
+    warning("Database has been grown, skipping")
+    return(invisible(TRUE))
+  }
   
   message("Growing BLAST database")
   if(modal) {
@@ -98,6 +119,7 @@ run_blast_707070 <- function(
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
   }
+  
   message("Running BLAST 70-70-70")
   if(modal) {
     showModal(modalDialog(
