@@ -4,7 +4,10 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib) {
     warning("Automatic curation already executed, skipping")
     return(invisible(FALSE))
   }
-  
+  if (file.exists(fileNames$teAutoMchLog)) {
+    warning("Automatic curation log exist, skipping")
+    return(invisible(FALSE))
+  }
   system2(
     "conda",
     args = c(
