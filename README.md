@@ -23,6 +23,7 @@ git clone -b conda --recurse-submodules git@github.com:AdriTara/TEammo.git teamm
 ```
 cd teammo
 conda env create -f TEammo.yml
+conda activate TEammo
 ```
 
 3. Install Heliano.
@@ -43,7 +44,7 @@ Rscript TEammo_app.R
 
 # Known bugs
 
-- LTR-retriever doesn't work in tarball installation nor in conda installation. [See github issue](https://github.com/Dfam-consortium/RepeatModeler/issues/201)
+- LTR-retriever doesn't work in tarball installation installation. [See github issue](https://github.com/Dfam-consortium/RepeatModeler/issues/201)
 
 # Citation
 
