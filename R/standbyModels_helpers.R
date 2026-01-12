@@ -177,8 +177,8 @@ filter_70 <- function(
   system2(
     "conda"
     , args = c(
-      "run -n TEammo"
-      , "python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py 707070_filtering "
+      "run -n TEammo python3"
+      , "Curation_toolkit/curation_toolkit.py 707070_filtering"
       , recovFile #input lib path
       , filteredLib #output lib path
     )

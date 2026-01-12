@@ -103,8 +103,11 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
   system2(
     "conda"
     , args = c(
-      "run -n TEammo --no-capture-output"
-      , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+      "run"
+      , "-n", "TEammo"
+      , "--no-capture-output"
+      , "python3"
+      , "Curation_toolkit/curation_toolkit.py"
       , "assign_families" #curation toolkit module
       , strain #strainID
       , libPath #complete TE library
