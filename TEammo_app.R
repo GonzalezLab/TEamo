@@ -13,21 +13,17 @@ invisible(
   )
 )
 
-if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
+# if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
 
 for (i in 1:length(pkgs.list)){
   if(!require(pkgs.list[i], character.only = T)){
-    BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+    # BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
     require(pkgs.list[i], character.only = TRUE)
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
 
-
-plan(multisession, workers = 1)
-
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
-use_condaenv("MCHelper")
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
@@ -50,7 +46,7 @@ if(!file.exists("data/BUSCO_libs/diptera_odb12_ALL.hmm")){
 if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
   cat("Adding MCHelper databases ----\n")
   system("unzip -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
-  system("conda run -n MCHelper --no-capture-output makeblastdb -in mchelper-ats/db/allDatabases.clustered_rename.fa -dbtype nucl")
+  system("conda run -n TEammo --no-capture-output makeblastdb -in mchelper-ats/db/allDatabases.clustered_rename.fa -dbtype nucl")
   cat("MCHelper databases created (only shown first time executed) ----\n")
 }else{cat("MCHelper databases already exist ----\n")}
 
@@ -63,10 +59,10 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 }else{cat("Pfam database already existing ----\n")}
 
 #unzipping library for cross_match
-if(!file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta")){
+if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
   cat("fastalib_Repbase_JS.fasta library not found, checking if gzipped file is present....\n")
-  if(file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta.gz")) {
-    system("gunzip mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
+  if(file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta.gz")) {
+    system("gunzip Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
     cat("fastalib for curation toolkit cross_match created....\n")
   } else{
     stop("Please check TEammo installation, Curation_toolkit not found.")

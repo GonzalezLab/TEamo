@@ -88,7 +88,7 @@ grow_database <- function(libFile, dbFile, newDbFile, modal = FALSE) {
   system2(
     "conda"
     , args = c(
-      "run -n MCHelper makeblastdb -in"
+      "run -n TEammo makeblastdb -in"
       , newDbFile
       , "-dbtype nucl"
     )
@@ -123,9 +123,7 @@ run_blast_707070 <- function(
   system2(
     "conda",
     args = c(
-      "run"
-      , "-n", "MCHelper"
-      , "--no-capture-output"
+      "run -n TEammo --no-capture-output"
       , "blastn"
       ,"-query", query
       ,"-db", dbFile
@@ -179,7 +177,7 @@ filter_70 <- function(
   system2(
     "conda"
     , args = c(
-      "run -n MCHelper python3"
+      "run -n TEammo python3"
       , "Curation_toolkit/curation_toolkit.py 707070_filtering"
       , recovFile #input lib path
       , filteredLib #output lib path
