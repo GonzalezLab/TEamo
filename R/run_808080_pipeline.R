@@ -106,7 +106,8 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
       "run"
       , "-n", "MCHelper"
       , "--no-capture-output"
-      , "python3", "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+      , "python3"
+      , "Curation_toolkit/curation_toolkit.py"
       , "assign_families" #curation toolkit module
       , strain #strainID
       , libPath #complete TE library

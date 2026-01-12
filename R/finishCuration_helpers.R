@@ -69,7 +69,7 @@ mergeLibraryIntoDb <- function(
   
   system2("conda", c(
     "run -n TEammo python3",
-    "mchelper-ats/tools/Curation_toolkit/curation_toolkit.py",
+    "Curation_toolkit/curation_toolkit.py",
     "rename_duplicates",
     fileNames$teMchDb,
     fileNames$teMchDb

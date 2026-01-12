@@ -79,7 +79,8 @@ rename_lib <- function(libFile, renameFile, logFile, modal){
   system2(
     "conda"
     , args = c(
-      "run -n MCHelper --no-capture-output python3 mchelper-ats/tools/Curation_toolkit/curation_toolkit.py"
+      "run -n MCHelper --no-capture-output python3"
+      , "Curation_toolkit/curation_toolkit.py"
       , "rename_duplicates"
       , libFile
       , renameFile
