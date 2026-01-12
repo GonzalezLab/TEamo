@@ -59,10 +59,10 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 }else{cat("Pfam database already existing ----\n")}
 
 #unzipping library for cross_match
-if(!file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta")){
+if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
   cat("fastalib_Repbase_JS.fasta library not found, checking if gzipped file is present....\n")
-  if(file.exists("mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta.gz")) {
-    system("gunzip mchelper-ats/tools/Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
+  if(file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta.gz")) {
+    system("gunzip Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
     cat("fastalib for curation toolkit cross_match created....\n")
   } else{
     stop("Please check TEammo installation, Curation_toolkit not found.")
