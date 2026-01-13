@@ -54,9 +54,10 @@ addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE) {
         fileNames  = fileNames,
         species    = teLibs$teFinalNR@metadata$species,
         strain     = teLibs$teFinalNR@metadata$strain
+        , finishLog = fileNames$teFinishLog
       )
       removeModal()
-    #   
+      
       showNotification("Library successfully added to DB", type = "message")
     })
   })

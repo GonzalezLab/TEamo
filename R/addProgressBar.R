@@ -1,7 +1,7 @@
 
 addProgressBar <- function(tbl) {
   steps <- c("No repeat lib", "Not started", "MCHelper automatic running", "MI running", "MCH finished", "MI of autoCuration", 
-             "Complete models", "MI running", "MI of complete models", "Standby models", "Incomplete models","Final review")
+             "Complete models", "MI running", "MI of complete models", "Standby models", "Incomplete models", "Final review", "Completed")
   
   tbl$Progress <- vapply(seq_len(nrow(tbl)), function(i) {
     status <- tbl[i, "Status"]

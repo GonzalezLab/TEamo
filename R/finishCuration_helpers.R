@@ -43,9 +43,9 @@ mergeLibraryIntoDb <- function(
     fileNames,
     species,
     strain
+    , finishLog
 ) {
   
-  libLog <- paste0(fileNames$teFinalMchDir, "/finish_curation.log")
   
   Biostrings::writeXStringSet(renamedLib, fileNames$teFinalRenamed)
   write.table(
@@ -83,6 +83,6 @@ mergeLibraryIntoDb <- function(
   
   writeLines(
     paste("Added curated library:", species, strain, Sys.Date()),
-    libLog
+    finishLog
   )
 }

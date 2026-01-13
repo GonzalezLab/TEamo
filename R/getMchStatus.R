@@ -66,6 +66,9 @@ getMchStatus <- function(fn){
       status <- 10
     }
   }
+  if (file.exists(fn$teFinishLog)) {
+    status <- 11
+  }
   status
 }
 

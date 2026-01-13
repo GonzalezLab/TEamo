@@ -195,7 +195,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Final UI----
           # #############-
           , tabPanel(
-            title = "Final library", value = "10"
+            title = "Final library", value = "1011"
             , curationUI(
               id = "mchFinal"
               , showBusco = FALSE
@@ -313,7 +313,8 @@ mchelper_server <- function(input, output, session) {
     req(status != "mchInput")
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
-                                          , no = ifelse(grepl(as.character(status), x = "567"), yes = "567", no = as.character(status)))
+                                          , no = ifelse(grepl(as.character(status), x = "567"), yes = "567"
+                                                        , no = ifelse(grepl(status, x = "1011"), yes = "1011", no = as.character(status))))
     )
       loadLibs(fileNames, teLibs)
   })
