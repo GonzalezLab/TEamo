@@ -6,7 +6,7 @@ addLibToDbUI <- function(id) {
 }
 
 
-addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE) {
+addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session) {
     message("Finish Curation module is called")
       
@@ -59,6 +59,7 @@ addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE) {
       removeModal()
       
       showNotification("Library successfully added to DB", type = "message")
+      mchStatus("mchInput")
     })
   })
 }
