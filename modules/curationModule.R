@@ -255,6 +255,7 @@ curationServer <- function(
       
       observeEvent(logState()$finished(), {
         req(logState()$finished())
+        loadLibs(fileNames, teLibs) #load libraries when MI is ready
         pipeState(TRUE)
       }, once = FALSE)
       
