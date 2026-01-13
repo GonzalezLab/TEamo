@@ -32,9 +32,6 @@ conda activate TEammo
 cd heliano && bash configure.sh
 ```
 
-Exit or source bashrc to be able to run heliano and dependencies.
-
-
 4. Run the app for the first time
 
 ```
