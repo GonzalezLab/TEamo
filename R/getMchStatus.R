@@ -1,5 +1,6 @@
 
 getMchStatus <- function(fn){
+  status <- 0
   mchDir <- fn$teOutDir
   # fn$teRepeatLib
   if(!file.exists(fn$teRepeatLib)){
@@ -23,7 +24,6 @@ getMchStatus <- function(fn){
     Biostrings::writeXStringSet(teCleanLib, filepath = teCleanFile)
   }
   
-  status <- 0
   if(file.exists(fn$teAutoMchLog)){
     status <- 1 #MCHelper automatic module has been executed
   } 
@@ -42,14 +42,16 @@ getMchStatus <- function(fn){
       status <- 5
     }
   }
+  
   non80MiLog <- fn$te80MchLog
   if(file.exists(non80MiLog)) {
     # Complete models under execution
     status <- 6
     logFile <- readLines(non80MiLog)
-    if (logFile[length(logFile)] == "MCHelper with TE-Aid successfully run") {
-      status <- 7
-    }
+    # Freezes the app when running for first time complete models, not sure why. I think that is bc logFile does not exist
+    # if (tail(logFile, 1) == "MCHelper with TE-Aid successfully run") {
+    #   status <- 7
+    # }
   }
   if (file.exists(fn$teNon80TmpLib)){
     if(length(Biostrings::readDNAStringSet(fn$teNon80TmpLib)) == 0){

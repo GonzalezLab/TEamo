@@ -245,6 +245,9 @@ curationServer <- function(
         logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step"))
         fileNameTmp(fileNames$teFinalNR)
       }
+      
+      # Update mchStatus upon each click on run
+      mchStatus(getMchStatus(fileNames))
     })
     
     observeEvent(logState(), {
