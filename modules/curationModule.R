@@ -210,7 +210,7 @@ curationServer <- function(
           , mchLog = fileNames$te80MchLog
           , modal = TRUE
         )
-        logState(logPanelServer("final", log_path = fileNames$te80MchLog, title = "Log of MI for Incomplete step"))
+        logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models"))
         fileNameTmp(fileNames$teNon80TmpLib)
       }
       if(id == "mchStandby") {
@@ -237,7 +237,7 @@ curationServer <- function(
           , mchLog = fileNames$teIncompleteNon80Log
           , modal = modal
         )
-        logState(logPanelServer("final", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step"))
+        logState(logPanelServer("incomplete", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step"))
         fileNameTmp(fileNames$teIncompleteNon80Tmp)
       }
       if(id == "mchFinal"){
@@ -256,7 +256,7 @@ curationServer <- function(
       observeEvent(logState()$finished(), {
         req(logState()$finished())
         pipeState(TRUE)
-      }, once = TRUE)
+      }, once = FALSE)
       
     }, once = FALSE)
     
