@@ -200,6 +200,7 @@ mchelper_ui <- dashboardPage(
               id = "mchFinal"
               , showBusco = FALSE
               , showFinish = TRUE
+              , showReset = FALSE #does not make sense here, only restart as there is no temporal library
             )
           )# end of tabPanel for Final lib construction and inspection
         )# end MCHelper tabsetPanel
@@ -310,13 +311,11 @@ mchelper_server <- function(input, output, session) {
   
   observe({
     status <- mchStatus()
-    req(status != "mchInput")
     updateTabsetPanel(session, inputId = "mchTabs"
                       , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
                                           , no = ifelse(grepl(as.character(status), x = "567"), yes = "567"
                                                         , no = ifelse(grepl(status, x = "1011"), yes = "1011", no = as.character(status))))
     )
-      loadLibs(fileNames, teLibs)
   })
   
   ## Upload TE lib data----

@@ -1,5 +1,5 @@
 
-restart_automatic_curation <- function(fileNames, teLibs) {
+restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$teAutoDir
     , fileNames$teAutoMchLog
@@ -7,6 +7,7 @@ restart_automatic_curation <- function(fileNames, teLibs) {
     unlink(recursive = TRUE)
   reset_manual_inspection(fileNames, teLibs)
   message("Automatic curation restarted")
+  TRUE
 }
 
 reset_manual_inspection <- function(fileNames, teLibs) {

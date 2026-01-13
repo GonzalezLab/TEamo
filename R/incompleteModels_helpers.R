@@ -1,5 +1,5 @@
 
-restart_incomplete_models <- function(fileNames, teLibs) {
+restart_incomplete_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     paste0(fileNames$teIncompleteOutDir, "/*incomplete_*808080*")
     , fileNames$teIncompleteAssignLog
@@ -14,4 +14,5 @@ restart_incomplete_models <- function(fileNames, teLibs) {
   
   loadLibs(fileNames, teLibs) #re-load libraries in the app
   message("Incomplete models restarted")
+  TRUE
 }

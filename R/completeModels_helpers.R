@@ -12,7 +12,7 @@ validate_complete_models <- function(fileNames, teLibs) {
 
 # validate_complete_models(fileNames, teLibs)
 
-restart_complete_models <- function(fileNames, teLibs) {
+restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
     , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
@@ -30,4 +30,5 @@ restart_complete_models <- function(fileNames, teLibs) {
   restart_standby_models(fileNames, teLibs)
   
   message("Complete models restarted")
+  TRUE
 }

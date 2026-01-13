@@ -1,5 +1,17 @@
 
-restart_final_pipeline <- function(fileNames, teLibs) {
+restart_final_pipeline <- function(fileNames, teLibs, modal, mchStatus) {
+  if(file.exists(fileNames$teFinishLog)){
+    warning("Trying to restart a final inspection when the library has already been re-named and added to the database")
+    if(modal) {
+      showModal(modalDialog(
+        title = "TE library already renamed and added to database!"
+        , tags$p("You cannot undo this. Please select another genome to do manual curation.")
+        , footer = modalButton("Close")
+      ))
+    }
+    mchStatus("mchInput")
+    return(invisible(FALSE))
+  }
   c(
     fileNames$teFinalMchDir
   ) %>%
@@ -7,6 +19,7 @@ restart_final_pipeline <- function(fileNames, teLibs) {
   
   loadLibs(fileNames, teLibs)
   message("Final pipeline restarted")
+  TRUE
 }
 
 run_final_pipeline <- function(fileNames, nCores, modal){

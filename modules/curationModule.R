@@ -132,17 +132,28 @@ curationServer <- function(
       })
     })
     
+    restart_fns <- list(
+      mchAuto       = restart_automatic_curation,
+      mchComplete   = restart_complete_models,
+      mchStandby    = restart_standby_models,
+      mchIncomplete = restart_incomplete_models,
+      mchFinal      = restart_final_pipeline
+    )
+    
     observeEvent(input$teRestart2yes, {
-      if(id == "mchAuto") restart_automatic_curation(fileNames, teLibs)
-      if(id == "mchComplete") restart_complete_models(fileNames, teLibs)
-      if(id == "mchStandby") restart_standby_models(fileNames, teLibs)
-      if(id == "mchIncomplete") restart_incomplete_models(fileNames, teLibs)
-      if(id == "mchFinal") restart_final_pipeline(fileNames, teLibs)
+      
+      fn <- restart_fns[[id]]
+      req(fn)
+      
+      ok <- fn(fileNames, teLibs, modal, mchStatus)
+      if (!isTRUE(ok)) return(NULL)
+      
       showModal(modalDialog(
-        title = "Restarted pipeline"
-        , footer = modalButton("Close")
-        , easyClose = TRUE
+        title = "Restarted pipeline",
+        footer = modalButton("Close"),
+        easyClose = TRUE
       ))
+      
       mchStatus(getMchStatus(fileNames))
       pipeState(FALSE)
     })

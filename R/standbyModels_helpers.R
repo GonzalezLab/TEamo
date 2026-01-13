@@ -1,5 +1,5 @@
 
-restart_standby_models <- function(fileNames, teLibs) {
+restart_standby_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$teStandBlast
     , fileNames$teStandBlastLog
