@@ -7,21 +7,21 @@ TEammo: the final toolkit for genome-wide transposable element annotation
 
 TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
 
-0. Pre-requistes: install conda or miniconda.
+0. Pre-requistes: install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour. We encourage to install miniforge3, but any conda or miniconda should work, and also mamba flavours could work (not tested).
 
 <!-- docker pull condaforge/miniforge3 -->
 
 1. Clone the repository with the submodules
 
 ```
-git clone -b conda --recurse-submodules git@github.com:AdriTara/TEammo.git teammo
+git clone -b dev --recurse-submodules git@github.com:AdriTara/TEammo.git 
 ```
-<!-- docker run -it -v `pwd`/teammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
+<!-- docker run -it -v `pwd`/TEammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
 
 2. Create conda environment for TEammo.
 
 ```
-cd teammo
+cd TEammo
 conda env create -f TEammo.yml
 conda activate TEammo
 ```
