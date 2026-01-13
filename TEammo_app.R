@@ -226,11 +226,12 @@ mchelper_server <- function(input, output, session) {
   nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
   
   # ---- Master reactive table --------------------------------------------
-  masterTable <- reactive(
+  masterTable <- reactive({
+    mchStatus()
     buildMasterTable(fileNames) %>%
       addActionButton() %>%
       addProgressBar()
-  )
+  })
   
   teLibs <- reactiveValues()
   # teLibs <- list() #debugging
