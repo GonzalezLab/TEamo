@@ -253,14 +253,45 @@ mchelper_server <- function(input, output, session) {
     selectedRow <- input$selectedGenome %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
     fn <- updateFileNames(fileNames, masterTable(), selectedRow)
     if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
-      message("Executing repeat modelling")
-      run_repeat_modeling(fn, nCores = nCores(), modal = TRUE)
+      showModal(modalDialog(
+        title = "Select the tools for repeat modelling"
+        , tagList(
+          tags$div(
+            tags$label(tags$span("Mandatory tools"))
+            , br()
+            , tags$input(
+              type = "checkbox"
+              , checked = TRUE
+              , disabled = TRUE
+            )
+            , tags$a("RepeatModeler2 from Dfam consorptium. Mandatory for a broad repetitive elements library", href = "https://www.pnas.org/doi/10.1073/pnas.1921046117", target = "_blank")
+          )
+          , checkboxGroupInput(
+            inputId = "repeatTools", label = "Optional repeat modeller tools"
+            , choiceValues = list(
+              "Heliano"
+            )
+            , choiceNames = list(
+              tags$a("Heliano for helitron-like enrichment", href = "https://doi.org/10.1093/nar/gkae679", target = "_blank")
+            )
+            , selected = c("RM2", "Heliano")
+          )
+        )
+        , footer = tagList(
+          actionButton("repRun", label = "Run")
+          , modalButton("Cancel")
+        )
+      ))
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
       message("Removing assembly")
       remove_assembly(fn)
     }
   })
   
+  observeEvent(input$repRun, {
+    message("Executing repeat modelling")
+    # run_repeat_modeling(fn, nCores = nCores(), modal = TRUE)
+  })
   
   #############-
   # Main for MCHelper pipeline----
