@@ -21,6 +21,8 @@ curationUI <- function(
               
               , if(showFinish) column(3, actionButton(ns("teFinish"), label = "Finish curation"))
             )
+            , tags$label("Database used for blast")
+            , verbatimTextOutput(ns("teMchDb"), placeholder = TRUE)
             , fluidRow(
               column(3, actionButton(ns("run"), label = "Run pipeline"))
               , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
@@ -42,6 +44,7 @@ curationUI <- function(
 
 curationServer <- function(
     id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE
+    , mchDb
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
     , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL) {
   moduleServer(id, function(input, output, session){
@@ -66,6 +69,8 @@ curationServer <- function(
       teLibList <- reactiveValuesToList(teLibs)
       teCurationStats(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)])
     }, rownames = TRUE)
+    
+    output$teMchDb <- renderText(mchDb)
     
     
     #############-
@@ -182,7 +187,7 @@ curationServer <- function(
       pressedStatus <- getMchStatus(fileNames)
       if(id == "mchAuto") {
         validate_raw_lib(fileNames, teLibs)
-        run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores)
+        run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores, mchDb = mchDb)
         logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs"))
         logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
@@ -200,7 +205,7 @@ curationServer <- function(
           , fileNames = fileNames
           , teLibs = teLibs
           , cores = nCores
-          , dbFile = fileNames$teMchDb
+          , dbFile = mchDb
           , blastFile = fileNames$te80Blast
           , blastLog = fileNames$te80BlastLog
           , assignLog = fileNames$te80AssignLog
@@ -218,6 +223,7 @@ curationServer <- function(
           fileNames = fileNames
           , nCores = nCores
           , modal = modal
+          , dbFile = mchDb
         )
         mchStatus(getMchStatus(fileNames))
       }
@@ -227,7 +233,7 @@ curationServer <- function(
           , fileNames = fileNames
           , teLibs = teLibs
           , cores = nCores
-          , dbFile = fileNames$te70InputDb
+          , dbFile = mchDb
           , blastFile = fileNames$teIncompleteBlast
           , blastLog = fileNames$teIncompleteBlastLog
           , assignLog = fileNames$teIncompleteAssignLog
@@ -241,7 +247,7 @@ curationServer <- function(
         fileNameTmp(fileNames$teIncompleteNon80Tmp)
       }
       if(id == "mchFinal"){
-        run_final_pipeline(fileNames, nCores = nCores, modal = modal)
+        run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
         logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step"))
         fileNameTmp(fileNames$teFinalNR)
       }

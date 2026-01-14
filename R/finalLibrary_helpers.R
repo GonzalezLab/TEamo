@@ -22,7 +22,7 @@ restart_final_pipeline <- function(fileNames, teLibs, modal, mchStatus) {
   TRUE
 }
 
-run_final_pipeline <- function(fileNames, nCores, modal){
+run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
   
   dir.create(fileNames$teFinalMchDir)
   
@@ -56,6 +56,7 @@ run_final_pipeline <- function(fileNames, nCores, modal){
     , outDir = fileNames$teFinalMiDir
     , cores = nCores
     , logFile = fileNames$teFinalMchLog
+    , dbFile = dbFile
   )
 }
 

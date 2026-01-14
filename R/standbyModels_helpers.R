@@ -19,6 +19,7 @@ run_standby_pipeline <- function(
     fileNames,
     nCores
     , modal = FALSE
+    , dbFile
 ) {
   
   message("=== Running standby pipeline ===")
@@ -27,7 +28,7 @@ run_standby_pipeline <- function(
   
   grow_database(
     libFile = fileNames$te80RecovLib
-    , dbFile = fileNames$teMchDb
+    , dbFile = dbFile
     , newDbFile = fileNames$te70InputDb
     , modal = modal
   )

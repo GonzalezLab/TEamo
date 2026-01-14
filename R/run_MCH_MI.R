@@ -1,5 +1,5 @@
 
-run_MCH_MI <- function(libPath, genome, outDir, cores, logFile) {
+run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
   if (file.exists(logFile)) {
     warning("MCHelper MI already executed, skipping")
     return(invisible(FALSE))
@@ -17,6 +17,7 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile) {
       , "-g", genome
       , "-o", outDir
       , "-t", cores
+      , "--db_file", dbFile
       , "-v", "Y"
     )
     , stdout = logFile
