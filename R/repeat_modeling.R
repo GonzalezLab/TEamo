@@ -64,7 +64,7 @@ run_heliano <- function(teGenome, outDir, nCores, modal) {
       # Need to assign family
       , "&& sed '/^>/ s@$@#CLASSII/HELITRON@'", paste0(outDir, "/heliano_cons/RC.representative.cons.fa")
       # Send sequences to final file
-      , paste0(">> ", outDir, "/RM2-Heliano-families.fa")
+      , paste0(">> ", dirname(outDir), "/RM2-Heliano-families.fa")
     )
     , wait = FALSE
   )
