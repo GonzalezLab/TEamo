@@ -77,8 +77,9 @@ mchelper_ui <- dashboardPage(
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEammo")))
   , dashboardSidebar(
     sidebarMenu(
+      id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
-      menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
+      , menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
       , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
     )
   )# end dashboardSidebar
@@ -254,7 +255,12 @@ mchelper_server <- function(input, output, session) {
     selectedRow <- input$selectedGenome %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
     fn <- updateFileNames(fileNames, masterTable(), selectedRow)
     if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
-      repeatModellingServer("runRepeat", fileNames = fn, masterTable, selectedRow = selectedRow)
+      status <- masterTable()[selectedRow, "Status"]
+      if(status >= 0) {
+        updateTabItems(session, inputId = "appSidebar", selected = "teMchelper")
+      } else {
+        repeatModellingServer("runRepeat", fileNames = fn, masterTable, selectedRow = selectedRow)
+      }
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
       message("Removing assembly")
       # remove_assembly(fn)
@@ -295,10 +301,18 @@ mchelper_server <- function(input, output, session) {
       message("Removing all data for the strain")
       remove_assembly(fileNames)
     } else if(grepl("run", btn_id)){
-      message("Selecting a strain to manually curate")
       status <- masterTable()[i, "Status"]
-      mchStatus(status)
-      loadLibs(fileNames, teLibs)
+      if(status >= 0) {
+        message("Selecting a strain to manually curate")
+        mchStatus(status)
+        loadLibs(fileNames, teLibs)
+      } else {
+        showModal(modalDialog(
+          title = "Please run repeat modeller tools first!"
+          , footer = modalButton("Ok!")
+        ))
+        updateTabItems(session, inputId = "appSidebar", selected = "teRepeatModelling")
+      }
     }
     
     # output$teNonCurated <- renderPlotly({
