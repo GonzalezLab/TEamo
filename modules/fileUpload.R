@@ -75,6 +75,9 @@ fileUploadServer <- function(id, fileNames = NULL) {
         ensure_dir(genome_dir)
         
         dest <- file.path(genome_dir, input$genomeFile$name)
+        if(file.exists(dest)){
+          stop("Genome assembly already exists for this species and strain!")
+        }
         file.copy(input$genomeFile$datapath, dest)
         
         dna <- readDNAStringSet(dest)
@@ -98,9 +101,13 @@ fileUploadServer <- function(id, fileNames = NULL) {
       ## ---- TE library ----
       if (!is.null(input$libFile)) {
         teLog <- tryCatch({
+          dest <- file.path("./data/RM2_output", species, strain, "RM2-Heliano-families.fa")
+          if(file.exists(dest)){
+            stop("Raw library already exists for this species and strain!")
+          }
           processTELibraryUpload(
             libFile = input$libFile,
-            outFile = file.path("./data/RM2_output", species, strain, "RM2-Heliano-families.fa")
+            outFile = dest
           )
           "Raw library successfully uplodaded.\n"
         }, error = function(e) {
