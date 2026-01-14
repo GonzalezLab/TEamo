@@ -4,16 +4,18 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   species <- teData[selectedRow, "Species"]
   strain <- teData[selectedRow, "Strain"]
   
+  fileNames$teBase <- file.path("./data", species, strain, "/")
+  
   fileNames$teGenome <- teData[selectedRow, "Genome_file"]
   fileNames$teRepeatLib <- teData[selectedRow, "Raw_file"]
   
   ## Repeat Modelling folder ----
-  fileNames$rm2Dir <- file.path("./data", species, strain, "RM2_output")
+  fileNames$rm2Dir <- file.path(fileNames$teBase, "RM2_output")
   fileNames$helOutDir <- paste0(fileNames$rm2Dir, "/heliano")
   
   
   ## Base folder ----
-  fileNames$teOutDir <- file.path("./data", species, strain, "MCH_output") #./data/MCH_output/species/strain
+  fileNames$teOutDir <- file.path(fileNames$teBase, "MCH_output") #./data/MCH_output/species/strain
   fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa") #./data/MCH_output/species/strain/strain-clean_families.fa
   fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/") #./data/MCH_output/species/strain/mchelper_automatic.log
   
