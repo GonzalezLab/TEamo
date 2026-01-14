@@ -308,7 +308,7 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teFinish, {
-      addLibToDbServer("addLib", fileNames, teLibs)
+      addLibToDbServer("addLib", fileNames, teLibs, mchStatus = mchStatus)
     })
     
   }) # End of moduleServer
