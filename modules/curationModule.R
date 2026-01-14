@@ -183,8 +183,8 @@ curationServer <- function(
       if(id == "mchAuto") {
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores)
-        logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs"))
+        logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
       if(id == "mchComplete") {
