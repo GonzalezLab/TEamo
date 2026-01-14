@@ -46,6 +46,7 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
     , outDir = miDir
     , cores = cores
     , logFile = mchLog
+    , dbFile = dbFile
   )
   file.copy(non80Lib, tmpLib)
   ## 4. Reload libs

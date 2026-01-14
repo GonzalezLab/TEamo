@@ -46,7 +46,8 @@ mergeLibraryIntoDb <- function(
     , finishLog
 ) {
   
-  
+  extendedDbPath <- "./data/db/allDatabases.clustered_rename.fa"
+  ensure_dir(dirname(extendedDbPath))
   Biostrings::writeXStringSet(renamedLib, fileNames$teFinalRenamed)
   write.table(
     relations,
@@ -64,20 +65,20 @@ mergeLibraryIntoDb <- function(
     paste0(fileNames$teMchDb, "_tmp"),
     fileNames$teFinalRenamed,
     ">",
-    fileNames$teMchDb
+    extendedDbPath
   ))
   
   system2("conda", c(
     "run -n TEammo python3",
     "Curation_toolkit/curation_toolkit.py",
     "rename_duplicates",
-    fileNames$teMchDb,
-    fileNames$teMchDb
+    extendedDbPath,
+    extendedDbPath
   ))
   
   system2("conda", c(
     "run -n TEammo makeblastdb -in",
-    fileNames$teMchDb,
+    extendedDbPath,
     "-dbtype nucl"
   ))
   
