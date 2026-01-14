@@ -14,7 +14,7 @@ run_repeat_modeling <- function(fileNames, nCores, modal = FALSE) {
     , modal = modal
   )
   
-  strain <- fileNames$teGenome %>% parsePath(position = 5)
+  strain <- fileNames$teGenome %>% parsePath(position = 4)
   create_db(
     teGenome = fileNames$teGenome
     , outDir = fileNames$rm2Dir
@@ -38,12 +38,6 @@ run_heliano <- function(teGenome, outDir, nCores, modal) {
     warning("Heliano already executed, skipping")
     return(invisible(FALSE))
   }
-  # if(modal){
-  #   modalSpinner(
-  #     title = paste("Running heliano for", teGenome)
-  #     , close = TRUE
-  #   )
-  # }
   logFile <- file.path(
     dirname(outDir) #parent heliano directory
     , "heliano.log"
@@ -68,7 +62,7 @@ run_heliano <- function(teGenome, outDir, nCores, modal) {
     )
     , wait = FALSE
   )
-  if(modal) logPanelServer(id = "heliano_run", log_path = logFile, title = "HELIANO is running!")
+  if(modal) logPanelServer(id = "heliano_run", log_path = logFile, title = "HELIANO is running!", finished_token = "Consensus sequences got constructed!.")
 }
 
 create_db <- function(teGenome, outDir, strain, modal) {
@@ -110,5 +104,5 @@ run_RM2 <- function(outDir, strain, nCores, modal, logFile) {
     )
     , wait = FALSE)
   Sys.sleep(2)#required to wait for RM2 generate the log
-  # if(modal) logPanelServer(id = "RM2_running", log_path = list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE), title = "RM2 is running!")
+  if(modal) logPanelServer(id = "RM2_running", log_path = list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE), title = "RM2 is running!", finished_token = "Program Time:")
 }

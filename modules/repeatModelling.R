@@ -38,6 +38,8 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
     ))
     observeEvent(input$repRun, {
       message("Executing repeat modelling")
+      #Remove the modal
+      removeModal()
       dir.create(fileNames$rm2Dir, recursive = TRUE)
       selectedTools <- c(
         "RM2" #fixed as it is fixed also in the UI
@@ -55,7 +57,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
       }
       
       if("RM2" %in% selectedTools) {
-        strain <- fileNames$teGenome %>% parsePath(position = 5)
+        strain <- fileNames$teGenome %>% parsePath(position = 4)
         create_db(
           teGenome = fileNames$teGenome
           , outDir = fileNames$rm2Dir
