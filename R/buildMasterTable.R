@@ -56,7 +56,7 @@ buildMasterTable <- function(fileNames) {
   # --- No TE libraries yet (valid state)
   if (length(teFiles) == 0) {
     genome_tbl$Raw_lib <- NA_character_
-    genome_tbl$Status  <- 0L
+    genome_tbl$Status  <- -1
     return(genome_tbl)
   }
   
