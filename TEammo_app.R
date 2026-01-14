@@ -330,6 +330,15 @@ mchelper_server <- function(input, output, session) {
     )
   })
   
+  observeEvent(input$mchTabs, {
+    if(input$mchTabs == "mchInput") {
+      cat("MCH Tab seleccionado", input$mchTabs)
+      fileNames <- initFiles()
+      teLibs <- reactiveValues()
+      mchStatus("mchInput")
+    }
+  })
+  
   ## Upload TE lib data----
   fileUploadServer("rawLib", fileNames = fileNames)
   
