@@ -245,7 +245,7 @@ mchelper_server <- function(input, output, session) {
           "  var btn_id = this.id;", # Get the ID of the button
           "  Shiny.setInputValue('selectedGenome', btn_id, {priority: 'event'});", # Send button ID to shiny server
           "});"
-        ),
+        )
       )
   })
   
@@ -257,7 +257,7 @@ mchelper_server <- function(input, output, session) {
       repeatModellingServer("runRepeat", fileNames = fn, masterTable, selectedRow = selectedRow)
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
       message("Removing assembly")
-      remove_assembly(fn)
+      # remove_assembly(fn)
     }
   })
   
@@ -267,34 +267,44 @@ mchelper_server <- function(input, output, session) {
   
   output$teData <- renderDT({
     masterTable() %>%
-      dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress) %>%
+      dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress, Action) %>%
       datatable(
         rownames = FALSE
         , escape = FALSE
         , options = list(autoWidth = TRUE, dom = "t")
         , selection = "single" # Permitir selección de una sola celda
-        
-      ) %>%
-      formatStyle(
-        "Progress",
-        target = "row",
-        backgroundColor = styleColorBar(c(0, 100), "#4caf50")
+        , callback = JS(
+          "table.on('click', 'button', function(e) {",
+          "  e.stopPropagation();", #to avoid file selection on button selection
+          "  var btn_id = this.id;", # Get the ID of the button
+          "  Shiny.setInputValue('selectedLib', btn_id, {priority: 'event'});", # Send button ID to shiny server
+          "});"
+        )
       )
   })
   
   mchStatus <- reactiveVal("mchInput")
   
   ## Select TE lib to continue analyzing----
-  observeEvent(input$teData_rows_selected, {
+  observeEvent(input$selectedLib, {
+    btn_id <- input$selectedLib
+    i <- sub(".*_", replacement = "", btn_id)
+    updateFileNames(fileNames, masterTable(), i)
     
-    updateFileNames(fileNames, masterTable(), input$teData_rows_selected)
+    if(grepl("delete", btn_id)) {
+      message("Removing all data for the strain")
+      remove_assembly(fileNames)
+    } else if(grepl("run", btn_id)){
+      message("Selecting a strain to manually curate")
+      status <- masterTable()[i, "Status"]
+      mchStatus(status)
+      loadLibs(fileNames, teLibs)
+    }
     
-    output$teNonCurated <- renderPlotly({
-      tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
-    })
-    status <- masterTable()[input$teData_rows_selected, "Status"]
-    mchStatus(status)
-    loadLibs(fileNames, teLibs)
+    # output$teNonCurated <- renderPlotly({
+    #   tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
+    # })
+    
   }, once = FALSE)
   
   observe({
