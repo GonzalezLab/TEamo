@@ -4,76 +4,76 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   species <- teData[selectedRow, "Species"]
   strain <- teData[selectedRow, "Strain"]
   
-  fileNames$teBase <- file.path("./data", species, strain, "/")
+  fileNames$teBase <- file.path("./data", species, strain)
   
   fileNames$teGenome <- teData[selectedRow, "Genome_file"]
   fileNames$teRepeatLib <- teData[selectedRow, "Raw_file"]
   
   ## Repeat Modelling folder ----
   fileNames$rm2Dir <- file.path(fileNames$teBase, "RM2_output")
-  fileNames$helOutDir <- paste0(fileNames$rm2Dir, "/heliano")
+  fileNames$helOutDir <- file.path(fileNames$rm2Dir, "heliano")
   
   
   ## Base folder ----
   fileNames$teOutDir <- file.path(fileNames$teBase, "MCH_output") #./data/MCH_output/species/strain
-  fileNames$teCleanLib <- paste0(fileNames$teOutDir, "/", strain, "-clean_families.fa") #./data/MCH_output/species/strain/strain-clean_families.fa
-  fileNames$teAutoMchLog <- paste(fileNames$teOutDir, "mchelper_automatic.log", sep = "/") #./data/MCH_output/species/strain/mchelper_automatic.log
+  fileNames$teCleanLib <- file.path(fileNames$teOutDir, paste0(strain, "-clean_families.fa")) #./data/MCH_output/species/strain/strain-clean_families.fa
+  fileNames$teAutoMchLog <- file.path(fileNames$teOutDir, "mchelper_automatic.log") #./data/MCH_output/species/strain/mchelper_automatic.log
   
   ## Automatic Curation folder ----
-  fileNames$teAutoDir <- paste0(fileNames$teOutDir, "/AutoCurated") #./data/MCH_output/species/strain/AutoCurated
-  fileNames$teAutoMiLog <- paste(fileNames$teAutoDir, "mchelper_manual.log", sep = "/") #./data/MCH_output/species/strain/AutoCurated/mchelper_manual.log
-  fileNames$teAutoCuratedLib <- paste0(fileNames$teAutoDir, "/curated_sequences_NR.fa") #./data/MCH_output/species/strain/AutoCurated/curated_sequences_NR.fa
-  fileNames$teAutoCuratedTmpLib <- paste0(fileNames$teAutoDir, "/tmp_curated_sequences_NR.fa") #./data/MCH_output/species/strain/AutoCurated/tmp_curated_sequences_NR.fa
+  fileNames$teAutoDir <- file.path(fileNames$teOutDir, "AutoCurated") #./data/MCH_output/species/strain/AutoCurated
+  fileNames$teAutoMiLog <- file.path(fileNames$teAutoDir, "mchelper_manual.log") #./data/MCH_output/species/strain/AutoCurated/mchelper_manual.log
+  fileNames$teAutoCuratedLib <- file.path(fileNames$teAutoDir, "curated_sequences_NR.fa") #./data/MCH_output/species/strain/AutoCurated/curated_sequences_NR.fa
+  fileNames$teAutoCuratedTmpLib <- file.path(fileNames$teAutoDir, "tmp_curated_sequences_NR.fa") #./data/MCH_output/species/strain/AutoCurated/tmp_curated_sequences_NR.fa
   
   ## Automatic MI folder ---- # This is the folder for MI module
-  fileNames$teAutoMiDir <- paste0(fileNames$teAutoDir,"/MI_MCH") #./data/MCH_output/species/strain/AutoCurated/MI_MCH
-  fileNames$teManualTrimDir <- paste0(fileNames$teAutoMiDir, "/trimming")
+  fileNames$teAutoMiDir <- file.path(fileNames$teAutoDir,"MI_MCH") #./data/MCH_output/species/strain/AutoCurated/MI_MCH
+  fileNames$teManualTrimDir <- file.path(fileNames$teAutoMiDir, "trimming")
   
   ## Complete Models folder ----
-  fileNames$teCompleteDir <- paste0(fileNames$teOutDir, "/CompleteModels")
-  fileNames$teCompleteModelsLib <- paste0(fileNames$teCompleteDir, "/complete_models.fa")
-  fileNames$te80OutDir <- paste0(fileNames$teCompleteDir, "/MI_MCH")
-  fileNames$te80TrimDir <- paste0(fileNames$te80OutDir, "/trimming")
-  fileNames$te80RecovLib <- paste0(fileNames$teCompleteDir, "/complete_808080_recovered.fa")
-  fileNames$teNon80TmpLib <- paste0(fileNames$teCompleteDir, "/tmp_non808080.fa")
-  fileNames$te80Lib <- paste0(fileNames$teCompleteDir, "/complete_808080.fa")
+  fileNames$teCompleteDir <- file.path(fileNames$teOutDir, "CompleteModels")
+  fileNames$teCompleteModelsLib <- file.path(fileNames$teCompleteDir, "complete_models.fa")
+  fileNames$te80OutDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
+  fileNames$te80TrimDir <- file.path(fileNames$te80OutDir, "trimming")
+  fileNames$te80RecovLib <- file.path(fileNames$teCompleteDir, "complete_808080_recovered.fa")
+  fileNames$teNon80TmpLib <- file.path(fileNames$teCompleteDir, "tmp_non808080.fa")
+  fileNames$te80Lib <- file.path(fileNames$teCompleteDir, "complete_808080.fa")
   
   ## StandBy Models folder ----
-  fileNames$teStandbyDir <- paste0(fileNames$teOutDir, "/StandByModels")
-  fileNames$teStandbyLib <- paste0(fileNames$teStandbyDir, "/standby_sequences.fa")
-  fileNames$teStandBlastLog <- paste0(fileNames$teStandbyDir, "/standby_blast707070.log")
-  fileNames$teStandBlast <- paste0(fileNames$teStandbyDir, "/standby_vs_allDBs.blast")
+  fileNames$teStandbyDir <- file.path(fileNames$teOutDir, "StandByModels")
+  fileNames$teStandbyLib <- file.path(fileNames$teStandbyDir, "standby_sequences.fa")
+  fileNames$teStandBlastLog <- file.path(fileNames$teStandbyDir, "standby_blast707070.log")
+  fileNames$teStandBlast <- file.path(fileNames$teStandbyDir, "standby_vs_allDBs.blast")
   
   
   ## Incomplete Models folder ----
-  fileNames$teIncompleteOutDir <- paste0(fileNames$teOutDir, "/IncompleteModels")
-  fileNames$teIncompleteModelsLib <- paste0(fileNames$teIncompleteOutDir, "/incomplete_models.fa")
-  fileNames$teIncompleteNon80Tmp <- paste0(fileNames$teIncompleteOutDir, "/tmp_incomplete_non808080.fa")
-  fileNames$teIncompleteAssignLog <- paste0(fileNames$teIncompleteOutDir, "/assign_families_incomplete.log")
-  fileNames$teIncompleteMiDir <- paste0(fileNames$teIncompleteOutDir, "/MI_MCH")
-  fileNames$teIncompleteNon80Log <- paste0(fileNames$teIncompleteOutDir, "/mchelper_manual_incomplete.log")
-  fileNames$teIncompleteRecovLib <- paste0(fileNames$teIncompleteOutDir, "/incomplete_808080_recovered.fa")
-  fileNames$teIncompleteNon80 <- paste0(fileNames$teIncompleteOutDir, "/incomplete_non808080.fa")
-  fileNames$teIncompleteBlast <- paste0(fileNames$teIncompleteOutDir, "/incomplete_models_vs_allDBs.blast")
-  fileNames$teIncompleteBlastLog <- paste0(fileNames$teIncompleteOutDir, "/blast808080_incomplete.log")
-  fileNames$teIncompleteTrimDir <- paste0(fileNames$teIncompleteMiDir, "/trimming")
+  fileNames$teIncompleteOutDir <- file.path(fileNames$teOutDir, "IncompleteModels")
+  fileNames$teIncompleteModelsLib <- file.path(fileNames$teIncompleteOutDir, "incomplete_models.fa")
+  fileNames$teIncompleteNon80Tmp <- file.path(fileNames$teIncompleteOutDir, "tmp_incomplete_non808080.fa")
+  fileNames$teIncompleteAssignLog <- file.path(fileNames$teIncompleteOutDir, "assign_families_incomplete.log")
+  fileNames$teIncompleteMiDir <- file.path(fileNames$teIncompleteOutDir, "MI_MCH")
+  fileNames$teIncompleteNon80Log <- file.path(fileNames$teIncompleteOutDir, "mchelper_manual_incomplete.log")
+  fileNames$teIncompleteRecovLib <- file.path(fileNames$teIncompleteOutDir, "incomplete_808080_recovered.fa")
+  fileNames$teIncompleteNon80 <- file.path(fileNames$teIncompleteOutDir, "incomplete_non808080.fa")
+  fileNames$teIncompleteBlast <- file.path(fileNames$teIncompleteOutDir, "incomplete_models_vs_allDBs.blast")
+  fileNames$teIncompleteBlastLog <- file.path(fileNames$teIncompleteOutDir, "blast808080_incomplete.log")
+  fileNames$teIncompleteTrimDir <- file.path(fileNames$teIncompleteMiDir, "trimming")
   
   ## Final library folder ----
-  fileNames$teFinalMchDir <- paste0(fileNames$teOutDir, "/FinalLib")
-  fileNames$teFinalNR <- paste0(fileNames$teFinalMchDir, "/final_curated_NR.fa")
-  fileNames$teFinalJoinLog <- paste0(x = fileNames$teFinalMchDir, "/join_libraries.log")
-  fileNames$teFinalJoin <- paste0(x = fileNames$teFinalMchDir, "/final_curated_R_tmp.fa")
-  fileNames$teFinalJoinRename <- paste0(fileNames$teFinalMchDir, "/final_curated_R.fa")
-  fileNames$teFinalRenameLog <- paste0(fileNames$teFinalMchDir, "/rename_libraries.log")
-  fileNames$teFinalCdhitLog <- paste0(fileNames$teFinalMchDir, "/cd-hit_final.log")
-  fileNames$teFinalMchLog <- paste0(fileNames$teFinalMchDir, "/mchelper_manual_final.log")
-  fileNames$teFinalMiDir <- paste0(fileNames$teFinalMchDir, "/MI_MCH")
+  fileNames$teFinalMchDir <- file.path(fileNames$teOutDir, "FinalLib")
+  fileNames$teFinalNR <- file.path(fileNames$teFinalMchDir, "final_curated_NR.fa")
+  fileNames$teFinalJoinLog <- file.path(x = fileNames$teFinalMchDir, "join_libraries.log")
+  fileNames$teFinalJoin <- file.path(x = fileNames$teFinalMchDir, "final_curated_R_tmp.fa")
+  fileNames$teFinalJoinRename <- file.path(fileNames$teFinalMchDir, "final_curated_R.fa")
+  fileNames$teFinalRenameLog <- file.path(fileNames$teFinalMchDir, "rename_libraries.log")
+  fileNames$teFinalCdhitLog <- file.path(fileNames$teFinalMchDir, "cd-hit_final.log")
+  fileNames$teFinalMchLog <- file.path(fileNames$teFinalMchDir, "mchelper_manual_final.log")
+  fileNames$teFinalMiDir <- file.path(fileNames$teFinalMchDir, "MI_MCH")
   
-  fileNames$teFinishLog <- paste0(fileNames$teFinalMchDir, "/finish_curation.log")
+  fileNames$teFinishLog <- file.path(fileNames$teFinalMchDir, "finish_curation.log")
   
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
-  # fileNames$teManualSplittedLib <- paste0(fileNames$teAutoMiDir, "/splitted_curated_sequences_NR.fa")
-  fileNames$teManualDiscardedLib <- paste0(fileNames$teAutoMiDir, "/discarded_sequences.fa")
+  # fileNames$teManualSplittedLib <- file.path(fileNames$teAutoMiDir, "splitted_curated_sequences_NR.fa")
+  fileNames$teManualDiscardedLib <- file.path(fileNames$teAutoMiDir, "discarded_sequences.fa")
   
   
   
@@ -96,6 +96,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te70FiltLib <- gsub(pattern = "standby_707070.fa", replacement = "standby_707070_filtered.fa",fileNames$te70Lib)
   
   
-  fileNames$teFinalRenamed <- paste0(fileNames$teOutDir, "/", species, "_", strain, "_curated-TE-library.fa")
+  fileNames$teFinalRenamed <- file.path(fileNames$teOutDir, paste0(species, "_", strain, "_curated-TE-library.fa"))
   fileNames
 }
