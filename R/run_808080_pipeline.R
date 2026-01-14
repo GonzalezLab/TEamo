@@ -13,7 +13,7 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
     , modal = modal
   )
   
-  strain <- teLib %>% strsplit(split = "/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+  strain <- teLib %>% strsplit(split = "/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
   
   ## 2. Assign families
   run_assign_families(
