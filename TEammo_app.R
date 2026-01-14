@@ -102,7 +102,7 @@ mchelper_ui <- dashboardPage(
       tabItem(tabName = "teRepeatModelling"
               , h1("Space to run either RM2 or any other repeat modeller")
               , DTOutput("genomeData")
-              , genomeUploadUI("genome_upload")
+              , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
       , tabItem(
         tabName = "teMchelper"
@@ -115,19 +115,7 @@ mchelper_ui <- dashboardPage(
             title = "Input data", value = "mchInput"
             , DTOutput("teData")
             , br()
-            , fluidRow(
-              column(6,
-                     fileInput("teGenomeFile", "Genome fasta:", accept = c(".fna", ".fa", ".fasta", ".zip", ".gz")),
-                     fileInput("teRm2File", "Raw library:", accept = c(".fna", ".fa", ".fasta", ".zip", ".gz"))
-              ),
-              column(6,
-                     textInput("teSpecies", "Species:", placeholder = "Enter species name"),
-                     textInput("teStrain", "Strain:", placeholder = "Enter strain name")
-              )
-            ),
-            actionButton("teSubmit", "Submit Data"),
-            verbatimTextOutput("teUploadSummary", placeholder = TRUE)
-            , verbatimTextOutput("debug")
+            , fileUploadUI("rawLib", showLib = TRUE)
           )
           
           
@@ -239,7 +227,7 @@ mchelper_server <- function(input, output, session) {
   
   # RM2 output ----
   ## Upload genome ----
-  genomeUploadServer("genome_upload", fileNames = fileNames)
+  fileUploadServer("genome_upload", fileNames = fileNames)
   
   ## Render genomeData table ----
   
@@ -320,41 +308,7 @@ mchelper_server <- function(input, output, session) {
   })
   
   ## Upload TE lib data----
-  observeEvent(input$teSubmit, {
-    req(input$teGenomeFile)
-    req(input$teRm2File)
-    req(input$teSpecies != "")
-    req(input$teStrain != "")
-    uploadGenomeLog <- processGenomeUpload(strain = input$genomeStrain, species = input$genomeSpecies, shinyInput = input$genomeFile)
-    # genomeDir <- paste("./data/0_raw", input$teSpecies, input$teStrain, sep = "/")
-    # if(dir.exists(genomeDir)){
-    #   showModal(modalDialog(title = "Genome directory already exists, please check species and strain"))
-    # } else{
-    #   dir.create(genomeDir, recursive = TRUE)
-    #   genomeSrc <- input$teGenomeFile$datapath # Path temporal del archivo subido
-    #   genomeDest <- file.path(genomeDir, input$teGenomeFile$name) # Nuevo path con el nombre original
-    #   file.copy(genomeSrc, genomeDest) # Copiar el archivo al destino
-    #   file.remove(genomeSrc)
-    #   if(tools::file_ext(genomeDest) == "zip") {unzip(genomeDest, exdir = genomeDir)}
-    # }
-    
-    rawTeDir <- paste("./data/RM2_output", input$teSpecies, input$teStrain, sep = "/")
-    if(dir.exists(rawTeDir)){
-      showModal(modalDialog(title = "Raw library already exists, please check species and strain"))
-    } else{
-      dir.create(rawTeDir, recursive = TRUE)
-      rawTeSrc <- input$teRm2File$datapath # Path temporal del archivo subido
-      rawTeDest <- file.path(rawTeDir, input$teRm2File$name) # Nuevo path con el nombre original
-      file.copy(rawTeSrc, rawTeDest) # Copiar el archivo al destino
-      file.remove(rawTeSrc)
-    }
-    output$teUploadSummary <- renderText({
-      paste0("Raw TE library uploaded ", rawTeSrc, " and moved to ", rawTeDest
-             , "\n\n"
-             , uploadGenomeLog)
-    })
-  })
-  
+  fileUploadServer("rawLib", fileNames = fileNames)
   
   ## 1 Automatic module against clean families  from RM2----
   curationServer(
