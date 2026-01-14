@@ -315,10 +315,6 @@ mchelper_server <- function(input, output, session) {
       }
     }
     
-    # output$teNonCurated <- renderPlotly({
-    #   tePlotLib(teLibList = list(teLibs$teRepeatLib, teLibs$teCleanLib, teLibs$teAutoCuratedLib))#
-    # })
-    
   }, once = FALSE)
   
   observe({
