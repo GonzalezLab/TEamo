@@ -38,28 +38,37 @@ run_heliano <- function(teGenome, outDir, nCores, modal) {
     warning("Heliano already executed, skipping")
     return(invisible(FALSE))
   }
-  if(modal){
-    modalSpinner(
-      title = paste("Running heliano for", teGenome)
-      , close = TRUE
-    )
-  }
+  # if(modal){
+  #   modalSpinner(
+  #     title = paste("Running heliano for", teGenome)
+  #     , close = TRUE
+  #   )
+  # }
+  logFile <- file.path(
+    dirname(outDir) #parent heliano directory
+    , "heliano.log"
+  )
   system2(
     "heliano/bin/heliano"
     , args = c(
       "-g", teGenome
       , "-o", outDir
       , "-n", nCores
+      , ">", logFile
       , "&& heliano/bin/heliano_cons"
       , "-g", teGenome
-      , "-r", paste0(outDir, "/RC.representative.bed")
+      , "-r", file.path(outDir, "RC.representative.bed")
       , "-o", paste0(outDir, "/heliano_cons")
       , "-n", nCores
+      , ">>", logFile
       # Need to assign family
-      , "&& sed -i '/^>/ s@$@#CLASSII/HELITRON@'", paste0(outDir, "/heliano_cons/RC.representative.cons.fa")
+      , "&& sed '/^>/ s@$@#CLASSII/HELITRON@'", paste0(outDir, "/heliano_cons/RC.representative.cons.fa")
+      # Send sequences to final file
+      , paste0(">> ", outDir, "/RM2-Heliano-families.fa")
     )
     , wait = FALSE
   )
+  if(modal) logPanelServer(id = "heliano_run", log_path = logFile, title = "HELIANO is running!")
 }
 
 create_db <- function(teGenome, outDir, strain, modal) {
@@ -97,12 +106,9 @@ run_RM2 <- function(outDir, strain, nCores, modal, logFile) {
       , "&& conda run -n TEammo --no-capture-output RepeatModeler -database"
       , strain
       , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
-      , "&& cat"
-      , paste0(strain, "-families.fa")
-      , paste0("heliano/heliano_cons/RC.representative.cons.fa")
-      , "> ", paste0("RM2-Heliano-families.fa")
+      , "&& cat", paste0(strain, "-families.fa") , ">> RM2-Heliano-families.fa"
     )
     , wait = FALSE)
   Sys.sleep(2)#required to wait for RM2 generate the log
-  if(modal) logPanelServer(id = "RM2_running", log_path = list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE), title = "RM2 is running!")
+  # if(modal) logPanelServer(id = "RM2_running", log_path = list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE), title = "RM2 is running!")
 }

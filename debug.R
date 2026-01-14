@@ -42,7 +42,11 @@ nCores <- ceiling(min(parallel::detectCores()/2, 10))
 fileNames <- initFiles()
 teLibs <- list()
 
-masterTable <- buildMasterTable(fileNames)
+masterTable <- buildMasterTable(fileNames) %>%
+  addActionButton() %>%
+  addProgressBar()
+
+masterTable
 
 selectedRow <- 1
 
@@ -53,7 +57,12 @@ teLibs <- loadLibs(fileNames, teLibs)
 
 ## 0 Run repeat modeling ----
 
-
+run_heliano(
+  teGenome = fileNames$teGenome
+  , outDir = fileNames$helOutDir
+  , nCores = nCores
+  , modal = modal
+)
 
 ## 1 Automatic curation ----
 run_MCH_automatic(
