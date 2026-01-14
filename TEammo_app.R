@@ -203,8 +203,8 @@ mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- reactiveValues(
-    teGenomes = list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-    , teRm2Files = list.files("./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE) %>%
+    teGenomes = list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+    , teRm2Files = list.files("./data", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE) %>%
       subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
     , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
                        , yes = "./data/db/allDatabases.clustered_rename.fa" #use the growed database
