@@ -3,8 +3,8 @@ teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./
   if(file.exists(libPath)){
     cat("Loading TE library:", libPath, "\n")
     teLib <- Biostrings::readDNAStringSet(libPath)
-    species <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
-    strain <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
+    species <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 3) %>% unlist()
+    strain <- libPath %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
     teLib@metadata$species <- species
     teLib@metadata$strain <- strain
     teLib@ranges@NAMES <- gsub(pattern = "#DNA", replacement = "#TIR", teLib@ranges@NAMES)

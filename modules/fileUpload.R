@@ -71,7 +71,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
       
       res <- tryCatch({
         
-        genome_dir <- file.path("./data/0_raw", species, strain)
+        genome_dir <- file.path("./data", species, strain, "0_raw")
         ensure_dir(genome_dir)
         
         dest <- file.path(genome_dir, input$genomeFile$name)
@@ -101,7 +101,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
       ## ---- TE library ----
       if (!is.null(input$libFile)) {
         teLog <- tryCatch({
-          dest <- file.path("./data/RM2_output", species, strain, "RM2-Heliano-families.fa")
+          dest <- file.path("./data", species, strain, "RM2_output", "RM2-Heliano-families.fa")
           if(file.exists(dest)){
             stop("Raw library already exists for this species and strain!")
           }
@@ -121,8 +121,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
       }
       
       #Update table
-      fileNames$teGenomes <- list.files(path = "./data/0_raw", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-      fileNames$teRm2Files <- list.files(path = "./data/RM2_output", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
+      fileNames$teGenomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+      fileNames$teRm2Files <- list.files(path = "./data", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
       output$submitLog <- renderText(paste0(res, teLog))
       
     })

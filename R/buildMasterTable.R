@@ -20,8 +20,8 @@ parseGenomePaths <- function(paths) {
   
   tibble(
     Genome_file = paths,
-    Species = vapply(parts, `[`, "", length(parts[[1]]) - 2),
-    Strain  = vapply(parts, `[`, "", length(parts[[1]]) - 1)
+    Species = vapply(parts, `[`, "", length(parts[[1]]) - 3),
+    Strain  = vapply(parts, `[`, "", length(parts[[1]]) - 2)
     , Genome = vapply(parts, `[`, "", length(parts[[1]]))
   )
 }
@@ -31,8 +31,8 @@ parseTePaths <- function(paths) {
   
   tibble(
     Raw_file = paths,
-    Species = vapply(parts, `[`, "", length(parts[[1]]) - 2),
-    Strain  = vapply(parts, `[`, "", length(parts[[1]]) - 1)
+    Species = vapply(parts, `[`, "", length(parts[[1]]) - 3),
+    Strain  = vapply(parts, `[`, "", length(parts[[1]]) - 2)
     , Raw_lib = vapply(parts, `[`, "", length(parts[[1]]))
   )
 }
