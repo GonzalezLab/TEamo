@@ -253,20 +253,26 @@ mchelper_server <- function(input, output, session) {
   ## Select genomeData ----
   observeEvent(input$selectedGenome, {
     selectedRow <- input$selectedGenome %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
-    fn <- updateFileNames(fileNames, masterTable(), selectedRow)
+    updateFileNames(fileNames, masterTable(), selectedRow)
     if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
       status <- masterTable()[selectedRow, "Status"]
       if(status >= 0) {
         updateTabItems(session, inputId = "appSidebar", selected = "teMchelper")
       } else {
-        repeatModellingServer("runRepeat", fileNames = fn, masterTable, selectedRow = selectedRow)
+        repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow)
       }
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
-      message("Removing assembly")
-      # remove_assembly(fn)
+      showModal(confirmModal())
     }
   })
   
+  observeEvent(input$rmConfirm, {
+    message("Removing assembly")
+    message("Removing all data for the path", fileNames$teBase)
+    fileNames$teBase %>% unlink(recursive = TRUE, expand = FALSE)
+    removeModal()
+    fileNames <- initFiles()
+  })
   #############-
   # Main for MCHelper pipeline----
   #############-
@@ -298,8 +304,7 @@ mchelper_server <- function(input, output, session) {
     updateFileNames(fileNames, masterTable(), i)
     
     if(grepl("delete", btn_id)) {
-      message("Removing all data for the strain")
-      remove_assembly(fileNames)
+      showModal(confirmModal())
     } else if(grepl("run", btn_id)){
       status <- masterTable()[i, "Status"]
       if(status >= 0) {
