@@ -234,8 +234,15 @@ mchelper_server <- function(input, output, session) {
   ## Render genomeData table ----
   
   output$genomeData <- renderDT({
-    masterTable() %>%
-      select(Species, Strain, Genome_file, Action) %>%
+    masterTable <- masterTable()
+    if("Message" %in% colnames(masterTable)){
+      masterTable <- masterTable %>%
+        dplyr::select(Message)
+    } else {
+      masterTable <- masterTable %>%
+        dplyr::select(Species, Strain, Genome_file, Action)
+    }
+    masterTable %>%
       datatable(
         escape = FALSE # Permite HTML en la tabla
         , rownames = FALSE
@@ -278,8 +285,15 @@ mchelper_server <- function(input, output, session) {
   #############-
   
   output$teData <- renderDT({
-    masterTable() %>%
-      dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress, Action) %>%
+    masterTable <- masterTable()
+    if("Message" %in% colnames(masterTable)){
+      masterTable <- masterTable %>%
+        dplyr::select(Message)
+    } else {
+      masterTable <- masterTable %>%
+        dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress, Action)
+    }
+    masterTable %>%
       datatable(
         rownames = FALSE
         , escape = FALSE

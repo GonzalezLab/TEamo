@@ -43,6 +43,7 @@ fileNames <- initFiles()
 teLibs <- list()
 
 masterTable <- buildMasterTable(fileNames) %>%
+  as.data.frame() %>%
   addActionButton() %>%
   addProgressBar()
 

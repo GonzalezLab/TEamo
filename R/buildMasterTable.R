@@ -47,7 +47,8 @@ buildMasterTable <- function(fileNames) {
   # --- No genomes → message table
   if (length(genomeFiles) == 0) {
     return(tibble(
-      Message = "No genomes available. Please upload them."
+      Message = "No genomes available. Please upload them from the RepeatModelling section and run repeat modeller."
+      , Status = 0
     ))
   }
   
