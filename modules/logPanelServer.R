@@ -119,10 +119,10 @@ logPanelServer <- function(id, log_path,
       
       last_line <- tail(lines, 1)
       
-      if (last_line == finished_token) {
+      if (grepl(finished_token, last_line)) {
         finished_once(TRUE)  
         removeUI(selector = paste0("#", panel_id))
-        showNotification("Process finished", type = "message")
+        showNotification(paste(title, "Process finished"), type = "message")
       }
     })
     return(list(finished = finished_once))
