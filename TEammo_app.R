@@ -278,6 +278,7 @@ mchelper_server <- function(input, output, session) {
     message("Removing all data for the path", fileNames$teBase)
     fileNames$teBase %>% unlink(recursive = TRUE, expand = FALSE)
     removeModal()
+    fileNames$teGenomes <- initFiles()$teGenomes
   })
   #############-
   # Main for MCHelper pipeline----
