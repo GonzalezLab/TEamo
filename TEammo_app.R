@@ -273,7 +273,7 @@ mchelper_server <- function(input, output, session) {
           , easyClose = TRUE
         ))
       } else {
-        repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow)
+        repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow, mchStatus)
       }
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
       showModal(confirmModal())
