@@ -3,8 +3,9 @@ getMchStatus <- function(fn){
   status <- 0
   mchDir <- fn$teOutDir
   # fn$teRepeatLib
-  if(!file.exists(fn$teRepeatLib)){
-    warning("There is no repeat library for selected species and strain")
+  rm2log <- list.files(fn$rm2Dir, pattern = "rmod.log$", full.names = TRUE)
+  if(length(rm2log) == 0){
+    warning("There is no RM2 log selected species and strain")
     return(-1)
   }
   teRepeatLib <- Biostrings::readDNAStringSet(fn$teRepeatLib)

@@ -3,7 +3,7 @@ repeatModellingUI <- function(id) {
   
 }
 
-repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal = TRUE) {
+repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session){
     ns <- NS(id)
     showModal(modalDialog(
@@ -36,6 +36,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
         , modalButton("Cancel")
       )
     ))
+    
     observeEvent(input$repRun, {
       message("Executing repeat modelling")
       #Remove the modal
@@ -47,32 +48,54 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
       )
       # run_repeat_modeling(fileNames, nCores = nCores(), modal = TRUE)
       
+      helLog <- file.path(
+        dirname(fileNames$helOutDir) #parent heliano directory
+        , "heliano.log"
+      )
+      
       if("Heliano" %in% selectedTools) {
         run_heliano(
           teGenome = fileNames$teGenome
           , outDir = fileNames$helOutDir
           , nCores = input$nCores
           , modal = modal
+          , logFile = helLog
+        )
+      } else {
+        # Create a fake log
+        writeLines(
+          c("Heliano is not selected in this run")
+          , helLog
         )
       }
       
       if("RM2" %in% selectedTools) {
         strain <- fileNames$teGenome %>% parsePath(position = 4)
-        create_db(
-          teGenome = fileNames$teGenome
-          , outDir = fileNames$rm2Dir
-          , strain = strain
-          , modal = modal
-        )
-        # print(strain)
         rm2Log <- paste0(fileNames$rm2Dir, "/", strain, "-rmod.log")
-        run_RM2(
-          outDir = fileNames$rm2Dir
-          , strain = strain
-          , nCores = input$nCores
-          , modal = modal
-          , logFile = rm2Log
-        )
+        
+
+        
+        if(file.exists(rm2Log)) {
+          message("RM2 has finished")
+          rm2TmpLog <- rm2Log
+        } else {
+          
+          create_db(
+            teGenome = fileNames$teGenome
+            , outDir = fileNames$rm2Dir
+            , strain = strain
+            , modal = modal
+          )
+          
+          rm2TmpLog <- run_RM2(
+            outDir = fileNames$rm2Dir
+            , strain = strain
+            , nCores = input$nCores
+            , modal = modal
+          )
+        }
+        logPanelServer(id = "RM2_running", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")
+        logPanelServer(id = "heliano_run", log_path = helLog, title = "Heliano information", finished_token = "Consensus sequences got constructed!.") #heliano on top
       }
       
     })

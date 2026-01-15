@@ -120,8 +120,10 @@ logPanelServer <- function(id, log_path,
       last_line <- tail(lines, 1)
       
       if (grepl(finished_token, last_line)) {
-        finished_once(TRUE)  
-        removeUI(selector = paste0("#", panel_id))
+        finished_once(TRUE)
+        shinyjs::delay(5000, {# time to read the log and then auto-close
+          removeUI(selector = paste0("#", panel_id))
+        })
         showNotification(paste(title, "Process finished"), type = "message")
       }
     })

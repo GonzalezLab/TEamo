@@ -85,7 +85,8 @@ mchelper_ui <- dashboardPage(
   )# end dashboardSidebar
   , dashboardBody(
     # add_busy_spinner(spin = "fading-circle", position = "full-page")
-    tabItems(
+    shinyjs::useShinyjs()
+    , tabItems(
       # tabItem(tabName = "teGenomeAssembly"
       #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
       #         # #############-
@@ -240,7 +241,7 @@ mchelper_server <- function(input, output, session) {
         dplyr::select(Message)
     } else {
       masterTable <- masterTable %>%
-        dplyr::select(Species, Strain, Genome_file, Action)
+        dplyr::select(Species, Strain, Genome_file, Progress, Action)
     }
     masterTable %>%
       datatable(
@@ -263,10 +264,17 @@ mchelper_server <- function(input, output, session) {
     updateFileNames(fileNames, masterTable(), selectedRow)
     if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
       status <- masterTable()[selectedRow, "Status"]
-      if(status >= 0) {
+      if(status >= 0) { #Then repeat modelling is finished/done
         updateTabItems(session, inputId = "appSidebar", selected = "teMchelper")
+        updateTabsetPanel(session, inputId = "mchTabs", selected = "mchInput")
+        # Send a message to user
+        showModal(modalDialog(
+          title = "Repeat modelling is finished, redirected to manual curation with MCHelper"
+          , footer = modalButton("Close")
+          , easyClose = TRUE
+        ))
       } else {
-        repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow)
+        repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow, mchStatus)
       }
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
       showModal(confirmModal())

@@ -33,15 +33,12 @@ run_repeat_modeling <- function(fileNames, nCores, modal = FALSE) {
   
 }
 
-run_heliano <- function(teGenome, outDir, nCores, modal) {
+run_heliano <- function(teGenome, outDir, nCores, modal, logFile) {
   if (dir.exists(outDir)) {
     warning("Heliano already executed, skipping")
     return(invisible(FALSE))
   }
-  logFile <- file.path(
-    dirname(outDir) #parent heliano directory
-    , "heliano.log"
-  )
+  
   system2(
     "heliano/bin/heliano"
     , args = c(
@@ -62,10 +59,14 @@ run_heliano <- function(teGenome, outDir, nCores, modal) {
     )
     , wait = FALSE
   )
-  if(modal) logPanelServer(id = "heliano_run", log_path = logFile, title = "HELIANO is running!", finished_token = "Consensus sequences got constructed!.")
 }
 
 create_db <- function(teGenome, outDir, strain, modal) {
+  logFile <- file.path(outDir, "buildDatabase.log")
+  if(file.exists(logFile)) {
+    message("Database already executed, skipping")
+    return(invisible(FALSE))
+  }
   #Execute RM2
   system2(
     "conda"
@@ -74,23 +75,20 @@ create_db <- function(teGenome, outDir, strain, modal) {
       , paste0(outDir, "/", strain)
       , teGenome
     )
+    , stdout = logFile
     , wait = TRUE
   )
   message(paste0(teGenome, " database created"))
 }
 
-run_RM2 <- function(outDir, strain, nCores, modal, logFile) {
+run_RM2 <- function(outDir, strain, nCores, modal) {
   
+  #look for a temporal run directory #this could serve as a point to re-start RM2 in the future
   tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(outDir, recursive = FALSE), value = TRUE)
   
-  if(file.exists(logFile)){
-    warning("RM2 Finished !!")
-    logModalServer(id = "RM2_finished", log_path = logFile, title = "RM2 has finished!")
-    return(invisible(FALSE))
-  } else if(length(tmpRm2) > 0) {
-    rmod <- list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)
-    logPanelServer(id = "RM2_running", log_path = rmod, title = "RM2 is running!")
-    return(invisible(FALSE))
+  if(length(tmpRm2) > 0) {
+    rmod <- list.files(tmpRm2, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)
+    return(rmod)
   }
   
   system2(
@@ -104,5 +102,6 @@ run_RM2 <- function(outDir, strain, nCores, modal, logFile) {
     )
     , wait = FALSE)
   Sys.sleep(2)#required to wait for RM2 generate the log
-  if(modal) logPanelServer(id = "RM2_running", log_path = list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE), title = "RM2 is running!", finished_token = "Program Time:")
+  rmod <- list.files(outDir, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)[1] #select 1 which will be strain-rmod.log, but temporal could also exist.
+  rmod
 }

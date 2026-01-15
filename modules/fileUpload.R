@@ -109,6 +109,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
             libFile = input$libFile,
             outFile = dest
           )
+          # simulate a log file for function getMchStatus
+          writeLines("Raw library is a user-updated file!", con = file.path(dirname(dest), "user-rmod.log"))
           "Raw library successfully uplodaded.\n"
         }, error = function(e) {
           showModal(modalDialog(
