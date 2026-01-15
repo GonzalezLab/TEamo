@@ -85,7 +85,8 @@ mchelper_ui <- dashboardPage(
   )# end dashboardSidebar
   , dashboardBody(
     # add_busy_spinner(spin = "fading-circle", position = "full-page")
-    tabItems(
+    shinyjs::useShinyjs()
+    , tabItems(
       # tabItem(tabName = "teGenomeAssembly"
       #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
       #         # #############-
