@@ -203,15 +203,7 @@ mchelper_ui <- dashboardPage(
 mchelper_server <- function(input, output, session) {
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
-  fileNames <- reactiveValues(
-    teGenomes = list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-    , teRm2Files = list.files("./data", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE) %>%
-      subset(!grepl(pattern = "RM_", x = ., fixed = TRUE)) #prevent temporal files from RM2
-    , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
-                       , yes = "./data/db/allDatabases.clustered_rename.fa" #use the growed database
-                       , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
-                       )
-  ) #initialize the genome file paths
+  fileNames <- do.call(reactiveValues, initFiles())
   
   nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
   
@@ -286,7 +278,6 @@ mchelper_server <- function(input, output, session) {
     message("Removing all data for the path", fileNames$teBase)
     fileNames$teBase %>% unlink(recursive = TRUE, expand = FALSE)
     removeModal()
-    fileNames <- initFiles()
   })
   #############-
   # Main for MCHelper pipeline----
