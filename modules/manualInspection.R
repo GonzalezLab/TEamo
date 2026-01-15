@@ -338,6 +338,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       clickData$click2 <- NULL
       
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
+      loadLibs(fileNames, teLibs)
     })
     
     ######-
