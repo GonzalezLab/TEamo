@@ -5,6 +5,7 @@ curationUI <- function(
     , showRestart = TRUE
     , showReset = FALSE
     , showFinish = FALSE
+    , showAdvanced = FALSE
 ) {
     
     ns <- NS(id)
@@ -23,6 +24,13 @@ curationUI <- function(
             )
             , tags$label("Database used for blast")
             , verbatimTextOutput(ns("teMchDb"), placeholder = TRUE)
+            , if(showAdvanced){
+              fluidRow(
+                column(3, numericInput(ns("sParam"), label = "% of max length SSR", value = 60, min = 0, max = 100))
+                , column(3, numericInput(ns("eParam"), label = "# nucleotides (BEE)", value = 500, min = 1))
+                , column(3, numericInput(ns("xParam"), label = "# iterations (BEE)", value = 16, min = 1))
+              )
+            }
             , fluidRow(
               column(3, actionButton(ns("run"), label = "Run pipeline"))
               , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
@@ -187,7 +195,13 @@ curationServer <- function(
       pressedStatus <- getMchStatus(fileNames)
       if(id == "mchAuto") {
         validate_raw_lib(fileNames, teLibs)
-        run_MCH_automatic(fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib), cores = input$teCores, mchDb = mchDb)
+        run_MCH_automatic(
+          fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
+          , cores = input$teCores, mchDb = mchDb
+          , sParam = input$sParam
+          , eParam = input$eParam
+          , xParam = input$xParam
+        )
         logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs"))
         logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         fileNameTmp(fileNames$teAutoCuratedTmpLib)

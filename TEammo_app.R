@@ -133,6 +133,7 @@ mchelper_ui <- dashboardPage(
               , showFinish = FALSE
               , showRestart = TRUE
               , showReset = TRUE
+              , showAdvanced = TRUE
             )
           ) #end tabPanel for Curated UI
           

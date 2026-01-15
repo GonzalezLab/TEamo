@@ -1,5 +1,5 @@
 
-run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb) {
+run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam, sParam) {
   if (file.exists(fileNames$teAutoCuratedLib)) {
     warning("Automatic curation already executed, skipping")
     return(invisible(FALSE))
@@ -24,6 +24,9 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb) {
       "-t", cores,
       "-b", buscoLib
       , "--db_file", mchDb
+      , "-s", sParam
+      , "-x", xParam
+      , "-e", eParam
       , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
       , "&& cp", fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib
       , "&& conda run -n TEammo --no-capture-output python3",
