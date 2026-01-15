@@ -29,5 +29,5 @@ if(dir.exists("./data")) {
   
   dir.create("data/dmel/toy/RM2_output", recursive = TRUE)
   file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dmel/toy/RM2_output/RM2-Heliano-families.fa")
-  
+  writeLines("Toy library included in MCHelper", con = "data/dmel/toy/RM2_output/toy-rmod.log")
 }
