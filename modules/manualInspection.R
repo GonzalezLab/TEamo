@@ -100,8 +100,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
     
     observeEvent(input$teSeq, {
-      # input$teSeq <- names(teLibs$teAutoCuratedTmp)[1] #for debugging
+      # input$teSeq <- names(teLibs$teFinalNR)[1] #for debugging
+      
       req(input$teSeq)
+      
+      teIds <- names(teLib())
+      teIdx <- which(input$teSeq == teIds)
+      teIndex(teIdx)
+      write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
+
       seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teAnnotation <- input$teSeq %>% strsplit("#") %>% unlist() %>% tail(1)
       
