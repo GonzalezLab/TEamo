@@ -4,7 +4,7 @@ getMchStatus <- function(fn){
   mchDir <- fn$teOutDir
   # fn$teRepeatLib
   rm2log <- list.files(fn$rm2Dir, pattern = "rmod.log$", full.names = TRUE)
-  if(!file.exists(rm2log)){
+  if(length(rm2log) == 0){
     warning("There is no RM2 log selected species and strain")
     return(-1)
   }
