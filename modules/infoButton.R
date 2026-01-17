@@ -42,6 +42,7 @@ markdownInfoServer <- function(
         HTML(html_content),
         size = "l",
         easyClose = TRUE
+        , footer = modalButton("Close")
       ))
     })
     

@@ -392,6 +392,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , showStand = TRUE
+    , md_path = "docs/completeCurationHelp.md"
     , mchDb = fileNames$teMchDb
   )
 
@@ -411,6 +412,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , showStand = FALSE
+    , md_path = "docs/standbyCurationHelp.md"
     , mchDb = fileNames$teMchDb
   )
   
@@ -429,6 +431,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , showStand = FALSE
+    , md_path = "docs/incompleteCurationHelp.md"
     , mchDb = fileNames$te70InputDb
   )
   
@@ -449,6 +452,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showStand = FALSE
+    , md_path = "docs/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
   )
 
