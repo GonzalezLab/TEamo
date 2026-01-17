@@ -14,7 +14,7 @@ TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and
 1. Clone the repository with the submodules
 
 ```
-git clone -b dev --recurse-submodules git@github.com:AdriTara/TEammo.git 
+git clone --recurse-submodules git@github.com:AdriTara/TEammo.git 
 ```
 <!-- docker run -it -v `pwd`/TEammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
 
