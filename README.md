@@ -2,8 +2,22 @@
 
 TEammo: the final toolkit for genome-wide transposable element annotation
 
-
 # Installation instructions
+
+## Windows
+
+TEammo was originally developed in a linux system, as it is thought to be executed 
+in servers or workstations with relatively high capacities. The app is a shiny app written in R,
+so potentially it can be executed from an R installation in Windows with conda. However,
+some dependencies like bedtools do not work on windows, so it will fail.
+
+Nevertheless, it can be executed within the Windows Subsystem for Linux (WSL). You might want
+to install it following [official instructions](https://learn.microsoft.com/en-us/windows/wsl/install).
+We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with windows installation. <!--The video could be uploaded to zenodo together with the source code of TEammo in a fixed version-->
+
+Once in the WSL, you migh proceed with the [Linux instructions](#Linux-inst)
+
+## Linux
 
 TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
 
@@ -39,9 +53,12 @@ cd ..
 Rscript TEammo_app.R
 ```
 
+Once the app is running, the terminal will have a message: `Listening on http://0.0.0.0:3001`,
+which means that is being served through port 3001. You can open a browser and write the in the
+search bar the <server IP>:<3001> (e.g: http://localhost:3001 if it is a local installation).
+
 # Known bugs
 
-- LTR-retriever doesn't work in tarball installation installation. [See github issue](https://github.com/Dfam-consortium/RepeatModeler/issues/201)
 
 # Citation
 
