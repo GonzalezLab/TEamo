@@ -314,6 +314,7 @@ curationServer <- function(
         , fileNames = fileNames
         , mchStatus = mchStatus
         , teLibs = teLibs
+        , md_path = "docs/manualInspectionHelp.md"
       )
     })
     

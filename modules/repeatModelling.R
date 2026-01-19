@@ -18,7 +18,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
             , checked = TRUE
             , disabled = TRUE
           )
-          , tags$a("RepeatModeler2 from Dfam consorptium. Mandatory for a broad repetitive elements library", href = "https://www.pnas.org/doi/10.1073/pnas.1921046117", target = "_blank")
+          , tags$a("RepeatModeler2 from Dfam consortium. Mandatory for a broad repetitive elements library", href = "https://www.pnas.org/doi/10.1073/pnas.1921046117", target = "_blank")
         )
         , checkboxGroupInput(
           inputId = ns("repeatTools"), label = "Optional repeat modeller tools"

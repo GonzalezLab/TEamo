@@ -20,27 +20,28 @@ manualInspectionUI <- function(
         width = 4
         , h5("TE library under inspection")
         , verbatimTextOutput(ns("teLibReview"), placeholder = TRUE)
-        , selectizeInput(ns("teSeq"), label = "Select sequence to inspect", choices = NULL)
+        , fluidRow(
+          column(9, selectizeInput(ns("teSeq"), label = "Select sequence to inspect", choices = NULL))
+          , br()
+          , column(1, infoButtonUI(ns("miInfo"), label = "Instructions"))
+          ) 
         , fluidRow(
           column(3, numericInput(ns("leftTrim"), "Left trim", value = 0))
           , column(3, numericInput(ns("rightTrim"), "Right trim", value = 0))
-          , column(6, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
+          , br() #to visually lower the buttons at the same level as dropdown menus
+          , if (showTrim) column(2, actionButton(ns("teTrim"), "Trim seq"))
+          , if (showTrim)  column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE))
+          , if (showTrim) column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
         )
         , fluidRow(
-          if (showTrim) column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
-          , if (showTrim)  column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE))
-          , if (showTrim) column(2, actionButton(ns("teTrim"), "Trim seq"))
-          ,
-          if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq")),
-          if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq")),
-          if (showDiscard)
-            column(2, actionButton(ns("teDiscard"), "Discard seq")),
-          if (showStand)
-            column(2, actionButton(ns("teStand"), "To standby")),
-          if (showSave)
-            column(2, actionButton(ns("teSave"), "Save seq"))
-          , if(showAnnotate)
-            column(2, actionButton(ns("teAnnotate"), "Re-annotate"))
+          column(6, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
+          , br() #to visually lower the buttons at the same level as dropdown menus
+          , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
+          , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
+          , if (showStand) column(2, actionButton(ns("teStand"), "To standby"))
+          , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
+          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Re-annotate"))
+          , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
         )
         # , verbatimTextOutput("te80TrimError")
         
@@ -68,7 +69,7 @@ manualInspectionUI <- function(
 }
 
 
-manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus, teLibs) {
+manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus, teLibs, md_path) {
   
   moduleServer(id, function(input, output, session) {
     
@@ -98,6 +99,12 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     observe({
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()), selected = names(teLib())[teIndex()])
     })
+    
+    markdownInfoServer(
+      id = "miInfo",
+      md_path = md_path,
+      title = "Manual Inspection help"
+    )
     
     observeEvent(input$teSeq, {
       # input$teSeq <- names(teLibs$teFinalNR)[1] #for debugging
