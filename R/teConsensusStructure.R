@@ -1,3 +1,82 @@
+#' Plot TE consensus structure with internal BLAST hits and ORF annotations
+#'
+#' This function generates a ggplot2-based visualization of a transposable
+#' element (TE) consensus sequence, showing internal self-BLAST alignments
+#' (as arrows) and predicted ORFs with associated protein hits.
+#'
+#' The function supports both trimmed and untrimmed consensus sequences.
+#' If trimming files are detected, genomic coordinates from BLAST and ORF
+#' tables are automatically offset to match the original (untrimmed)
+#' consensus coordinates.
+#'
+#' @param teSeq A named character vector containing the TE consensus sequence.
+#'   The name is expected to include the sequence identifier, optionally
+#'   followed by additional information separated by `#`.
+#'
+#' @param blastFiles A character vector of file paths to self-BLASTN output
+#'   files (`.fa.self.blastn.out`). If trimming was performed, paths containing
+#'   the string `"trimming"` will be detected automatically.
+#'
+#' @param leftTrim Optional numeric value indicating the left boundary (in bp)
+#'   of the region to display. If `NULL`, defaults to 1.
+#'
+#' @param rightTrim Optional numeric value indicating the right boundary (in bp)
+#'   of the region to display. If `NULL`, defaults to the maximum BLAST alignment
+#'   length.
+#'
+#' @details
+#' The plot consists of two main components:
+#'
+#' \itemize{
+#'   \item \strong{Self-BLAST structure (top):}
+#'   Internal BLASTN alignments of the TE consensus are shown as horizontal
+#'   arrows. Only alignments where `sstart > qstart` are plotted, mimicking
+#'   the original TE-aid visualization logic.
+#'
+#'   \item \strong{ORF and protein annotations (bottom):}
+#'   ORFs are displayed as horizontal rectangles below the x-axis. ORF
+#'   orientation is encoded by border color (black for `+`, red for `-`).
+#'   Protein hits within ORFs are shown as filled rectangles, using the color
+#'   specified in the ORF table.
+#' }
+#'
+#' If trimming information is detected, the function reads the corresponding
+#' `*_trimPositions.tsv` file and applies the appropriate coordinate offset
+#' to BLAST and ORF annotations.
+#'
+#' The function is robust to missing ORF tables: if no ORFs are found or the
+#' ORF file cannot be read, only the BLAST structure is plotted.
+#'
+#' @return
+#' A `ggplot` object representing the TE consensus structure and annotations.
+#'
+#' @inputFormat
+#' \describe{
+#'   \item{Self-BLAST file}{Tab-delimited BLASTN output with columns:
+#'     qseqid, sseqid, pident, length, mismatch, gapopen,
+#'     qstart, qend, sstart, send, evalue, bitscore.}
+#'   \item{ORF table}{Tab-delimited table with at least 8 columns, including
+#'     ORF start/end, protein hit start/end, strand, and a hex color code
+#'     (without `#`).}
+#' }
+#'
+#' @seealso
+#' \code{\link[ggplot2]{ggplot}},
+#' TE-aid annotation outputs
+#'
+#' @author
+#' Adrián
+#'
+#' @examples
+#' \dontrun{
+#' p <- teConsStructurePlot(
+#'   teSeq = teSeq,
+#'   blastFiles = blastFiles,
+#'   leftTrim = 1000,
+#'   rightTrim = 8000
+#' )
+#' print(p)
+#' }
 
 teConsStructurePlot <- function(
     teSeq,
