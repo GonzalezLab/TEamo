@@ -212,7 +212,8 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
       yanchor = "top"       # Anclado arriba
     ))
   #   # Registrar el evento para este grafico
-  event_register(p, "plotly_click")
+  event_register(p, "plotly_relayout")
+  p
 }
 
 teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
