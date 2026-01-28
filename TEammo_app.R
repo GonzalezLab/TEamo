@@ -225,39 +225,53 @@ mchelper_server <- function(input, output, session) {
   ## Upload genome ----
   fileUploadServer("genome_upload", fileNames = fileNames)
   
-  ## Render genomeData table ----
+  ## Render genomeData and teData tables with unified logic ----
   
-  output$genomeData <- renderDT({
+  # Create a unified renderDataTable function
+  renderUnifiedTable <- function() {
     masterTable <- masterTable()
     if("Message" %in% colnames(masterTable)){
       masterTable <- masterTable %>%
         dplyr::select(Message)
     } else {
       masterTable <- masterTable %>%
-        dplyr::select(Species, Strain, Genome_file, Progress, Action)
+        dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress, Action)
     }
     masterTable %>%
       datatable(
-        escape = FALSE # Permite HTML en la tabla
+        escape = FALSE
         , rownames = FALSE
-        , selection = "single" # Only one cell selection
+        , selection = "single"
         , options = list(autoWidth = TRUE, dom = "t")
         , callback = JS(
-          "table.on('click', 'button', function() {",
+          "table.on('click', 'button', function(e) {",
+          "  e.stopPropagation();", # to avoid file selection on button selection
           "  var btn_id = this.id;", # Get the ID of the button
-          "  Shiny.setInputValue('selectedGenome', btn_id, {priority: 'event'});", # Send button ID to shiny server
+          "  Shiny.setInputValue('selectedRow', btn_id, {priority: 'event'});", # Send button ID to shiny server
           "});"
         )
       )
+  }
+  
+  output$genomeData <- renderDT({
+    renderUnifiedTable()
   })
   
-  ## Select genomeData ----
-  observeEvent(input$selectedGenome, {
-    selectedRow <- input$selectedGenome %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
+  ## Unified event handler for both genomeData and teData ----
+  observeEvent(input$selectedRow, {
+    btn_id <- input$selectedRow
+    selectedRow <- btn_id %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
     updateFileNames(fileNames, masterTable(), selectedRow)
-    if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
+    
+    if(grepl(pattern = "delete_", fixed = TRUE, x = btn_id)) {
+      showModal(confirmModal())
+    } else if(grepl(pattern = "run_", fixed = TRUE, x = btn_id)) {
       status <- masterTable()[selectedRow, "Status"]
-      if(status >= 0) { #Then repeat modelling is finished/done
+      if(status >= 0) { 
+        # Then repeat modelling is finished/done - proceed to MCHelper
+        message("Selecting a strain to manually curate")
+        mchStatus(status)
+        loadLibs(fileNames, teLibs)
         updateTabItems(session, inputId = "appSidebar", selected = "teMchelper")
         updateTabsetPanel(session, inputId = "mchTabs", selected = "mchInput")
         # Send a message to user
@@ -267,10 +281,9 @@ mchelper_server <- function(input, output, session) {
           , easyClose = TRUE
         ))
       } else {
+        # Status < 0 means raw library doesn't exist, need to run repeat modelling
         repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow, mchStatus)
       }
-    } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
-      showModal(confirmModal())
     }
   })
   
@@ -286,56 +299,10 @@ mchelper_server <- function(input, output, session) {
   #############-
   
   output$teData <- renderDT({
-    masterTable <- masterTable()
-    if("Message" %in% colnames(masterTable)){
-      masterTable <- masterTable %>%
-        dplyr::select(Message)
-    } else {
-      masterTable <- masterTable %>%
-        dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress, Action)
-    }
-    masterTable %>%
-      datatable(
-        rownames = FALSE
-        , escape = FALSE
-        , options = list(autoWidth = TRUE, dom = "t")
-        , selection = "single" # Permitir selección de una sola celda
-        , callback = JS(
-          "table.on('click', 'button', function(e) {",
-          "  e.stopPropagation();", #to avoid file selection on button selection
-          "  var btn_id = this.id;", # Get the ID of the button
-          "  Shiny.setInputValue('selectedLib', btn_id, {priority: 'event'});", # Send button ID to shiny server
-          "});"
-        )
-      )
+    renderUnifiedTable()
   })
   
   mchStatus <- reactiveVal("mchInput")
-  
-  ## Select TE lib to continue analyzing----
-  observeEvent(input$selectedLib, {
-    btn_id <- input$selectedLib
-    i <- sub(".*_", replacement = "", btn_id)
-    updateFileNames(fileNames, masterTable(), i)
-    
-    if(grepl("delete", btn_id)) {
-      showModal(confirmModal())
-    } else if(grepl("run", btn_id)){
-      status <- masterTable()[i, "Status"]
-      if(status >= 0) {
-        message("Selecting a strain to manually curate")
-        mchStatus(status)
-        loadLibs(fileNames, teLibs)
-      } else {
-        showModal(modalDialog(
-          title = "Please run repeat modeller tools first!"
-          , footer = modalButton("Ok!")
-        ))
-        updateTabItems(session, inputId = "appSidebar", selected = "teRepeatModelling")
-      }
-    }
-    
-  }, once = FALSE)
   
   observe({
     status <- mchStatus()
