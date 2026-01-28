@@ -101,5 +101,8 @@ loadLibs <- function(fileNames, teLibs) {
   teLibs$teIncompleteNon80Tmp <- 
     teReadLib(fileNames$teIncompleteNon80Tmp, libIdentifier = "Non 80-80-80 temporal lib")
   
+  teLibs$teAllDiscarded <-
+    teReadLib(fileNames$teAllDiscardedLib, libIdentifier = "All discarded sequences")
+  
   teLibs
 }

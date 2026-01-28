@@ -194,6 +194,23 @@ mchelper_ui <- dashboardPage(
               , showReset = FALSE #does not make sense here, only restart as there is no temporal library
             )
           )# end of tabPanel for Final lib construction and inspection
+          
+          # #############-
+          # ## Review Discarded Sequences UI----
+          # #############-
+          , tabPanel(
+            title = "Review discarded", value = "discarded"
+            , h2("Review discarded sequences")
+            , fluidRow(
+              column(12,
+                actionButton("teLoadDiscarded", label = "Load discarded sequences", icon = icon("sync"))
+                , br()
+                , br()
+                , verbatimTextOutput("teDiscardedStatus")
+              )
+            )
+            , uiOutput("discardedInspectionUI")
+          )# end of tabPanel for Review discarded sequences
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
       )#end of tabItems
@@ -455,6 +472,131 @@ mchelper_server <- function(input, output, session) {
     , md_path = "docs/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
   )
+
+  #############-
+  ## 6 Review Discarded Sequences module----
+  #############-
+  
+  discardedState <- reactiveVal(FALSE)
+  
+  ## Load discarded sequences button ----
+  observeEvent(input$teLoadDiscarded, {
+    # Check if curation is not finished
+    if(file.exists(fileNames$teFinishLog)) {
+      output$teDiscardedStatus <- renderText({
+        "Cannot review discarded sequences: Curation has been finished."
+      })
+      return(NULL)
+    }
+    
+    # Create the DiscardedSeqs folder
+    if(!dir.exists(fileNames$teDiscardedDir)) {
+      dir.create(fileNames$teDiscardedDir, recursive = TRUE)
+    }
+    
+    # List all potential discarded_sequences.fa files
+    discardedFiles <- c(
+      file.path(fileNames$teAutoMiDir, "discarded_sequences.fa"),
+      file.path(fileNames$te80OutDir, "discarded_sequences.fa"),
+      file.path(fileNames$teIncompleteMiDir, "discarded_sequences.fa"),
+      file.path(fileNames$teFinalMiDir, "discarded_sequences.fa")
+    )
+    
+    # Filter only existing files
+    existingFiles <- discardedFiles[file.exists(discardedFiles)]
+    
+    if(length(existingFiles) == 0) {
+      output$teDiscardedStatus <- renderText({
+        "No discarded sequences found. Please run the curation pipeline first."
+      })
+      return(NULL)
+    }
+    
+    # Read all discarded sequences and combine them
+    allDiscarded <- lapply(existingFiles, function(file) {
+      tryCatch({
+        Biostrings::readDNAStringSet(file)
+      }, error = function(e) {
+        cat("Error reading", file, ":", e$message, "\n")
+        NULL
+      })
+    })
+    
+    # Remove NULL entries and combine
+    allDiscarded <- allDiscarded[!sapply(allDiscarded, is.null)]
+    
+    if(length(allDiscarded) == 0) {
+      output$teDiscardedStatus <- renderText({
+        "Error: Could not read any discarded sequences files."
+      })
+      return(NULL)
+    }
+    
+    # Combine all sequences
+    combinedDiscarded <- do.call(c, allDiscarded)
+    
+    if(length(combinedDiscarded) == 0) {
+      output$teDiscardedStatus <- renderText({
+        "No discarded sequences to review."
+      })
+      return(NULL)
+    }
+    
+    # Write combined discarded sequences
+    Biostrings::writeXStringSet(combinedDiscarded, filepath = fileNames$teAllDiscardedLib)
+    
+    output$teDiscardedStatus <- renderText({
+      paste0("Loaded ", length(combinedDiscarded), " discarded sequences from ", 
+             length(existingFiles), " source files.")
+    })
+    
+    # Run manual inspection on discarded sequences
+    run_MCH_MI(
+      libPath = fileNames$teAllDiscardedLib,
+      genome = fileNames$teGenome,
+      outDir = fileNames$teDiscardedMiDir,
+      cores = nCores(),
+      logFile = fileNames$teDiscardedMiLog,
+      dbFile = fileNames$teMchDb
+    )
+    
+    # Load the library
+    loadLibs(fileNames, teLibs)
+    
+    # Set state to show manual inspection UI
+    discardedState(TRUE)
+  })
+  
+  ## Render manual inspection UI for discarded sequences ----
+  output$discardedInspectionUI <- renderUI({
+    req(discardedState())
+    
+    manualInspectionUI(
+      "discardedInspection",
+      showTrim     = FALSE,
+      showDiscard  = FALSE,
+      showStand    = FALSE,
+      showSave = FALSE,
+      showNext = TRUE,
+      showPrev = TRUE,
+      showAnnotate = FALSE
+    )
+  })
+  
+  ## Manual inspection server for discarded sequences ----
+  observeEvent(discardedState(), {
+    req(discardedState())
+    
+    manualInspectionServer(
+      id = "discardedInspection"
+      , fileName = reactive(fileNames$teAllDiscardedLib)
+      , genome = reactive(fileNames$teGenome)
+      , fileNames = fileNames
+      , mchStatus = mchStatus
+      , teLibs = teLibs
+      , md_path = "docs/manualInspectionHelp.md"
+    )
+  })
 
   #############-
   ## End of MCHelper pipeline----

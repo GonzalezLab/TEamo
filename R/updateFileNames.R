@@ -75,6 +75,12 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   # fileNames$teManualSplittedLib <- file.path(fileNames$teAutoMiDir, "splitted_curated_sequences_NR.fa")
   fileNames$teManualDiscardedLib <- file.path(fileNames$teAutoMiDir, "discarded_sequences.fa")
   
+  ## Discarded sequences review folder ----
+  fileNames$teDiscardedDir <- file.path(fileNames$teOutDir, "DiscardedSeqs")
+  fileNames$teAllDiscardedLib <- file.path(fileNames$teDiscardedDir, "discarded_sequences.fa")
+  fileNames$teDiscardedMiDir <- file.path(fileNames$teDiscardedDir, "MI_MCH")
+  fileNames$teDiscardedMiLog <- file.path(fileNames$teDiscardedDir, "mchelper_manual_discarded.log")
+  
   
   
   fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
