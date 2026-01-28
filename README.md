@@ -68,8 +68,14 @@ TEammo includes a developer mode that enables additional destructive operations 
 
 This is a destructive operation that cannot be undone and should only be used by experienced users.
 
-To enable developer mode, set the `DEV_MODE` environment variable before starting the app:
+To enable developer mode, you can either:
 
+1. Use the provided startup script:
+```bash
+./start_dev.sh
+```
+
+2. Or manually set the environment variable before starting the app:
 ```bash
 export DEV_MODE=true
 Rscript TEammo_app.R
