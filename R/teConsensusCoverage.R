@@ -139,16 +139,6 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
       data.frame(seqPosition = 1:length(.), Coverage = ., Trim = "Not trimmed", pTitle = "") # coverage of the consensus
   })
   
-  # blast$is_full_length <- blast$length >= FL_thresh*unique(blast$cons_len)
-  # blast$full_length <- ifelse(blast$is_full_length, yes = "FLF", "No FLF")
-  # coverage <- lapply(seq_along(blast$qseqid), function(i){
-  #   seqCoverage <- c(
-  #     rep(FALSE, blast$qstart[i]-1) #inicio de la secuencia sin cubrir (parte izquierda)
-  #     , rep(TRUE,abs(blast$qend[i]-blast$qstart[i])+1) #secuencia cubierta
-  #     , rep(FALSE, blast$cons_len[i]-blast$qend[i]) #secuencia final sin cubrir (parte derecha)
-  #   )#location of each sequence in consensus sequence
-  # }) %>% do.call(rbind, .) %>% colSums() %>%
-  #   data.frame(seqPosition = 1:length(.), Coverage = .) # coverage of the consensus
   (covPlot <- coverage %>%
       ggplot(aes(x = seqPosition, y = Coverage)) + theme_classic() +
       geom_line(aes(colour = Trim)) +
