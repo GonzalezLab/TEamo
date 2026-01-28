@@ -115,7 +115,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Input data", value = "mchInput"
-            , column(12, DTOutput("teData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
+            , column(12, DTOutput("teData"))
             , br()
             , fileUploadUI("rawLib", showLib = TRUE)
           )
@@ -241,7 +241,13 @@ mchelper_server <- function(input, output, session) {
         escape = FALSE # Permite HTML en la tabla
         , rownames = FALSE
         , selection = "single" # Only one cell selection
-        , options = list(autoWidth = TRUE, dom = "t")
+        , options = list(
+          autoWidth = TRUE
+          , paging = FALSE
+          , scrollY = "400px"
+          , scrollX = TRUE
+          , dom = "t"
+        )
         , callback = JS(
           "table.on('click', 'button', function() {",
           "  var btn_id = this.id;", # Get the ID of the button
@@ -300,6 +306,8 @@ mchelper_server <- function(input, output, session) {
         , escape = FALSE
         , options = list(
           paging = FALSE
+          , scrollY = "400px"
+          , scrollX = TRUE
           , dom = "t"
         )
         , selection = "single" # Permitir selección de una sola celda
@@ -326,10 +334,12 @@ mchelper_server <- function(input, output, session) {
     } else if(grepl("run", btn_id)){
       status <- masterTable()[i, "Status"]
       if(status >= 0) {
+        # Repeat modelling is finished/done, proceed to manual curation
         message("Selecting a strain to manually curate")
         mchStatus(status)
         loadLibs(fileNames, teLibs)
       } else {
+        # Repeat modelling not done yet, redirect to repeat modelling tab
         showModal(modalDialog(
           title = "Please run repeat modeller tools first!"
           , footer = modalButton("Ok!")
@@ -455,7 +465,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showStand = FALSE
-    , showProgress = FALSE
+    , showProgress = TRUE
     , md_path = "docs/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
   )
