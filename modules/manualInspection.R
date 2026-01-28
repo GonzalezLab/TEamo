@@ -177,10 +177,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teTable = NULL
     )
     
-    # Update trimValues with plotly relayout
-    observeEvent(event_data("plotly_relayout"), {
+    # Update trimValues with plotly relayout from the coverage plot (source = "A")
+    observeEvent(event_data("plotly_relayout", source = "A"), {
 
-      ed <- event_data("plotly_relayout")
+      ed <- event_data("plotly_relayout", source = "A")
       if (is.null(ed)) return()
       
       # Require sequence width to be set
@@ -237,11 +237,27 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teConsCoverage <- renderPlotly({
       req(seqData$seqName, seqData$teBlastGenome, trimRange$left, trimRange$right)
-      teConsCoveragePlot(seqData$seqName, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right) %>%
+      
+      # Get ggplot object from the plotting function
+      covPlot <- teConsCoveragePlot(seqData$seqName, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      
+      # Convert to plotly with proper source parameter and layout
+      p <- plotly::ggplotly(covPlot, source = "A") %>%
         layout(
           dragmode = "zoom",
-          yaxis = list(fixedrange = TRUE)
+          yaxis = list(fixedrange = TRUE),
+          legend = list(
+            orientation = "h",    # Horizontal
+            x = 0.5,              # Centered horizontally
+            y = -0.2,             # Below the plot
+            xanchor = "center",   # Anchored to center
+            yanchor = "top"       # Anchored to top
+          )
         )
+      
+      # Register the relayout event for this plot
+      event_register(p, "plotly_relayout")
+      p
     })
     
     output$teConsSelf <- renderPlot({
