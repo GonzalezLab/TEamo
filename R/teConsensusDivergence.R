@@ -53,6 +53,8 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- seqName
     blast$cons_len <- max(blast$qend)
+    # When trimming data is unavailable, count full-length fragments from untrimmed data
+    blast$nFlcNoTrim <- sum(blast$length >= FL_thresh*unique(blast$cons_len))
     blast
   })
   
@@ -78,7 +80,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
          , subtitle = paste0("consensus size:", unique(blast$cons_len)
                              , "bp; fragments: ", nrow(blast)
                              , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
-                             , "\n", paste0("FLC no trim: ", unique(nFlcNoTrim)))) +
+                             , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))) +
     theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
   p1
