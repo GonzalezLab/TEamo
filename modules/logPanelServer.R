@@ -117,9 +117,9 @@ logPanelServer <- function(id, log_path,
       lines <- log_lines()
       req(length(lines) > 0)
       
-      last_line <- tail(lines, 1)
+      last_line <- tail(lines, 5)
       
-      if (grepl(finished_token, last_line)) {
+      if (any(grepl(pattern = finished_token, x = last_line))) {
         finished_once(TRUE)
         shinyjs::delay(5000, {# time to read the log and then auto-close
           removeUI(selector = paste0("#", panel_id))
