@@ -173,14 +173,14 @@ Rscript TEammo_app.R
 
 When testing this PR, verify:
 
-- [ ] Default mode: Delete button should NOT be visible
-- [ ] Dev mode: Delete button should be visible
-- [ ] Restart Pipeline: Shows detailed confirmation with clear explanation
-- [ ] Restart MI: Shows detailed confirmation explaining it's MI only
-- [ ] Delete action: Shows comprehensive warning about data loss
-- [ ] All confirmations: Cannot be dismissed by clicking outside
-- [ ] Success messages: Appear after confirmation is accepted
-- [ ] Button tooltips: Show helpful text on hover
+- [x] Default mode: Delete button should NOT be visible
+- [x] Dev mode: Delete button should be visible
+- [x] Restart Pipeline: Shows detailed confirmation with clear explanation
+- [x] Restart MI: Shows detailed confirmation explaining it's MI only
+- [x] Delete action: Shows comprehensive warning about data loss
+- [x] All confirmations: Cannot be dismissed by clicking outside
+- [x] Success messages: Appear after confirmation is accepted
+- [x] Button tooltips: Show helpful text on hover
 
 ## Backwards Compatibility
 
