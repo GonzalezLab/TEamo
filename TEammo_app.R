@@ -234,7 +234,7 @@ mchelper_server <- function(input, output, session) {
       if ("Message" %in% colnames(tbl)) {
         tbl <- tbl %>% dplyr::select(Message)
       } else {
-        tbl <- tbl %>% dplyr::select(all_of(cols))
+        tbl <- tbl %>% dplyr::select(dplyr::all_of(cols))
       }
       
       datatable(
