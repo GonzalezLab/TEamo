@@ -30,7 +30,6 @@
 teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
   # teSeqId <- teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
-  nFlcNoTrim <- NA  # Initialize to prevent errors when error handler path is taken
   blast <- tryCatch({
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
