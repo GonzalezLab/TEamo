@@ -125,69 +125,38 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teIndex(teIdx)
       write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
 
-      seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
+      seqData$seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teAnnotation <- input$teSeq %>% strsplit("#") %>% unlist() %>% tail(1)
       
       updateSelectInput(session, inputId = "teDecision"
                         , selected = teAnnotation)
       
-      teSeq <- teLib()[input$teSeq] #sequence under inspection
+      seqData$teSeq <- teLib()[input$teSeq] #sequence under inspection
       trimRange$left <- 1
-      trimRange$right <- Biostrings::width(teSeq)
-      trimRange$seqWidth <- Biostrings::width(teSeq)
+      trimRange$right <- Biostrings::width(seqData$teSeq)
+      trimRange$seqWidth <- Biostrings::width(seqData$teSeq)
       
       updateSliderInput(
         inputId = "trimSlider"
         , value = c(trimRange$left, trimRange$right)
         , min = 1
-        , max = Biostrings::width(teSeq)
+        , max = Biostrings::width(seqData$teSeq)
       )
       
-      teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
-      teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
-      
-      ######-
-      ##### TE-Aid plots ----
-      ######-
-      output$teConsDivergence <- renderPlot({
-        teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
-      })
-      output$teConsCoverage <- renderPlotly({
-        teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right) %>%
-          layout(
-            dragmode = "zoom",
-            yaxis = list(fixedrange = TRUE)
-          )
-      })
-      output$teConsSelf <- renderPlot({
-        teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
-      })
-      output$teConsStructure <- renderPlot({
-        teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
-      })
+      seqData$teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+      seqData$teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       
       ######-
       #### MCH tables ----
       ######-
       
-      teTable <- tryCatch({ #this tryCatch is to check for trimming
+      seqData$teTable <- tryCatch({ #this tryCatch is to check for trimming
         list.files(pattern = "denovo", path = moduleDirs$MI, recursive = TRUE, full.names = TRUE) %>%
-          grep(pattern = seqName, value = TRUE) %>%
+          grep(pattern = seqData$seqName, value = TRUE) %>%
           read.table(sep = "\t", header = TRUE)
       }
       , error = function(e) read.table(paste0(moduleDirs$MI,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
       )
-      
-      output$telClass <- renderTable({
-        teClassOutput(teTable, seqName)$teInfo
-      })
-      output$teCoding <- renderTable({
-        teClassOutput(teTable, seqName)$teCoding
-      }, colnames = FALSE
-      )
-      output$teStructure <- renderTable({
-        teClassOutput(teTable, seqName)$teStruc
-      })
     })
     
     ######-
@@ -197,6 +166,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       left = NULL,
       right = NULL,
       seqWidth = NULL
+    )
+    
+    # Reactive values for sequence-specific data
+    seqData <- reactiveValues(
+      teSeq = NULL,
+      seqName = NULL,
+      teBlastSelf = NULL,
+      teBlastGenome = NULL,
+      teTable = NULL
     )
     
     # Update trimValues with plotly relayout
@@ -248,6 +226,52 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       trimRange$right <- input$trimSlider[2]
     })
     
+    ######-
+    ##### TE-Aid plots ----
+    ######-
+    # These are outside observeEvent so they react to both sequence changes AND trim range changes
+    output$teConsDivergence <- renderPlot({
+      req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
+      teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    output$teConsCoverage <- renderPlotly({
+      req(seqData$seqName, seqData$teBlastGenome, trimRange$left, trimRange$right)
+      teConsCoveragePlot(seqData$seqName, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right) %>%
+        layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE)
+        )
+    })
+    
+    output$teConsSelf <- renderPlot({
+      req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
+      teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    output$teConsStructure <- renderPlot({
+      req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
+      teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    ######-
+    #### MCH tables ----
+    ######-
+    output$telClass <- renderTable({
+      req(seqData$teTable, seqData$seqName)
+      teClassOutput(seqData$teTable, seqData$seqName)$teInfo
+    })
+    
+    output$teCoding <- renderTable({
+      req(seqData$teTable, seqData$seqName)
+      teClassOutput(seqData$teTable, seqData$seqName)$teCoding
+    }, colnames = FALSE
+    )
+    
+    output$teStructure <- renderTable({
+      req(seqData$teTable, seqData$seqName)
+      teClassOutput(seqData$teTable, seqData$seqName)$teStruc
+    })
     
     
     #### Trim TE ------
