@@ -111,7 +111,12 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teStatus <- renderUI({
       nonTmpLib <- gsub("tmp_", replacement = "", fixed = TRUE, fileName())
-      totalSeqs <- teReadLib(nonTmpLib) %>% length()
+      lib <- teReadLib(nonTmpLib)
+      if (is.null(lib) || length(lib) == 0) {
+        # No sequences available; avoid calling addProgressBar2 with totalSeqs == 0
+        return(HTML(""))
+      }
+      totalSeqs <- length(lib)
       inspected <- totalSeqs - length(teLib())
       HTML(addProgressBar2(inspected, totalSeqs))
     })
