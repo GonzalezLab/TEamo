@@ -228,7 +228,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
       
-      # Handle double-click reset (autosize event)
+      # Handle double-click reset (autorange event)
       if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
         # Reset to full sequence boundaries
         trimRange$left  <- 1
