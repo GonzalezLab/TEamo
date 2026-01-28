@@ -26,7 +26,8 @@ manualInspectionUI <- function(
           , column(1, infoButtonUI(ns("miInfo"), label = "Instructions"))
           ) 
         , fluidRow(
-          column(6, 
+          if (showTrim) 
+            column(6, 
                    sliderInput(
                      inputId = ns("trimSlider"),
                      label = "Trim range",
@@ -35,7 +36,7 @@ manualInspectionUI <- function(
                      value = c(1, 10),
                      step = 1
                    )
-          )
+            )
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if (showTrim) column(2, actionButton(ns("teTrim"), "Trim seq"))
           , if (showTrim)  column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE))
