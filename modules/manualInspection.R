@@ -134,6 +134,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teSeq <- teLib()[input$teSeq] #sequence under inspection
       trimRange$left <- 1
       trimRange$right <- Biostrings::width(teSeq)
+      trimRange$seqWidth <- Biostrings::width(teSeq)
       
       updateSliderInput(
         inputId = "trimSlider"
@@ -194,7 +195,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     ######-
     trimRange <- reactiveValues(
       left = NULL,
-      right = NULL
+      right = NULL,
+      seqWidth = NULL
     )
     
     # Update trimValues with plotly relayout
@@ -202,13 +204,19 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
 
       ed <- event_data("plotly_relayout")
       if (is.null(ed)) return()
-
+      
+      # Require sequence width to be set
+      req(trimRange$seqWidth)
 
       # zoom horizontal
       if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
       #
         left  <- floor(ed[["xaxis.range[0]"]])
         right <- ceiling(ed[["xaxis.range[1]"]])
+        
+        # Clamp boundaries to valid sequence range
+        left  <- max(1, left)
+        right <- min(trimRange$seqWidth, right)
 
         trimRange$left  <- left
         trimRange$right <- right
@@ -217,6 +225,19 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
           session,
           "trimSlider",
           value = c(left, right)
+        )
+      }
+      
+      # Handle double-click reset (autorange event)
+      if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
+        # Reset to full sequence boundaries
+        trimRange$left  <- 1
+        trimRange$right <- trimRange$seqWidth
+        
+        updateSliderInput(
+          session,
+          "trimSlider",
+          value = c(1, trimRange$seqWidth)
         )
       }
     })
