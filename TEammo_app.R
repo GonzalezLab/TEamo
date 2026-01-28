@@ -485,9 +485,18 @@ mchelper_server <- function(input, output, session) {
   )
   
   discardedLogState <- reactiveVal(NULL)
+  discardedPipeState <- reactiveVal(FALSE)
   
   ## Load discarded sequences button ----
   observeEvent(input$teLoadDiscarded, {
+    # Prevent multiple concurrent runs
+    if(!is.null(discardedLogState()) || discardedPipeState()) {
+      output$teDiscardedStatus <- renderText({
+        "Already loading or processing discarded sequences. Please wait."
+      })
+      return(NULL)
+    }
+    
     # Check if curation is not finished
     if(file.exists(fileNames$teFinishLog)) {
       output$teDiscardedStatus <- renderText({
@@ -549,11 +558,19 @@ mchelper_server <- function(input, output, session) {
       return(NULL)
     }
     
+    # Remove duplicates based on sequence names
+    uniqueNames <- unique(names(combinedDiscarded))
+    if(length(uniqueNames) < length(combinedDiscarded)) {
+      cat("Removing", length(combinedDiscarded) - length(uniqueNames), "duplicate sequences\n")
+      # Keep only the first occurrence of each sequence name
+      combinedDiscarded <- combinedDiscarded[!duplicated(names(combinedDiscarded))]
+    }
+    
     # Write combined discarded sequences
     Biostrings::writeXStringSet(combinedDiscarded, filepath = fileNames$teAllDiscardedLib)
     
     output$teDiscardedStatus <- renderText({
-      paste0("Loaded ", length(combinedDiscarded), " discarded sequences from ", 
+      paste0("Loaded ", length(combinedDiscarded), " unique discarded sequences from ", 
              length(existingFiles), " source files. Running manual inspection...")
     })
     
@@ -586,14 +603,16 @@ mchelper_server <- function(input, output, session) {
       output$teDiscardedStatus <- renderText({
         "Manual inspection completed. You can now review the discarded sequences below."
       })
-    }, once = FALSE)
+      
+      # Set pipe state to TRUE to trigger UI and server
+      discardedPipeState(TRUE)
+    }, once = TRUE)
     
-  }, once = FALSE)
+  }, once = TRUE)
   
   ## Render manual inspection UI for discarded sequences ----
   output$discardedInspectionUI <- renderUI({
-    req(discardedLogState())
-    req(discardedLogState()$finished())
+    req(discardedPipeState())
     
     manualInspectionUI(
       "discardedInspection",
@@ -608,24 +627,19 @@ mchelper_server <- function(input, output, session) {
   })
   
   ## Manual inspection server for discarded sequences ----
-  observeEvent(discardedLogState(), {
-    req(discardedLogState())
+  observeEvent(discardedPipeState(), {
+    req(discardedPipeState())
     
-    observeEvent(discardedLogState()$finished(), {
-      req(discardedLogState()$finished())
-      
-      manualInspectionServer(
-        id = "discardedInspection"
-        , fileName = reactive(fileNames$teAllDiscardedLib)
-        , genome = reactive(fileNames$teGenome)
-        , fileNames = fileNames
-        , mchStatus = mchStatus
-        , teLibs = teLibs
-        , md_path = "docs/manualInspectionHelp.md"
-      )
-    }, once = FALSE)
-    
-  }, once = FALSE)
+    manualInspectionServer(
+      id = "discardedInspection"
+      , fileName = reactive(fileNames$teAllDiscardedLib)
+      , genome = reactive(fileNames$teGenome)
+      , fileNames = fileNames
+      , mchStatus = mchStatus
+      , teLibs = teLibs
+      , md_path = "docs/manualInspectionHelp.md"
+    )
+  }, once = TRUE)
 
   #############-
   ## End of MCHelper pipeline----
