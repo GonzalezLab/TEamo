@@ -30,6 +30,7 @@
 teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
   # teSeqId <- teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
+  nFlcNoTrim <- NA  # Initialize to prevent errors when error handler path is taken
   blast <- tryCatch({
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
@@ -53,6 +54,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- seqName
     blast$cons_len <- max(blast$qend)
+    blast$nFlcNoTrim <- NA  # No trimming data available in error case
     blast
   })
   
@@ -78,7 +80,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
          , subtitle = paste0("consensus size:", unique(blast$cons_len)
                              , "bp; fragments: ", nrow(blast)
                              , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
-                             , "\n", paste0("FLC no trim: ", unique(nFlcNoTrim)))) +
+                             , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))) +
     theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
   p1
