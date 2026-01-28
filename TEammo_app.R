@@ -477,7 +477,7 @@ mchelper_server <- function(input, output, session) {
   ## 6 Review Discarded Sequences module----
   #############-
   
-  discardedState <- reactiveVal(FALSE)
+  discardedLogState <- reactiveVal(NULL)
   
   ## Load discarded sequences button ----
   observeEvent(input$teLoadDiscarded, {
@@ -547,7 +547,7 @@ mchelper_server <- function(input, output, session) {
     
     output$teDiscardedStatus <- renderText({
       paste0("Loaded ", length(combinedDiscarded), " discarded sequences from ", 
-             length(existingFiles), " source files.")
+             length(existingFiles), " source files. Running manual inspection...")
     })
     
     # Run manual inspection on discarded sequences
@@ -560,16 +560,33 @@ mchelper_server <- function(input, output, session) {
       dbFile = fileNames$teMchDb
     )
     
-    # Load the library
-    loadLibs(fileNames, teLibs)
-    
-    # Set state to show manual inspection UI
-    discardedState(TRUE)
+    # Monitor the log file
+    discardedLogState(logPanelServer("discardedMI", 
+                                      log_path = fileNames$teDiscardedMiLog, 
+                                      title = "Log of MI for Discarded sequences"))
   })
+  
+  # Wait for MI to finish before showing manual inspection UI
+  observeEvent(discardedLogState(), {
+    req(discardedLogState())
+    
+    observeEvent(discardedLogState()$finished(), {
+      req(discardedLogState()$finished())
+      
+      # Load the library
+      loadLibs(fileNames, teLibs)
+      
+      output$teDiscardedStatus <- renderText({
+        "Manual inspection completed. You can now review the discarded sequences below."
+      })
+    }, once = FALSE)
+    
+  }, once = FALSE)
   
   ## Render manual inspection UI for discarded sequences ----
   output$discardedInspectionUI <- renderUI({
-    req(discardedState())
+    req(discardedLogState())
+    req(discardedLogState()$finished())
     
     manualInspectionUI(
       "discardedInspection",
@@ -584,19 +601,24 @@ mchelper_server <- function(input, output, session) {
   })
   
   ## Manual inspection server for discarded sequences ----
-  observeEvent(discardedState(), {
-    req(discardedState())
+  observeEvent(discardedLogState(), {
+    req(discardedLogState())
     
-    manualInspectionServer(
-      id = "discardedInspection"
-      , fileName = reactive(fileNames$teAllDiscardedLib)
-      , genome = reactive(fileNames$teGenome)
-      , fileNames = fileNames
-      , mchStatus = mchStatus
-      , teLibs = teLibs
-      , md_path = "docs/manualInspectionHelp.md"
-    )
-  })
+    observeEvent(discardedLogState()$finished(), {
+      req(discardedLogState()$finished())
+      
+      manualInspectionServer(
+        id = "discardedInspection"
+        , fileName = reactive(fileNames$teAllDiscardedLib)
+        , genome = reactive(fileNames$teGenome)
+        , fileNames = fileNames
+        , mchStatus = mchStatus
+        , teLibs = teLibs
+        , md_path = "docs/manualInspectionHelp.md"
+      )
+    }, once = FALSE)
+    
+  }, once = FALSE)
 
   #############-
   ## End of MCHelper pipeline----
