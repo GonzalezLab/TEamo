@@ -27,8 +27,17 @@ manualInspectionUI <- function(
           , column(1, infoButtonUI(ns("miInfo"), label = "Instructions"))
           ) 
         , fluidRow(
-          column(3, numericInput(ns("leftTrim"), "Left trim", value = 0))
-          , column(3, numericInput(ns("rightTrim"), "Right trim", value = 0))
+          if (showTrim) 
+            column(6, 
+                   sliderInput(
+                     inputId = ns("trimSlider"),
+                     label = "Trim range",
+                     min = 1,
+                     max = 10,
+                     value = c(1, 10),
+                     step = 1
+                   )
+            )
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if (showTrim) column(2, actionButton(ns("teTrim"), "Trim seq"))
           , if (showTrim)  column(2, checkboxInput(ns("waitTrim"), label = "Wait for\ntrimming", value = TRUE))
@@ -41,7 +50,7 @@ manualInspectionUI <- function(
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
           , if (showStand) column(2, actionButton(ns("teStand"), "To standby"))
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
-          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Re-annotate"))
+          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
         )
         # , verbatimTextOutput("te80TrimError")
@@ -131,103 +140,176 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teIndex(teIdx)
       write.table(teIndex(), file = paste0(dirname(fileName()), "/last_index.txt"), row.names = FALSE, col.names = FALSE)
 
-      seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
+      seqData$seqName <- input$teSeq %>% strsplit("#") %>% unlist() %>% head(1)
       teAnnotation <- input$teSeq %>% strsplit("#") %>% unlist() %>% tail(1)
       
       updateSelectInput(session, inputId = "teDecision"
                         , selected = teAnnotation)
       
-      teSeq <- teLib()[input$teSeq] #sequence under inspection
-      updateNumericInput(inputId = "leftTrim", value = 1, min = 1, max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
-      updateNumericInput(inputId = "rightTrim", value = Biostrings::width(teSeq), max = Biostrings::width(teSeq)) # right trim cannot be higher than the length of the sequence
+      seqData$teSeq <- teLib()[input$teSeq] #sequence under inspection
+      trimRange$left <- 1
+      trimRange$right <- Biostrings::width(seqData$teSeq)
+      trimRange$seqWidth <- Biostrings::width(seqData$teSeq)
       
-      teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
-      teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+      updateSliderInput(
+        inputId = "trimSlider"
+        , value = c(trimRange$left, trimRange$right)
+        , min = 1
+        , max = Biostrings::width(seqData$teSeq)
+      )
       
-      ######-
-      ##### TE-Aid plots ----
-      ######-
-      output$teConsDivergence <- renderPlot({
-        teConsDivergencePlot(teSeq, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-      })
-      output$teConsCoverage <- renderPlotly({
-        teConsCoveragePlot(seqName, blastFiles = teBlastGenome, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-      })
-      output$teConsSelf <- renderPlot({
-        teConsSelfPlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-      })
-      output$teConsStructure <- renderPlot({
-        teConsStructurePlot(teSeq, blastFiles = teBlastSelf, leftTrim = input$leftTrim, rightTrim = input$rightTrim)
-      })
+      seqData$teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+      seqData$teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       
       ######-
       #### MCH tables ----
       ######-
       
-      teTable <- tryCatch({ #this tryCatch is to check for trimming
+      seqData$teTable <- tryCatch({ #this tryCatch is to check for trimming
         list.files(pattern = "denovo", path = moduleDirs$MI, recursive = TRUE, full.names = TRUE) %>%
-          grep(pattern = seqName, value = TRUE) %>%
+          grep(pattern = seqData$seqName, value = TRUE) %>%
           read.table(sep = "\t", header = TRUE)
       }
       , error = function(e) read.table(paste0(moduleDirs$MI,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
       )
-      
-      output$telClass <- renderTable({
-        teClassOutput(teTable, seqName)$teInfo
-      })
-      output$teCoding <- renderTable({
-        teClassOutput(teTable, seqName)$teCoding
-      }, colnames = FALSE
-      )
-      output$teStructure <- renderTable({
-        teClassOutput(teTable, seqName)$teStruc
-      })
     })
     
     ######-
     #### Capture for trimming sequences----
     ######-
-    clickData <- reactiveValues(
-      click1 = NULL, #this should be x=0
-      click2 = NULL # this should be x=length(consensus)
+    trimRange <- reactiveValues(
+      left = NULL,
+      right = NULL,
+      seqWidth = NULL
     )
-    # clickData$click1 <- list(x = 1, y = 2) #debugging
-    # clickData$click2 <- list(x = 20, y = 2)
-    # Capturar clics del grafico
-    observeEvent(event_data("plotly_click"), {
-      click <- event_data("plotly_click")
+    
+    # Reactive values for sequence-specific data
+    seqData <- reactiveValues(
+      teSeq = NULL,
+      seqName = NULL,
+      teBlastSelf = NULL,
+      teBlastGenome = NULL,
+      teTable = NULL
+    )
+    
+    # Update trimValues with plotly relayout from the coverage plot (source = "A")
+    observeEvent(event_data("plotly_relayout", source = "A"), {
+
+      ed <- event_data("plotly_relayout", source = "A")
+      if (is.null(ed)) return()
       
-      if (is.null(clickData$click1)) {
-        # Primer clic
-        clickData$click1 <- list(x = click$x, y = click$y)
-        # Actualiza los valores de los numericInput
-        if(is.null(clickData$click2)){#this is if it is the first click
-          updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-        } else{
-          updateNumericInput(session, "leftTrim", value = min(clickData$click1$x, clickData$click2$x))
-          updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-        }
+      # Require sequence width to be set
+      req(trimRange$seqWidth)
+
+      # zoom horizontal
+      if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
+      #
+        left  <- floor(ed[["xaxis.range[0]"]])
+        right <- ceiling(ed[["xaxis.range[1]"]])
         
-        # nulificamos el segundo click para que escuche de nuevo el click
-        clickData$click2 <- NULL
-        # Actualiza los valores de los numericInput
-      } else if (is.null(clickData$click2)) {
-        # Segundo clic
-        clickData$click2 <- list(x = click$x, y = click$y)
-        # nulificamos el primer click para que escuche de nuevo el click
-        # Actualiza los valores de los numericInput
-        updateNumericInput(session, "rightTrim", value = max(clickData$click1$x, clickData$click2$x))
-        updateNumericInput(session, "leftTrim", value = min(clickData$click1$x, clickData$click2$x))
-        clickData$click1 <- NULL
+        # Clamp boundaries to valid sequence range
+        left  <- max(1, left)
+        right <- min(trimRange$seqWidth, right)
+
+        trimRange$left  <- left
+        trimRange$right <- right
+      #
+        updateSliderInput(
+          session,
+          "trimSlider",
+          value = c(left, right)
+        )
       }
       
+      # Handle double-click reset (autorange event)
+      if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
+        # Reset to full sequence boundaries
+        trimRange$left  <- 1
+        trimRange$right <- trimRange$seqWidth
+        
+        updateSliderInput(
+          session,
+          "trimSlider",
+          value = c(1, trimRange$seqWidth)
+        )
+      }
     })
+    
+    # Slider updates the plot
+    observeEvent(input$trimSlider, {
+      trimRange$left  <- input$trimSlider[1]
+      trimRange$right <- input$trimSlider[2]
+    })
+    
+    ######-
+    ##### TE-Aid plots ----
+    ######-
+    # These are outside observeEvent so they react to both sequence changes AND trim range changes
+    output$teConsDivergence <- renderPlot({
+      req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
+      teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    output$teConsCoverage <- renderPlotly({
+      req(seqData$seqName, seqData$teBlastGenome, trimRange$left, trimRange$right)
+      
+      # Get ggplot object from the plotting function
+      covPlot <- teConsCoveragePlot(seqData$seqName, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      
+      # Convert to plotly with proper source parameter and layout
+      p <- plotly::ggplotly(covPlot, source = "A") %>%
+        layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE),
+          legend = list(
+            orientation = "h",    # Horizontal
+            x = 0.5,              # Centered horizontally
+            y = -0.2,             # Below the plot
+            xanchor = "center",   # Anchored to center
+            yanchor = "top"       # Anchored to top
+          )
+        )
+      
+      # Register the relayout event for this plot
+      event_register(p, "plotly_relayout")
+      p
+    })
+    
+    output$teConsSelf <- renderPlot({
+      req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
+      teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    output$teConsStructure <- renderPlot({
+      req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
+      teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    ######-
+    #### MCH tables ----
+    ######-
+    output$telClass <- renderTable({
+      req(seqData$teTable, seqData$seqName)
+      teClassOutput(seqData$teTable, seqData$seqName)$teInfo
+    })
+    
+    output$teCoding <- renderTable({
+      req(seqData$teTable, seqData$seqName)
+      teClassOutput(seqData$teTable, seqData$seqName)$teCoding
+    }, colnames = FALSE
+    )
+    
+    output$teStructure <- renderTable({
+      req(seqData$teTable, seqData$seqName)
+      teClassOutput(seqData$teTable, seqData$seqName)$teStruc
+    })
+    
     
     #### Trim TE ------
     observeEvent(input$teTrim, {
       teTrim(trimDir = paste0(dirname(fileName()), "/MI_MCH/trimming")
-             , seqId = input$teSeq, teLib = teLib(), leftTrim = input$leftTrim
-             , rightTrim = input$rightTrim, teGenome = genome(),
+             , seqId = input$teSeq, teLib = teLib(), leftTrim = trimRange$left
+             , rightTrim = trimRange$right, teGenome = genome(),
              wait = input$waitTrim)
     })
     
@@ -253,8 +335,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teLib(teLib()[names(teLib()) != input$teSeq])
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLib(), file = fileName())
-      clickData$click1 <- NULL
-      clickData$click2 <- NULL
       
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
@@ -312,8 +392,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teLib(teLib()[names(teLib()) != input$teSeq])
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLib(), file = fileName())
-      clickData$click1 <- NULL
-      clickData$click2 <- NULL
       
       #update the TE seq to analyze
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
@@ -355,9 +433,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       cat("Writting temporary analyzed library----\n")
       Biostrings::writeXStringSet(teLib(), file = fileName())
-      
-      clickData$click1 <- NULL
-      clickData$click2 <- NULL
       
       updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
       loadLibs(fileNames, teLibs)

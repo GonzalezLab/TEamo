@@ -13,6 +13,7 @@ restart_standby_models <- function(fileNames, teLibs, modal, mchStatus) {
   
   restart_incomplete_models(fileNames, teLibs)
   message("Standby models restarted")
+  TRUE
 }
 
 run_standby_pipeline <- function(
@@ -78,7 +79,7 @@ grow_database <- function(libFile, dbFile, newDbFile, modal = FALSE) {
   if(modal) {
     modalSpinner(
       title = "Adding high confidence model to database"
-      , text = "Creating and indexing the growed database"
+      , text = "Creating and indexing the extended database"
       , close = FALSE
     )
   }

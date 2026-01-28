@@ -32,9 +32,12 @@ curationUI <- function(
               )
             }
             , fluidRow(
-              column(3, actionButton(ns("run"), label = "Run pipeline"))
-              , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline")) #this removes all curation folders
-              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
+              column(3, actionButton(ns("run"), label = "Run pipeline", 
+                                    title = "Run pipeline: Starts automatic MCHelper and manual inspection"))
+              , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline",
+                                                  title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
+              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MI",
+                                                  title = "Restarts only manual inspection (not automatic MCHelper)")) #this undoes the manual inspection
               , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
             )
           )#end of sidebarPanel for automatic tabPanel
@@ -129,15 +132,8 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teRestart, {
-      observeEvent(input$teRestart, {
-        showModal(modalDialog(
-          title = "Are you sure you want to restart full pipeline?"
-          , tags$p(paste0("You clicked on module: ", id))
-          , actionButton(ns("teRestart2yes"), "Yes, restart")
-          , modalButton("No, cancel") # Botn para cerrar el modal
-          , footer = NULL
-        ))
-      })
+      # Show clear confirmation dialog for pipeline restart using confirmModal
+      showModal(confirmModal(type = "restart_pipeline", buttonId = "teRestart2yes", ns = ns))
     })
     
     restart_fns <- list(
@@ -156,8 +152,10 @@ curationServer <- function(
       ok <- fn(fileNames, teLibs, modal, mchStatus)
       if (!isTRUE(ok)) return(NULL)
       
+      removeModal()  # Remove confirmation modal before showing success message
       showModal(modalDialog(
-        title = "Restarted pipeline",
+        title = "✓ Pipeline Restarted",
+        "The pipeline has been successfully restarted. You can now run it again.",
         footer = modalButton("Close"),
         easyClose = TRUE
       ))
@@ -171,11 +169,26 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teReset, {
+      # Show clear confirmation dialog for MI restart using confirmModal
+      if(id == "mchAuto") {
+        showModal(confirmModal(type = "restart_mi", buttonId = "teReset2yes", ns = ns))
+      }
+    })
+    
+    # Handle MI restart confirmation
+    observeEvent(input$teReset2yes, {
       cat("Removing MI ----\n")
-      if(id == "mchAuto")reset_manual_inspection(fileNames, teLibs); status <- "Automatic curation"
-      showModal(modalDialog(
-        title = paste0("Removing MI automatic classified models for ", status)
-      ))
+      if(id == "mchAuto") {
+        reset_manual_inspection(fileNames, teLibs)
+        status <- "Automatic curation"
+        removeModal()  # Remove confirmation modal before showing success message
+        showModal(modalDialog(
+          title = "✓ Manual Inspection Restarted",
+          paste0("Manual inspection has been restarted for ", status),
+          footer = modalButton("Close"),
+          easyClose = TRUE
+        ))
+      }
       mchStatus(getMchStatus(fileNames))
       # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
@@ -202,13 +215,6 @@ curationServer <- function(
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
       if(id == "mchComplete") {
-        if(pressedStatus < 8) {
-          modalSpinner(
-            title = "Running Complete models pipeline"
-            , text = "Please be patient"
-            , close = TRUE
-          )
-        }
         run_808080_pipeline(
           teLib = fileNames$teCompleteModelsLib
           , fileNames = fileNames
@@ -222,7 +228,7 @@ curationServer <- function(
           , tmpLib = fileNames$teNon80TmpLib
           , miDir = fileNames$te80OutDir
           , mchLog = fileNames$te80MchLog
-          , modal = TRUE
+          , modal = modal
         )
         logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models"))
         fileNameTmp(fileNames$teNon80TmpLib)

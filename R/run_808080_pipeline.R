@@ -34,11 +34,11 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
         return(invisible(TRUE))
       }
     }
-    modalSpinner(
-      title = "Running Manual inspection of non 80 80 80 models"
-      , text = "You can close this message and press button again to check."
-      , close = TRUE
-    )
+    # modalSpinner(
+    #   title = "Running Manual inspection of non 80 80 80 models"
+    #   , text = "You can close this message and press button again to check."
+    #   , close = TRUE
+    # )
   }
   run_MCH_MI(
     libPath = non80Lib
