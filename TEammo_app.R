@@ -278,7 +278,7 @@ mchelper_server <- function(input, output, session) {
     tbl <- masterTable()
     updateFileNames(fileNames, tbl, i)
     status <- tbl[i, "Status"]
-    print(status)
+    
     if (action == "delete") {
       showModal(confirmModal())
       return()
