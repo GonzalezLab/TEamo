@@ -276,6 +276,12 @@ mchelper_server <- function(input, output, session) {
     
     
     tbl <- masterTable()
+    
+    # Ensure master table has a stable schema for updateFileNames()
+    if (!"Raw_file" %in% colnames(tbl)) {
+      tbl$Raw_file <- NA_character_
+    }
+    
     updateFileNames(fileNames, tbl, i)
     status <- tbl[i, "Status"]
     
