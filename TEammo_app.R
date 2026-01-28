@@ -207,6 +207,7 @@ mchelper_server <- function(input, output, session) {
   fileNames <- do.call(reactiveValues, initFiles())
   
   nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
+  mchStatus <- reactiveVal("mchInput")
   
   # ---- Master reactive table --------------------------------------------
   masterTable <- reactive({
@@ -301,8 +302,6 @@ mchelper_server <- function(input, output, session) {
   output$teData <- renderDT({
     renderUnifiedTable()
   })
-  
-  mchStatus <- reactiveVal("mchInput")
   
   observe({
     status <- mchStatus()
