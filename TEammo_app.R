@@ -325,10 +325,6 @@ mchelper_server <- function(input, output, session) {
     }
   })
   
-  output$genomeData <- renderMasterDT(
-    c("Species", "Strain", "Genome_file", "Progress", "Action")
-  )
-  
   
   observeEvent(input$rmConfirm, {
     message("Removing assembly")
