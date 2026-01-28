@@ -262,11 +262,11 @@ teConsStructurePlot <- function(
           y = label_y,
           label = label
         ),
-        size = 7
+        size = 5
       )
   } else {
     p <- p +
-      geom_label(aes(x = rightTrim/2, y = 0, label = "no ORF > 400 found"), size = 7)
+      geom_label(aes(x = rightTrim/2, y = 0, label = "no ORF > 400 found"), size = 5)
   }
   
   p
