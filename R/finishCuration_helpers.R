@@ -1,4 +1,23 @@
 
+validateIdInput <- function(id, field_name) {
+  # Check if the ID is empty or only whitespace
+  if (is.null(id) || trimws(id) == "") {
+    return(list(
+      valid = FALSE,
+      message = paste(field_name, "cannot be empty.")
+    ))
+  }
+  
+  # Check if the ID contains only alphanumeric characters
+  if (!grepl("^[A-Za-z0-9]+$", id)) {
+    return(list(
+      valid = FALSE,
+      message = paste(field_name, "can only contain alphanumeric characters (A-Z, a-z, 0-9). No spaces or special characters are allowed.")
+    ))
+  }
+  
+  return(list(valid = TRUE, message = ""))
+}
 
 canAddLibToDb <- function(fileNames) {
   libLog <- paste0(fileNames$teFinalNR, ".log")
