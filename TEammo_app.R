@@ -455,6 +455,7 @@ mchelper_server <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showStand = FALSE
+    , showProgress = FALSE
     , md_path = "docs/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
   )

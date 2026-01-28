@@ -35,7 +35,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te80OutDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
   fileNames$te80TrimDir <- file.path(fileNames$te80OutDir, "trimming")
   fileNames$te80RecovLib <- file.path(fileNames$teCompleteDir, "complete_808080_recovered.fa")
-  fileNames$teNon80TmpLib <- file.path(fileNames$teCompleteDir, "tmp_non808080.fa")
+  fileNames$teNon80TmpLib <- file.path(fileNames$teCompleteDir, "tmp_complete_non808080.fa")
   fileNames$te80Lib <- file.path(fileNames$teCompleteDir, "complete_808080.fa")
   
   ## StandBy Models folder ----
