@@ -222,7 +222,11 @@ teConsStructurePlot <- function(
     labs(
       x = paste(selfBlast$qseqid[1], "(bp)"),
       title = "TE consensus structure and protein hits"
-    )
+    ) +
+    
+    # Use identity scales to preserve color values as-is
+    scale_color_identity() +
+    scale_fill_identity()
   
   if(nrow(orf_df) > 0) {
     p <- p +
@@ -233,10 +237,10 @@ teConsStructurePlot <- function(
           xmin = orf_xmin,
           xmax = orf_xmax,
           ymin = ybottom,
-          ymax = ytop
+          ymax = ytop,
+          color = strand_color
         ),
         fill = NA,
-        color = orf_df$strand_color,
         linewidth = 0.8
       ) +
 
@@ -247,9 +251,9 @@ teConsStructurePlot <- function(
           xmin = hit_xmin,
           xmax = hit_xmax,
           ymin = ybottom,
-          ymax = ytop
+          ymax = ytop,
+          fill = fill_color
         ),
-        fill = orf_df$fill_color,
         color = "white",
         linewidth = 0.8
       ) +
