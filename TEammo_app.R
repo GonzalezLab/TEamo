@@ -202,12 +202,13 @@ mchelper_ui <- dashboardPage(
             title = "Review discarded", value = "discarded"
             , h2("Review discarded sequences")
             , fluidRow(
-              column(12,
+              column(10,
                 actionButton("teLoadDiscarded", label = "Load discarded sequences", icon = icon("sync"))
                 , br()
                 , br()
                 , verbatimTextOutput("teDiscardedStatus")
               )
+              , column(2, infoButtonUI("discardedInfo", label = "Help"))
             )
             , uiOutput("discardedInspectionUI")
           )# end of tabPanel for Review discarded sequences
@@ -476,6 +477,12 @@ mchelper_server <- function(input, output, session) {
   #############-
   ## 6 Review Discarded Sequences module----
   #############-
+  
+  markdownInfoServer(
+    id = "discardedInfo",
+    md_path = "docs/reviewDiscardedHelp.md",
+    title = "Review Discarded Sequences Help"
+  )
   
   discardedLogState <- reactiveVal(NULL)
   
