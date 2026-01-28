@@ -21,10 +21,14 @@ addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE, mchStatus) {
       return()
     }
     
+    # Extract species and strain from fileNames using path_split
+    species <- teLibs$teFinalNR@metadata$species
+    strain <- teLibs$teFinalNR@metadata$strain
+    
     showModal(modalDialog(
       title = "Choose IDs",
-      textInput(session$ns("id1"), "Lib ID 1"),
-      textInput(session$ns("id2"), "Lib ID 2"),
+      textInput(session$ns("id1"), "Lib ID 1", placeholder = species),
+      textInput(session$ns("id2"), "Lib ID 2", placeholder = strain),
       footer = tagList(modalButton("Cancel"), actionButton(session$ns("confirm"), "Merge"))
     ))
     
