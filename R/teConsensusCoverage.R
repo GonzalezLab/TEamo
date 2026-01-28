@@ -26,8 +26,6 @@
 #' @param rightTrim Numeric value indicating the right trim boundary position
 #'   (in bp) to display as a vertical dashed line. Default is 1.
 #'
-
-#'
 #' @details
 #' The coverage calculation works as follows:
 #'
