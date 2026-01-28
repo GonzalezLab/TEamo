@@ -115,7 +115,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Input data", value = "mchInput"
-            , DTOutput("teData")
+            , column(12, DTOutput("teData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , fileUploadUI("rawLib", showLib = TRUE)
           )
@@ -298,7 +298,10 @@ mchelper_server <- function(input, output, session) {
       datatable(
         rownames = FALSE
         , escape = FALSE
-        , options = list(autoWidth = TRUE, dom = "t")
+        , options = list(
+          paging = FALSE
+          , dom = "t"
+        )
         , selection = "single" # Permitir selección de una sola celda
         , callback = JS(
           "table.on('click', 'button', function(e) {",
