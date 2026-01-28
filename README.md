@@ -57,6 +57,26 @@ Once the app is running, the terminal will have a message: `Listening on http://
 which means that is being served through port 3001. You can open a browser and write the in the
 search bar the <server IP>:<3001> (e.g: http://localhost:3001 if it is a local installation).
 
+## Developer Mode
+
+TEammo includes a developer mode that enables additional destructive operations for advanced users and development purposes.
+
+**⚠️ Warning:** Developer mode enables the "Delete" button (red trash icon) that can permanently delete all data for a sample, including:
+- Raw families
+- Genomes  
+- Automatic and manual curation data
+
+This is a destructive operation that cannot be undone and should only be used by experienced users.
+
+To enable developer mode, set the `DEV_MODE` environment variable before starting the app:
+
+```bash
+export DEV_MODE=true
+Rscript TEammo_app.R
+```
+
+By default, developer mode is disabled (`DEV_MODE=false`), which hides the delete button for end-user safety.
+
 # Known bugs
 
 

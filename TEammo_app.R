@@ -270,7 +270,7 @@ mchelper_server <- function(input, output, session) {
         repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow, mchStatus)
       }
     } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
-      showModal(confirmModal())
+      showModal(confirmModal(type = "delete"))
     }
   })
   
@@ -322,7 +322,7 @@ mchelper_server <- function(input, output, session) {
     updateFileNames(fileNames, masterTable(), i)
     
     if(grepl("delete", btn_id)) {
-      showModal(confirmModal())
+      showModal(confirmModal(type = "delete"))
     } else if(grepl("run", btn_id)){
       status <- masterTable()[i, "Status"]
       if(status >= 0) {
