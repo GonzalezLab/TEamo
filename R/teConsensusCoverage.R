@@ -26,9 +26,7 @@
 #' @param rightTrim Numeric value indicating the right trim boundary position
 #'   (in bp) to display as a vertical dashed line. Default is 1.
 #'
-#' @param source Character string specifying the plotly event source identifier.
-#'   Default is "A". This allows tracking plotly events (such as zoom/relayout)
-#'   for interactive features.
+
 #'
 #' @details
 #' The coverage calculation works as follows:
@@ -54,9 +52,9 @@
 #' `rightTrim` parameters.
 #'
 #' @return
-#' An interactive \code{plotly} object with zoom and selection capabilities.
-#' The plot includes registered plotly relayout events for downstream
-#' interactivity (e.g., range selection).
+#' A \code{ggplot} object displaying the coverage profile. The plot can be
+#' converted to an interactive plotly object on the server side for zoom and
+#' selection capabilities.
 #'
 #' @inputFormat
 #' \describe{
@@ -83,13 +81,12 @@
 #'   seqName = "TE_consensus_001",
 #'   blastFiles = c("path/to/blast.out", "path/to/trimming/blast.out"),
 #'   leftTrim = 100,
-#'   rightTrim = 5000,
-#'   source = "coverage_plot"
+#'   rightTrim = 5000
 #' )
 #' p
 #' }
 
-teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTrim = 1, source = "A"){
+teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   # teSeq <- input$teManualSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
   coverage <- tryCatch({
     blastTrim <- read.table(file = grep("trimming", blastFiles, value = TRUE)
@@ -139,23 +136,13 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
       data.frame(seqPosition = 1:length(.), Coverage = ., Trim = "Not trimmed", pTitle = "") # coverage of the consensus
   })
   
-  (covPlot <- coverage %>%
+  covPlot <- coverage %>%
       ggplot(aes(x = seqPosition, y = Coverage)) + theme_classic() +
       geom_line(aes(colour = Trim)) +
       geom_vline(xintercept = leftTrim, lty = 2) +
       geom_vline(xintercept = rightTrim, lty = 2) +
       labs(x = "TE consensus (bp)", y = "Coverage (bp)", title = paste0("TE consensus genomic coverage", unique(coverage$pTitle)), subtitle = seqName) +
       scale_color_manual(name = "Seq type", values = c("Trimmed" = "black", "Not trimmed" = "lightgrey"))
-  )
-  p <- plotly::ggplotly(covPlot, source = source) %>%
-    layout(legend = list(
-      orientation = "h",    # Horizontal
-      x = 0.5,              # Centrado horizontalmente
-      y = -0.2,             # Debajo del gráfico
-      xanchor = "center",   # Anclado al centro
-      yanchor = "top"       # Anclado arriba
-    ))
-  #   # Registrar el evento para este grafico
-  event_register(p, "plotly_relayout")
-  p
+  
+  covPlot
 }
