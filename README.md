@@ -81,7 +81,7 @@ export DEV_MODE=true
 Rscript TEammo_app.R
 ```
 
-By default, developer mode is disabled (`DEV_MODE=false`), which hides the delete button for end-user safety.
+By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true'), which hides the delete button for end-user safety.
 
 # Known bugs
 

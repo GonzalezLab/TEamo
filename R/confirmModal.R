@@ -1,5 +1,5 @@
 
-confirmModal <- function(type = "delete") {
+confirmModal <- function(type = "delete", buttonId = "rmConfirm", ns = NULL) {
   if (type == "delete") {
     title <- "⚠️ Confirm Deletion - Restart Everything"
     message <- tagList(
@@ -44,11 +44,16 @@ confirmModal <- function(type = "delete") {
     confirmLabel <- "Yes, proceed"
   }
   
+  # Apply namespace if provided
+  if (!is.null(ns)) {
+    buttonId <- ns(buttonId)
+  }
+  
   modalDialog(
     title = title,
     message,
     footer = tagList(
-      actionButton("rmConfirm", label = confirmLabel, class = "btn btn-danger")
+      actionButton(buttonId, label = confirmLabel, class = "btn btn-danger")
       , modalButton("Cancel")
     ),
     easyClose = FALSE  # Changed to FALSE for safety - user must click Cancel or confirm

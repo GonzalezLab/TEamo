@@ -6,5 +6,7 @@
 # ⚠️ WARNING: Developer mode enables destructive operations that can
 # permanently delete all data for a sample. Use with caution!
 
+set -e  # Exit on error
+
 export DEV_MODE=true
 Rscript TEammo_app.R

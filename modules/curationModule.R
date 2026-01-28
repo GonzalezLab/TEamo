@@ -132,23 +132,8 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teRestart, {
-      # Show clear confirmation dialog for pipeline restart
-      showModal(modalDialog(
-        title = "⚠️ Confirm Restart Pipeline"
-        , tagList(
-          tags$p(tags$strong("This action will:")),
-          tags$ul(
-            tags$li("Restart automatic MCHelper curation"),
-            tags$li("Restart manual inspection steps"),
-            tags$li("Remove all downstream processing results")
-          ),
-          tags$p(tags$strong(style = "color: #d9534f;", "Your previous work in this pipeline step will be lost."))
-        )
-        , actionButton(ns("teRestart2yes"), "Yes, restart pipeline", class = "btn btn-warning")
-        , modalButton("Cancel")
-        , footer = NULL
-        , easyClose = FALSE  # Require explicit confirmation
-      ))
+      # Show clear confirmation dialog for pipeline restart using confirmModal
+      showModal(confirmModal(type = "restart_pipeline", buttonId = "teRestart2yes", ns = ns))
     })
     
     restart_fns <- list(
@@ -167,6 +152,7 @@ curationServer <- function(
       ok <- fn(fileNames, teLibs, modal, mchStatus)
       if (!isTRUE(ok)) return(NULL)
       
+      removeModal()  # Remove confirmation modal before showing success message
       showModal(modalDialog(
         title = "✓ Pipeline Restarted",
         "The pipeline has been successfully restarted. You can now run it again.",
@@ -183,25 +169,9 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teReset, {
-      # Show clear confirmation dialog for MI restart
+      # Show clear confirmation dialog for MI restart using confirmModal
       if(id == "mchAuto") {
-        status <- "Automatic curation"
-        showModal(modalDialog(
-          title = "⚠️ Confirm Restart Manual Inspection"
-          , tagList(
-            tags$p(tags$strong("This action will:")),
-            tags$ul(
-              tags$li("Restart manual inspection and all downstream steps"),
-              tags$li(tags$strong("NOT"), " restart automatic MCHelper curation"),
-              tags$li("Allow you to begin again from the manual inspection step")
-            ),
-            tags$p(tags$strong(style = "color: #d9534f;", "Your previous manual inspection work will be lost."))
-          )
-          , actionButton(ns("teReset2yes"), "Yes, restart MI", class = "btn btn-warning")
-          , modalButton("Cancel")
-          , footer = NULL
-          , easyClose = FALSE  # Require explicit confirmation
-        ))
+        showModal(confirmModal(type = "restart_mi", buttonId = "teReset2yes", ns = ns))
       }
     })
     
@@ -211,6 +181,7 @@ curationServer <- function(
       if(id == "mchAuto") {
         reset_manual_inspection(fileNames, teLibs)
         status <- "Automatic curation"
+        removeModal()  # Remove confirmation modal before showing success message
         showModal(modalDialog(
           title = "✓ Manual Inspection Restarted",
           paste0("Manual inspection has been restarted for ", status),
