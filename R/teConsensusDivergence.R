@@ -1,4 +1,32 @@
 
+#' Plot divergence to TE consensus along the consensus coordinates
+#'
+#' This function visualizes sequence divergence from a transposable element (TE)
+#' consensus sequence using BLAST alignment results. Each aligned fragment is
+#' represented as a segment along the consensus, colored according to whether it
+#' meets the full-length fragment (FLF) threshold. Optional trimming information
+#' can be incorporated to adjust query coordinates and to compare trimmed and
+#' untrimmed full-length fragment counts.
+#'
+#' @param teSeq A named DNA sequence (e.g. a `DNAStringSet` or similar) for a
+#'   single TE consensus. The name is expected to contain the TE identifier
+#'   before a `#` separator; this identifier is used in plot titles.
+#' @param blastFiles A character vector of file paths to BLAST tabular output
+#'   (outfmt 6) produced by aligning genomic fragments to the TE consensus.
+#'   Files containing `"trimming"` in their name are treated as results for
+#'   trimmed consensus sequences and are used to adjust query coordinates based
+#'   on recorded trim positions.
+#' @param leftTrim,rightTrim Numeric positions on the consensus (in bp) marking
+#'   the left and right trimming boundaries to be indicated by vertical dashed
+#'   lines on the plot.
+#'
+#' @return A `ggplot` object showing percent divergence from the TE consensus
+#'   along the consensus coordinates, with segments colored by full-length
+#'   fragment status and summary information in the title and subtitle.
+#'
+#' @seealso [teConsStructurePlot()], [teConsSelfPlot()]
+#'
+#' @export
 teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
   # teSeqId <- teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
