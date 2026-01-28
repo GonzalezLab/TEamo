@@ -202,13 +202,6 @@ curationServer <- function(
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
       if(id == "mchComplete") {
-        if(pressedStatus < 8) {
-          modalSpinner(
-            title = "Running Complete models pipeline"
-            , text = "Please be patient"
-            , close = TRUE
-          )
-        }
         run_808080_pipeline(
           teLib = fileNames$teCompleteModelsLib
           , fileNames = fileNames
@@ -222,7 +215,7 @@ curationServer <- function(
           , tmpLib = fileNames$teNon80TmpLib
           , miDir = fileNames$te80OutDir
           , mchLog = fileNames$te80MchLog
-          , modal = TRUE
+          , modal = modal
         )
         logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models"))
         fileNameTmp(fileNames$teNon80TmpLib)
