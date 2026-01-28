@@ -227,29 +227,37 @@ mchelper_server <- function(input, output, session) {
   
   ## Render genomeData table ----
   
-  output$genomeData <- renderDT({
-    masterTable <- masterTable()
-    if("Message" %in% colnames(masterTable)){
-      masterTable <- masterTable %>%
-        dplyr::select(Message)
-    } else {
-      masterTable <- masterTable %>%
-        dplyr::select(Species, Strain, Genome_file, Progress, Action)
-    }
-    masterTable %>%
+  renderMasterDT <- function(cols) {
+    renderDT({
+      tbl <- masterTable()
+      
+      if ("Message" %in% colnames(tbl)) {
+        tbl <- tbl %>% dplyr::select(Message)
+      } else {
+        tbl <- tbl %>% dplyr::select(all_of(cols))
+      }
+      
       datatable(
-        escape = FALSE # Permite HTML en la tabla
-        , rownames = FALSE
-        , selection = "single" # Only one cell selection
-        , options = list(autoWidth = TRUE, dom = "t")
-        , callback = JS(
-          "table.on('click', 'button', function() {",
-          "  var btn_id = this.id;", # Get the ID of the button
-          "  Shiny.setInputValue('selectedGenome', btn_id, {priority: 'event'});", # Send button ID to shiny server
+        tbl,
+        escape = FALSE,
+        rownames = FALSE,
+        selection = "single",
+        options = list(paging = FALSE, dom = "t"),
+        callback = JS(
+          "table.on('click', 'button', function(e) {",
+          "  e.stopPropagation();",
+          "  Shiny.setInputValue('masterAction', this.id, {priority: 'event'});",
           "});"
         )
       )
-  })
+    })
+  }
+  
+  
+  output$genomeData <- renderMasterDT(
+    c("Species", "Strain", "Genome_file", "Progress", "Action")
+  )
+  
   
   ## Select genomeData ----
   observeEvent(input$selectedGenome, {
@@ -285,33 +293,9 @@ mchelper_server <- function(input, output, session) {
   # Main for MCHelper pipeline----
   #############-
   
-  output$teData <- renderDT({
-    masterTable <- masterTable()
-    if("Message" %in% colnames(masterTable)){
-      masterTable <- masterTable %>%
-        dplyr::select(Message)
-    } else {
-      masterTable <- masterTable %>%
-        dplyr::select(Species, Strain, Genome_file, Raw_lib, Progress, Action)
-    }
-    masterTable %>%
-      datatable(
-        rownames = FALSE
-        , escape = FALSE
-        , options = list(
-          paging = FALSE
-          , dom = "t"
-        )
-        , selection = "single" # Permitir selección de una sola celda
-        , callback = JS(
-          "table.on('click', 'button', function(e) {",
-          "  e.stopPropagation();", #to avoid file selection on button selection
-          "  var btn_id = this.id;", # Get the ID of the button
-          "  Shiny.setInputValue('selectedLib', btn_id, {priority: 'event'});", # Send button ID to shiny server
-          "});"
-        )
-      )
-  })
+  output$teData <- renderMasterDT(
+    c("Species", "Strain", "Genome_file", "Raw_lib", "Progress", "Action")
+  )
   
   mchStatus <- reactiveVal("mchInput")
   
