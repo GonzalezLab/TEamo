@@ -253,6 +253,10 @@ mchelper_server <- function(input, output, session) {
     })
   }
   
+  output$genomeData <- renderMasterDT(
+    c("Species", "Strain", "Genome_file", "Progress", "Action")
+  )
+  
   observeEvent(input$masterAction, {
     
     btn_id <- input$masterAction
