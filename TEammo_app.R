@@ -253,34 +253,77 @@ mchelper_server <- function(input, output, session) {
     })
   }
   
+  observeEvent(input$masterAction, {
+    
+    btn_id <- input$masterAction
+    parts <- strsplit(btn_id, "_")[[1]]
+    
+    action <- parts[1]
+    i      <- as.numeric(parts[2])
+    
+    # get the context where the button has been pressed
+    context <- if (input$appSidebar == "teRepeatModelling") {
+      "genome"
+    } else if (input$appSidebar == "teMchelper") {
+      "te"
+    } else {
+      NA
+    }
+    
+    
+    updateFileNames(fileNames, masterTable(), i)
+    status <- masterTable()[i, "Status"]
+    print(status)
+    if (action == "delete") {
+      showModal(confirmModal())
+      return()
+    }
+    
+    if (action == "run") {
+      
+      if (context == "genome") {
+        
+        if (status >= 0) {
+          updateTabItems(session, "appSidebar", "teMchelper")
+          updateTabsetPanel(session, "mchTabs", "mchInput")
+          
+          showModal(modalDialog(
+            title = "Repeat modelling finished",
+            footer = modalButton("Close"),
+            easyClose = TRUE
+          ))
+          
+        } else {
+          repeatModellingServer(
+            "runRepeat",
+            fileNames = fileNames,
+            masterTable = masterTable,
+            selectedRow = i,
+            mchStatus = mchStatus
+          )
+        }
+        
+      } else if (context == "te") {
+        
+        if (status >= 0) {
+          mchStatus(status)
+          loadLibs(fileNames, teLibs)
+          updateTabItems(session, "appSidebar", "teMchelper")
+        } else {
+          showModal(modalDialog(
+            title = "Please run repeat modelling first",
+            footer = modalButton("Ok")
+          ))
+          updateTabItems(session, "appSidebar", "teRepeatModelling")
+        }
+      }
+    }
+  })
   
   output$genomeData <- renderMasterDT(
     c("Species", "Strain", "Genome_file", "Progress", "Action")
   )
   
-  
-  ## Select genomeData ----
-  observeEvent(input$selectedGenome, {
-    selectedRow <- input$selectedGenome %>% strsplit("_", fixed = TRUE) %>% unlist() %>% tail(1) %>% as.numeric()
-    updateFileNames(fileNames, masterTable(), selectedRow)
-    if(grepl(pattern = "run_", fixed = TRUE, x = input$selectedGenome)) {
-      status <- masterTable()[selectedRow, "Status"]
-      if(status >= 0) { #Then repeat modelling is finished/done
-        updateTabItems(session, inputId = "appSidebar", selected = "teMchelper")
-        updateTabsetPanel(session, inputId = "mchTabs", selected = "mchInput")
-        # Send a message to user
-        showModal(modalDialog(
-          title = "Repeat modelling is finished, redirected to manual curation with MCHelper"
-          , footer = modalButton("Close")
-          , easyClose = TRUE
-        ))
-      } else {
-        repeatModellingServer("runRepeat", fileNames = fileNames, masterTable, selectedRow = selectedRow, mchStatus)
-      }
-    } else if (grepl(pattern = "delete_", fixed = TRUE, x = input$selectedGenome)) {
-      showModal(confirmModal())
-    }
-  })
   
   observeEvent(input$rmConfirm, {
     message("Removing assembly")
@@ -298,31 +341,6 @@ mchelper_server <- function(input, output, session) {
   )
   
   mchStatus <- reactiveVal("mchInput")
-  
-  ## Select TE lib to continue analyzing----
-  observeEvent(input$selectedLib, {
-    btn_id <- input$selectedLib
-    i <- sub(".*_", replacement = "", btn_id)
-    updateFileNames(fileNames, masterTable(), i)
-    
-    if(grepl("delete", btn_id)) {
-      showModal(confirmModal())
-    } else if(grepl("run", btn_id)){
-      status <- masterTable()[i, "Status"]
-      if(status >= 0) {
-        message("Selecting a strain to manually curate")
-        mchStatus(status)
-        loadLibs(fileNames, teLibs)
-      } else {
-        showModal(modalDialog(
-          title = "Please run repeat modeller tools first!"
-          , footer = modalButton("Ok!")
-        ))
-        updateTabItems(session, inputId = "appSidebar", selected = "teRepeatModelling")
-      }
-    }
-    
-  }, once = FALSE)
   
   observe({
     status <- mchStatus()
