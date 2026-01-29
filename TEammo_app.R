@@ -316,6 +316,7 @@ mchelper_server <- function(input, output, session) {
     status <- tbl[i, "Status"]
     
     # Detect assembly change and clear state
+    # Use Species/Strain as a unique key to identify assemblies
     newAssemblyKey <- paste(tbl[i, "Species"], tbl[i, "Strain"], sep = "/")
     if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
       cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
