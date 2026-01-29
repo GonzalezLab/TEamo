@@ -67,9 +67,8 @@ when a MAFFT alignment file is available for the consensus sequence. This plot s
 * Nucleotides colored by base: A (blue), C (orange), G (green), T (red), gaps (light grey)
 * Vertical dashed red lines indicating the current trim boundaries
 
-**Note:** If you see a message instead of an alignment:
-* "No MSA file available" - Only one full-length sequence exists, or alignment hasn't been generated yet
-* "Single Sequence (No Multiple Alignment)" - The file contains only one sequence (not a true multiple alignment)
+**Note:** If you see a message instead of an alignment, it indicates:
+* "No MSA file available" - The alignment file was not found (typically because only one full-length sequence exists)
 * "Error loading MSA file" - There was a problem reading the alignment file (check FASTA format and file integrity)
 
 In some cases, information may appear redundant between MCHelper tables (left panel) and TE-Aid plots (right panel).
