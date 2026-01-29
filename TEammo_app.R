@@ -285,6 +285,15 @@ mchelper_server <- function(input, output, session) {
     updateFileNames(fileNames, tbl, i)
     status <- tbl[i, "Status"]
     
+    # Detect assembly change and clear state
+    newAssemblyKey <- paste(tbl[i, "Species"], tbl[i, "Strain"], sep = "/")
+    if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
+      cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
+      clearTeLibs()
+      mchStatus("mchInput")
+    }
+    currentAssembly(newAssemblyKey)
+    
     if (action == "delete") {
       showModal(confirmModal())
       return()
@@ -349,6 +358,9 @@ mchelper_server <- function(input, output, session) {
   
   mchStatus <- reactiveVal("mchInput")
   
+  # Track the current assembly to detect switches
+  currentAssembly <- reactiveVal(NULL)
+  
   observe({
     status <- mchStatus()
     updateTabsetPanel(session, inputId = "mchTabs"
@@ -358,11 +370,33 @@ mchelper_server <- function(input, output, session) {
     )
   })
   
+  # Helper function to clear teLibs reactive values
+  clearTeLibs <- function() {
+    # Get all names from teLibs
+    libNames <- names(reactiveValuesToList(teLibs))
+    # Set each to NULL
+    for (name in libNames) {
+      teLibs[[name]] <- NULL
+    }
+  }
+  
+  # Observer for appSidebar changes (main sidebar menu)
+  observeEvent(input$appSidebar, {
+    cat("AppSidebar changed to:", input$appSidebar, "\n")
+    # When switching away from teMchelper, clear all TE libraries and reset status
+    if (input$appSidebar != "teMchelper") {
+      clearTeLibs()
+      mchStatus("mchInput")
+      currentAssembly(NULL)
+    }
+  })
+  
+  # Observer for mchTabs changes (MCHelper sub-tabs)
   observeEvent(input$mchTabs, {
     if(input$mchTabs == "mchInput") {
-      cat("MCH Tab seleccionado", input$mchTabs)
-      fileNames <- initFiles()
-      teLibs <- reactiveValues()
+      cat("MCH Tab selected:", input$mchTabs, "\n")
+      # Clear all TE libraries when returning to mchInput tab
+      clearTeLibs()
       mchStatus("mchInput")
     }
   })
