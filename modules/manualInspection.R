@@ -75,6 +75,9 @@ manualInspectionUI <- function(
           column(6, plotOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
         )
+        , fluidRow(
+          column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
+        )
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -283,6 +286,42 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     output$teConsStructure <- renderPlot({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
       teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    output$teMsaPlot <- renderPlotly({
+      req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
+      
+      # Construct path to MSA file
+      msa_file <- list.files(
+        path = paste0(moduleDirs$MI, "/MSA_seeds"),
+        pattern = glob2rx(paste0("*", seqData$seqName, "*")),
+        full.names = TRUE
+      )
+      
+      # Only render if MSA file exists
+      if (length(msa_file) > 0 && file.exists(msa_file[1])) {
+        # Get ggplot object from the plotting function
+        msaPlot <- teMsaPlot(
+          msa_path = msa_file[1], 
+          leftTrim = trimRange$left, 
+          rightTrim = trimRange$right,
+          show_text = FALSE  # Don't show text for better performance with large alignments
+        )
+        
+        # Convert to plotly with proper layout for zooming
+        if (!is.null(msaPlot)) {
+          p <- plotly::ggplotly(msaPlot) %>%
+            plotly::layout(
+              dragmode = "zoom",
+              xaxis = list(title = "Alignment Position (bp)"),
+              yaxis = list(fixedrange = TRUE, title = "Sequences")
+            )
+          return(p)
+        }
+      }
+      
+      # Return NULL if no MSA file found (will show empty plot)
+      return(NULL)
     })
     
     ######-
