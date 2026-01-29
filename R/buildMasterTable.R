@@ -27,25 +27,35 @@ parsePath <- function(path, position = NULL) {
 #' located relative to the end of the path (see implementation).
 #'
 #' @param paths Character vector of file paths.
+#' @param original_paths Optional character vector of original genome file paths (before TEammo processing).
+#'   If provided, these filenames will be shown in the Genome column instead of the TEammo standardized names.
 #'
 #' @return A tibble with columns:
-#'   - Genome_file: original path
+#'   - Genome_file: original path (for internal use)
 #'   - Species: inferred species (character)
 #'   - Strain: inferred strain (character)
-#'   - Genome: inferred genome filename (character)
+#'   - Genome: inferred genome filename (character) - original name if available
 #'
 #' @examples
 #' parseGenomePaths(c("/data/speciesA/strain1/genome.fa"))
 #' @export
-parseGenomePaths <- function(paths) {
+parseGenomePaths <- function(paths, original_paths = NULL) {
   parts <- fs::path_split(paths)
   
-  tibble(
+  result <- tibble(
     Genome_file = paths,
     Species = vapply(parts, `[`, "", length(parts[[1]]) - 3),
     Strain  = vapply(parts, `[`, "", length(parts[[1]]) - 2)
     , Genome = vapply(parts, `[`, "", length(parts[[1]]))
   )
+  
+  # If original paths are provided, use their basenames for display
+  if (!is.null(original_paths) && length(original_paths) > 0) {
+    # Extract just the filename from original paths
+    result$Genome <- basename(original_paths)
+  }
+  
+  result
 }
 
 #' Parse TE library file paths into a tidy table
@@ -84,7 +94,8 @@ parseTePaths <- function(paths) {
 #' Construct a master table by matching genome files and TE library files on
 #' Species and Strain. The input is expected to be a list-like object with
 #' elements:
-#'   - teGenomes: character vector of genome file paths
+#'   - teGenomes: character vector of genome file paths (TEammo standardized)
+#'   - teOriginalGenomes: character vector of original genome file paths (for display)
 #'   - teRm2Files: character vector of TE library file paths
 #'
 #' Behaviour:
@@ -94,23 +105,26 @@ parseTePaths <- function(paths) {
 #'     Raw_lib = NA and Status = -1.
 #'   - When both are present, the function left-joins genomes to TE files and
 #'     computes a Status for each row using updateFileNames() and getMchStatus().
+#'   - Original genome filenames are displayed when available.
 #'
 #' Note: updateFileNames() and getMchStatus() must be available in the calling
 #' environment; they are used to compute the Status column.
 #'
-#' @param fileNames List (or named list-like) with elements teGenomes and teRm2Files.
+#' @param fileNames List (or named list-like) with elements teGenomes, teOriginalGenomes, and teRm2Files.
 #'
 #' @return A data.frame / tibble describing each genome and matched TE library,
 #'   with a Status column (integer) indicating processing state.
 #'
 #' @examples
-#' fileNames <- list(teGenomes = c("/data/speciesA/strain1/genome.fa"),
+#' fileNames <- list(teGenomes = c("/data/speciesA/strain1/assembly_for_TEammo.fasta"),
+#'                   teOriginalGenomes = c("/data/speciesA/strain1/genome.fa"),
 #'                   teRm2Files = c("/data/speciesA/strain1/te.lib"))
 #' buildMasterTable(fileNames)
 #' @export
 buildMasterTable <- function(fileNames) {
   
   genomeFiles <- fileNames$teGenomes
+  originalFiles <- fileNames$teOriginalGenomes
   teFiles     <- fileNames$teRm2Files
   
   # --- No genomes → message table
@@ -121,7 +135,8 @@ buildMasterTable <- function(fileNames) {
     ))
   }
   
-  genome_tbl <- parseGenomePaths(genomeFiles)
+  # Parse genome paths, using original filenames for display when available
+  genome_tbl <- parseGenomePaths(genomeFiles, originalFiles)
   
   # --- No TE libraries yet (valid state)
   if (length(teFiles) == 0) {

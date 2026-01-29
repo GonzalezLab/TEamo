@@ -123,10 +123,11 @@ fileUploadServer <- function(id, fileNames = NULL) {
         })
       }
       
-      #Update table
-      fileNames$teGenomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-      # Update to use suffix-based matching for extensible library naming
-      fileNames$teRm2Files <- list.files(path = "./data", pattern = "-families\\.fa$", recursive = TRUE, full.names = TRUE)
+      #Update table with refreshed file lists
+      refreshedFiles <- initFiles()
+      fileNames$teGenomes <- refreshedFiles$teGenomes
+      fileNames$teOriginalGenomes <- refreshedFiles$teOriginalGenomes
+      fileNames$teRm2Files <- refreshedFiles$teRm2Files
       output$submitLog <- renderText(paste0(res, teLog))
       
     })

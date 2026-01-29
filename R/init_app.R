@@ -1,13 +1,31 @@
 
 initFiles <- function() {
-  list(teGenomes = list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-       # Updated to use suffix-based matching for extensible raw library naming
-       # Matches: RM2-families.fa, RM2-Heliano-families.fa, User-families.fa, etc.
-       , teRm2Files = list.files("./data", pattern = "-families\\.fa$", recursive = TRUE, full.names = TRUE)
-       , teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa")
-                          , yes = "./data/db/allDatabases.clustered_rename.fa" #use the extended database
-                          , no = "mchelper-ats/db/allDatabases.clustered_rename.fa" #if does not exist, use the included in MCHelper
-       )
+  # Find TEammo-standardized genome files (used internally)
+  teammo_genomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+  
+  # Find original genome files (for display) - any fasta file that's not the TEammo version
+  # Look in the same 0_raw directories
+  original_genomes <- character(0)
+  if (length(teammo_genomes) > 0) {
+    genome_dirs <- dirname(teammo_genomes)
+    original_genomes <- unlist(lapply(genome_dirs, function(dir) {
+      files <- list.files(dir, pattern = "\\.(fna|fa|fasta)(\\.gz)?$", full.names = TRUE)
+      # Exclude the TEammo file itself
+      files <- files[!grepl("assembly_for_TEammo", files)]
+      # Return the first non-TEammo file found, or empty string
+      if (length(files) > 0) files[1] else ""
+    }))
+  }
+  
+  list(
+    teGenomes = teammo_genomes,
+    teOriginalGenomes = original_genomes[original_genomes != ""],
+    # Updated to use suffix-based matching for extensible raw library naming
+    # Matches: RM2-families.fa, RM2-Heliano-families.fa, User-families.fa, etc.
+    teRm2Files = list.files("./data", pattern = "-families\\.fa$", recursive = TRUE, full.names = TRUE),
+    teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa"),
+                     yes = "./data/db/allDatabases.clustered_rename.fa",
+                     no = "mchelper-ats/db/allDatabases.clustered_rename.fa")
   )
 }
 
