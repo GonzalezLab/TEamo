@@ -1,11 +1,14 @@
 
 addProgressBar <- function(tbl) {
-  steps <- c("No repeat lib", "Curation to start", "Automatic curation running", "Automatic curation running", "MI automatic curation", "MI automatic curation", 
+  steps <- c("RM2 running", "No repeat lib", "Curation to start", "Automatic curation running", "Automatic curation running", "MI automatic curation", "MI automatic curation", 
              "Complete models", "MI complete models", "Complete models finished", "Standby models", "Incomplete models", "Final MI", "Completed")
   
   tbl$Progress <- vapply(seq_len(nrow(tbl)), function(i) {
     status <- tbl[i, "Status"]
-    current_step <- steps[status + 2]
+    # Status -2 = RM2 running (index 1)
+    # Status -1 = No repeat lib (index 2)
+    # Status 0+ = normal pipeline (index 3+)
+    current_step <- steps[status + 3]
     
     # Crear un elemento HTML para la barra de progreso
     sprintf(

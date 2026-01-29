@@ -164,6 +164,9 @@ buildMasterTable <- function(fileNames) {
     getMchStatus(fn) 
   }) %>% unlist()
   
+  # Hide library name when RM2 is still running (Status = -2)
+  master$Raw_lib[master$Status == -2] <- NA_character_
+  
   master
 }
 
