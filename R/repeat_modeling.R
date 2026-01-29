@@ -9,24 +9,24 @@ validate_repeat <- function() {
 #'
 #' Creates a standardized filename that reflects which tools were used
 #' to generate the raw TE library. The filename follows the pattern:
-#' {PREFIX}-families.fa where PREFIX indicates the tool combination.
+#' {PREFIX}-rawLib.fa where PREFIX indicates the tool combination.
 #'
 #' @param tools Character vector of selected tools (e.g., c("RM2", "Heliano"))
 #' @return Character string with the library filename
 #' @examples
-#' generate_library_name(c("RM2"))              # "RM2-families.fa"
-#' generate_library_name(c("RM2", "Heliano"))  # "RM2-Heliano-families.fa"
+#' generate_library_name(c("RM2"))              # "RM2-rawLib.fa"
+#' generate_library_name(c("RM2", "Heliano"))  # "RM2-Heliano-rawLib.fa"
 #' @export
 generate_library_name <- function(tools) {
   # Always start with RM2 since it's mandatory
   # Then add optional tools in order
   prefix <- paste(tools, collapse = "-")
-  paste0(prefix, "-families.fa")
+  paste0(prefix, "-rawLib.fa")
 }
 
 #' @deprecated This function is deprecated and may be removed in future versions.
 #' Use the modular approach in repeatModellingServer instead.
-run_repeat_modeling <- function(fileNames, nCores, modal = FALSE, libraryFile = "RM2-Heliano-families.fa") {
+run_repeat_modeling <- function(fileNames, nCores, modal = FALSE, libraryFile = "RM2-Heliano-rawLib.fa") {
   
   dir.create(fileNames$rm2Dir, recursive = TRUE)
   strain <- fileNames$teGenome
@@ -76,7 +76,7 @@ run_repeat_modeling <- function(fileNames, nCores, modal = FALSE, libraryFile = 
 #' @param logFile Path to log file for output
 #' @param libraryFile Name of the raw library file to append results to
 #' @return FALSE if already executed, otherwise runs asynchronously
-run_heliano <- function(teGenome, outDir, nCores, modal, logFile, libraryFile = "RM2-Heliano-families.fa") {
+run_heliano <- function(teGenome, outDir, nCores, modal, logFile, libraryFile = "RM2-Heliano-rawLib.fa") {
   if (dir.exists(outDir)) {
     warning("Heliano already executed, skipping")
     return(invisible(FALSE))
@@ -155,7 +155,7 @@ create_db <- function(teGenome, outDir, strain, modal) {
 #' @param modal Whether to show modal dialogs
 #' @param libraryFile Name of the raw library file to append results to
 #' @return Path to the RM2 log file (rmod.log)
-run_RM2 <- function(outDir, strain, nCores, modal, libraryFile = "RM2-Heliano-families.fa") {
+run_RM2 <- function(outDir, strain, nCores, modal, libraryFile = "RM2-Heliano-rawLib.fa") {
   
   #look for a temporal run directory #this could serve as a point to re-start RM2 in the future
   tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(outDir, recursive = FALSE), value = TRUE)

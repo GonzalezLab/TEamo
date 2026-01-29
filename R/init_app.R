@@ -21,8 +21,9 @@ initFiles <- function() {
     teGenomes = teammo_genomes,
     teOriginalGenomes = original_genomes[original_genomes != ""],
     # Updated to use suffix-based matching for extensible raw library naming
-    # Matches: RM2-families.fa, RM2-Heliano-families.fa, User-families.fa, etc.
-    teRm2Files = list.files("./data", pattern = "-families\\.fa$", recursive = TRUE, full.names = TRUE),
+    # Matches: RM2-rawLib.fa, RM2-Heliano-rawLib.fa, User-rawLib.fa, etc.
+    # This excludes intermediate RM2 output files like {strain}-families.fa
+    teRm2Files = list.files("./data", pattern = "-rawLib\\.fa$", recursive = TRUE, full.names = TRUE),
     teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa"),
                      yes = "./data/db/allDatabases.clustered_rename.fa",
                      no = "mchelper-ats/db/allDatabases.clustered_rename.fa")
@@ -48,7 +49,7 @@ if(dir.exists("./data")) {
   clean_genome_for_teammo("data/dmel/toy/0_raw/Dmel_genome.fna", "data/dmel/toy/0_raw")
   
   dir.create("data/dmel/toy/RM2_output", recursive = TRUE)
-  # Toy library uses "RM2-Heliano" prefix to indicate it's a combined library
-  file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dmel/toy/RM2_output/RM2-Heliano-families.fa")
+  # Toy library uses "RM2-Heliano" prefix with -rawLib.fa suffix
+  file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dmel/toy/RM2_output/RM2-Heliano-rawLib.fa")
   writeLines("Toy library included in MCHelper", con = "data/dmel/toy/RM2_output/toy-rmod.log")
 }

@@ -101,8 +101,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
       ## ---- TE library ----
       if (!is.null(input$libFile)) {
         teLog <- tryCatch({
-          # User-uploaded libraries use "User" as prefix
-          dest <- file.path("./data", species, strain, "RM2_output", "User-families.fa")
+          # User-uploaded libraries use "User" as prefix with -rawLib.fa suffix
+          dest <- file.path("./data", species, strain, "RM2_output", "User-rawLib.fa")
           if(file.exists(dest)){
             stop("Raw library already exists for this species and strain!")
           }
