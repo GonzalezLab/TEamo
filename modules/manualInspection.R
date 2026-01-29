@@ -300,9 +300,17 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       # Handle no matches or multiple matches
       if (length(msa_file) == 0) {
-        # No MSA file found - teMsaPlot will handle this with informative message
-        # Create a non-existent path that teMsaPlot will detect
-        msa_file <- paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft")
+        # No MSA file found - return informative placeholder plot directly
+        # to avoid repeated warnings on every slider move
+        return(
+          ggplot2::ggplot() +
+            ggplot2::annotate("text", x = 0.5, y = 0.5, 
+                            label = "No MSA file available\n\nPossible reasons:\n- Only one full-length sequence available\n- Multiple alignment not yet generated\n- No matching sequences found",
+                            hjust = 0.5, vjust = 0.5, size = 5, color = "darkgray") +
+            ggplot2::theme_void() +
+            ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                         subtitle = "MSA data unavailable")
+        )
       } else if (length(msa_file) > 1) {
         # Multiple files match - use first and log warning
         warning(paste("Multiple MSA files found for", seqData$seqName, 
