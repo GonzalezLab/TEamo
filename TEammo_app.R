@@ -286,11 +286,11 @@ mchelper_server <- function(input, output, session) {
     status <- tbl[i, "Status"]
     
     # Detect assembly change and clear state
-    # Use Species/Strain as a unique key to identify assemblies
     newAssemblyKey <- paste(tbl[i, "Species"], tbl[i, "Strain"], sep = "/")
     if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
       cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
       clearTeLibs()
+      clearMIOutputs()
       mchStatus("mchInput")
     }
     currentAssembly(newAssemblyKey)
@@ -359,7 +359,7 @@ mchelper_server <- function(input, output, session) {
   
   mchStatus <- reactiveVal("mchInput")
   
-  # Track the current assembly to detect switches
+  # Track the current assembly to prevent stale pipeline callbacks
   currentAssembly <- reactiveVal(NULL)
   
   observe({
@@ -381,23 +381,39 @@ mchelper_server <- function(input, output, session) {
     }
   }
   
+  # Helper function to nullify MI plot outputs using regex
+  clearMIOutputs <- function() {
+    # Get all output names
+    outputNames <- names(output)
+    # Find MI plot outputs using pattern matching
+    # These are in the format: module_id-inspection-plot_name
+    miOutputPattern <- "^mch(Auto|Complete|Standby|Incomplete|Final)-inspection-(teConsDivergence|teConsCoverage|teConsSelf|teConsStructure|teCoding|teStructure|telClass|teLibReview|teStatus)$"
+    miOutputs <- grep(miOutputPattern, outputNames, value = TRUE)
+    
+    # Nullify all MI outputs
+    nullifyOutput(miOutputs, output)
+    
+    cat("Cleared", length(miOutputs), "MI plot outputs\n")
+  }
+  
   # Observer for appSidebar changes (main sidebar menu)
   observeEvent(input$appSidebar, {
     cat("AppSidebar changed to:", input$appSidebar, "\n")
-    # When switching away from teMchelper, clear all TE libraries and reset status
+    # When switching away from teMchelper, clear all state
     if (input$appSidebar != "teMchelper") {
       clearTeLibs()
+      clearMIOutputs()
       mchStatus("mchInput")
       currentAssembly(NULL)
     }
   })
   
-  # Observer for mchTabs changes (MCHelper sub-tabs)
   observeEvent(input$mchTabs, {
     if(input$mchTabs == "mchInput") {
       cat("MCH Tab selected:", input$mchTabs, "\n")
-      # Clear all TE libraries when returning to mchInput tab
+      # Clear all TE libraries and MI outputs when returning to mchInput tab
       clearTeLibs()
+      clearMIOutputs()
       mchStatus("mchInput")
     }
   })
@@ -422,6 +438,7 @@ mchelper_server <- function(input, output, session) {
     , showStand = FALSE
     , md_path = "docs/autoCurationHelp.md"
     , mchDb = fileNames$teMchDb
+    , currentAssembly = currentAssembly
   )
   
   ## 2 Complete models module ----
@@ -441,6 +458,7 @@ mchelper_server <- function(input, output, session) {
     , showStand = TRUE
     , md_path = "docs/completeCurationHelp.md"
     , mchDb = fileNames$teMchDb
+    , currentAssembly = currentAssembly
   )
 
 
@@ -461,6 +479,7 @@ mchelper_server <- function(input, output, session) {
     , showStand = FALSE
     , md_path = "docs/standbyCurationHelp.md"
     , mchDb = fileNames$teMchDb
+    , currentAssembly = currentAssembly
   )
   
   ## 4 Incomplete models module ----
@@ -480,6 +499,7 @@ mchelper_server <- function(input, output, session) {
     , showStand = FALSE
     , md_path = "docs/incompleteCurationHelp.md"
     , mchDb = fileNames$te70InputDb
+    , currentAssembly = currentAssembly
   )
   
   #############-
@@ -502,6 +522,7 @@ mchelper_server <- function(input, output, session) {
     , showProgress = FALSE
     , md_path = "docs/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
+    , currentAssembly = currentAssembly
   )
 
   #############-

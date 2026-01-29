@@ -57,7 +57,8 @@ curationServer <- function(
     , mchDb
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
     , showProgress = TRUE
-    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL) {
+    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL
+    , currentAssembly = NULL) {
   moduleServer(id, function(input, output, session){
     
     ns <- session$ns
@@ -199,8 +200,17 @@ curationServer <- function(
     
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
+    pipelineAssembly <- reactiveVal(NULL)  # Track which assembly the pipeline was started for
+    
     observeEvent(input$run, {
       pressedStatus <- getMchStatus(fileNames)
+      
+      # Capture the current assembly when starting the pipeline
+      if (!is.null(currentAssembly)) {
+        pipelineAssembly(currentAssembly())
+        cat("Starting pipeline for assembly:", currentAssembly(), "\n")
+      }
+      
       if(id == "mchAuto") {
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(
@@ -276,6 +286,16 @@ curationServer <- function(
       
       observeEvent(logState()$finished(), {
         req(logState()$finished())
+        
+        # Check if assembly has changed since pipeline started
+        if (!is.null(currentAssembly) && !is.null(pipelineAssembly())) {
+          if (is.null(currentAssembly()) || currentAssembly() != pipelineAssembly()) {
+            cat("Pipeline finished for assembly (", pipelineAssembly(), 
+                ") but current assembly is (", currentAssembly(), "). Ignoring.\n")
+            return()
+          }
+        }
+        
         loadLibs(fileNames, teLibs) #load libraries when MI is ready
         pipeState(TRUE)
       }, once = FALSE)
