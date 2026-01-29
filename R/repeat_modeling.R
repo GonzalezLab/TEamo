@@ -1,6 +1,8 @@
 
 validate_repeat <- function() {
-  
+  # Placeholder for future validation logic
+  # Could validate genome format, TE library format, etc.
+  invisible(TRUE)
 }
 
 #' Generate raw TE library filename based on selected tools
@@ -22,7 +24,9 @@ generate_library_name <- function(tools) {
   paste0(prefix, "-families.fa")
 }
 
-run_repeat_modeling <- function(fileNames, nCores, modal = FALSE) {
+#' @deprecated This function is deprecated and may be removed in future versions.
+#' Use the modular approach in repeatModellingServer instead.
+run_repeat_modeling <- function(fileNames, nCores, modal = FALSE, libraryFile = "RM2-Heliano-families.fa") {
   
   dir.create(fileNames$rm2Dir, recursive = TRUE)
   strain <- fileNames$teGenome
@@ -167,7 +171,7 @@ run_RM2 <- function(outDir, strain, nCores, modal, libraryFile = "RM2-Heliano-fa
       outDir
       , "&& conda run -n TEammo --no-capture-output RepeatModeler -database"
       , strain
-      , " -threads ", parallel::detectCores()/2, "-LTRStruct" #-genomeSampleSizeMax 110MB"
+      , " -threads ", parallel::detectCores()/2, " -LTRStruct" #-genomeSampleSizeMax 110MB"
       , "&& cat", paste0(strain, "-families.fa") , ">>", libraryFile
     )
     , wait = FALSE)

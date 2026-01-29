@@ -28,7 +28,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           , choiceNames = list(
             tags$a("Heliano for helitron-like enrichment", href = "https://doi.org/10.1093/nar/gkae679", target = "_blank")
           )
-          , selected = c("RM2", "Heliano")
+          , selected = c("Heliano")  # Only select values from choiceValues
         )
       )
       , footer = tagList(

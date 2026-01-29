@@ -51,8 +51,13 @@ parseGenomePaths <- function(paths, original_paths = NULL) {
   
   # If original paths are provided, use their basenames for display
   if (!is.null(original_paths) && length(original_paths) > 0) {
-    # Extract just the filename from original paths
-    result$Genome <- basename(original_paths)
+    # Validate that lengths match
+    if (length(original_paths) != length(paths)) {
+      warning("Length mismatch between paths and original_paths. Original names will not be used.")
+    } else {
+      # Extract just the filename from original paths
+      result$Genome <- basename(original_paths)
+    }
   }
   
   result
