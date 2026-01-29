@@ -75,6 +75,9 @@ manualInspectionUI <- function(
           column(6, plotOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
         )
+        , fluidRow(
+          column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
+        )
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -283,6 +286,39 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     output$teConsStructure <- renderPlot({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
       teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    output$teMsaPlot <- renderPlot({
+      req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
+      
+      # Construct path to MSA file
+      msa_file <- list.files(
+        path = paste0(moduleDirs$MI, "/MSA_seeds"),
+        pattern = glob2rx(paste0("*", seqData$seqName, "*")),
+        full.names = TRUE
+      )
+      
+      # Handle multiple matches or no matches
+      if (length(msa_file) == 0) {
+        # No MSA file found - return NULL (plot will be empty)
+        return(NULL)
+      } else if (length(msa_file) > 1) {
+        # Multiple files match - use first and log warning
+        warning(paste("Multiple MSA files found for", seqData$seqName, 
+                     "- using:", basename(msa_file[1])))
+      }
+      
+      # Get ggplot object from the plotting function with coordinate zoom
+      msaPlot <- teMsaPlot(
+        msa_path = msa_file[1], 
+        leftTrim = trimRange$left, 
+        rightTrim = trimRange$right,
+        show_text = TRUE,  # Show text for better readability
+        xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+      )
+      
+      # Return the ggplot object directly (no plotly conversion)
+      return(msaPlot)
     })
     
     ######-
