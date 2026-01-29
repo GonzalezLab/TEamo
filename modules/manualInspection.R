@@ -298,29 +298,35 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         full.names = TRUE
       )
       
-      # Only render if MSA file exists
-      if (length(msa_file) > 0 && file.exists(msa_file[1])) {
-        # Get ggplot object from the plotting function
-        msaPlot <- teMsaPlot(
-          msa_path = msa_file[1], 
-          leftTrim = trimRange$left, 
-          rightTrim = trimRange$right,
-          show_text = FALSE  # Don't show text for better performance with large alignments
-        )
-        
-        # Convert to plotly with proper layout for zooming
-        if (!is.null(msaPlot)) {
-          p <- plotly::ggplotly(msaPlot) %>%
-            plotly::layout(
-              dragmode = "zoom",
-              xaxis = list(title = "Alignment Position (bp)"),
-              yaxis = list(fixedrange = TRUE, title = "Sequences")
-            )
-          return(p)
-        }
+      # Handle multiple matches or no matches
+      if (length(msa_file) == 0) {
+        # No MSA file found - return NULL (plot will be empty)
+        return(NULL)
+      } else if (length(msa_file) > 1) {
+        # Multiple files match - use first and log warning
+        warning(paste("Multiple MSA files found for", seqData$seqName, 
+                     "- using:", basename(msa_file[1])))
       }
       
-      # Return NULL if no MSA file found (will show empty plot)
+      # Get ggplot object from the plotting function
+      msaPlot <- teMsaPlot(
+        msa_path = msa_file[1], 
+        leftTrim = trimRange$left, 
+        rightTrim = trimRange$right,
+        show_text = FALSE  # Don't show text for better performance with large alignments
+      )
+      
+      # Convert to plotly with proper layout for zooming
+      if (!is.null(msaPlot)) {
+        p <- plotly::ggplotly(msaPlot) %>%
+          plotly::layout(
+            dragmode = "zoom",
+            yaxis = list(fixedrange = TRUE)
+          )
+        return(p)
+      }
+      
+      # Return NULL if plot creation failed
       return(NULL)
     })
     

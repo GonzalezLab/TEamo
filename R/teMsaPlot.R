@@ -23,13 +23,25 @@
 #'   \item Each column represents one position in the alignment
 #'   \item Nucleotides are colored: A (blue), C (orange), G (green), T (red),
 #'         gaps (light grey), N (dark grey)
+#'   \item IUPAC ambiguity codes are supported (R, Y, W, S, M, K, B, D, H, V)
 #'   \item Vertical dashed lines mark trimming boundaries when specified
 #' }
 #'
 #' The plot can be converted to an interactive plotly object for zoom functionality.
+#' 
+#' \strong{Performance considerations:}
+#' \itemize{
+#'   \item Text labels are only shown when \code{show_text = TRUE} and the alignment
+#'         has <= 1000 positions and <= 100 sequences
+#'   \item Large alignments (>100 sequences or >10,000 positions) may require
+#'         significant memory due to the long-format data transformation
+#'   \item For very large alignments, consider using the plot without text labels
+#' }
 #'
-#' @return A \code{ggplot} object displaying the MSA. Can be converted to plotly
-#'   for interactive zoom and pan capabilities.
+#' @return A \code{ggplot} object displaying the MSA, or NULL if the file cannot 
+#'   be read, is not found, or contains invalid data. Can be converted to plotly
+#'   for interactive zoom and pan capabilities. Callers should check for NULL
+#'   before using the returned value.
 #'
 #' @seealso
 #' \code{\link[ggplot2]{ggplot}},
@@ -56,13 +68,29 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     return(NULL)
   }
   
-  # read alignment (FASTA, already aligned)
-  seqs <- Biostrings::readDNAStringSet(msa_path, format = "fasta")
+  # Read alignment with error handling
+  seqs <- tryCatch({
+    Biostrings::readDNAStringSet(msa_path, format = "fasta")
+  }, error = function(e) {
+    warning(paste("Error reading MSA file:", e$message))
+    return(NULL)
+  })
+  
+  if (is.null(seqs)) {
+    return(NULL)
+  }
+  
   seq_names <- names(seqs)
   
   # convert to matrix: rows = sequences, cols = alignment positions
   mat <- do.call(rbind, lapply(as.character(seqs), function(s) strsplit(s, "")[[1]]))
   n_seq <- nrow(mat); n_pos <- ncol(mat)
+  
+  # Validate alignment dimensions
+  if (n_seq == 0 || n_pos == 0) {
+    warning("MSA file contains empty sequences or no sequences")
+    return(NULL)
+  }
   
   # tidy long table for ggplot
   df <- tibble::tibble(
@@ -71,9 +99,13 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     base = as.vector(t(mat))
   )
   
-  # nucleotide color palette
+  # nucleotide color palette (includes common IUPAC codes)
   pal <- c(A = "#1f77b4", C = "#ff7f0e", G = "#2ca02c", T = "#d62728",
-           "-" = "#f0f0f0", N = "#7f7f7f")
+           "-" = "#f0f0f0", N = "#7f7f7f",
+           # IUPAC ambiguity codes
+           R = "#9467bd", Y = "#8c564b", W = "#e377c2", S = "#bcbd22",
+           M = "#17becf", K = "#aec7e8", B = "#ffbb78", D = "#98df8a",
+           H = "#ff9896", V = "#c5b0d5")
   df$base[is.na(df$base)] <- "-"      # safety
   
   # Create base plot
@@ -96,17 +128,18 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
                   subtitle = paste0(n_seq, " sequences, ", n_pos, " positions"))
   
   # Add text labels if requested and alignment is not too large
-  if (show_text && n_pos <= 1000) {
+  # Consider both dimensions to prevent performance issues
+  if (show_text && n_pos <= 1000 && n_seq <= 100) {
     p <- p + ggplot2::geom_text(ggplot2::aes(label = base), size = 3)
   }
   
   # Add vertical lines for trim boundaries
-  if (!is.null(leftTrim) && leftTrim > 0) {
+  if (!is.null(leftTrim)) {
     p <- p + ggplot2::geom_vline(xintercept = leftTrim, linetype = "dashed", 
                                  color = "red", linewidth = 0.8)
   }
   
-  if (!is.null(rightTrim) && rightTrim > 0) {
+  if (!is.null(rightTrim)) {
     p <- p + ggplot2::geom_vline(xintercept = rightTrim, linetype = "dashed", 
                                  color = "red", linewidth = 0.8)
   }
