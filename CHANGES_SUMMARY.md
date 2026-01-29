@@ -67,28 +67,37 @@ fluidRow(
 - Uses `renderPlot` with coordinate zoom based on `trimRange$left` and `trimRange$right`
 - Text labels enabled by default for better readability
 
-**Key Implementation:**
+**Key Implementation (pseudocode):**
 ```r
 output$teMsaPlot <- renderPlot({
   req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
-  
-  # Find MSA file
-  msa_file <- list.files(
-    path = paste0(moduleDirs$MI, "/MSA_seeds"),
+
+  # Discover matching MSA files for the current sequence
+  msa_files <- list.files(
+    path = file.path(moduleDirs$MI, "MSA_seeds"),
     pattern = glob2rx(paste0("*", seqData$seqName, "*")),
     full.names = TRUE
   )
-  
+
+  # Handle cases with zero or multiple matches (actual code has explicit logic here)
+  if (length(msa_files) == 0) {
+    # No MSA available for this sequence: skip plotting or show a user message
+    return(NULL)
+  } else if (length(msa_files) > 1) {
+    # Multiple MSA files found: choose one or notify the user, as implemented in server code
+    msa_path <- msa_files[1]  # placeholder for actual selection logic
+  } else {
+    msa_path <- msa_files[1]
+  }
+
   # Render plot with trim boundaries and coordinate zoom
-  msaPlot <- teMsaPlot(
-    msa_path = msa_file[1], 
-    leftTrim = trimRange$left, 
+  teMsaPlot(
+    msa_path = msa_path,
+    leftTrim = trimRange$left,
     rightTrim = trimRange$right,
     show_text = TRUE,
     xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom
   )
-  
-  return(msaPlot)
 })
 ```
 
