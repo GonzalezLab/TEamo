@@ -112,7 +112,7 @@ The MSA visualization maintains all critical information for TE curation:
 - Efficient rendering without recreating underlying data
 
 **Trim Boundary Integration:**
-- Red dashed vertical lines show current trim positions
+- Black dashed vertical lines show current trim positions
 - Lines update dynamically with slider changes
 - Lines update with zoom events on coverage plot
 
