@@ -45,10 +45,10 @@
 #'   \item Use \code{xlim} to focus on specific regions for better rendering performance
 #' }
 #'
-#' @return A \code{ggplot} object displaying the MSA, or NULL if the file cannot 
-#'   be read, is not found, or contains invalid data. The plot can be rendered
-#'   directly in Shiny or saved to a file. Callers should check for NULL
-#'   before using the returned value.
+#' @return A \code{ggplot} object displaying the MSA. If the file is not found,
+#'   cannot be read, or contains invalid data, returns an informative ggplot
+#'   message explaining the issue. The plot can be rendered directly in Shiny
+#'   or saved to a file.
 #'
 #' @seealso
 #' \code{\link[ggplot2]{ggplot}},
@@ -72,10 +72,18 @@
 #' }
 
 teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = TRUE, xlim = NULL) {
-  # Check if file exists
+  # Check if file exists - return informative plot if not
   if (!file.exists(msa_path)) {
     warning(paste("MSA file not found:", msa_path))
-    return(NULL)
+    return(
+      ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5, 
+                        label = "No MSA file available\n\nPossible reasons:\n- Only one full-length sequence available\n- Multiple alignment not yet generated\n- No matching sequences found",
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkgray") +
+        ggplot2::theme_void() +
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "MSA data unavailable")
+    )
   }
   
   # Read alignment with error handling
@@ -86,8 +94,18 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     return(NULL)
   })
   
+  # Return informative plot if file reading failed
   if (is.null(seqs)) {
-    return(NULL)
+    return(
+      ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5, 
+                        label = paste0("Error loading MSA file:\n", basename(msa_path), 
+                                     "\n\nPlease verify:\n- File is in FASTA format\n- File contains valid sequence data\n- File is not corrupted"),
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
+        ggplot2::theme_void() +
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "Error loading MSA data")
+    )
   }
   
   seq_names <- names(seqs)
@@ -99,7 +117,15 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   # Validate alignment dimensions
   if (n_seq == 0 || n_pos == 0) {
     warning("MSA file contains empty sequences or no sequences")
-    return(NULL)
+    return(
+      ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5, 
+                        label = "MSA file contains no valid sequences",
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
+        ggplot2::theme_void() +
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "Invalid MSA data")
+    )
   }
   
   # tidy long table for ggplot
@@ -135,7 +161,7 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     ggplot2::labs(x = "Alignment Position (bp)", 
                   y = "Sequences",
                   title = "Multiple Sequence Alignment (MAFFT)",
-                  subtitle = paste0(n_seq, " sequences, ", n_pos, " positions"))
+                  subtitle = paste0(n_seq, if (n_seq == 1) " sequence" else " sequences", ", ", n_pos, " positions"))
   
   # Apply coordinate zoom if xlim is specified
   if (!is.null(xlim) && length(xlim) == 2) {
@@ -151,12 +177,12 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   # Add vertical lines for trim boundaries
   if (!is.null(leftTrim)) {
     p <- p + ggplot2::geom_vline(xintercept = leftTrim, linetype = "dashed", 
-                                 color = "red", linewidth = 0.8)
+                                 color = "black", linewidth = 1.2)
   }
   
   if (!is.null(rightTrim)) {
     p <- p + ggplot2::geom_vline(xintercept = rightTrim, linetype = "dashed", 
-                                 color = "red", linewidth = 0.8)
+                                 color = "black", linewidth = 1.2)
   }
   
   return(p)

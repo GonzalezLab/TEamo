@@ -298,19 +298,24 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         full.names = TRUE
       )
       
-      # Handle multiple matches or no matches
+      # Handle no matches or multiple matches
       if (length(msa_file) == 0) {
-        # No MSA file found - return NULL (plot will be empty)
-        return(NULL)
+        # No MSA file found - teMsaPlot will handle this with informative message
+        # Create a non-existent path that teMsaPlot will detect
+        msa_file <- paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft")
       } else if (length(msa_file) > 1) {
         # Multiple files match - use first and log warning
         warning(paste("Multiple MSA files found for", seqData$seqName, 
                      "- using:", basename(msa_file[1])))
+        msa_file <- msa_file[1]
+      } else {
+        msa_file <- msa_file[1]
       }
       
       # Get ggplot object from the plotting function with coordinate zoom
+      # teMsaPlot now handles all edge cases and returns informative plots
       msaPlot <- teMsaPlot(
-        msa_path = msa_file[1], 
+        msa_path = msa_file, 
         leftTrim = trimRange$left, 
         rightTrim = trimRange$right,
         show_text = TRUE,  # Show text for better readability
