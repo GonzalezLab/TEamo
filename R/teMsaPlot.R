@@ -103,8 +103,10 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   }
   
   # Check for single sequence case
+  # Note: Title and subtitle are updated to reflect this case
+  # The console message is kept for logging purposes
   if (n_seq == 1) {
-    message("Note: Only one sequence found in MSA file - this is not a multiple alignment")
+    message("Only one sequence in MSA file: ", basename(msa_path))
   }
   
   # tidy long table for ggplot

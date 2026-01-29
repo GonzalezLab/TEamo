@@ -304,7 +304,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         return(
           ggplot2::ggplot() +
             ggplot2::annotate("text", x = 0.5, y = 0.5, 
-                            label = "No MSA file available\n\nPossible reasons:\n• Only one full-length sequence available\n• Multiple alignment not yet generated\n• No matching sequences found",
+                            label = "No MSA file available\n\nPossible reasons:\n- Only one full-length sequence available\n- Multiple alignment not yet generated\n- No matching sequences found",
                             hjust = 0.5, vjust = 0.5, size = 5, color = "darkgray") +
             ggplot2::theme_void() +
             ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
@@ -330,7 +330,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         return(
           ggplot2::ggplot() +
             ggplot2::annotate("text", x = 0.5, y = 0.5, 
-                            label = paste0("Error loading MSA file:\n", basename(msa_file[1]), "\n\nPlease check the file format and content."),
+                            label = paste0("Error loading MSA file:\n", basename(msa_file[1]), 
+                                         "\n\nPlease verify:\n- File is in FASTA format\n- File contains valid sequence data\n- File is not corrupted"),
                             hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
             ggplot2::theme_void() +
             ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
