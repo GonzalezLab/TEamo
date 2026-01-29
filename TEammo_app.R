@@ -480,15 +480,21 @@ mchelper_server <- function(input, output, session) {
   clearMIOutputs <- function() {
     # Get all output names
     outputNames <- names(output)
+    
     # Find MI plot outputs using pattern matching
-    # These are in the format: module_id-inspection-plot_name
-    miOutputPattern <- "^mch(Auto|Complete|Standby|Incomplete|Final)-inspection-(teConsDivergence|teConsCoverage|teConsSelf|teConsStructure|teCoding|teStructure|telClass|teLibReview|teStatus)$"
-    miOutputs <- grep(miOutputPattern, outputNames, value = TRUE)
+    # Pattern 1: Outputs at inspection sub-module level (e.g., mchAuto-inspection-teConsDivergence)
+    miInspectionPattern <- "^mch(Auto|Complete|Standby|Incomplete|Final)-inspection-(teConsDivergence|teConsCoverage|teConsSelf|teConsStructure|teCoding|teStructure|telClass|teLibReview|teStatus|teSeq)$"
+    # Pattern 2: Outputs at module level (e.g., mchAuto-manualInspection, mchAuto-libPlot)
+    miModulePattern <- "^mch(Auto|Complete|Standby|Incomplete|Final)-(manualInspection|libPlot)$"
+    
+    miInspectionOutputs <- grep(miInspectionPattern, outputNames, value = TRUE)
+    miModuleOutputs <- grep(miModulePattern, outputNames, value = TRUE)
+    miOutputs <- c(miInspectionOutputs, miModuleOutputs)
     
     # Nullify all MI outputs
     nullifyOutput(miOutputs, output)
     
-    cat("Cleared", length(miOutputs), "MI plot outputs\n")
+    cat("Cleared", length(miOutputs), "MI outputs (", length(miInspectionOutputs), "inspection +", length(miModuleOutputs), "module)\n")
   }
   
   # Observer for appSidebar changes (main sidebar menu)
