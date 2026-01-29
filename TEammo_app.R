@@ -79,7 +79,7 @@ mchelper_ui <- dashboardPage(
     sidebarMenu(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
-      , menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
+      , menuItem("TE modeling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
       , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
     )
   )# end dashboardSidebar
@@ -102,7 +102,8 @@ mchelper_ui <- dashboardPage(
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
       tabItem(tabName = "teRepeatModelling"
-              , h1("Space to run either RM2 or any other repeat modeller")
+              , h1("De novo TE library generation")
+              , p("Generate transposable element libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment. Both tools run on the entire genome assembly with default parameters.")
               , DTOutput("genomeData")
               , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
@@ -299,7 +300,7 @@ mchelper_server <- function(input, output, session) {
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
           showModal(modalDialog(
-            title = "Repeat modelling finished",
+            title = "TE modeling finished",
             footer = modalButton("Close"),
             easyClose = TRUE
           ))
@@ -322,7 +323,7 @@ mchelper_server <- function(input, output, session) {
           updateTabItems(session, "appSidebar", "teMchelper")
         } else {
           showModal(modalDialog(
-            title = "Please run repeat modelling first",
+            title = "Please run TE modeling first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")

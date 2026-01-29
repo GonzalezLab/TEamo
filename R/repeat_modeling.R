@@ -33,6 +33,25 @@ run_repeat_modeling <- function(fileNames, nCores, modal = FALSE) {
   
 }
 
+
+#' Run Heliano for helitron discovery
+#'
+#' Executes Heliano with default parameters on the entire genome assembly 
+#' for helitron-like element discovery and enrichment.
+#'
+#' The function runs two steps:
+#' 1. heliano - identifies helitron candidates
+#' 2. heliano_cons - generates consensus sequences
+#' 
+#' Results are automatically tagged with #CLASSII/HELITRON classification
+#' and appended to the RM2-Heliano-families.fa file.
+#'
+#' @param teGenome Path to genome assembly file
+#' @param outDir Output directory for Heliano results
+#' @param nCores Number of CPU cores to use
+#' @param modal Whether to show modal dialogs
+#' @param logFile Path to log file for output
+#' @return FALSE if already executed, otherwise runs asynchronously
 run_heliano <- function(teGenome, outDir, nCores, modal, logFile) {
   if (dir.exists(outDir)) {
     warning("Heliano already executed, skipping")
@@ -61,6 +80,17 @@ run_heliano <- function(teGenome, outDir, nCores, modal, logFile) {
   )
 }
 
+
+#' Create database for RepeatModeler2
+#'
+#' Builds the required database using BuildDatabase from the RepeatModeler suite.
+#' This is a prerequisite step before running RepeatModeler2.
+#'
+#' @param teGenome Path to genome assembly file
+#' @param outDir Output directory for database files
+#' @param strain Strain name used for database naming
+#' @param modal Whether to show modal dialogs
+#' @return FALSE if database already exists, otherwise creates database
 create_db <- function(teGenome, outDir, strain, modal) {
   logFile <- file.path(outDir, "buildDatabase.log")
   if(file.exists(logFile)) {
@@ -81,6 +111,25 @@ create_db <- function(teGenome, outDir, strain, modal) {
   message(paste0(teGenome, " database created"))
 }
 
+
+#' Run RepeatModeler2 for de novo repeat discovery
+#'
+#' Executes RepeatModeler2 with default parameters on the entire genome assembly
+#' for comprehensive de novo transposable element discovery. 
+#'
+#' Key parameters:
+#' - Runs on entire genome (no sampling)
+#' - Uses default parameters for broad repeat discovery
+#' - Includes LTRStruct for improved LTR detection
+#' - Uses half of available CPU cores by default
+#'
+#' Output is automatically appended to RM2-Heliano-families.fa file.
+#'
+#' @param outDir Output directory containing the database
+#' @param strain Strain name (used for database naming)
+#' @param nCores Number of CPU cores to use (default: half available)
+#' @param modal Whether to show modal dialogs
+#' @return Path to the RM2 log file (rmod.log)
 run_RM2 <- function(outDir, strain, nCores, modal) {
   
   #look for a temporal run directory #this could serve as a point to re-start RM2 in the future
