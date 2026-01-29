@@ -155,7 +155,7 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
       axis.title.y = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
       panel.grid = ggplot2::element_blank(),
-      plot.margin = ggplot2::unit(c(0.5, 0.5, 0.5, 0.5), "cm"),
+      plot.margin = grid::unit(c(0.5, 0.5, 0.5, 0.5), "cm"),
       axis.text.y = ggplot2::element_blank()  # hide sequence names (often too long)
     ) +
     ggplot2::labs(x = "Alignment Position (bp)", 
