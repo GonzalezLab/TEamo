@@ -58,6 +58,20 @@ the **minimal tips** curator must know:
 4. TE structure and protein hits: ORFs (black rectangles: + orientation; red rectangles: - orientation),
   TE protein hits (`emboss getorf` and the peptides queried against a TE protein database).
 
+### Multiple Sequence Alignment (MSA)
+
+Below the four TE-Aid plots, a **Multiple Sequence Alignment** visualization may be displayed
+when a MAFFT alignment file is available for the consensus sequence. This plot shows:
+
+* Each sequence aligned to the consensus as a colored row
+* Nucleotides colored by base: A (blue), C (orange), G (green), T (red), gaps (light grey)
+* Vertical dashed red lines indicating the current trim boundaries
+
+**Note:** If you see a message instead of an alignment:
+* "No MSA file available" - Only one full-length sequence exists, or alignment hasn't been generated yet
+* "Single Sequence (No Multiple Alignment)" - The file contains only one sequence (not a true multiple alignment)
+* "Error loading MSA file" - There was a problem reading the alignment file
+
 In some cases, information may appear redundant between MCHelper tables (left panel) and TE-Aid plots (right panel).
 This redundancy is intentional and provides complementary perspectives that help
 validate structural features such as coding domains and terminal repeats.
