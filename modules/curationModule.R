@@ -327,8 +327,15 @@ curationServer <- function(
     output$manualInspection <- renderUI({
       req(pipeState())
       
+      # Use assembly-specific namespace to ensure clean separation
+      inspectionId <- if (!is.null(currentAssembly) && !is.null(currentAssembly())) {
+        paste0("inspection-", gsub("/", "-", currentAssembly()))
+      } else {
+        "inspection"
+      }
+      
       manualInspectionUI(
-        session$ns("inspection"),
+        session$ns(inspectionId),
         showTrim     = showTrim,
         showDiscard  = showDiscard,
         showStand    = showStand,
@@ -348,11 +355,18 @@ curationServer <- function(
     observeEvent(pipeState(), {
       req(pipeState())
       
-      # Only initialize manual inspection server once
+      # Use assembly-specific ID to ensure each assembly gets its own server instance
+      inspectionId <- if (!is.null(currentAssembly) && !is.null(currentAssembly())) {
+        paste0("inspection-", gsub("/", "-", currentAssembly()))
+      } else {
+        "inspection"
+      }
+      
+      # Only initialize manual inspection server once per assembly
       if (!miServerInitialized()) {
         # teList <- reactiveValuesToList(teLibs)
         manualInspectionServer(
-          id = "inspection"
+          id = inspectionId
           , fileName = fileNameTmp
           , genome = reactive(fileNames$teGenome)
           , fileNames = fileNames
@@ -362,7 +376,7 @@ curationServer <- function(
         )
         miServerInitialized(TRUE)
       }
-    })
+    }, ignoreInit = TRUE)
     
     #############-
     ## Finish and add curated TE lib to DB----
