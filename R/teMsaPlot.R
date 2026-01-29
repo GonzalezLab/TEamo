@@ -114,9 +114,9 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   seq_char <- as.character(seqs)
   seq_widths <- nchar(seq_char)
   
-  # Handle undefined or zero-width sequences
-  if (length(seq_widths) == 0L || any(is.na(seq_widths))) {
-    warning("MSA file contains sequences with undefined or zero widths")
+  # Handle missing, undefined, or zero-width sequences
+  if (length(seq_widths) == 0L || any(is.na(seq_widths)) || any(seq_widths == 0L)) {
+    warning("MSA file contains sequences with missing, undefined, or zero widths")
     return(
       ggplot2::ggplot() +
         ggplot2::annotate(
