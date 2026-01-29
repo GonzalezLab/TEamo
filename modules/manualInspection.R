@@ -300,35 +300,44 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       # Handle no matches or multiple matches
       if (length(msa_file) == 0) {
-        # No MSA file found - return informative placeholder plot directly
-        # to avoid repeated warnings on every slider move
-        return(
-          ggplot2::ggplot() +
-            ggplot2::annotate("text", x = 0.5, y = 0.5, 
-                            label = "No MSA file available\n\nPossible reasons:\n- Only one full-length sequence available\n- Multiple alignment not yet generated\n- No matching sequences found",
-                            hjust = 0.5, vjust = 0.5, size = 5, color = "darkgray") +
-            ggplot2::theme_void() +
-            ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
-                         subtitle = "MSA data unavailable")
-        )
+        # No MSA file found - teMsaPlot will handle this with informative message
+        # Create a non-existent path that teMsaPlot will detect
+        msa_file <- paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft")
+        # Suppress warning to avoid flooding logs on every slider move
+        suppress_warning <- TRUE
       } else if (length(msa_file) > 1) {
         # Multiple files match - use first and log warning
         warning(paste("Multiple MSA files found for", seqData$seqName, 
                      "- using:", basename(msa_file[1])))
         msa_file <- msa_file[1]
+        suppress_warning <- FALSE
       } else {
         msa_file <- msa_file[1]
+        suppress_warning <- FALSE
       }
       
       # Get ggplot object from the plotting function with coordinate zoom
       # teMsaPlot now handles all edge cases and returns informative plots
-      msaPlot <- teMsaPlot(
-        msa_path = msa_file, 
-        leftTrim = trimRange$left, 
-        rightTrim = trimRange$right,
-        show_text = TRUE,  # Show text for better readability
-        xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
-      )
+      # Suppress warnings when we know the file doesn't exist to avoid log flooding
+      msaPlot <- if (suppress_warning) {
+        suppressWarnings(
+          teMsaPlot(
+            msa_path = msa_file, 
+            leftTrim = trimRange$left, 
+            rightTrim = trimRange$right,
+            show_text = TRUE,  # Show text for better readability
+            xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+          )
+        )
+      } else {
+        teMsaPlot(
+          msa_path = msa_file, 
+          leftTrim = trimRange$left, 
+          rightTrim = trimRange$right,
+          show_text = TRUE,  # Show text for better readability
+          xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+        )
+      }
       
       # Return the ggplot object directly (no plotly conversion)
       return(msaPlot)
