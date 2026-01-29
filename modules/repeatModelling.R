@@ -46,6 +46,11 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
         "RM2" #fixed as it is fixed also in the UI
         , input$repeatTools
       )
+      
+      # Generate dynamic library filename based on selected tools
+      libraryFile <- generate_library_name(selectedTools)
+      message("Raw library will be saved as: ", libraryFile)
+      
       # run_repeat_modeling(fileNames, nCores = nCores(), modal = TRUE)
       
       helLog <- file.path(
@@ -60,6 +65,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           , nCores = input$nCores
           , modal = modal
           , logFile = helLog
+          , libraryFile = libraryFile
         )
       } else {
         # Create a fake log
@@ -92,6 +98,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
             , strain = strain
             , nCores = input$nCores
             , modal = modal
+            , libraryFile = libraryFile
           )
         }
         logPanelServer(id = "RM2_running", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")

@@ -101,7 +101,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
       ## ---- TE library ----
       if (!is.null(input$libFile)) {
         teLog <- tryCatch({
-          dest <- file.path("./data", species, strain, "RM2_output", "RM2-Heliano-families.fa")
+          # User-uploaded libraries use "User" as prefix
+          dest <- file.path("./data", species, strain, "RM2_output", "User-families.fa")
           if(file.exists(dest)){
             stop("Raw library already exists for this species and strain!")
           }
@@ -110,7 +111,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
             outFile = dest
           )
           # simulate a log file for function getMchStatus
-          writeLines("Raw library is a user-updated file!", con = file.path(dirname(dest), "user-rmod.log"))
+          writeLines("Raw library is a user-uploaded file!", con = file.path(dirname(dest), "user-rmod.log"))
           "Raw library successfully uplodaded.\n"
         }, error = function(e) {
           showModal(modalDialog(
@@ -124,7 +125,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
       
       #Update table
       fileNames$teGenomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-      fileNames$teRm2Files <- list.files(path = "./data", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
+      # Update to use suffix-based matching for extensible library naming
+      fileNames$teRm2Files <- list.files(path = "./data", pattern = "-families\\.fa$", recursive = TRUE, full.names = TRUE)
       output$submitLog <- renderText(paste0(res, teLog))
       
     })
