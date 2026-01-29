@@ -102,6 +102,11 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     return(NULL)
   }
   
+  # Check for single sequence case
+  if (n_seq == 1) {
+    message("Note: Only one sequence found in MSA file - this is not a multiple alignment")
+  }
+  
   # tidy long table for ggplot
   df <- tibble::tibble(
     seq = rep(seq_names, each = n_pos),
@@ -134,8 +139,8 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     ) +
     ggplot2::labs(x = "Alignment Position (bp)", 
                   y = "Sequences",
-                  title = "Multiple Sequence Alignment (MAFFT)",
-                  subtitle = paste0(n_seq, " sequences, ", n_pos, " positions"))
+                  title = if (n_seq == 1) "Single Sequence (No Multiple Alignment)" else "Multiple Sequence Alignment (MAFFT)",
+                  subtitle = paste0(n_seq, if (n_seq == 1) " sequence" else " sequences", ", ", n_pos, " positions"))
   
   # Apply coordinate zoom if xlim is specified
   if (!is.null(xlim) && length(xlim) == 2) {
