@@ -319,8 +319,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # Get ggplot object from the plotting function with coordinate zoom
       # teMsaPlot now handles all edge cases and returns informative plots
       # Suppress warnings when we know the file doesn't exist to avoid log flooding
-      msaPlot <- if (suppress_warning) {
-        suppressWarnings(
+      if (suppress_warning) {
+        msaPlot <- suppressWarnings(
           teMsaPlot(
             msa_path = msa_file, 
             leftTrim = trimRange$left, 
@@ -330,7 +330,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
           )
         )
       } else {
-        teMsaPlot(
+        msaPlot <- teMsaPlot(
           msa_path = msa_file, 
           leftTrim = trimRange$left, 
           rightTrim = trimRange$right,
