@@ -168,8 +168,8 @@ The MSA visualization maintains all critical information for TE curation:
 - Validate file discovery works with various sequence naming patterns
 
 **Edge Cases Handled:**
-- MSA file not found: Plot returns NULL (graceful degradation)
-- Empty MSA: Warning issued, NULL returned
+- MSA file not found: Informative ggplot object returned (e.g., panel message indicating file not found), no error thrown
+- Empty MSA: Warning issued, informative ggplot object returned indicating no sequences to display
 - Large alignments: Text labels automatically disabled (>100 sequences or >1000 positions)
 - No trim boundaries: Lines not drawn (NULL parameters)
 - Coordinate zoom: Applied via coord_cartesian() for efficient rendering
