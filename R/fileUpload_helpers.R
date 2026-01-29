@@ -1,7 +1,7 @@
 
 # ---- helpers ----
 sanitize_name <- function(x) {
-  gsub("[^A-Za-z0-9_]", "_", x)
+  gsub("[^A-Za-z0-9.]", ".", x)
 }
 
 ensure_dir <- function(path) {
