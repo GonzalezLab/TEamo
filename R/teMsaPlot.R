@@ -177,12 +177,12 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   # Add vertical lines for trim boundaries
   if (!is.null(leftTrim)) {
     p <- p + ggplot2::geom_vline(xintercept = leftTrim, linetype = "dashed", 
-                                 color = "red", linewidth = 0.8)
+                                 color = "black", linewidth = 1.2)
   }
   
   if (!is.null(rightTrim)) {
     p <- p + ggplot2::geom_vline(xintercept = rightTrim, linetype = "dashed", 
-                                 color = "red", linewidth = 0.8)
+                                 color = "black", linewidth = 1.2)
   }
   
   return(p)
