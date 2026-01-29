@@ -1,10 +1,10 @@
-#' Plot Multiple Sequence Alignment (MSA) with trimming boundaries
+#' Plot Multiple Sequence Alignment (MSA) with trimming boundaries and coordinate zoom
 #'
 #' This function generates a ggplot2 visualization of a multiple sequence alignment
-#' from a MAFFT file. The plot displays nucleotides as colored tiles and can show
-#' vertical lines indicating trimming boundaries. The plot is designed to be
-#' interactive when converted to plotly, allowing users to zoom and inspect
-#' specific regions of the alignment.
+#' from a MAFFT file. The plot displays nucleotides as colored tiles with letters
+#' and can show vertical lines indicating trimming boundaries. Coordinate zooming
+#' can be applied to focus on specific regions of the alignment without recreating
+#' the underlying data.
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
@@ -14,6 +14,9 @@
 #'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
 #' @param show_text Logical indicating whether to show nucleotide letters on tiles.
 #'   Default is TRUE. Set to FALSE for large alignments to improve performance.
+#' @param xlim Numeric vector of length 2 specifying the x-axis limits for 
+#'   coordinate zooming. Default is NULL (shows full alignment). When specified,
+#'   only the region between xlim[1] and xlim[2] is displayed.
 #'
 #' @details
 #' The function reads aligned sequences from a MAFFT file and creates a heatmap-style
@@ -25,9 +28,12 @@
 #'         gaps (light grey), N (dark grey)
 #'   \item IUPAC ambiguity codes are supported (R, Y, W, S, M, K, B, D, H, V)
 #'   \item Vertical dashed lines mark trimming boundaries when specified
+#'   \item Coordinate zooming can be applied via the \code{xlim} parameter to focus
+#'         on specific regions of the alignment
 #' }
 #'
-#' The plot can be converted to an interactive plotly object for zoom functionality.
+#' The plot uses ggplot2's \code{coord_cartesian()} for coordinate zooming, which
+#' allows dynamic view changes without recreating the underlying data.
 #' 
 #' \strong{Performance considerations:}
 #' \itemize{
@@ -36,16 +42,17 @@
 #'   \item Large alignments (>100 sequences or >10,000 positions) may require
 #'         significant memory due to the long-format data transformation
 #'   \item For very large alignments, consider using the plot without text labels
+#'   \item Use \code{xlim} to focus on specific regions for better rendering performance
 #' }
 #'
 #' @return A \code{ggplot} object displaying the MSA, or NULL if the file cannot 
-#'   be read, is not found, or contains invalid data. Can be converted to plotly
-#'   for interactive zoom and pan capabilities. Callers should check for NULL
+#'   be read, is not found, or contains invalid data. The plot can be rendered
+#'   directly in Shiny or saved to a file. Callers should check for NULL
 #'   before using the returned value.
 #'
 #' @seealso
 #' \code{\link[ggplot2]{ggplot}},
-#' \code{\link[plotly]{ggplotly}},
+#' \code{\link[ggplot2]{coord_cartesian}},
 #' \code{\link[Biostrings]{readDNAStringSet}}
 #'
 #' @examples
@@ -56,12 +63,15 @@
 #' # MSA plot with trimming boundaries
 #' p <- teMsaPlot("path/to/alignment.mafft", leftTrim = 100, rightTrim = 500)
 #'
-#' # Convert to interactive plotly
-#' library(plotly)
-#' ggplotly(p)
+#' # MSA plot with coordinate zoom (shows only positions 100-500)
+#' p <- teMsaPlot("path/to/alignment.mafft", xlim = c(100, 500))
+#'
+#' # MSA plot with both trim boundaries and coordinate zoom
+#' p <- teMsaPlot("path/to/alignment.mafft", leftTrim = 100, rightTrim = 500, 
+#'                xlim = c(100, 500))
 #' }
 
-teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = TRUE) {
+teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = TRUE, xlim = NULL) {
   # Check if file exists
   if (!file.exists(msa_path)) {
     warning(paste("MSA file not found:", msa_path))
@@ -126,6 +136,11 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
                   y = "Sequences",
                   title = "Multiple Sequence Alignment (MAFFT)",
                   subtitle = paste0(n_seq, " sequences, ", n_pos, " positions"))
+  
+  # Apply coordinate zoom if xlim is specified
+  if (!is.null(xlim) && length(xlim) == 2) {
+    p <- p + ggplot2::coord_cartesian(xlim = xlim)
+  }
   
   # Add text labels if requested and alignment is not too large
   # Consider both dimensions to prevent performance issues

@@ -76,7 +76,7 @@ manualInspectionUI <- function(
           , column(6, plotOutput(ns("teConsStructure")))
         )
         , fluidRow(
-          column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
+          column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
         )
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
@@ -288,7 +288,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
-    output$teMsaPlot <- renderPlotly({
+    output$teMsaPlot <- renderPlot({
       req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
       
       # Construct path to MSA file
@@ -308,26 +308,17 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
                      "- using:", basename(msa_file[1])))
       }
       
-      # Get ggplot object from the plotting function
+      # Get ggplot object from the plotting function with coordinate zoom
       msaPlot <- teMsaPlot(
         msa_path = msa_file[1], 
         leftTrim = trimRange$left, 
         rightTrim = trimRange$right,
-        show_text = FALSE  # Don't show text for better performance with large alignments
+        show_text = TRUE,  # Show text for better readability
+        xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
       )
       
-      # Convert to plotly with proper layout for zooming
-      if (!is.null(msaPlot)) {
-        p <- plotly::ggplotly(msaPlot) %>%
-          plotly::layout(
-            dragmode = "zoom",
-            yaxis = list(fixedrange = TRUE)
-          )
-        return(p)
-      }
-      
-      # Return NULL if plot creation failed
-      return(NULL)
+      # Return the ggplot object directly (no plotly conversion)
+      return(msaPlot)
     })
     
     ######-

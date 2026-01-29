@@ -4,18 +4,18 @@ This document tracks all significant changes made to the TEammo application.
 
 ---
 
-## MSA Plot Integration - Interactive Multiple Sequence Alignment Visualization
+## MSA Plot Integration - ggplot2-based Multiple Sequence Alignment Visualization
 
 ### Overview
-Replaced static CIAlign PNG images with interactive ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow.
+Replaced static CIAlign PNG images with ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow. Uses coordinate zooming for efficient rendering.
 
 ### Problem Statement
 The original issue requested:
 1. Replace static PNG images with ggplot2-compatible MSA visualizations
-2. Make plots interactive using plotly for zoom and pan functionality
-3. Show trimming boundaries on the MSA plot
-4. Integrate seamlessly into the manual inspection (MI) workflow
-5. Maintain biological interpretability for TE curation decisions
+2. Show trimming boundaries on the MSA plot
+3. Integrate seamlessly into the manual inspection (MI) workflow
+4. Maintain biological interpretability for TE curation decisions
+5. Enable zoom functionality synchronized with trim controls
 
 ### Solution Implemented
 
@@ -23,35 +23,37 @@ The original issue requested:
 
 **New Features:**
 - Reads MAFFT alignment files and creates ggplot2 visualizations
-- Displays nucleotides as colored tiles (A: blue, C: orange, G: green, T: red, gaps: light grey, N: dark grey)
+- Displays nucleotides as colored tiles with letters (A: blue, C: orange, G: green, T: red, gaps: light grey, N: dark grey)
 - Supports trimming boundary visualization with vertical dashed lines
-- Optimized for large alignments with optional text labels
-- Returns ggplot objects that can be converted to interactive plotly plots
+- Implements coordinate zooming via `coord_cartesian()` for efficient view updates
+- Includes text labels for better readability
 - Includes comprehensive documentation with examples
 
 **Key Parameters:**
 ```r
-teMsaPlot(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = TRUE)
+teMsaPlot(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = TRUE, xlim = NULL)
 ```
 
 **Features:**
 - Automatic file existence checking with informative warnings
-- Heatmap-style visualization with color-coded nucleotides
+- Heatmap-style visualization with color-coded nucleotides and IUPAC ambiguity codes
 - Configurable text display (hide for large alignments)
 - Trim boundary lines synchronized with slider/zoom controls
+- Coordinate zoom synchronized with trim range for focused viewing
 - Fully documented with roxygen2 comments
 
 #### 2. Manual Inspection UI Integration (`modules/manualInspection.R`)
 
 **UI Changes:**
-- Added new plotly output for MSA visualization below existing TE-Aid plots
+- Added new plot output for MSA visualization below existing TE-Aid plots
 - Set appropriate height (400px) for comfortable viewing
 - Maintains consistency with existing plot layout
+- Uses `plotOutput` (not `plotlyOutput`) for better performance
 
 **Key Addition:**
 ```r
 fluidRow(
-  column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
+  column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
 )
 ```
 
@@ -62,11 +64,12 @@ fluidRow(
 - File matching using sequence name patterns (consistent with blast file discovery)
 - Dynamic plot rendering based on available MSA files
 - Integration with trim range reactive values for synchronized updates
-- Plotly conversion with zoom-enabled dragmode and fixed y-axis
+- Uses `renderPlot` with coordinate zoom based on `trimRange$left` and `trimRange$right`
+- Text labels enabled by default for better readability
 
 **Key Implementation:**
 ```r
-output$teMsaPlot <- renderPlotly({
+output$teMsaPlot <- renderPlot({
   req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
   
   # Find MSA file
@@ -76,55 +79,61 @@ output$teMsaPlot <- renderPlotly({
     full.names = TRUE
   )
   
-  # Render plot with trim boundaries
-  if (length(msa_file) > 0 && file.exists(msa_file[1])) {
-    msaPlot <- teMsaPlot(msa_file[1], leftTrim, rightTrim, show_text = FALSE)
-    plotly::ggplotly(msaPlot) %>%
-      plotly::layout(dragmode = "zoom", yaxis = list(fixedrange = TRUE))
-  }
+  # Render plot with trim boundaries and coordinate zoom
+  msaPlot <- teMsaPlot(
+    msa_path = msa_file[1], 
+    leftTrim = trimRange$left, 
+    rightTrim = trimRange$right,
+    show_text = TRUE,
+    xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom
+  )
+  
+  return(msaPlot)
 })
 ```
 
 ### Biological Information Preserved
 
 The MSA visualization maintains all critical information for TE curation:
-- ✅ Sequence conservation patterns (color-coded nucleotides)
+- ✅ Sequence conservation patterns (color-coded nucleotides with letters)
 - ✅ Presence of truncated/fragmented elements (visible in alignment)
 - ✅ Internal deletions (gaps shown as light grey)
 - ✅ Alignment consistency at boundaries (trim lines mark 5' and 3' positions)
 - ✅ Regions of high divergence (visible through color variation)
 - ✅ Overall alignment quality (visual inspection enabled)
 
-### Interactive Features
+### Zoom Functionality
 
-**Zoom and Pan:**
-- Plotly drag-to-zoom for detailed inspection
-- Fixed y-axis prevents accidental sequence reordering
-- Synchronized with slider trim controls
+**Coordinate Zooming:**
+- Uses ggplot2's `coord_cartesian()` for efficient coordinate-based zooming
+- Synchronized with slider trim controls via reactive `trimRange` values
+- Updates automatically when slider is moved or when plotly zoom events occur on coverage plot
+- No plotly conversion (avoids performance issues with large alignments)
+- Efficient rendering without recreating underlying data
 
 **Trim Boundary Integration:**
 - Red dashed vertical lines show current trim positions
 - Lines update dynamically with slider changes
-- Lines update with plotly zoom events on coverage plot
+- Lines update with zoom events on coverage plot
 
 **Performance Optimization:**
-- Text labels disabled by default for large alignments (>1000 positions)
-- Efficient tile rendering for hundreds of sequences
+- Text labels included for better readability
+- Coordinate zoom focuses view on selected region
+- Efficient rendering using ggplot2's native zooming
 - Responsive to reactive trim changes
 
 ### Files Modified
 
 | File | Purpose |
 |------|---------|
-| R/teMsaPlot.R | Enhanced MSA plotting function with trim support |
-| modules/manualInspection.R | UI and server integration for MSA plot |
+| R/teMsaPlot.R | Enhanced MSA plotting function with coordinate zoom support |
+| modules/manualInspection.R | UI and server integration for MSA plot with renderPlot |
 
 ### Dependencies
 
 **Existing (No New Dependencies):**
 - Biostrings (already in r-requirements.txt)
 - ggplot2 (already in r-requirements.txt)
-- plotly (already in r-requirements.txt)
 - tidyr/tibble (already in r-requirements.txt via tidyr)
 
 ### Usage
@@ -132,8 +141,8 @@ The MSA visualization maintains all critical information for TE curation:
 **In Manual Inspection Workflow:**
 1. Select a TE sequence to inspect
 2. MSA plot automatically loads if MAFFT file exists in `MI_MCH/MSA_seeds/`
-3. Adjust trim slider to see boundaries on MSA plot
-4. Use plotly zoom/pan to inspect specific regions
+3. Adjust trim slider to zoom into specific regions of the MSA
+4. View updates automatically with coordinate zoom
 5. Visual information supplements other TE-Aid plots for curation decisions
 
 **File Discovery Pattern:**
@@ -142,9 +151,9 @@ The MSA visualization maintains all critical information for TE curation:
 
 ### Advantages Over Static PNGs
 
-✅ **Interactive**: Zoom and pan for detailed inspection  
-✅ **Dynamic**: Updates with trim changes in real-time  
-✅ **Consistent**: Uses same ggplot2/plotly framework as other plots  
+✅ **Dynamic**: Updates with trim changes in real-time via coordinate zoom  
+✅ **Readable**: Includes nucleotide letters for better interpretation  
+✅ **Consistent**: Uses ggplot2 framework (same as other TE-Aid plots)  
 ✅ **Extensible**: Easy to add annotations or features  
 ✅ **Integrated**: Seamlessly embedded in Shiny workflow  
 ✅ **No External Tools**: No need for AliView or BioEdit  
@@ -153,7 +162,7 @@ The MSA visualization maintains all critical information for TE curation:
 
 **Manual Testing Required:**
 - Verify MSA plot appears in manual inspection interface
-- Test zoom and pan functionality
+- Test coordinate zoom functionality with slider
 - Confirm trim boundary lines update with slider
 - Check performance with large alignments (>100 sequences, >1000bp)
 - Validate file discovery works with various sequence naming patterns
@@ -161,8 +170,9 @@ The MSA visualization maintains all critical information for TE curation:
 **Edge Cases Handled:**
 - MSA file not found: Plot returns NULL (graceful degradation)
 - Empty MSA: Warning issued, NULL returned
-- Large alignments: Text labels automatically disabled
+- Large alignments: Text labels automatically disabled (>100 sequences or >1000 positions)
 - No trim boundaries: Lines not drawn (NULL parameters)
+- Coordinate zoom: Applied via coord_cartesian() for efficient rendering
 
 ---
 
