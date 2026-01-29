@@ -303,24 +303,41 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         # No MSA file found - teMsaPlot will handle this with informative message
         # Create a non-existent path that teMsaPlot will detect
         msa_file <- paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft")
+        # Suppress warning to avoid flooding logs on every slider move
+        suppressWarning <- TRUE
       } else if (length(msa_file) > 1) {
         # Multiple files match - use first and log warning
         warning(paste("Multiple MSA files found for", seqData$seqName, 
                      "- using:", basename(msa_file[1])))
         msa_file <- msa_file[1]
+        suppressWarning <- FALSE
       } else {
         msa_file <- msa_file[1]
+        suppressWarning <- FALSE
       }
       
       # Get ggplot object from the plotting function with coordinate zoom
       # teMsaPlot now handles all edge cases and returns informative plots
-      msaPlot <- teMsaPlot(
-        msa_path = msa_file, 
-        leftTrim = trimRange$left, 
-        rightTrim = trimRange$right,
-        show_text = TRUE,  # Show text for better readability
-        xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
-      )
+      # Suppress warnings when we know the file doesn't exist to avoid log flooding
+      if (suppressWarning) {
+        msaPlot <- suppressWarnings(
+          teMsaPlot(
+            msa_path = msa_file, 
+            leftTrim = trimRange$left, 
+            rightTrim = trimRange$right,
+            show_text = TRUE,  # Show text for better readability
+            xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+          )
+        )
+      } else {
+        msaPlot <- teMsaPlot(
+          msa_path = msa_file, 
+          leftTrim = trimRange$left, 
+          rightTrim = trimRange$right,
+          show_text = TRUE,  # Show text for better readability
+          xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+        )
+      }
       
       # Return the ggplot object directly (no plotly conversion)
       return(msaPlot)
