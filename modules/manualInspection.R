@@ -288,8 +288,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
-    output$teMsaPlot <- renderPlot({
-      req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
+    # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
+    # This prevents re-discovering the file on every trim slider change
+    msaFilePath <- reactive({
+      req(seqData$seqName, moduleDirs$MI)
       
       # Construct path to MSA file
       msa_file <- list.files(
@@ -302,27 +304,39 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       if (length(msa_file) == 0) {
         # No MSA file found - teMsaPlot will handle this with informative message
         # Create a non-existent path that teMsaPlot will detect
-        msa_file <- paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft")
-        # Suppress warning to avoid flooding logs on every slider move
-        suppressWarning <- TRUE
+        list(
+          path = paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft"),
+          suppressWarning = TRUE
+        )
       } else if (length(msa_file) > 1) {
         # Multiple files match - use first and log warning
         warning(paste("Multiple MSA files found for", seqData$seqName, 
                      "- using:", basename(msa_file[1])))
-        msa_file <- msa_file[1]
-        suppressWarning <- FALSE
+        list(
+          path = msa_file[1],
+          suppressWarning = FALSE
+        )
       } else {
-        msa_file <- msa_file[1]
-        suppressWarning <- FALSE
+        list(
+          path = msa_file[1],
+          suppressWarning = FALSE
+        )
       }
+    })
+    
+    output$teMsaPlot <- renderPlot({
+      req(trimRange$left, trimRange$right)
+      
+      # Get MSA file path from reactive (only recomputes when sequence changes)
+      msa_info <- msaFilePath()
       
       # Get ggplot object from the plotting function with coordinate zoom
       # teMsaPlot now handles all edge cases and returns informative plots
       # Suppress warnings when we know the file doesn't exist to avoid log flooding
-      if (suppressWarning) {
+      if (msa_info$suppressWarning) {
         msaPlot <- suppressWarnings(
           teMsaPlot(
-            msa_path = msa_file, 
+            msa_path = msa_info$path, 
             leftTrim = trimRange$left, 
             rightTrim = trimRange$right,
             show_text = TRUE,  # Show text for better readability
@@ -331,7 +345,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       } else {
         msaPlot <- teMsaPlot(
-          msa_path = msa_file, 
+          msa_path = msa_info$path, 
           leftTrim = trimRange$left, 
           rightTrim = trimRange$right,
           show_text = TRUE,  # Show text for better readability

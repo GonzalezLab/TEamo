@@ -3,8 +3,9 @@
 #' This function generates a ggplot2 visualization of a multiple sequence alignment
 #' from a MAFFT file. The plot displays nucleotides as colored tiles with letters
 #' and can show vertical lines indicating trimming boundaries. Coordinate zooming
-#' can be applied to focus on specific regions of the alignment without recreating
-#' the underlying data.
+#' via \code{coord_cartesian()} allows efficient view updates after the alignment
+#' data has been prepared, but the function reads and reshapes the alignment file
+#' each time it is called.
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
