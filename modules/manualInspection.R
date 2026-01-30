@@ -71,7 +71,7 @@ manualInspectionUI <- function(
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
-          , column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
+          , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -333,41 +333,48 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }
     })
     
-    # Cache the base MSA plot per sequence so that slider/zoom interactions
-    # only adjust the view and do not trigger a full re-read/reshape of the MSA.
-    msaBasePlot <- reactive({
+    # Load and cache MSA data per sequence (reactive to seqData$seqName only)
+    # This prevents re-reading/reshaping the MSA file on every trim slider change
+    msaDataReactive <- reactive({
       msa_info <- msaFilePath()
       
       if (msa_info$suppressWarning) {
         suppressWarnings(
-          teMsaPlot(
-            msa_path = msa_info$path,
-            show_text = TRUE  # Show text for better readability
-          )
+          loadMsaData(msa_info$path)
         )
       } else {
-        teMsaPlot(
-          msa_path = msa_info$path,
-          show_text = TRUE  # Show text for better readability
-        )
+        loadMsaData(msa_info$path)
       }
     })
     
-    output$teMsaPlot <- renderPlot({
+    output$teMsaPlot <- renderPlotly({
       req(trimRange$left, trimRange$right)
       
-      # Get cached base ggplot object for the current MSA (recomputed only when
-      # the underlying MSA file/sequence changes, not on every trimRange change)
-      basePlot <- msaBasePlot()
+      # Get cached MSA data (recomputed only when the sequence changes)
+      msa_data <- msaDataReactive()
       
-      if (is.null(basePlot)) {
-        return(NULL)
+      # If there's an error plot, convert it to plotly
+      if (!is.null(msa_data$error_plot)) {
+        return(plotly::ggplotly(msa_data$error_plot))
       }
       
-      # Apply coordinate zoom based on trim range without re-reading the MSA
-      basePlot + ggplot2::coord_cartesian(
-        xlim = c(trimRange$left, trimRange$right)
+      # Generate ggplot with trim boundaries
+      # This is fast because data is already loaded and processed
+      msaPlot <- teMsaPlot(
+        msa_data = msa_data,
+        leftTrim = trimRange$left,
+        rightTrim = trimRange$right,
+        show_text = TRUE  # Show text for better readability
       )
+      
+      # Convert to plotly with interactive zoom (x-axis only, like teConsensusCoverage)
+      p <- plotly::ggplotly(msaPlot) %>%
+        layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE)  # Disable y-axis zoom
+        )
+      
+      p
     })
     
     ######-
