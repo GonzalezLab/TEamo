@@ -118,7 +118,7 @@ The MSA visualization maintains all critical information for TE curation:
 - Synchronized with slider trim controls via reactive `trimRange` values
 - Updates automatically when slider is moved or when plotly zoom events occur on coverage plot
 - No plotly conversion (avoids performance issues with large alignments)
-- Efficient rendering without recreating underlying data
+- Efficient coordinate-based rendering (plot data currently recomputed on trim changes)
 
 **Trim Boundary Integration:**
 - Black dashed vertical lines show current trim positions
