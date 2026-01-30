@@ -259,9 +259,11 @@ annotationServer <- function(
       annotationState$repeatmaskerLog <- NULL
       annotationState$onecodeLog <- NULL
       
-      # Remove annotation output directory if it exists
-      if (!is.null(fileNames$teAnnotationDir) && dir.exists(fileNames$teAnnotationDir)) {
-        unlink(fileNames$teAnnotationDir, recursive = TRUE)
+      # Remove entire Annotation folder (both RM and OCTFTA subdirectories)
+      annotation_parent <- file.path(fileNames$teBase, "Annotation")
+      if (!is.null(annotation_parent) && dir.exists(annotation_parent)) {
+        unlink(annotation_parent, recursive = TRUE)
+        cat("Removed annotation folder:", annotation_parent, "\n")
       }
       
       removeModal()
