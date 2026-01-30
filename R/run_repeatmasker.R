@@ -1,31 +1,17 @@
 
 #' Run RepeatMasker
 #'
-#' This function runs RepeatMasker on a genome assembly with a curated TE library.
-#' It executes the actual RepeatMasker command with default parameters.
+#' This function runs RepeatMasker on a genome assembly with a curated TE library
+#' to identify and mask repetitive elements in the genome.
 #'
 #' @param genome Path to genome assembly FASTA file
 #' @param library Path to curated TE library FASTA file
 #' @param cores Number of CPU cores to use (default: 1)
 #' @param outdir Output directory for RepeatMasker results
-#' @param engine Search engine to use (default: "rmblast")
-#'
-#' @return NULL (side effect: creates output files in outdir)
-#' @export
-
-#' Run RepeatMasker with actual execution
-#'
-#' This function runs RepeatMasker on a genome assembly with a curated TE library.
-#' Use this function once RepeatMasker is properly configured in the environment.
-#'
-#' @param genome Path to genome assembly FASTA file
-#' @param library Path to curated TE library FASTA file
-#' @param cores Number of CPU cores to use
-#' @param outdir Output directory for RepeatMasker results
 #' @param engine Search engine to use (default: "ncbi")
 #' @param species Species name for RepeatMasker (optional)
 #'
-#' @return NULL (side effect: creates output files in outdir)
+#' @return NULL (side effect: creates .out, .masked, and .tbl files in outdir)
 #' @export
 run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL, 
                              engine = "ncbi", species = NULL) {

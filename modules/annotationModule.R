@@ -137,17 +137,37 @@ annotationServer <- function(
         return()
       }
       
+      # Check if annotation has already been run to prevent double execution
+      if (!is.null(fileNames$octftaDir) && dir.exists(fileNames$octftaDir)) {
+        gff_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
+        if (file.exists(gff_file)) {
+          showModal(modalDialog(
+            title = "Annotation Already Exists",
+            "Annotation has already been run for this sample. Reset the annotation if you want to run it again.",
+            footer = modalButton("Close")
+          ))
+          return()
+        }
+      }
+      
       # Start annotation process
       annotationState$running <- TRUE
       annotationState$completed <- FALSE
       
-      showModal(modalDialog(
-        title = "Starting Annotation",
-        "Annotation process is starting. This may take a while...",
-        footer = NULL
-      ))
+      # Create log file paths
+      rm_log <- file.path(fileNames$teAnnotationDir, "repeatmasker.log")
       
-      # Run RepeatMasker (stub)
+      # Show log panel for RepeatMasker
+      logPanelServer(
+        id = "rm_log_panel",
+        log_path = rm_log,
+        title = "RepeatMasker Progress",
+        nLines = 50,
+        refresh_ms = 500,
+        finished_token = "RepeatMasker completed"
+      )
+      
+      # Run RepeatMasker
       tryCatch({
         run_repeatmasker(
           genome = fileNames$teGenome,
@@ -155,31 +175,59 @@ annotationServer <- function(
           cores = input$annCores,
           outdir = fileNames$teAnnotationDir
         )
-        annotationState$repeatmaskerLog <- "RepeatMasker completed (stub)"
+        annotationState$repeatmaskerLog <- "RepeatMasker completed"
       }, error = function(e) {
         showNotification(paste("RepeatMasker error:", e$message), type = "error")
         annotationState$running <- FALSE
         return()
       })
       
-      # Run OneCodeToFindThemAll (stub)
+      # Show log panel for OneCode dictionary building
+      logPanelServer(
+        id = "onecode_dict_log_panel",
+        log_path = fileNames$octftaBuildLog,
+        title = "Building Dictionary",
+        nLines = 50,
+        refresh_ms = 500,
+        finished_token = "Created dictionary"
+      )
+      
+      # Run OneCodeToFindThemAll dictionary building
       tryCatch({
         run_onecode_dictionary(
           rm_output = fileNames$teAnnotationDir
-          , outdir = fileNames$octftaDir # <-  "./data/dev/dev/Annotation/OCTFTA"
-          , logFile =  fileNames$octftaBuildLog # <- "./data/dev/dev/Annotation/OCTFTA/build_dictionary.log"
+          , outdir = fileNames$octftaDir
+          , logFile = fileNames$octftaBuildLog
         )
+      }, error = function(e) {
+        showNotification(paste("OneCode dictionary error:", e$message), type = "error")
+        annotationState$running <- FALSE
+        return()
+      })
+      
+      # Show log panel for OneCode main pipeline
+      logPanelServer(
+        id = "onecode_log_panel",
+        log_path = fileNames$octftaLog,
+        title = "OneCodeToFindThemAll Progress",
+        nLines = 50,
+        refresh_ms = 500,
+        finished_token = "OneCodeToFindThemAll pipeline completed"
+      )
+      
+      # Run OneCode main pipeline
+      tryCatch({
         run_onecode(
-          rm_clean = fileNames$octftaClean # <- "./data/dev/dev/Annotation/OCTFTA/RM-clean.out"
-          , dict_file = fileNames$octftaDict # <- "./data/dev/dev/Annotation/OCTFTA/octfta_dict.txt"
-          , outdir = fileNames$octftaDir # <- "./data/dev/dev/Annotation/OCTFTA"
+          rm_clean = fileNames$octftaClean
+          , dict_file = fileNames$octftaDict
+          , outdir = fileNames$octftaDir
           , cores = input$annCores
           , use_unknown = TRUE
           , strict = TRUE
-          , logFile = fileNames$octftaLog #<- "./data/dev/dev/Annotation/OCTFTA/octfta.log"
+          , logFile = fileNames$octftaLog
           , curator = input$teCurator
         )
-        annotationState$onecodeLog <- "OneCodeToFindThemAll completed (stub)"
+        annotationState$onecodeLog <- "OneCodeToFindThemAll completed"
       }, error = function(e) {
         showNotification(paste("OneCodeToFindThemAll error:", e$message), type = "error")
         annotationState$running <- FALSE
@@ -189,7 +237,6 @@ annotationServer <- function(
       annotationState$running <- FALSE
       annotationState$completed <- TRUE
       
-      removeModal()
       showNotification("Annotation completed successfully", type = "message")
     })
     
