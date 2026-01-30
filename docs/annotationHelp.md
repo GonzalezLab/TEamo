@@ -1,0 +1,70 @@
+## Annotation Pipeline
+
+### Overview
+
+The Annotation module allows you to annotate transposable elements (TEs) in your genome assembly using:
+
+1. **RepeatMasker** - Screens DNA sequences for interspersed repeats and low complexity DNA sequences
+2. **OneCodeToFindThemAll** - Identifies and annotates complete TE structures in the genome
+
+The results are visualized in an interactive genome browser (JBrowse2) that displays the annotated TE features.
+
+### Requirements
+
+Before running the annotation pipeline, you must:
+
+- Have completed the **entire curation process** in MCHelper
+- Ensure curation status is **"finished"** (final library has been created)
+- Have selected an assembly and curated library
+
+### Running Annotation
+
+1. **Select Assembly and Library**: Navigate to the MCHelper section and select your finished curation by clicking the "Run" button on the row with your assembly.
+
+2. **Open Annotation Tab**: Click on the "Annotation" menu item in the sidebar.
+
+3. **Verify Selection**: Check that the correct assembly and library are displayed in the sidebar panel.
+
+4. **Set Parameters**: 
+   - Adjust the number of CPU cores if needed (default is half of available cores)
+
+5. **Run Annotation**: Click the "Run Annotation" button to start the pipeline.
+   - RepeatMasker will run first to identify repeat regions
+   - OneCodeToFindThemAll will then analyze the results to identify complete TE structures
+
+6. **View Results**: Once annotation is complete, the genome browser will display your annotated TEs.
+
+### Outputs
+
+Annotation results are stored in `data/<species>/<strain>/Annotation/`:
+- `repeatmasker.out` - RepeatMasker output file
+- `repeatmasker.log` - RepeatMasker execution log
+- `onecode.gff` - OneCodeToFindThemAll GFF annotation file
+- `onecode.log` - OneCodeToFindThemAll execution log
+
+### Genome Browser
+
+The embedded JBrowse2 genome browser allows you to:
+- Browse the genome and view annotated TE features
+- Zoom in/out to examine specific regions
+- View detailed information about individual TE elements
+- Export annotations for downstream analysis
+
+### Reset
+
+Click the "Reset" button to clear annotation results and start fresh. This will delete all annotation output files.
+
+### Troubleshooting
+
+**"Curation Not Finished" error**: Complete the curation process in MCHelper's "Final library" tab and click the "Finish curation" button.
+
+**"No Assembly Selected" error**: Go to the MCHelper section and click "Run" on a completed curation row.
+
+**Annotation fails**: Check the log files in the Annotation output directory for error messages.
+
+### Notes
+
+- Annotation can take significant time depending on genome size and available CPU cores
+- Ensure sufficient disk space for annotation outputs
+- RepeatMasker and OneCodeToFindThemAll must be installed and available in the system PATH
+- Currently, stub functions are used as placeholders - replace with actual tool integrations
