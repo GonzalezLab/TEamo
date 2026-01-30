@@ -1,5 +1,5 @@
 
-#' Run OneCodeToFindThemAll (Stub Function)
+#' Run OneCodeToFindThemAll
 #'
 #' This function runs OneCodeToFindThemAll on RepeatMasker output to identify
 #' and annotate transposable elements. It performs post-processing and runs
@@ -49,6 +49,10 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
   all_csv <- file.path(outdir, "all_element_sorted.csv")
   final_gff <- file.path(outdir, "element_sorted.gff")
   
+  # Set up working directory restoration at the start
+  old_wd <- getwd()
+  on.exit(setwd(old_wd), add = TRUE)
+  
   tryCatch({
     # Step 1: Post-process RepeatMasker output
     cat("Step 1: Cleaning RepeatMasker output...\n")
@@ -95,9 +99,6 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     }
     
     # Change to output directory before running (as per issue example)
-    # Use on.exit to ensure working directory is restored
-    old_wd <- getwd()
-    on.exit(setwd(old_wd), add = TRUE)
     setwd(outdir)
     
     result <- system2(
@@ -127,8 +128,14 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     
     # Read all CSV files and concatenate them
     all_lines <- character()
+    first_file <- TRUE
     for (csv_file in csv_files) {
       lines <- readLines(csv_file)
+      # Skip header for all files except the first one
+      if (!first_file && length(lines) > 0) {
+        lines <- lines[-1]
+      }
+      first_file <- FALSE
       all_lines <- c(all_lines, lines)
     }
     
@@ -153,21 +160,27 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
       stop("No lines starting with ### found in CSV output. OneCode output format may be unexpected.")
     }
     
-    # Process each line to create GFF format
-    gff_lines <- character()
-    for (line in filtered_lines) {
-      fields <- strsplit(line, "\\s+")[[1]]
-      if (length(fields) >= 11) {
-        # Format: $5, "ATS", "TE", $6, $7, ".", strand, ".", "TE_id="$10";TE_family="$11
-        strand <- ifelse(fields[9] == "+", "+", "-")
-        gff_line <- paste(
-          fields[5], "ATS", "TE", fields[6], fields[7], ".", strand, ".",
-          paste0("TE_id=", fields[10], ";TE_family=", fields[11]),
-          sep = "\t"
-        )
-        gff_lines <- c(gff_lines, gff_line)
-      }
-    }
+     # Process each line to create GFF format
+     gff_lines <- character()
+     for (line in filtered_lines) {
+       fields <- strsplit(line, "\\s+")[[1]]
+       if (length(fields) >= 11) {
+         # Validate that required fields are non-empty
+         if (nzchar(fields[5]) && nzchar(fields[6]) && nzchar(fields[7]) && 
+             nzchar(fields[9]) && nzchar(fields[10]) && nzchar(fields[11])) {
+           # Format: $5, "ATS", "TE", $6, $7, ".", strand, ".", "TE_id="$10";TE_family="$11
+           # Source "ATS" indicates Automated TE Annotation System
+           # Feature type "TE" indicates Transposable Element
+           strand <- ifelse(fields[9] == "+", "+", "-")
+           gff_line <- paste(
+             fields[5], "ATS", "TE", fields[6], fields[7], ".", strand, ".",
+             paste0("TE_id=", fields[10], ";TE_family=", fields[11]),
+             sep = "\t"
+           )
+           gff_lines <- c(gff_lines, gff_line)
+         }
+       }
+     }
     
     # Write GFF output
     writeLines(gff_lines, final_gff)

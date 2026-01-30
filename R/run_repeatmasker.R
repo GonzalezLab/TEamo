@@ -1,5 +1,5 @@
 
-#' Run RepeatMasker (Stub Function)
+#' Run RepeatMasker
 #'
 #' This function runs RepeatMasker on a genome assembly with a curated TE library.
 #' It executes the actual RepeatMasker command with default parameters.
@@ -85,12 +85,13 @@ run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL, eng
     standard_out <- file.path(outdir, "repeatmasker.out")
     
     # Check if the output file exists
-    if (file.exists(expected_out)) {
-      # Copy to standard name if it doesn't already exist or is different
-      if (!file.exists(standard_out) || expected_out != standard_out) {
-        file.copy(expected_out, standard_out, overwrite = TRUE)
-        cat("Created standard output file:", standard_out, "\n")
-      }
+    if (file.exists(expected_out) && expected_out != standard_out) {
+      # Copy to standard name
+      file.copy(expected_out, standard_out, overwrite = TRUE)
+      cat("Created standard output file:", standard_out, "\n")
+    } else if (file.exists(expected_out)) {
+      # Files are the same, nothing to do
+      cat("Output file already at standard location:", standard_out, "\n")
     } else {
       # Try to find any .out file in the output directory
       out_files <- list.files(outdir, pattern = "\\.out$", full.names = TRUE)
@@ -98,7 +99,7 @@ run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL, eng
         file.copy(out_files[1], standard_out, overwrite = TRUE)
         cat("Found and copied output file:", out_files[1], "to", standard_out, "\n")
       } else {
-        warning("No RepeatMasker .out file found in output directory")
+        stop("No RepeatMasker .out file found in output directory. RepeatMasker may have failed.")
       }
     }
     
