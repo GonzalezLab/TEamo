@@ -423,15 +423,45 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   mat_hover <- matrix(hover_text, nrow = nrow(mat_char), ncol = ncol(mat_char), byrow = FALSE)
   
   # ---- colors ----
+  # Discrete color mapping for each base (matches ggplot version exactly)
   colors <- c(
-    "#f0f0f0", "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728",
-    "#7f7f7f", "#9467bd", "#8c564b", "#e377c2", "#bcbd22",
-    "#17becf", "#aec7e8", "#ffbb78", "#98df8a", "#ff9896", "#c5b0d5"
+    "#f0f0f0",  # 0: "-" (gap) - light grey
+    "#1f77b4",  # 1: A - blue
+    "#ff7f0e",  # 2: C - orange
+    "#2ca02c",  # 3: G - green
+    "#d62728",  # 4: T - red
+    "#7f7f7f",  # 5: N - dark grey
+    "#9467bd",  # 6: R - purple
+    "#8c564b",  # 7: Y - brown
+    "#e377c2",  # 8: W - pink
+    "#bcbd22",  # 9: S - yellow-green
+    "#17becf",  # 10: M - cyan
+    "#aec7e8",  # 11: K - light blue
+    "#ffbb78",  # 12: B - light orange
+    "#98df8a",  # 13: D - light green
+    "#ff9896",  # 14: H - light red
+    "#c5b0d5"   # 15: V - light purple
   )
   
-  colorscale <- lapply(seq_along(colors), function(i) {
-    list((i - 1) / (length(colors) - 1), colors[i])
-  })
+  # Create discrete colorscale (stepped, not interpolated)
+  # Each value maps to exactly one color with sharp boundaries
+  colorscale <- list()
+  n_colors <- length(colors)
+  for (i in seq_along(colors)) {
+    # Add the start of this color's range
+    if (i == 1) {
+      colorscale[[length(colorscale) + 1]] <- list(0, colors[i])
+    } else {
+      # Tiny step before to end previous color
+      prev_end <- (i - 1.001) / (n_colors - 1)
+      colorscale[[length(colorscale) + 1]] <- list(max(0, prev_end), colors[i-1])
+      # Start this color
+      curr_start <- (i - 1) / (n_colors - 1)
+      colorscale[[length(colorscale) + 1]] <- list(curr_start, colors[i])
+    }
+  }
+  # Ensure last color extends to 1.0
+  colorscale[[length(colorscale) + 1]] <- list(1.0, colors[n_colors])
   
   # ---- plotly heatmap ----
   p <- plotly::plot_ly(
