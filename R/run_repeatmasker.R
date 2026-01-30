@@ -77,6 +77,8 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
       "run -n TEammo --no-capture-output",
       cmd
     )
+    , stdout = log_file
+    , stderr = log_file
   )
   
   if (result != 0) {

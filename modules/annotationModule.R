@@ -164,7 +164,7 @@ annotationServer <- function(
         title = "RepeatMasker Progress",
         nLines = 50,
         refresh_ms = 500,
-        finished_token = "RepeatMasker completed"
+        finished_token = "RepeatMasker completed at:"
       )
       
       # Run RepeatMasker
@@ -189,7 +189,7 @@ annotationServer <- function(
         title = "Building Dictionary",
         nLines = 50,
         refresh_ms = 500,
-        finished_token = "Created dictionary"
+        finished_token = "Dictionary building completed"
       )
       
       # Run OneCodeToFindThemAll dictionary building
@@ -212,7 +212,7 @@ annotationServer <- function(
         title = "OneCodeToFindThemAll Progress",
         nLines = 50,
         refresh_ms = 500,
-        finished_token = "OneCodeToFindThemAll pipeline completed"
+        finished_token = "OneCodeToFindThemAll pipeline completed successfully"
       )
       
       # Run OneCode main pipeline

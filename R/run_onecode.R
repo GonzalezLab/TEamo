@@ -86,6 +86,9 @@ run_onecode_dictionary <- function(
     
     cat("  Created dictionary:", dict_file, "\n")
     
+    # Write completion message to log file for logPanelServer
+    write("Dictionary building completed successfully", file = logFile, append = TRUE)
+    
   })
   
 }
@@ -241,6 +244,9 @@ run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
     cat("  Dictionary:", dict_file, "\n")
     cat("  All CSV:", all_csv, "\n")
     cat("  Final GFF:", final_gff, "\n\n")
+    
+    # Write completion message to log file for logPanelServer
+    write("OneCodeToFindThemAll pipeline completed successfully", file = logFile, append = TRUE)
   })
   
   invisible(NULL)
