@@ -353,28 +353,13 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # Get cached MSA data (recomputed only when the sequence changes)
       msa_data <- msaDataReactive()
       
-      # If there's an error plot, convert it to plotly
-      if (!is.null(msa_data$error_plot)) {
-        return(plotly::ggplotly(msa_data$error_plot))
-      }
-      
-      # Generate ggplot with trim boundaries
-      # This is fast because data is already loaded and processed
-      msaPlot <- teMsaPlot(
+      # Use native plotly implementation for better performance
+      # teMsaPlotly handles error plots internally
+      teMsaPlotly(
         msa_data = msa_data,
         leftTrim = trimRange$left,
-        rightTrim = trimRange$right,
-        show_text = TRUE  # Show text for better readability
+        rightTrim = trimRange$right
       )
-      
-      # Convert to plotly with interactive zoom (x-axis only, like teConsensusCoverage)
-      p <- plotly::ggplotly(msaPlot) %>%
-        layout(
-          dragmode = "zoom",
-          yaxis = list(fixedrange = TRUE)  # Disable y-axis zoom
-        )
-      
-      p
     })
     
     ######-

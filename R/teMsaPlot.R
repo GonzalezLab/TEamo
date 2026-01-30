@@ -316,6 +316,55 @@ teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = T
   return(p)
 }
 
+#' Plot Multiple Sequence Alignment (MSA) with native Plotly heatmap
+#'
+#' This function generates a native Plotly heatmap visualization of a multiple
+#' sequence alignment from pre-processed MSA data. Unlike \code{teMsaPlot()} which
+#' uses ggplot2 converted to plotly, this function creates a Plotly heatmap directly,
+#' providing better performance and avoiding the slowdown from geom_tile conversion.
+#'
+#' @param msa_data A list returned by \code{loadMsaData()} containing pre-processed
+#'   alignment data.
+#' @param leftTrim Numeric value indicating the left trim boundary position
+#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
+#' @param rightTrim Numeric value indicating the right trim boundary position
+#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
+#'
+#' @details
+#' The function creates an interactive heatmap where:
+#' \itemize{
+#'   \item Each row represents one sequence in the alignment
+#'   \item Each column represents one position in the alignment
+#'   \item Nucleotides are colored using the same palette as \code{teMsaPlot()}:
+#'         A (blue), C (orange), G (green), T (red), gaps (light grey), N (dark grey),
+#'         and IUPAC ambiguity codes
+#'   \item Hover displays: Copy name, Position, and Base
+#'   \item Y-axis labels are hidden to reduce clutter
+#'   \item Vertical dashed lines mark trimming boundaries when specified
+#'   \item X-axis zoom is enabled, Y-axis zoom is disabled
+#' }
+#'
+#' This function is significantly faster than converting ggplot2 to plotly because
+#' it uses Plotly's native heatmap rendering instead of converting thousands of
+#' geom_tile objects.
+#'
+#' @return A \code{plotly} object displaying the interactive MSA heatmap. If the
+#'   data contains an error plot, returns that plot instead.
+#'
+#' @seealso
+#' \code{\link{loadMsaData}},
+#' \code{\link{teMsaPlot}},
+#' \code{\link[plotly]{plot_ly}}
+#'
+#' @examples
+#' \dontrun{
+#' # Load MSA data once
+#' msa_data <- loadMsaData("path/to/alignment.mafft")
+#' 
+#' # Create native Plotly heatmap with trim boundaries
+#' p <- teMsaPlotly(msa_data, leftTrim = 100, rightTrim = 500)
+#' p
+#' }
 teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   
   if (!is.null(msa_data$error_plot)) {
@@ -354,6 +403,19 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     ncol = ncol(mat_char)
   )
   
+  # ---- prepare custom hover text ----
+  # Create hover text matrix showing copy name and base
+  mat_hover <- matrix("", nrow = nrow(mat_char), ncol = ncol(mat_char))
+  for (i in seq_len(nrow(mat_char))) {
+    for (j in seq_len(ncol(mat_char))) {
+      mat_hover[i, j] <- paste0(
+        "Copy: ", seq_names[i], "<br>",
+        "Position: ", j, "<br>",
+        "Base: ", mat_char[i, j]
+      )
+    }
+  }
+  
   # ---- colors ----
   colors <- c(
     "#f0f0f0", "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728",
@@ -370,19 +432,39 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     z = mat_num,
     x = seq_len(n_pos),
     y = rev(seq_names),
+    text = mat_hover[nrow(mat_hover):1, ],  # Reverse to match y-axis reversal
     type = "heatmap",
     colorscale = colorscale,
     showscale = FALSE,
-    hoverinfo = "x+y+z"
-  )
+    hovertemplate = "%{text}<extra></extra>"  # Custom hover using text matrix
+  ) %>%
+    plotly::layout(
+      title = list(
+        text = "Multiple Sequence Alignment (MAFFT)",
+        font = list(size = 14)
+      ),
+      xaxis = list(
+        title = "Alignment Position (bp)",
+        showgrid = FALSE
+      ),
+      yaxis = list(
+        title = "",  # Remove y-axis title as requested
+        showticklabels = FALSE,  # Hide y-axis labels (copy names)
+        showgrid = FALSE,
+        fixedrange = TRUE  # Disable y-axis zoom
+      ),
+      dragmode = "zoom",
+      hovermode = "closest"
+    )
   
   if (!is.null(leftTrim)) {
     p <- p %>% plotly::add_lines(
       x = c(leftTrim, leftTrim),
       y = c(0, n_seq),
-      line = list(dash = "dash", color = "black"),
+      line = list(dash = "dash", color = "black", width = 1.2),
       inherit = FALSE,
-      showlegend = FALSE
+      showlegend = FALSE,
+      hoverinfo = "skip"  # Don't show hover for trim lines
     )
   }
   
@@ -390,14 +472,12 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     p <- p %>% plotly::add_lines(
       x = c(rightTrim, rightTrim),
       y = c(0, n_seq),
-      line = list(dash = "dash", color = "black"),
+      line = list(dash = "dash", color = "black", width = 1.2),
       inherit = FALSE,
-      showlegend = FALSE
+      showlegend = FALSE,
+      hoverinfo = "skip"  # Don't show hover for trim lines
     )
   }
   
   p
 }
-
-
-teMsaPlotly(msa_data = msa_data)
