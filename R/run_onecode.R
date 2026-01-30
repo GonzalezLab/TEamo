@@ -141,7 +141,7 @@ run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
     cat("Step 3: Running one_code_to_find_them_all.pl...\n")
     
     # Build arguments
-    onecode_args <- c("--rm", clean_out, "--ltr", dict_file)
+    onecode_args <- c("--rm", rm_clean, "--ltr", dict_file)
     if (use_unknown) {
       onecode_args <- c(onecode_args, "--unknown")
     }
@@ -240,7 +240,7 @@ run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
     
     cat("\nOneCodeToFindThemAll pipeline completed successfully\n")
     cat("Output files:\n")
-    cat("  Cleaned RM output:", clean_out, "\n")
+    cat("  Cleaned RM output:", rm_clean, "\n")
     cat("  Dictionary:", dict_file, "\n")
     cat("  All CSV:", all_csv, "\n")
     cat("  Final GFF:", final_gff, "\n\n")
