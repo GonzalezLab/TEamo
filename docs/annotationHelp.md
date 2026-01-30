@@ -7,7 +7,7 @@ The Annotation module allows you to annotate transposable elements (TEs) in your
 1. **RepeatMasker** - Screens DNA sequences for interspersed repeats and low complexity DNA sequences
 2. **OneCodeToFindThemAll** - Identifies and annotates complete TE structures in the genome
 
-The results are visualized in an interactive genome browser (JBrowse2) that displays the annotated TE features.
+The results are visualized in an interactive genome browser (JBrowse2 via JBrowseR) that displays the annotated TE features.
 
 ### Requirements
 
@@ -55,7 +55,7 @@ The browser displays two default tracks:
 1. **Reference Sequence Track**: The genome assembly sequence
 2. **TE Annotation Track**: TE features identified by OneCodeToFindThemAll
 
-**Note**: The genome browser requires the JBrowse2R package and a FASTA index (.fai) file. If the index doesn't exist, the system will attempt to create it automatically using the Rsamtools package.
+**Note**: The genome browser requires the JBrowseR package and a FASTA index (.fai) file. If the index doesn't exist, the system will attempt to create it automatically using the Rsamtools package.
 
 ### Reset
 
@@ -70,7 +70,7 @@ Click the "Reset" button to clear annotation results and start fresh. This will 
 **Annotation fails**: Check the log files in the Annotation output directory for error messages.
 
 **Genome browser not loading**: 
-- Ensure JBrowse2R package is installed: `install.packages('JBrowse2R')`
+- Ensure JBrowseR package is installed: `install.packages('JBrowseR')`
 - Check that the genome FASTA file has an index (.fai). If not, install Rsamtools: `BiocManager::install('Rsamtools')`
 - Verify that annotation output files (repeatmasker.out, onecode.gff) exist in the annotation directory
 

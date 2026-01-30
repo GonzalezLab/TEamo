@@ -305,9 +305,10 @@ annotationServer <- function(
         
         # Create and return JBrowseR instance
         JBrowseR::JBrowseR(
+          "View",
           assembly = config$assembly,
           tracks = config$tracks,
-          defaultSession = config$defaultSession
+          defaultSession = config$default_session
         )
         
       }, error = function(e) {

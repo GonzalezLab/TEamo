@@ -54,16 +54,16 @@ check_annotation_complete <- function(annotation_dir) {
 }
 
 
-#' Get JBrowse2 Assembly Configuration
+#' Create JBrowseR Assembly Configuration
 #'
-#' Creates assembly configuration for JBrowse2R from a genome FASTA file.
+#' Creates assembly configuration for JBrowseR from a genome FASTA file.
 #'
 #' @param genome_file Path to the genome assembly FASTA file
 #' @param assembly_name Name for the assembly (defaults to basename without extension)
 #'
-#' @return A list containing assembly configuration for JBrowse2R
+#' @return A JBrowseR assembly object
 #' @export
-get_jbrowse_assembly_config <- function(genome_file, assembly_name = NULL) {
+create_jbrowse_assembly <- function(genome_file, assembly_name = NULL) {
   
   if (!file.exists(genome_file)) {
     stop("Genome file does not exist: ", genome_file)
@@ -74,75 +74,65 @@ get_jbrowse_assembly_config <- function(genome_file, assembly_name = NULL) {
     assembly_name <- tools::file_path_sans_ext(basename(genome_file))
   }
   
-  # Create assembly configuration
-  assembly_config <- list(
-    name = assembly_name,
-    sequence = list(
-      type = "ReferenceSequenceTrack",
-      trackId = paste0(assembly_name, "_sequence"),
-      adapter = list(
-        type = "IndexedFastaAdapter",
-        fastaLocation = list(
-          uri = genome_file
-        ),
-        faiLocation = list(
-          uri = paste0(genome_file, ".fai")
-        )
-      )
-    )
+  # Check if genome file is bgzipped
+  is_bgzipped <- grepl("\\.gz$", genome_file, ignore.case = TRUE)
+  
+  # Create assembly using JBrowseR's assembly() function
+  assembly_obj <- JBrowseR::assembly(
+    genome_file,
+    bgzip = is_bgzipped,
+    aliases = c(assembly_name)
   )
   
-  return(assembly_config)
+  return(assembly_obj)
 }
 
 
-#' Get JBrowse2 GFF Track Configuration
+#' Create JBrowseR GFF Track
 #'
-#' Creates track configuration for displaying GFF3 annotations in JBrowse2R.
+#' Creates track configuration for displaying GFF3 annotations in JBrowseR.
 #'
 #' @param gff_file Path to the GFF3 annotation file
 #' @param track_id Unique identifier for the track
-#' @param track_name Display name for the track
-#' @param track_category Category for organizing tracks (optional)
+#' @param assembly_obj JBrowseR assembly object
+#' @param track_name Display name for the track (optional)
 #'
-#' @return A list containing track configuration for JBrowse2R
+#' @return A JBrowseR track object
 #' @export
-get_jbrowse_gff_track <- function(gff_file, track_id, track_name, 
-                                    track_category = "Annotation") {
+create_jbrowse_gff_track <- function(gff_file, track_id, assembly_obj, 
+                                      track_name = NULL) {
   
   if (!file.exists(gff_file)) {
     stop("GFF file does not exist: ", gff_file)
   }
   
-  # Create track configuration
-  track_config <- list(
-    type = "FeatureTrack",
-    trackId = track_id,
-    name = track_name,
-    category = list(track_category),
-    assemblyNames = list(),  # Will be set by assembly configuration
-    adapter = list(
-      type = "Gff3Adapter",
-      gffLocation = list(
-        uri = gff_file
-      )
-    )
+  # Use track_id as name if not provided
+  if (is.null(track_name)) {
+    track_name <- track_id
+  }
+  
+  # Create track using JBrowseR's track_feature() function
+  track_obj <- JBrowseR::track_feature(
+    gff_file,
+    assembly_obj,
+    track_id = track_id,
+    name = track_name
   )
   
-  return(track_config)
+  return(track_obj)
 }
 
 
-#' Initialize JBrowse2 Instance for Annotation Results
+#' Initialize JBrowseR Instance for Annotation Results
 #'
-#' Sets up a complete JBrowse2R instance with genome assembly and 
+#' Sets up a complete JBrowseR instance with genome assembly and 
 #' TE annotation tracks.
 #'
 #' @param genome_file Path to genome assembly FASTA file
 #' @param gff_file Path to OneCodeToFindThemAll GFF output
 #' @param assembly_name Name for the assembly (optional)
 #'
-#' @return A JBrowse2R configuration list ready for rendering
+#' @return A list with assembly, tracks, and default_session for JBrowseR
 #' @export
 initialize_jbrowse_annotation <- function(genome_file, gff_file, 
                                           assembly_name = NULL) {
@@ -192,54 +182,30 @@ initialize_jbrowse_annotation <- function(genome_file, gff_file,
     assembly_name <- tools::file_path_sans_ext(basename(genome_file))
   }
   
-  # Create assembly configuration
-  assembly_config <- get_jbrowse_assembly_config(genome_file, assembly_name)
+  # Create assembly using JBrowseR
+  assembly_obj <- create_jbrowse_assembly(genome_file, assembly_name)
   
   # Create TE annotation track
-  te_track <- get_jbrowse_gff_track(
+  te_track <- create_jbrowse_gff_track(
     gff_file = gff_file,
     track_id = "te_annotation",
-    track_name = "TE Annotation (OneCodeToFindThemAll)",
-    track_category = "TE Annotation"
+    assembly_obj = assembly_obj,
+    track_name = "TE Annotation (OneCodeToFindThemAll)"
   )
   
-  # Update track assembly reference
-  te_track$assemblyNames <- list(assembly_name)
+  # Wrap tracks in JBrowseR tracks() function
+  tracks_obj <- JBrowseR::tracks(te_track)
   
-  # Create JBrowse2 configuration
-  jbrowse_config <- list(
-    assembly = assembly_config,
-    tracks = list(te_track),
-    defaultSession = list(
-      name = "TE Annotation Session",
-      view = list(
-        id = "linearGenomeView",
-        type = "LinearGenomeView",
-        tracks = list(
-          list(
-            type = "ReferenceSequenceTrack",
-            configuration = paste0(assembly_name, "_sequence"),
-            displays = list(
-              list(
-                type = "LinearReferenceSequenceDisplay",
-                configuration = paste0(assembly_name, "_sequence-LinearReferenceSequenceDisplay")
-              )
-            )
-          ),
-          list(
-            type = "FeatureTrack",
-            configuration = "te_annotation",
-            displays = list(
-              list(
-                type = "LinearBasicDisplay",
-                configuration = "te_annotation-LinearBasicDisplay"
-              )
-            )
-          )
-        )
-      )
-    )
+  # Create default session
+  default_session_obj <- JBrowseR::default_session(
+    assembly_obj,
+    c(te_track)
   )
   
-  return(jbrowse_config)
+  # Return configuration components
+  return(list(
+    assembly = assembly_obj,
+    tracks = tracks_obj,
+    default_session = default_session_obj
+  ))
 }
