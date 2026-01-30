@@ -261,7 +261,7 @@ annotationServer <- function(
       
       # Remove entire Annotation folder (both RM and OCTFTA subdirectories)
       annotation_parent <- file.path(fileNames$teBase, "Annotation")
-      if (!is.null(annotation_parent) && dir.exists(annotation_parent)) {
+      if (dir.exists(annotation_parent)) {
         unlink(annotation_parent, recursive = TRUE)
         cat("Removed annotation folder:", annotation_parent, "\n")
       }
