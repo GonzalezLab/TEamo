@@ -75,6 +75,13 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation", "RM")
   fileNames$teFinalLib <- fileNames$teFinalRenamed  # Alias for annotation module
   
+  ## OCTFTA (OneCodeToFindThemAll) folder ----
+  fileNames$octftaDir <- file.path(fileNames$teBase, "Annotation", "OCTFTA")
+  fileNames$octftaBuildLog <- file.path(fileNames$octftaDir, "build_dictionary.log")
+  fileNames$octftaClean <- file.path(fileNames$octftaDir, "RM-clean.out")
+  fileNames$octftaDict <- file.path(fileNames$octftaDir, "octfta_dict.txt")
+  fileNames$octftaLog <- file.path(fileNames$octftaDir, "octfta.log")
+  
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- file.path(fileNames$teAutoMiDir, "splitted_curated_sequences_NR.fa")
   fileNames$teManualDiscardedLib <- file.path(fileNames$teAutoMiDir, "discarded_sequences.fa")
