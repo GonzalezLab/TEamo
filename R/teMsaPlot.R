@@ -443,6 +443,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     colorscale = colorscale,
     showscale = FALSE,
     hovertemplate = "%{text}<extra></extra>"  # Custom hover using text matrix
+    , source = "teMSA"
   ) %>%
     plotly::layout(
       title = list(
