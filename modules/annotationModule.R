@@ -42,7 +42,7 @@ annotationUI <- function(id) {
           ),
           fluidRow(
             column(12,
-              uiOutput(ns("genomeBrowser"))
+              uiOutput(ns("genomeBrowserContainer"))
             )
           )
         )# end of mainPanel
@@ -210,28 +210,108 @@ annotationServer <- function(
       showNotification("Annotation reset successfully", type = "message")
     })
     
-    # Render genome browser when annotation is completed
-    output$genomeBrowser <- renderUI({
-      if (annotationState$completed) {
-        tagList(
-          h4("Genome Browser"),
-          p("JBrowse2 genome browser will be displayed here once annotation is complete."),
-          # Placeholder for JBrowse2R integration
-          # When JBrowse2R is available, use:
-          # JBrowse2R::JBrowse2Output(ns("jbrowse"))
-          tags$div(
-            style = "border: 2px dashed #ccc; padding: 20px; text-align: center; background-color: #f9f9f9;",
-            tags$h5("JBrowse2 Genome Browser Placeholder"),
-            tags$p("Genome browser visualization will be integrated here using JBrowse2R package."),
-            tags$p("Annotation results location:", tags$code(fileNames$teAnnotationDir))
-          )
-        )
-      } else {
-        tags$div(
-          style = "padding: 20px; text-align: center; color: #999;",
-          "Run annotation to view genome browser"
-        )
+    # Reactive to check annotation completion status
+    annotationReady <- reactive({
+      # Check if annotation has been marked as completed
+      if (!annotationState$completed) {
+        return(list(ready = FALSE, message = "Run annotation pipeline first"))
       }
+      
+      # Validate annotation outputs exist
+      status <- check_annotation_complete(fileNames$teAnnotationDir)
+      
+      if (!status$complete) {
+        return(list(ready = FALSE, message = status$message))
+      }
+      
+      # Check that genome file exists
+      if (is.null(fileNames$teGenome) || !file.exists(fileNames$teGenome)) {
+        return(list(ready = FALSE, message = "Genome assembly file not found"))
+      }
+      
+      return(list(ready = TRUE, message = "Ready to display genome browser"))
+    })
+    
+    # Render genome browser container
+    output$genomeBrowserContainer <- renderUI({
+      status <- annotationReady()
+      
+      if (!status$ready) {
+        # Show message when annotation is not ready
+        return(tags$div(
+          style = "padding: 20px; text-align: center; color: #999;",
+          status$message
+        ))
+      }
+      
+      # Show JBrowse2 genome browser when annotation is ready
+      tagList(
+        h4("Genome Browser"),
+        p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
+        tryCatch({
+          # Check if JBrowse2R package is available
+          if (!requireNamespace("JBrowse2R", quietly = TRUE)) {
+            tags$div(
+              class = "alert alert-warning",
+              tags$strong("JBrowse2R package not installed."),
+              tags$p("Please install JBrowse2R package to view the genome browser:"),
+              tags$code("install.packages('JBrowse2R')")
+            )
+          } else {
+            # Render JBrowse2 output
+            JBrowse2R::JBrowse2Output(ns("jbrowse"), height = "600px")
+          }
+        }, error = function(e) {
+          tags$div(
+            class = "alert alert-danger",
+            tags$strong("Error loading genome browser:"),
+            tags$p(e$message)
+          )
+        })
+      )
+    })
+    
+    # Render JBrowse2 genome browser
+    output$jbrowse <- JBrowse2R::renderJBrowse2({
+      # Only render if annotation is ready
+      status <- annotationReady()
+      if (!status$ready) {
+        return(NULL)
+      }
+      
+      tryCatch({
+        # Get paths to annotation files
+        genome_file <- fileNames$teGenome
+        gff_file <- file.path(fileNames$teAnnotationDir, "onecode.gff")
+        
+        # Parse species and strain for assembly name
+        species <- parsePath(genome_file, 3)
+        strain <- parsePath(genome_file, 4)
+        assembly_name <- paste(species, strain, sep = "_")
+        
+        # Initialize JBrowse2 configuration
+        config <- initialize_jbrowse_annotation(
+          genome_file = genome_file,
+          gff_file = gff_file,
+          assembly_name = assembly_name
+        )
+        
+        # Create and return JBrowse2 instance
+        JBrowse2R::JBrowse2(
+          assembly = config$assembly,
+          tracks = config$tracks,
+          defaultSession = config$defaultSession
+        )
+        
+      }, error = function(e) {
+        # Show error in notification
+        showNotification(
+          paste("Error initializing genome browser:", e$message),
+          type = "error",
+          duration = NULL
+        )
+        return(NULL)
+      })
     })
     
   })

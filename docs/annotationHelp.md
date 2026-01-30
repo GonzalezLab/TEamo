@@ -48,7 +48,14 @@ The embedded JBrowse2 genome browser allows you to:
 - Browse the genome and view annotated TE features
 - Zoom in/out to examine specific regions
 - View detailed information about individual TE elements
+- Navigate between chromosomes/contigs
 - Export annotations for downstream analysis
+
+The browser displays two default tracks:
+1. **Reference Sequence Track**: The genome assembly sequence
+2. **TE Annotation Track**: TE features identified by OneCodeToFindThemAll
+
+**Note**: The genome browser requires the JBrowse2R package and a FASTA index (.fai) file. If the index doesn't exist, the system will attempt to create it automatically using the Rsamtools package.
 
 ### Reset
 
@@ -62,9 +69,15 @@ Click the "Reset" button to clear annotation results and start fresh. This will 
 
 **Annotation fails**: Check the log files in the Annotation output directory for error messages.
 
+**Genome browser not loading**: 
+- Ensure JBrowse2R package is installed: `install.packages('JBrowse2R')`
+- Check that the genome FASTA file has an index (.fai). If not, install Rsamtools: `BiocManager::install('Rsamtools')`
+- Verify that annotation output files (repeatmasker.out, onecode.gff) exist in the annotation directory
+
 ### Notes
 
 - Annotation can take significant time depending on genome size and available CPU cores
 - Ensure sufficient disk space for annotation outputs
 - RepeatMasker and OneCodeToFindThemAll must be installed and available in the system PATH
-- Currently, stub functions are used as placeholders - replace with actual tool integrations
+- The genome browser automatically checks for required annotation outputs before loading
+- FASTA indexing is required for genome visualization - the system attempts to create it automatically if missing
