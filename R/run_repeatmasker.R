@@ -1,20 +1,29 @@
 
 #' Run RepeatMasker (Stub Function)
 #'
-#' This is a placeholder function for running RepeatMasker on a genome assembly
-#' with a curated TE library. Replace this with actual RepeatMasker execution logic.
+#' This function runs RepeatMasker on a genome assembly with a curated TE library.
+#' It executes the actual RepeatMasker command with default parameters.
 #'
 #' @param genome Path to genome assembly FASTA file
 #' @param library Path to curated TE library FASTA file
-#' @param cores Number of CPU cores to use
+#' @param cores Number of CPU cores to use (default: 1)
 #' @param outdir Output directory for RepeatMasker results
+#' @param engine Search engine to use (default: "rmblast")
 #'
 #' @return NULL (side effect: creates output files in outdir)
 #' @export
-run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL) {
+run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL, engine = "rmblast") {
   
   if (is.null(outdir)) {
     stop("Output directory must be specified")
+  }
+  
+  if (!file.exists(genome)) {
+    stop("Genome file does not exist: ", genome)
+  }
+  
+  if (!file.exists(library)) {
+    stop("Library file does not exist: ", library)
   }
   
   # Create output directory if it doesn't exist
@@ -23,36 +32,83 @@ run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL) {
     cat("Created annotation output directory:", outdir, "\n")
   }
   
-  cat("\n=== RepeatMasker Stub Function ===\n")
-  cat("This is a placeholder for RepeatMasker execution\n")
-  cat("Parameters:\n")
-  cat("  Genome:", genome, "\n")
-  cat("  Library:", library, "\n")
-  cat("  Cores:", cores, "\n")
-  cat("  Output directory:", outdir, "\n")
+  cat("\n=== Running RepeatMasker ===\n")
+  cat("Genome:", genome, "\n")
+  cat("Library:", library, "\n")
+  cat("Cores:", cores, "\n")
+  cat("Engine:", engine, "\n")
+  cat("Output directory:", outdir, "\n\n")
   
-  # TODO: Replace with actual RepeatMasker command
-  # Example command structure:
-  # system(paste(
-  #   "RepeatMasker",
-  #   "-pa", cores,
-  #   "-lib", library,
-  #   "-dir", outdir,
-  #   "-gff",
-  #   "-xsmall",
-  #   genome
-  # ))
+  # Define log file path
+  log_file <- file.path(outdir, "RM.log")
   
-  # Create a dummy output file for testing
-  dummy_out <- file.path(outdir, "repeatmasker.out")
-  writeLines(c(
-    "RepeatMasker output (stub)",
-    paste("Generated at:", Sys.time()),
-    "Replace this with actual RepeatMasker output"
-  ), con = dummy_out)
+  # Build RepeatMasker command using system2
+  # Parameters based on issue requirements:
+  # -pa: number of parallel processors
+  # -s: slow search (more sensitive)
+  # -a: write alignments in .align output file
+  # gff: create GFF output
+  # -no_is: skip bacterial insertion element check
+  # -e: search engine (rmblast)
+  # -lib: custom library
+  # -dir: output directory
   
-  cat("RepeatMasker stub completed\n")
-  cat("Output file created:", dummy_out, "\n\n")
+  tryCatch({
+    # Redirect stdout and stderr to log file
+    result <- system2(
+      command = "RepeatMasker",
+      args = c(
+        "-pa", as.character(cores),
+        "-s",
+        "-a",
+        "-gff",
+        "-no_is",
+        "-e", engine,
+        "-lib", library,
+        "-dir", outdir,
+        genome
+      ),
+      stdout = log_file,
+      stderr = log_file,
+      wait = TRUE
+    )
+    
+    if (result != 0) {
+      stop("RepeatMasker failed with exit code: ", result, 
+           ". Check log file: ", log_file)
+    }
+    
+    # RepeatMasker creates output files based on the genome filename
+    # Find the .out file and create a standard name for it
+    genome_basename <- basename(genome)
+    expected_out <- file.path(outdir, paste0(genome_basename, ".out"))
+    standard_out <- file.path(outdir, "repeatmasker.out")
+    
+    # Check if the output file exists
+    if (file.exists(expected_out)) {
+      # Copy to standard name if it doesn't already exist or is different
+      if (!file.exists(standard_out) || expected_out != standard_out) {
+        file.copy(expected_out, standard_out, overwrite = TRUE)
+        cat("Created standard output file:", standard_out, "\n")
+      }
+    } else {
+      # Try to find any .out file in the output directory
+      out_files <- list.files(outdir, pattern = "\\.out$", full.names = TRUE)
+      if (length(out_files) > 0) {
+        file.copy(out_files[1], standard_out, overwrite = TRUE)
+        cat("Found and copied output file:", out_files[1], "to", standard_out, "\n")
+      } else {
+        warning("No RepeatMasker .out file found in output directory")
+      }
+    }
+    
+    cat("RepeatMasker completed successfully\n")
+    cat("Output directory:", outdir, "\n")
+    cat("Log file:", log_file, "\n\n")
+    
+  }, error = function(e) {
+    stop("RepeatMasker execution failed: ", e$message)
+  })
   
   invisible(NULL)
 }
