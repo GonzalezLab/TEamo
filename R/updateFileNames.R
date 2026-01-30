@@ -72,7 +72,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teFinishLog <- file.path(fileNames$teFinalMchDir, "finish_curation.log")
   
   ## Annotation folder ----
-  fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation")
+  fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation", "RM")
   fileNames$teFinalLib <- fileNames$teFinalRenamed  # Alias for annotation module
   
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")

@@ -148,7 +148,7 @@ annotationServer <- function(
       
       # Run RepeatMasker (stub)
       tryCatch({
-        run_repeatmasker_stub(
+        run_repeatmasker(
           genome = fileNames$teGenome,
           library = fileNames$teFinalLib,
           cores = input$annCores,
@@ -163,10 +163,20 @@ annotationServer <- function(
       
       # Run OneCodeToFindThemAll (stub)
       tryCatch({
-        run_onecode_stub(
-          genome = fileNames$teGenome,
-          repeatmasker_out = file.path(fileNames$teAnnotationDir, "repeatmasker.out"),
-          outdir = fileNames$teAnnotationDir
+        run_onecode_dictionary(
+          rm_output = fileNames$teAnnotationDir
+          , outdir = fileNames$octftaDir # <-  "./data/dev/dev/Annotation/OCTFTA"
+          , logFile =  fileNames$octftaBuildLog # <- "./data/dev/dev/Annotation/OCTFTA/build_dictionary.log"
+        )
+        run_onecode(
+          rm_clean = fileNames$octftaClean # <- "./data/dev/dev/Annotation/OCTFTA/RM-clean.out"
+          , dict_file = fileNames$octftaDict # <- "./data/dev/dev/Annotation/OCTFTA/octfta_dict.txt"
+          , outdir = fileNames$octftaDir # <- "./data/dev/dev/Annotation/OCTFTA"
+          , cores = input$annCores
+          , use_unknown = TRUE
+          , strict = TRUE
+          , logFile = fileNames$octftaLog #<- "./data/dev/dev/Annotation/OCTFTA/octfta.log"
+          , curator = input$teCurator
         )
         annotationState$onecodeLog <- "OneCodeToFindThemAll completed (stub)"
       }, error = function(e) {

@@ -14,20 +14,21 @@
 #'
 #' @return NULL (side effect: creates output files in outdir)
 #' @export
-run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1, 
-                              use_unknown = TRUE, strict = TRUE) {
-  
+
+run_onecode_dictionary <- function(
+    rm_output = "genome.out"
+    , outdir = NULL
+    , cores = 1
+    , logFile
+) {
   if (is.null(outdir)) {
     stop("Output directory must be specified")
   }
   
-  if (!file.exists(genome)) {
-    stop("Genome file does not exist: ", genome)
+  if (!dir.exists(rm_output)) {
+    stop("RepeatMasker output file does not exist: ", rm_output)
   }
-  
-  if (!file.exists(repeatmasker_out)) {
-    stop("RepeatMasker output file does not exist: ", repeatmasker_out)
-  }
+  repeatmasker_out <- list.files(rm_output, pattern = ".out$", full.names = TRUE)
   
   # Create output directory if it doesn't exist
   if (!dir.exists(outdir)) {
@@ -35,23 +36,14 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     cat("Created annotation output directory:", outdir, "\n")
   }
   
+  # Define intermediate file paths
+  clean_out <- file.path(outdir, "RM-clean.out")
+  dict_file <- file.path(outdir, "octfta_dict.txt")
+  
   cat("\n=== Running OneCodeToFindThemAll Pipeline ===\n")
   cat("RepeatMasker output:", repeatmasker_out, "\n")
   cat("Output directory:", outdir, "\n")
   cat("Cores:", cores, "\n\n")
-  
-  # Get the base name of the RepeatMasker output file
-  rm_basename <- basename(repeatmasker_out)
-  
-  # Define intermediate file paths
-  clean_out <- file.path(outdir, paste0(tools::file_path_sans_ext(rm_basename), "_RM-clean.out"))
-  dict_file <- file.path(outdir, "dict.txt")
-  all_csv <- file.path(outdir, "all_element_sorted.csv")
-  final_gff <- file.path(outdir, "element_sorted.gff")
-  
-  # Set up working directory restoration at the start
-  old_wd <- getwd()
-  on.exit(setwd(old_wd), add = TRUE)
   
   tryCatch({
     # Step 1: Post-process RepeatMasker output
@@ -73,10 +65,10 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     # Step 2: Build dictionary
     cat("Step 2: Building dictionary...\n")
     result <- system2(
-      command = "build_dictionary.pl",
+      command = "OneCodeToFindThemAll/build_dictionary.pl",
       args = c("--rm", clean_out),
       stdout = dict_file,
-      stderr = TRUE,
+      stderr = logFile,
       wait = TRUE
     )
     
@@ -85,6 +77,53 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     }
     
     cat("  Created dictionary:", dict_file, "\n")
+    
+  })
+  
+}
+
+
+#' Run OneCodeToFindThemAll with actual execution
+#'
+#' This function runs OneCodeToFindThemAll on RepeatMasker output to identify
+#' and annotate transposable elements in the genome.
+#' Use this function once OneCodeToFindThemAll is properly configured in the environment.
+#'
+#' @param genome Path to genome assembly FASTA file
+#' @param repeatmasker_out Path to RepeatMasker .out file
+#' @param outdir Output directory for OneCodeToFindThemAll results
+#' @param cores Number of CPU cores to use
+#' @param min_length Minimum TE length to report (default: 80)
+#' @param max_distance Maximum distance between nested TEs (default: 5000)
+#'
+#' @return NULL (side effect: creates output files in outdir)
+#' @export
+run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
+                        , use_unknown = TRUE, strict = TRUE
+                        , logFile, curator = NULL) {
+  
+  if (is.null(outdir)) {
+    stop("Output directory must be specified")
+  }
+  
+  if (is.null(curator)) {
+    stop("You must introduce a curator name or identifier!")
+  }
+  
+  if (!file.exists(rm_clean)) {
+    stop("RepeatMasker output file does not exist: ", repeatmasker_out)
+  }
+  
+  # Create output directory if it doesn't exist
+  if (!dir.exists(outdir)) {
+    dir.create(outdir, recursive = TRUE)
+  }
+  
+  all_csv <- file.path(outdir, "all_element_sorted.csv")
+  final_gff <- file.path(outdir, "element_sorted.gff")
+  
+  tryCatch({
+    
     
     # Step 3: Run one_code_to_find_them_all.pl
     cat("Step 3: Running one_code_to_find_them_all.pl...\n")
@@ -99,13 +138,13 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     }
     
     # Change to output directory before running (as per issue example)
-    setwd(outdir)
+    # setwd(outdir)
     
     result <- system2(
-      command = "one_code_to_find_them_all.pl",
+      command = "OneCodeToFindThemAll/one_code_to_find_them_all.pl",
       args = onecode_args,
-      stdout = TRUE,
-      stderr = TRUE,
+      stdout = logFile,
+      stderr = logFile,
       wait = TRUE
     )
     
@@ -160,27 +199,27 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
       stop("No lines starting with ### found in CSV output. OneCode output format may be unexpected.")
     }
     
-     # Process each line to create GFF format
-     gff_lines <- character()
-     for (line in filtered_lines) {
-       fields <- strsplit(line, "\\s+")[[1]]
-       if (length(fields) >= 11) {
-         # Validate that required fields are non-empty
-         if (nzchar(fields[5]) && nzchar(fields[6]) && nzchar(fields[7]) && 
-             nzchar(fields[9]) && nzchar(fields[10]) && nzchar(fields[11])) {
-           # Format: $5, "ATS", "TE", $6, $7, ".", strand, ".", "TE_id="$10";TE_family="$11
-           # Source "ATS" indicates Automated TE Annotation System
-           # Feature type "TE" indicates Transposable Element
-           strand <- ifelse(fields[9] == "+", "+", "-")
-           gff_line <- paste(
-             fields[5], "ATS", "TE", fields[6], fields[7], ".", strand, ".",
-             paste0("TE_id=", fields[10], ";TE_family=", fields[11]),
-             sep = "\t"
-           )
-           gff_lines <- c(gff_lines, gff_line)
-         }
-       }
-     }
+    # Process each line to create GFF format
+    gff_lines <- character()
+    for (line in filtered_lines) {
+      fields <- strsplit(line, "\\s+")[[1]]
+      if (length(fields) >= 11) {
+        # Validate that required fields are non-empty
+        if (nzchar(fields[5]) && nzchar(fields[6]) && nzchar(fields[7]) && 
+            nzchar(fields[9]) && nzchar(fields[10]) && nzchar(fields[11])) {
+          # Format: $5, "ATS", "TE", $6, $7, ".", strand, ".", "TE_id="$10";TE_family="$11
+          # Source "ATS" indicates Automated TE Annotation System
+          # Feature type "TE" indicates Transposable Element
+          strand <- ifelse(fields[9] == "+", "+", "-")
+          gff_line <- paste(
+            fields[5], curator, "TE", fields[6], fields[7], ".", strand, ".",
+            paste0("TE_id=", fields[10], ";TE_family=", fields[11]),
+            sep = "\t"
+          )
+          gff_lines <- c(gff_lines, gff_line)
+        }
+      }
+    }
     
     # Write GFF output
     writeLines(gff_lines, final_gff)
@@ -198,90 +237,4 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
   invisible(NULL)
 }
 
-#' Run OneCodeToFindThemAll with actual execution
-#'
-#' This function runs OneCodeToFindThemAll on RepeatMasker output to identify
-#' and annotate transposable elements in the genome.
-#' Use this function once OneCodeToFindThemAll is properly configured in the environment.
-#'
-#' @param genome Path to genome assembly FASTA file
-#' @param repeatmasker_out Path to RepeatMasker .out file
-#' @param outdir Output directory for OneCodeToFindThemAll results
-#' @param cores Number of CPU cores to use
-#' @param min_length Minimum TE length to report (default: 80)
-#' @param max_distance Maximum distance between nested TEs (default: 5000)
-#'
-#' @return NULL (side effect: creates output files in outdir)
-#' @export
-run_onecode <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
-                        min_length = 80, max_distance = 5000) {
-  
-  if (is.null(outdir)) {
-    stop("Output directory must be specified")
-  }
-  
-  if (!file.exists(genome)) {
-    stop("Genome file does not exist: ", genome)
-  }
-  
-  if (!file.exists(repeatmasker_out)) {
-    stop("RepeatMasker output file does not exist: ", repeatmasker_out)
-  }
-  
-  # Create output directory if it doesn't exist
-  if (!dir.exists(outdir)) {
-    dir.create(outdir, recursive = TRUE)
-  }
-  
-  # Check if OneCodeToFindThemAll is available
-  # Note: The actual command name may vary depending on installation
-  onecode_check <- system("which OneCodeToFindThemAll", intern = TRUE, 
-                          ignore.stderr = TRUE)
-  if (length(onecode_check) == 0) {
-    # Try alternative names
-    onecode_check <- system("which onecode", intern = TRUE, ignore.stderr = TRUE)
-    if (length(onecode_check) == 0) {
-      stop("OneCodeToFindThemAll is not available in PATH. Please install OneCodeToFindThemAll.")
-    }
-  }
-  
-  cat("\n=== Running OneCodeToFindThemAll ===\n")
-  cat("Genome:", genome, "\n")
-  cat("RepeatMasker output:", repeatmasker_out, "\n")
-  cat("Cores:", cores, "\n")
-  cat("Output directory:", outdir, "\n\n")
-  
-  # Build OneCodeToFindThemAll command
-  # Note: Adjust command structure based on actual OneCodeToFindThemAll interface
-  cmd <- paste(
-    "OneCodeToFindThemAll",
-    "-g", genome,
-    "-rm", repeatmasker_out,
-    "-o", outdir,
-    "-t", cores,
-    "-minlen", min_length,
-    "-maxdist", max_distance
-  )
-  
-  # Log the command
-  log_file <- file.path(outdir, "onecode.log")
-  writeLines(c(
-    paste("OneCodeToFindThemAll started at:", Sys.time()),
-    paste("Command:", cmd)
-  ), con = log_file)
-  
-  # Execute OneCodeToFindThemAll
-  result <- system(cmd, intern = FALSE)
-  
-  if (result != 0) {
-    stop("OneCodeToFindThemAll failed with exit code: ", result)
-  }
-  
-  # Append completion message to log
-  write(paste("OneCodeToFindThemAll completed at:", Sys.time()), 
-        file = log_file, append = TRUE)
-  
-  cat("OneCodeToFindThemAll completed successfully\n\n")
-  
-  invisible(NULL)
-}
+

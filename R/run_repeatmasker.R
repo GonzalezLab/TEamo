@@ -12,104 +12,6 @@
 #'
 #' @return NULL (side effect: creates output files in outdir)
 #' @export
-run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL, engine = "rmblast") {
-  
-  if (is.null(outdir)) {
-    stop("Output directory must be specified")
-  }
-  
-  if (!file.exists(genome)) {
-    stop("Genome file does not exist: ", genome)
-  }
-  
-  if (!file.exists(library)) {
-    stop("Library file does not exist: ", library)
-  }
-  
-  # Create output directory if it doesn't exist
-  if (!dir.exists(outdir)) {
-    dir.create(outdir, recursive = TRUE)
-    cat("Created annotation output directory:", outdir, "\n")
-  }
-  
-  cat("\n=== Running RepeatMasker ===\n")
-  cat("Genome:", genome, "\n")
-  cat("Library:", library, "\n")
-  cat("Cores:", cores, "\n")
-  cat("Engine:", engine, "\n")
-  cat("Output directory:", outdir, "\n\n")
-  
-  # Define log file path
-  log_file <- file.path(outdir, "RM.log")
-  
-  # Build RepeatMasker command using system2
-  # Parameters based on issue requirements:
-  # -pa: number of parallel processors
-  # -s: slow search (more sensitive)
-  # -a: write alignments in .align output file
-  # -gff: create GFF output
-  # -no_is: skip bacterial insertion element check
-  # -e: search engine (rmblast)
-  # -lib: custom library
-  # -dir: output directory
-  
-  tryCatch({
-    # Redirect stdout and stderr to log file
-    result <- system2(
-      command = "RepeatMasker",
-      args = c(
-        "-pa", as.character(cores),
-        "-s",
-        "-a",
-        "-gff",
-        "-no_is",
-        "-e", engine,
-        "-lib", library,
-        "-dir", outdir,
-        genome
-      ),
-      stdout = log_file,
-      stderr = log_file,
-      wait = TRUE
-    )
-    
-    if (result != 0) {
-      stop("RepeatMasker failed with exit code: ", result, 
-           ". Check log file: ", log_file)
-    }
-    
-    # RepeatMasker creates output files based on the genome filename
-    # Find the .out file and create a standard name for it
-    genome_basename <- basename(genome)
-    expected_out <- file.path(outdir, paste0(genome_basename, ".out"))
-    standard_out <- file.path(outdir, "repeatmasker.out")
-    
-    # Check if the output file exists
-    if (file.exists(expected_out) && expected_out != standard_out) {
-      # Copy to standard name
-      file.copy(expected_out, standard_out, overwrite = TRUE)
-      cat("Created standard output file:", standard_out, "\n")
-    } else if (file.exists(expected_out)) {
-      # Files are the same, nothing to do
-      cat("Output file already at standard location:", standard_out, "\n")
-    } else {
-      # Try to find any .out file in the output directory
-      out_files <- list.files(outdir, pattern = "\\.out$", full.names = TRUE)
-      if (length(out_files) > 0) {
-        file.copy(out_files[1], standard_out, overwrite = TRUE)
-        cat("Found and copied output file:", out_files[1], "to", standard_out, "\n")
-      } else {
-        stop("No RepeatMasker .out file found in output directory. RepeatMasker may have failed.")
-      }
-    }
-    
-    cat("RepeatMasker completed successfully\n")
-    cat("Output directory:", outdir, "\n")
-    cat("Log file:", log_file, "\n\n")
-  })
-  
-  invisible(NULL)
-}
 
 #' Run RepeatMasker with actual execution
 #'
@@ -146,10 +48,10 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   }
   
   # Check if RepeatMasker is available
-  rm_check <- system("which RepeatMasker", intern = TRUE, ignore.stderr = TRUE)
-  if (length(rm_check) == 0) {
-    stop("RepeatMasker is not available in PATH. Please install RepeatMasker.")
-  }
+  # rm_check <- system("which RepeatMasker", intern = TRUE, ignore.stderr = TRUE)
+  # if (length(rm_check) == 0) {
+  #   stop("RepeatMasker is not available in PATH. Please install RepeatMasker.")
+  # }
   
   cat("\n=== Running RepeatMasker ===\n")
   cat("Genome:", genome, "\n")
@@ -183,7 +85,13 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   ), con = log_file)
   
   # Execute RepeatMasker
-  result <- system(cmd, intern = FALSE)
+  result <- system2(
+    "conda"
+    , args = c(
+      "run -n TEammo --no-capture-output",
+      cmd
+    )
+  )
   
   if (result != 0) {
     stop("RepeatMasker failed with exit code: ", result)
