@@ -83,5 +83,23 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
                              , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))) +
     theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
-  p1
+  
+  # Convert to plotly with source="A" for trim region interaction
+  p1_plotly <- plotly::ggplotly(p1, source = "A") %>%
+    plotly::layout(
+      dragmode = "zoom",
+      yaxis = list(fixedrange = TRUE),  # Lock y-axis zoom
+      legend = list(
+        orientation = "h",
+        x = 0.5,
+        y = -0.2,
+        xanchor = "center",
+        yanchor = "top"
+      )
+    )
+  
+  # Register relayout event for interactive zoom
+  plotly::event_register(p1_plotly, "plotly_relayout")
+  
+  p1_plotly
 }

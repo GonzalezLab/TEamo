@@ -67,7 +67,7 @@ manualInspectionUI <- function(
       , mainPanel = mainPanel(
         width = 8
         # , tableOutput("te80CuratedClass")
-          , column(6, plotOutput(ns("teConsDivergence")))
+          , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
@@ -242,7 +242,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     ##### TE-Aid plots ----
     ######-
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
-    output$teConsDivergence <- renderPlot({
+    output$teConsDivergence <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
       teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
