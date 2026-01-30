@@ -7,7 +7,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
   moduleServer(id, function(input, output, session){
     ns <- NS(id)
     showModal(modalDialog(
-      title = "Select the tools for repeat modelling"
+      title = "Select the tools for TE modeling"
       , tagList(
         numericInput(ns("nCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = min(10, ceiling(parallel::detectCores()/2)))
         , tags$div(
@@ -21,14 +21,14 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           , tags$a("RepeatModeler2 from Dfam consortium. Mandatory for a broad repetitive elements library", href = "https://www.pnas.org/doi/10.1073/pnas.1921046117", target = "_blank")
         )
         , checkboxGroupInput(
-          inputId = ns("repeatTools"), label = "Optional repeat modeller tools"
+          inputId = ns("repeatTools"), label = "Optional TE modeling tools"
           , choiceValues = list(
             "Heliano"
           )
           , choiceNames = list(
             tags$a("Heliano for helitron-like enrichment", href = "https://doi.org/10.1093/nar/gkae679", target = "_blank")
           )
-          , selected = c("RM2", "Heliano")
+          , selected = c("Heliano")  # Only select values from choiceValues
         )
       )
       , footer = tagList(
@@ -38,7 +38,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
     ))
     
     observeEvent(input$repRun, {
-      message("Executing repeat modelling")
+      message("Executing TE modeling")
       #Remove the modal
       removeModal()
       dir.create(fileNames$rm2Dir, recursive = TRUE)
@@ -46,6 +46,11 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
         "RM2" #fixed as it is fixed also in the UI
         , input$repeatTools
       )
+      
+      # Generate dynamic library filename based on selected tools
+      libraryFile <- generate_library_name(selectedTools)
+      message("Raw library will be saved as: ", libraryFile)
+      
       # run_repeat_modeling(fileNames, nCores = nCores(), modal = TRUE)
       
       helLog <- file.path(
@@ -60,6 +65,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           , nCores = input$nCores
           , modal = modal
           , logFile = helLog
+          , libraryFile = libraryFile
         )
       } else {
         # Create a fake log
@@ -92,6 +98,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
             , strain = strain
             , nCores = input$nCores
             , modal = modal
+            , libraryFile = libraryFile
           )
         }
         logPanelServer(id = "RM2_running", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")

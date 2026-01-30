@@ -9,7 +9,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teGenome <- teData[selectedRow, "Genome_file"]
   fileNames$teRepeatLib <- teData[selectedRow, "Raw_file"]
   
-  ## Repeat Modelling folder ----
+  ## TE Modeling folder ----
   fileNames$rm2Dir <- file.path(fileNames$teBase, "RM2_output")
   fileNames$helOutDir <- file.path(fileNames$rm2Dir, "heliano")
   
@@ -70,6 +70,10 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teFinalMiDir <- file.path(fileNames$teFinalMchDir, "MI_MCH")
   
   fileNames$teFinishLog <- file.path(fileNames$teFinalMchDir, "finish_curation.log")
+  
+  ## Annotation folder ----
+  fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation")
+  fileNames$teFinalLib <- fileNames$teFinalRenamed  # Alias for annotation module
   
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- file.path(fileNames$teAutoMiDir, "splitted_curated_sequences_NR.fa")

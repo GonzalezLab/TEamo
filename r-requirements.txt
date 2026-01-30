@@ -11,3 +11,5 @@ tidyr
 DT
 rvest
 seqinr
+markdown
+JBrowse2R
