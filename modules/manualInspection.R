@@ -324,37 +324,41 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }
     })
     
-    output$teMsaPlot <- renderPlot({
-      req(trimRange$left, trimRange$right)
-      
-      # Get MSA file path from reactive (only recomputes when sequence changes)
+    # Cache the base MSA plot per sequence so that slider/zoom interactions
+    # only adjust the view and do not trigger a full re-read/reshape of the MSA.
+    msaBasePlot <- reactive({
       msa_info <- msaFilePath()
       
-      # Get ggplot object from the plotting function with coordinate zoom
-      # teMsaPlot now handles all edge cases and returns informative plots
-      # Suppress warnings when we know the file doesn't exist to avoid log flooding
       if (msa_info$suppressWarning) {
-        msaPlot <- suppressWarnings(
+        suppressWarnings(
           teMsaPlot(
-            msa_path = msa_info$path, 
-            leftTrim = trimRange$left, 
-            rightTrim = trimRange$right,
-            show_text = TRUE,  # Show text for better readability
-            xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+            msa_path = msa_info$path,
+            show_text = TRUE  # Show text for better readability
           )
         )
       } else {
-        msaPlot <- teMsaPlot(
-          msa_path = msa_info$path, 
-          leftTrim = trimRange$left, 
-          rightTrim = trimRange$right,
-          show_text = TRUE,  # Show text for better readability
-          xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom based on trim range
+        teMsaPlot(
+          msa_path = msa_info$path,
+          show_text = TRUE  # Show text for better readability
         )
       }
+    })
+    
+    output$teMsaPlot <- renderPlot({
+      req(trimRange$left, trimRange$right)
       
-      # Return the ggplot object directly (no plotly conversion)
-      return(msaPlot)
+      # Get cached base ggplot object for the current MSA (recomputed only when
+      # the underlying MSA file/sequence changes, not on every trimRange change)
+      basePlot <- msaBasePlot()
+      
+      if (is.null(basePlot)) {
+        return(NULL)
+      }
+      
+      # Apply coordinate zoom based on trim range without re-reading the MSA
+      basePlot + ggplot2::coord_cartesian(
+        xlim = c(trimRange$left, trimRange$right)
+      )
     })
     
     ######-
