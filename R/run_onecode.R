@@ -123,7 +123,7 @@ run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
   }
   
   if (!file.exists(rm_clean)) {
-    stop("RepeatMasker output file does not exist: ", repeatmasker_out)
+    stop("RepeatMasker output file does not exist: ", rm_clean)
   }
   
   # Create output directory if it doesn't exist
