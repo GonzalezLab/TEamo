@@ -42,9 +42,7 @@ curationUI <- function(
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 8,
-            fluidRow(
-              column(10, plotlyOutput(ns("libPlot")))
-            )
+              column(12, plotlyOutput(ns("libPlot")))
           )#end of mainPanel for automatic tabPanle
         )#end of sidebarLayout for automatic tabpanel
         , uiOutput(ns("manualInspection"))
