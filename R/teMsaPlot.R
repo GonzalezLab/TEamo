@@ -242,6 +242,7 @@ loadMsaData <- function(msa_path) {
 teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = TRUE) {
   # Handle backward compatibility: if msa_data is a character string (path), load it
   if (is.character(msa_data)) {
+    cat("Creating MSA data within the teMsaPlot function, this might take time...\n")
     msa_data <- loadMsaData(msa_data)
   }
   
@@ -314,3 +315,89 @@ teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = T
   
   return(p)
 }
+
+teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
+  
+  if (!is.null(msa_data$error_plot)) {
+    return(msa_data$error_plot)
+  }
+  
+  df <- msa_data$data
+  n_seq <- msa_data$n_seq
+  n_pos <- msa_data$n_pos
+  
+  # ---- reshape to matrix ----
+  df <- df[order(df$seq, df$pos), ]
+  
+  mat_char <- tidyr::pivot_wider(
+    df,
+    names_from = pos,
+    values_from = base
+  )
+  
+  seq_names <- mat_char$seq
+  mat_char <- as.matrix(mat_char[, -1])
+  
+  # ---- base to numeric ----
+  base_levels <- c(
+    "-" = 0,
+    "A" = 1, "C" = 2, "G" = 3, "T" = 4,
+    "N" = 5,
+    "R" = 6, "Y" = 7, "W" = 8, "S" = 9,
+    "M" = 10, "K" = 11,
+    "B" = 12, "D" = 13, "H" = 14, "V" = 15
+  )
+  
+  mat_num <- matrix(
+    base_levels[mat_char],
+    nrow = nrow(mat_char),
+    ncol = ncol(mat_char)
+  )
+  
+  # ---- colors ----
+  colors <- c(
+    "#f0f0f0", "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728",
+    "#7f7f7f", "#9467bd", "#8c564b", "#e377c2", "#bcbd22",
+    "#17becf", "#aec7e8", "#ffbb78", "#98df8a", "#ff9896", "#c5b0d5"
+  )
+  
+  colorscale <- lapply(seq_along(colors), function(i) {
+    list((i - 1) / (length(colors) - 1), colors[i])
+  })
+  
+  # ---- plotly heatmap ----
+  p <- plotly::plot_ly(
+    z = mat_num,
+    x = seq_len(n_pos),
+    y = rev(seq_names),
+    type = "heatmap",
+    colorscale = colorscale,
+    showscale = FALSE,
+    hoverinfo = "x+y+z"
+  )
+  
+  if (!is.null(leftTrim)) {
+    p <- p %>% plotly::add_lines(
+      x = c(leftTrim, leftTrim),
+      y = c(0, n_seq),
+      line = list(dash = "dash", color = "black"),
+      inherit = FALSE,
+      showlegend = FALSE
+    )
+  }
+  
+  if (!is.null(rightTrim)) {
+    p <- p %>% plotly::add_lines(
+      x = c(rightTrim, rightTrim),
+      y = c(0, n_seq),
+      line = list(dash = "dash", color = "black"),
+      inherit = FALSE,
+      showlegend = FALSE
+    )
+  }
+  
+  p
+}
+
+
+teMsaPlotly(msa_data = msa_data)
