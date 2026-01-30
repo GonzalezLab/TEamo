@@ -47,7 +47,7 @@ run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL, eng
   # -pa: number of parallel processors
   # -s: slow search (more sensitive)
   # -a: write alignments in .align output file
-  # gff: create GFF output
+  # -gff: create GFF output
   # -no_is: skip bacterial insertion element check
   # -e: search engine (rmblast)
   # -lib: custom library
@@ -105,9 +105,6 @@ run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL, eng
     cat("RepeatMasker completed successfully\n")
     cat("Output directory:", outdir, "\n")
     cat("Log file:", log_file, "\n\n")
-    
-  }, error = function(e) {
-    stop("RepeatMasker execution failed: ", e$message)
   })
   
   invisible(NULL)

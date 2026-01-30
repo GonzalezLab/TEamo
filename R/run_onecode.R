@@ -21,6 +21,10 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     stop("Output directory must be specified")
   }
   
+  if (!file.exists(genome)) {
+    stop("Genome file does not exist: ", genome)
+  }
+  
   if (!file.exists(repeatmasker_out)) {
     stop("RepeatMasker output file does not exist: ", repeatmasker_out)
   }
@@ -91,7 +95,9 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     }
     
     # Change to output directory before running (as per issue example)
+    # Use on.exit to ensure working directory is restored
     old_wd <- getwd()
+    on.exit(setwd(old_wd), add = TRUE)
     setwd(outdir)
     
     result <- system2(
@@ -102,11 +108,11 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
       wait = TRUE
     )
     
-    # Restore working directory
-    setwd(old_wd)
+    # Get exit status from the status attribute
+    exit_status <- if (is.null(attr(result, "status"))) 0 else attr(result, "status")
     
-    if (result != 0) {
-      stop("one_code_to_find_them_all.pl failed with exit code: ", result)
+    if (exit_status != 0) {
+      stop("one_code_to_find_them_all.pl failed with exit code: ", exit_status)
     }
     
     # Step 4: Concatenate CSV outputs
@@ -115,68 +121,65 @@ run_onecode_stub <- function(genome, repeatmasker_out, outdir = NULL, cores = 1,
     # Find all *elem_sorted.csv files in the output directory
     csv_files <- list.files(outdir, pattern = "elem_sorted\\.csv$", full.names = TRUE)
     
-    if (length(csv_files) > 0) {
-      # Read all CSV files and concatenate them
-      all_lines <- character()
-      for (csv_file in csv_files) {
-        lines <- readLines(csv_file)
-        all_lines <- c(all_lines, lines)
-      }
-      
-      # Write concatenated content
-      writeLines(all_lines, all_csv)
-      
-      cat("  Created concatenated CSV:", all_csv, "\n")
-      
-      # Step 5: Generate final GFF file
-      cat("Step 5: Generating final GFF file...\n")
-      
-      # Read the CSV file (skip first line) and filter for lines starting with ###
-      csv_lines <- readLines(all_csv)
-      if (length(csv_lines) > 1) {
-        csv_lines <- csv_lines[-1]  # Skip header
-      }
-      
-      # Filter lines starting with ###
-      filtered_lines <- csv_lines[grepl("^###", csv_lines)]
-      
-      if (length(filtered_lines) > 0) {
-        # Process each line to create GFF format
-        gff_lines <- character()
-        for (line in filtered_lines) {
-          fields <- strsplit(line, "\\s+")[[1]]
-          if (length(fields) >= 11) {
-            # Format: $5, "ATS", "TE", $6, $7, ".", strand, ".", "TE_id="$10";TE_family="$11
-            strand <- ifelse(fields[9] == "+", "+", "-")
-            gff_line <- paste(
-              fields[5], "ATS", "TE", fields[6], fields[7], ".", strand, ".",
-              paste0("TE_id=", fields[10], ";TE_family=", fields[11]),
-              sep = "\t"
-            )
-            gff_lines <- c(gff_lines, gff_line)
-          }
-        }
-        
-        # Write GFF output
-        writeLines(gff_lines, final_gff)
-        
-        cat("  Created GFF file:", final_gff, "\n")
-      } else {
-        warning("No lines starting with ### found in CSV output")
-      }
-      
-      cat("\nOneCodeToFindThemAll pipeline completed successfully\n")
-      cat("Output files:\n")
-      cat("  Cleaned RM output:", clean_out, "\n")
-      cat("  Dictionary:", dict_file, "\n")
-      cat("  All CSV:", all_csv, "\n")
-      cat("  Final GFF:", final_gff, "\n\n")
-    } else {
-      warning("No *elem_sorted.csv files found in output directory")
+    if (length(csv_files) == 0) {
+      stop("No *elem_sorted.csv files found in output directory. OneCode pipeline may have failed.")
     }
     
-  }, error = function(e) {
-    stop("OneCodeToFindThemAll pipeline failed: ", e$message)
+    # Read all CSV files and concatenate them
+    all_lines <- character()
+    for (csv_file in csv_files) {
+      lines <- readLines(csv_file)
+      all_lines <- c(all_lines, lines)
+    }
+    
+    # Write concatenated content
+    writeLines(all_lines, all_csv)
+    
+    cat("  Created concatenated CSV:", all_csv, "\n")
+    
+    # Step 5: Generate final GFF file
+    cat("Step 5: Generating final GFF file...\n")
+    
+    # Read the CSV file (skip first line) and filter for lines starting with ###
+    csv_lines <- readLines(all_csv)
+    if (length(csv_lines) > 1) {
+      csv_lines <- csv_lines[-1]  # Skip header
+    }
+    
+    # Filter lines starting with ###
+    filtered_lines <- csv_lines[grepl("^###", csv_lines)]
+    
+    if (length(filtered_lines) == 0) {
+      stop("No lines starting with ### found in CSV output. OneCode output format may be unexpected.")
+    }
+    
+    # Process each line to create GFF format
+    gff_lines <- character()
+    for (line in filtered_lines) {
+      fields <- strsplit(line, "\\s+")[[1]]
+      if (length(fields) >= 11) {
+        # Format: $5, "ATS", "TE", $6, $7, ".", strand, ".", "TE_id="$10";TE_family="$11
+        strand <- ifelse(fields[9] == "+", "+", "-")
+        gff_line <- paste(
+          fields[5], "ATS", "TE", fields[6], fields[7], ".", strand, ".",
+          paste0("TE_id=", fields[10], ";TE_family=", fields[11]),
+          sep = "\t"
+        )
+        gff_lines <- c(gff_lines, gff_line)
+      }
+    }
+    
+    # Write GFF output
+    writeLines(gff_lines, final_gff)
+    
+    cat("  Created GFF file:", final_gff, "\n")
+    
+    cat("\nOneCodeToFindThemAll pipeline completed successfully\n")
+    cat("Output files:\n")
+    cat("  Cleaned RM output:", clean_out, "\n")
+    cat("  Dictionary:", dict_file, "\n")
+    cat("  All CSV:", all_csv, "\n")
+    cat("  Final GFF:", final_gff, "\n\n")
   })
   
   invisible(NULL)
