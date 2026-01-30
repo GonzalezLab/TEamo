@@ -28,7 +28,19 @@ run_onecode_dictionary <- function(
   if (!dir.exists(rm_output)) {
     stop("RepeatMasker output file does not exist: ", rm_output)
   }
-  repeatmasker_out <- list.files(rm_output, pattern = ".out$", full.names = TRUE)
+  repeatmasker_out_files <- list.files(rm_output, pattern = ".out$", full.names = TRUE)
+  if (length(repeatmasker_out_files) == 0) {
+    stop("No RepeatMasker .out files found in directory: ", rm_output)
+  }
+  if (length(repeatmasker_out_files) > 1) {
+    stop(
+      "Multiple RepeatMasker .out files found in directory: ",
+      rm_output,
+      ". Please ensure only one .out file is present. Found: ",
+      paste(basename(repeatmasker_out_files), collapse = ", ")
+    )
+  }
+  repeatmasker_out <- repeatmasker_out_files[1L]
   
   # Create output directory if it doesn't exist
   if (!dir.exists(outdir)) {
