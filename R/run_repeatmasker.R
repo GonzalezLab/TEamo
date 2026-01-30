@@ -1,75 +1,17 @@
 
-#' Run RepeatMasker (Stub Function)
+#' Run RepeatMasker
 #'
-#' This is a placeholder function for running RepeatMasker on a genome assembly
-#' with a curated TE library. Replace this with actual RepeatMasker execution logic.
-#'
-#' @param genome Path to genome assembly FASTA file
-#' @param library Path to curated TE library FASTA file
-#' @param cores Number of CPU cores to use
-#' @param outdir Output directory for RepeatMasker results
-#'
-#' @return NULL (side effect: creates output files in outdir)
-#' @export
-run_repeatmasker_stub <- function(genome, library, cores = 1, outdir = NULL) {
-  
-  if (is.null(outdir)) {
-    stop("Output directory must be specified")
-  }
-  
-  # Create output directory if it doesn't exist
-  if (!dir.exists(outdir)) {
-    dir.create(outdir, recursive = TRUE)
-    cat("Created annotation output directory:", outdir, "\n")
-  }
-  
-  cat("\n=== RepeatMasker Stub Function ===\n")
-  cat("This is a placeholder for RepeatMasker execution\n")
-  cat("Parameters:\n")
-  cat("  Genome:", genome, "\n")
-  cat("  Library:", library, "\n")
-  cat("  Cores:", cores, "\n")
-  cat("  Output directory:", outdir, "\n")
-  
-  # TODO: Replace with actual RepeatMasker command
-  # Example command structure:
-  # system(paste(
-  #   "RepeatMasker",
-  #   "-pa", cores,
-  #   "-lib", library,
-  #   "-dir", outdir,
-  #   "-gff",
-  #   "-xsmall",
-  #   genome
-  # ))
-  
-  # Create a dummy output file for testing
-  dummy_out <- file.path(outdir, "repeatmasker.out")
-  writeLines(c(
-    "RepeatMasker output (stub)",
-    paste("Generated at:", Sys.time()),
-    "Replace this with actual RepeatMasker output"
-  ), con = dummy_out)
-  
-  cat("RepeatMasker stub completed\n")
-  cat("Output file created:", dummy_out, "\n\n")
-  
-  invisible(NULL)
-}
-
-#' Run RepeatMasker with actual execution
-#'
-#' This function runs RepeatMasker on a genome assembly with a curated TE library.
-#' Use this function once RepeatMasker is properly configured in the environment.
+#' This function runs RepeatMasker on a genome assembly with a curated TE library
+#' to identify and mask repetitive elements in the genome.
 #'
 #' @param genome Path to genome assembly FASTA file
 #' @param library Path to curated TE library FASTA file
-#' @param cores Number of CPU cores to use
+#' @param cores Number of CPU cores to use (default: 1)
 #' @param outdir Output directory for RepeatMasker results
 #' @param engine Search engine to use (default: "ncbi")
 #' @param species Species name for RepeatMasker (optional)
 #'
-#' @return NULL (side effect: creates output files in outdir)
+#' @return NULL (side effect: creates .out, .masked, and .tbl files in outdir)
 #' @export
 run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL, 
                              engine = "ncbi", species = NULL) {
@@ -92,10 +34,10 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   }
   
   # Check if RepeatMasker is available
-  rm_check <- system("which RepeatMasker", intern = TRUE, ignore.stderr = TRUE)
-  if (length(rm_check) == 0) {
-    stop("RepeatMasker is not available in PATH. Please install RepeatMasker.")
-  }
+  # rm_check <- system("which RepeatMasker", intern = TRUE, ignore.stderr = TRUE)
+  # if (length(rm_check) == 0) {
+  #   stop("RepeatMasker is not available in PATH. Please install RepeatMasker.")
+  # }
   
   cat("\n=== Running RepeatMasker ===\n")
   cat("Genome:", genome, "\n")
@@ -129,7 +71,15 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   ), con = log_file)
   
   # Execute RepeatMasker
-  result <- system(cmd, intern = FALSE)
+  result <- system2(
+    "conda"
+    , args = c(
+      "run -n TEammo --no-capture-output",
+      cmd
+    )
+    , stdout = log_file
+    , stderr = log_file
+  )
   
   if (result != 0) {
     stop("RepeatMasker failed with exit code: ", result)
