@@ -69,7 +69,7 @@ manualInspectionUI <- function(
         # , tableOutput("te80CuratedClass")
           , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
-          , column(6, plotOutput(ns("teConsSelf")))
+          , column(6, plotlyOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
           , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
       )# end of mainPanel for MCHelper
@@ -272,7 +272,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       p
     })
     
-    output$teConsSelf <- renderPlot({
+    output$teConsSelf <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
       teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
