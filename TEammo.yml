@@ -88,10 +88,12 @@ dependencies:
   - r-tibble
   - r-purrr
   - r-markdown
+  - r-jbrowser
 
   # --- Bioconductor ---
   - bioconductor-biocparallel
   - bioconductor-biostrings
+  - bioconductor-rsamtools
 
   # --- Pip-only (minimal) ---
   - pip:
