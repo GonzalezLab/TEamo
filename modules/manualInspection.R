@@ -294,7 +294,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         pattern = glob2rx(paste0("*", seqData$seqName, "*")),
         recursive = TRUE,
         full.names = TRUE
-      ) %>% grep(pattern = "MI_MCH", value = TRUE) %>%
+      ) %>% 
+        grep(pattern = "MI_MCH", value = TRUE) %>%
         grep(pattern = "\\.mafft$", value = TRUE)
       
       # Prioritize trimmed MSA files over original ones
@@ -302,7 +303,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       trimmed_msa <- grep("trimming", msa_file, value = TRUE)
       
       if (length(trimmed_msa) > 0) {
-        # Use trimmed MSA file (prioritize the most recent if multiple exist)
+        # Use trimmed MSA file (use first match if multiple exist)
         selected_msa <- trimmed_msa[1]
         if (length(trimmed_msa) > 1) {
           warning(paste("Multiple trimmed MSA files found for", seqData$seqName, 
