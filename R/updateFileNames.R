@@ -73,7 +73,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   ## Annotation folder ----
   fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation", "RM")
-  fileNames$teFinalLib <- fileNames$teFinalRenamed  # Alias for annotation module
   
   ## OCTFTA (OneCodeToFindThemAll) folder ----
   fileNames$octftaDir <- file.path(fileNames$teBase, "Annotation", "OCTFTA")
@@ -108,5 +107,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   
   fileNames$teFinalRenamed <- file.path(fileNames$teOutDir, paste0(species, "_", strain, "_curated-TE-library.fa"))
+  fileNames$teFinalLib <- fileNames$teFinalRenamed  # Alias for annotation module
+  
   fileNames
 }
