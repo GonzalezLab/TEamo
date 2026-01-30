@@ -442,14 +442,111 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     type = "heatmap",
     colorscale = colorscale,
     showscale = FALSE,
-    hovertemplate = "%{text}<extra></extra>"  # Custom hover using text matrix
-    , source = "teMSA"
-  ) %>%
+    hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
+    source = "teMSA"
+  )
+  
+  # Add nucleotide letter annotations for small alignments
+  # Only add text if alignment is small enough (performance consideration)
+  if (n_pos <= 100 && n_seq <= 20) {
+    annotations_list <- list()
+    for (i in seq_len(nrow(mat_char))) {
+      for (j in seq_len(ncol(mat_char))) {
+        annotations_list[[length(annotations_list) + 1]] <- list(
+          x = j,
+          y = rev(seq_names)[i],
+          text = mat_char[nrow(mat_char) - i + 1, j],
+          xref = "x",
+          yref = "y",
+          showarrow = FALSE,
+          font = list(size = 10, color = "black"),
+          xanchor = "center",
+          yanchor = "middle"
+        )
+      }
+    }
+    
+    # Add subtitle as first annotation
+    annotations_list <- c(
+      list(
+        list(
+          text = paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"),
+          xref = "paper",
+          yref = "paper",
+          x = 0.5,
+          y = 1.02,
+          xanchor = "center",
+          yanchor = "bottom",
+          showarrow = FALSE,
+          font = list(size = 12, color = "gray")
+        )
+      ),
+      annotations_list
+    )
+  } else {
+    # Just subtitle for large alignments
+    annotations_list <- list(
+      list(
+        text = paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"),
+        xref = "paper",
+        yref = "paper",
+        x = 0.5,
+        y = 1.02,
+        xanchor = "center",
+        yanchor = "bottom",
+        showarrow = FALSE,
+        font = list(size = 12, color = "gray")
+      )
+    )
+  }
+  
+  # Prepare shapes for trim lines (shapes render on top)
+  shapes_list <- list()
+  
+  if (!is.null(leftTrim)) {
+    shapes_list[[length(shapes_list) + 1]] <- list(
+      type = "line",
+      x0 = leftTrim,
+      x1 = leftTrim,
+      y0 = 0,
+      y1 = 1,
+      xref = "x",
+      yref = "paper",
+      line = list(
+        color = "black",
+        width = 3,
+        dash = "dash"
+      ),
+      layer = "above"
+    )
+  }
+  
+  if (!is.null(rightTrim)) {
+    shapes_list[[length(shapes_list) + 1]] <- list(
+      type = "line",
+      x0 = rightTrim,
+      x1 = rightTrim,
+      y0 = 0,
+      y1 = 1,
+      xref = "x",
+      yref = "paper",
+      line = list(
+        color = "black",
+        width = 3,
+        dash = "dash"
+      ),
+      layer = "above"
+    )
+  }
+  
+  p <- p %>%
     plotly::layout(
       title = list(
         text = "Multiple Sequence Alignment (MAFFT)",
         font = list(size = 14)
       ),
+      annotations = annotations_list,
+      shapes = shapes_list,
       xaxis = list(
         title = "Alignment Position (bp)",
         showgrid = FALSE
@@ -463,28 +560,6 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
       dragmode = "zoom",
       hovermode = "closest"
     )
-  
-  if (!is.null(leftTrim)) {
-    p <- p %>% plotly::add_lines(
-      x = c(leftTrim, leftTrim),
-      y = c(rev(seq_names)[length(seq_names)], rev(seq_names)[1]),  # Use actual categorical range
-      line = list(dash = "dash", color = "black", width = 1.2),
-      inherit = FALSE,
-      showlegend = FALSE,
-      hoverinfo = "skip"  # Don't show hover for trim lines
-    )
-  }
-  
-  if (!is.null(rightTrim)) {
-    p <- p %>% plotly::add_lines(
-      x = c(rightTrim, rightTrim),
-      y = c(rev(seq_names)[length(seq_names)], rev(seq_names)[1]),  # Use actual categorical range
-      line = list(dash = "dash", color = "black", width = 1.2),
-      inherit = FALSE,
-      showlegend = FALSE,
-      hoverinfo = "skip"  # Don't show hover for trim lines
-    )
-  }
   
   p
 }
