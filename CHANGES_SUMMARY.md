@@ -7,7 +7,7 @@ This document tracks all significant changes made to the TEammo application.
 ## MSA Plot Integration - ggplot2-based Multiple Sequence Alignment Visualization
 
 ### Overview
-Replaced static CIAlign PNG images with ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow. Uses coordinate zooming for efficient rendering.
+Introduced ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow, using coordinate zooming for efficient rendering.
 
 ### Problem Statement
 The original issue requested:
