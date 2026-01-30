@@ -116,9 +116,9 @@ create_jbrowse_gff_track <- function(gff_file, track_id, assembly_obj,
   # Create track using JBrowseR's track_feature() function
   track_obj <- JBrowseR::track_feature(
     gff_file,
-    assembly_obj,
-    track_id = track_id,
-    name = track_name
+    assembly_obj
+    # , track_id = track_id
+    # , name = track_name
   )
   
   return(track_obj)
