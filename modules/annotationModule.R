@@ -244,23 +244,23 @@ annotationServer <- function(
         ))
       }
       
-      # Check if JBrowse2R package is available before rendering
-      if (!requireNamespace("JBrowse2R", quietly = TRUE)) {
+      # Check if JBrowseR package is available before rendering
+      if (!requireNamespace("JBrowseR", quietly = TRUE)) {
         return(tags$div(
           class = "alert alert-warning",
-          tags$strong("JBrowse2R package not installed."),
-          tags$p("Please install JBrowse2R package to view the genome browser:"),
-          tags$code("install.packages('JBrowse2R')")
+          tags$strong("JBrowseR package not installed."),
+          tags$p("Please install JBrowseR package to view the genome browser:"),
+          tags$code("install.packages('JBrowseR')")
         ))
       }
       
-      # Show JBrowse2 genome browser when annotation is ready
+      # Show JBrowseR genome browser when annotation is ready
       tagList(
         h4("Genome Browser"),
         p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
         tryCatch({
-          # Render JBrowse2 output
-          JBrowse2R::JBrowse2Output(ns("jbrowse"), height = "600px")
+          # Render JBrowseR output
+          JBrowseR::JBrowseROutput(ns("jbrowse"), height = "600px")
         }, error = function(e) {
           tags$div(
             class = "alert alert-danger",
@@ -271,8 +271,8 @@ annotationServer <- function(
       )
     })
     
-    # Render JBrowse2 genome browser
-    output$jbrowse <- JBrowse2R::renderJBrowse2({
+    # Render JBrowseR genome browser
+    output$jbrowse <- JBrowseR::renderJBrowseR({
       # Only render if annotation is ready
       status <- annotationStatus()
       if (!status$ready) {
@@ -296,15 +296,15 @@ annotationServer <- function(
           assembly_name <- paste(species, strain, sep = "_")
         }
         
-        # Initialize JBrowse2 configuration
+        # Initialize JBrowseR configuration
         config <- initialize_jbrowse_annotation(
           genome_file = genome_file,
           gff_file = gff_file,
           assembly_name = assembly_name
         )
         
-        # Create and return JBrowse2 instance
-        JBrowse2R::JBrowse2(
+        # Create and return JBrowseR instance
+        JBrowseR::JBrowseR(
           assembly = config$assembly,
           tracks = config$tracks,
           defaultSession = config$defaultSession
