@@ -81,6 +81,7 @@ mchelper_ui <- dashboardPage(
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
       , menuItem("TE modeling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
       , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
+      , menuItem("Annotation", tabName = "teAnnotation")
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -197,6 +198,32 @@ mchelper_ui <- dashboardPage(
           )# end of tabPanel for Final lib construction and inspection
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
+      
+      # #############-
+      # ## Annotation tabItem ----
+      # #############-
+      , tabItem(
+        tabName = "teAnnotation"
+        , tabsetPanel(
+          id = "annTabs"
+          # #############-
+          # ## Annotation Input UI----
+          # #############-
+          , tabPanel(
+            title = "Select Data", value = "annInput"
+            , column(12, DTOutput("teAnnotationData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
+            , br()
+            , p("Select an assembly with finished curation to proceed with annotation.")
+          )
+          # #############-
+          # ## Annotation Pipeline UI----
+          # #############-
+          , tabPanel(
+            title = "Annotation Pipeline", value = "annPipeline"
+            , annotationUI(id = "annotation")
+          )
+        )# end annotation tabsetPanel
+      )#end of tabItem for Annotation
       )#end of tabItems
     ) #end dashboardBody
 )#end of dashboardPage
@@ -271,6 +298,8 @@ mchelper_server <- function(input, output, session) {
       "genome"
     } else if (input$appSidebar == "teMchelper") {
       "te"
+    } else if (input$appSidebar == "teAnnotation") {
+      "annotation"
     } else {
       NA
     }
@@ -355,6 +384,22 @@ mchelper_server <- function(input, output, session) {
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")
         }
+      } else if (context == "annotation") {
+        
+        # For annotation context, only allow status = 11 (finished curation)
+        if (status == 11) {
+          # Load libraries and update file paths
+          loadLibs(fileNames, teLibs)
+          updateTabItems(session, "appSidebar", "teAnnotation")
+          updateTabsetPanel(session, "annTabs", "annPipeline")
+        } else {
+          showModal(modalDialog(
+            title = "Curation not finished",
+            "Please finish the curation process in MCHelper before running annotation.",
+            footer = modalButton("Ok")
+          ))
+          updateTabItems(session, "appSidebar", "teMchelper")
+        }
       }
     }
   })
@@ -374,6 +419,38 @@ mchelper_server <- function(input, output, session) {
   output$teData <- renderMasterDT(
     c("Species", "Strain", "Genome", "Raw_lib", "Progress", "Action")
   )
+  
+  # Render annotation table - only show finished curations (status = 11)
+  output$teAnnotationData <- renderDT({
+    tbl <- masterTable()
+    
+    if ("Message" %in% colnames(tbl)) {
+      tbl <- tbl %>% dplyr::select(Message)
+    } else {
+      # Filter to only show finished curations (status = 11)
+      tbl <- tbl %>% 
+        dplyr::filter(Status == 11) %>%
+        dplyr::select(Species, Strain, Genome, Raw_lib, Progress, Action)
+      
+      if (nrow(tbl) == 0) {
+        tbl <- data.frame(Message = "No finished curations available. Please complete curation in MCHelper first.")
+      }
+    }
+    
+    datatable(
+      tbl,
+      escape = FALSE,
+      rownames = FALSE,
+      selection = "single",
+      options = list(paging = FALSE, dom = "t"),
+      callback = JS(
+        "table.on('click', 'button', function(e) {",
+        "  e.stopPropagation();",
+        "  Shiny.setInputValue('masterAction', this.id, {priority: 'event'});",
+        "});"
+      )
+    )
+  })
   
   mchStatus <- reactiveVal("mchInput")
   
@@ -553,9 +630,22 @@ mchelper_server <- function(input, output, session) {
   ## End of MCHelper pipeline----
   #############-
 
-  # #############-
-  # ## RepeatMasker and OneCode ----
-  # #############-
+  #############-
+  ## Annotation module ----
+  #############-
+  annotationServer(
+    id = "annotation",
+    fileNames = fileNames,
+    teLibs = teLibs,
+    nCores = nCores(),
+    mchStatus = mchStatus,
+    currentAssembly = currentAssembly,
+    md_path = "docs/annotationHelp.md"
+  )
+
+  #############-
+  ## End of Annotation module----
+  #############-
 }
 
 
