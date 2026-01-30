@@ -75,6 +75,9 @@ manualInspectionUI <- function(
           column(6, plotOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
         )
+        , fluidRow(
+          column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
+        )
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -283,6 +286,79 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     output$teConsStructure <- renderPlot({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
       teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+    })
+    
+    # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
+    # This prevents re-discovering the file on every trim slider change
+    msaFilePath <- reactive({
+      req(seqData$seqName, moduleDirs$MI)
+      
+      # Construct path to MSA file
+      msa_file <- list.files(
+        path = paste0(moduleDirs$MI, "/MSA_seeds"),
+        pattern = glob2rx(paste0("*", seqData$seqName, "*")),
+        full.names = TRUE
+      )
+      
+      # Handle no matches or multiple matches
+      if (length(msa_file) == 0) {
+        # No MSA file found - teMsaPlot will handle this with informative message
+        # Create a non-existent path that teMsaPlot will detect
+        list(
+          path = paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft"),
+          suppressWarning = TRUE
+        )
+      } else if (length(msa_file) > 1) {
+        # Multiple files match - use first and log warning
+        warning(paste("Multiple MSA files found for", seqData$seqName, 
+                     "- using:", basename(msa_file[1])))
+        list(
+          path = msa_file[1],
+          suppressWarning = FALSE
+        )
+      } else {
+        list(
+          path = msa_file[1],
+          suppressWarning = FALSE
+        )
+      }
+    })
+    
+    # Cache the base MSA plot per sequence so that slider/zoom interactions
+    # only adjust the view and do not trigger a full re-read/reshape of the MSA.
+    msaBasePlot <- reactive({
+      msa_info <- msaFilePath()
+      
+      if (msa_info$suppressWarning) {
+        suppressWarnings(
+          teMsaPlot(
+            msa_path = msa_info$path,
+            show_text = TRUE  # Show text for better readability
+          )
+        )
+      } else {
+        teMsaPlot(
+          msa_path = msa_info$path,
+          show_text = TRUE  # Show text for better readability
+        )
+      }
+    })
+    
+    output$teMsaPlot <- renderPlot({
+      req(trimRange$left, trimRange$right)
+      
+      # Get cached base ggplot object for the current MSA (recomputed only when
+      # the underlying MSA file/sequence changes, not on every trimRange change)
+      basePlot <- msaBasePlot()
+      
+      if (is.null(basePlot)) {
+        return(NULL)
+      }
+      
+      # Apply coordinate zoom based on trim range without re-reading the MSA
+      basePlot + ggplot2::coord_cartesian(
+        xlim = c(trimRange$left, trimRange$right)
+      )
     })
     
     ######-
