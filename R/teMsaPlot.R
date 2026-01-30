@@ -368,7 +368,8 @@ teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = T
 teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   
   if (!is.null(msa_data$error_plot)) {
-    return(msa_data$error_plot)
+    # Convert ggplot error plot to plotly for consistency
+    return(plotly::ggplotly(msa_data$error_plot))
   }
   
   df <- msa_data$data
@@ -404,17 +405,22 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   )
   
   # ---- prepare custom hover text ----
-  # Create hover text matrix showing copy name and base
-  mat_hover <- matrix("", nrow = nrow(mat_char), ncol = ncol(mat_char))
-  for (i in seq_len(nrow(mat_char))) {
-    for (j in seq_len(ncol(mat_char))) {
-      mat_hover[i, j] <- paste0(
-        "Copy: ", seq_names[i], "<br>",
-        "Position: ", j, "<br>",
-        "Base: ", mat_char[i, j]
-      )
-    }
-  }
+  # Create hover text matrix showing copy name and base (vectorized approach)
+  # Expand grid to get all combinations of sequence indices and positions
+  hover_grid <- expand.grid(
+    seq_idx = seq_len(nrow(mat_char)),
+    pos_idx = seq_len(ncol(mat_char))
+  )
+  
+  # Create hover text vector
+  hover_text <- paste0(
+    "Copy: ", seq_names[hover_grid$seq_idx], "<br>",
+    "Position: ", hover_grid$pos_idx, "<br>",
+    "Base: ", mat_char[cbind(hover_grid$seq_idx, hover_grid$pos_idx)]
+  )
+  
+  # Reshape to matrix
+  mat_hover <- matrix(hover_text, nrow = nrow(mat_char), ncol = ncol(mat_char), byrow = FALSE)
   
   # ---- colors ----
   colors <- c(
@@ -460,7 +466,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   if (!is.null(leftTrim)) {
     p <- p %>% plotly::add_lines(
       x = c(leftTrim, leftTrim),
-      y = c(0, n_seq),
+      y = c(rev(seq_names)[length(seq_names)], rev(seq_names)[1]),  # Use actual categorical range
       line = list(dash = "dash", color = "black", width = 1.2),
       inherit = FALSE,
       showlegend = FALSE,
@@ -471,7 +477,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   if (!is.null(rightTrim)) {
     p <- p %>% plotly::add_lines(
       x = c(rightTrim, rightTrim),
-      y = c(0, n_seq),
+      y = c(rev(seq_names)[length(seq_names)], rev(seq_names)[1]),  # Use actual categorical range
       line = list(dash = "dash", color = "black", width = 1.2),
       inherit = FALSE,
       showlegend = FALSE,
