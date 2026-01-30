@@ -56,6 +56,35 @@ check_annotation_complete <- function(rm_dir, octfta_dir) {
 }
 
 
+#' Convert File Path to HTTP URL for Shiny
+#'
+#' Converts an absolute file path to an HTTP URL that can be accessed
+#' through Shiny's resource path system.
+#'
+#' @param file_path Absolute path to a file in the data directory
+#'
+#' @return HTTP URL string for accessing the file through Shiny
+#' @export
+convert_path_to_url <- function(file_path) {
+  # Normalize the path
+  file_path <- normalizePath(file_path, mustWork = FALSE)
+  
+  # Get the data directory path
+  data_dir <- normalizePath("./data", mustWork = FALSE)
+  
+  # Extract the relative path from data directory
+  rel_path <- sub(paste0("^", data_dir, "/?"), "", file_path)
+  
+  # Convert to URL with forward slashes
+  rel_path <- gsub("\\\\", "/", rel_path)
+  
+  # Build the URL using the resource path
+  url <- paste0("genome_data/", rel_path)
+  
+  return(url)
+}
+
+
 #' Create JBrowseR Assembly Configuration
 #'
 #' Creates assembly configuration for JBrowseR from a genome FASTA file.
@@ -76,12 +105,16 @@ create_jbrowse_assembly <- function(genome_file, assembly_name = NULL) {
     assembly_name <- tools::file_path_sans_ext(basename(genome_file))
   }
   
+  # Convert absolute path to HTTP URL for Shiny resource path
+  # Assumes data files are in ./data directory and resource path "genome_data" is set
+  genome_url <- convert_path_to_url(genome_file)
+  
   # Check if genome file is bgzipped
   is_bgzipped <- grepl("\\.gz$", genome_file, ignore.case = TRUE)
   
   # Create assembly using JBrowseR's assembly() function
   assembly_obj <- JBrowseR::assembly(
-    genome_file,
+    genome_url,
     bgzip = is_bgzipped,
     aliases = c(assembly_name)
   )
@@ -113,12 +146,13 @@ create_jbrowse_gff_track <- function(gff_file, track_id, assembly_obj,
     track_name <- track_id
   }
   
+  # Convert absolute path to HTTP URL for Shiny resource path
+  gff_url <- convert_path_to_url(gff_file)
+  
   # Create track using JBrowseR's track_feature() function
   track_obj <- JBrowseR::track_feature(
-    gff_file,
+    gff_url,
     assembly_obj
-    # , track_id = track_id
-    # , name = track_name
   )
   
   return(track_obj)

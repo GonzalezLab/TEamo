@@ -353,7 +353,8 @@ annotationServer <- function(
           # Use filename as fallback
           assembly_name <- tools::file_path_sans_ext(basename(genome_file))
         } else {
-          assembly_name <- paste(species, strain, sep = "_")
+          # Use "species (strain)" format
+          assembly_name <- paste0(species, " (", strain, ")")
         }
         
         # Initialize JBrowseR configuration
