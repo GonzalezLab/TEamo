@@ -211,7 +211,7 @@ annotationServer <- function(
     })
     
     # Reactive to check annotation completion status
-    annotationReady <- reactive({
+    annotationStatus <- reactive({
       # Check if annotation has been marked as completed
       if (!annotationState$completed) {
         return(list(ready = FALSE, message = "Run annotation pipeline first"))
@@ -234,7 +234,7 @@ annotationServer <- function(
     
     # Render genome browser container
     output$genomeBrowserContainer <- renderUI({
-      status <- annotationReady()
+      status <- annotationStatus()
       
       if (!status$ready) {
         # Show message when annotation is not ready
@@ -244,23 +244,23 @@ annotationServer <- function(
         ))
       }
       
+      # Check if JBrowse2R package is available before rendering
+      if (!requireNamespace("JBrowse2R", quietly = TRUE)) {
+        return(tags$div(
+          class = "alert alert-warning",
+          tags$strong("JBrowse2R package not installed."),
+          tags$p("Please install JBrowse2R package to view the genome browser:"),
+          tags$code("install.packages('JBrowse2R')")
+        ))
+      }
+      
       # Show JBrowse2 genome browser when annotation is ready
       tagList(
         h4("Genome Browser"),
         p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
         tryCatch({
-          # Check if JBrowse2R package is available
-          if (!requireNamespace("JBrowse2R", quietly = TRUE)) {
-            tags$div(
-              class = "alert alert-warning",
-              tags$strong("JBrowse2R package not installed."),
-              tags$p("Please install JBrowse2R package to view the genome browser:"),
-              tags$code("install.packages('JBrowse2R')")
-            )
-          } else {
-            # Render JBrowse2 output
-            JBrowse2R::JBrowse2Output(ns("jbrowse"), height = "600px")
-          }
+          # Render JBrowse2 output
+          JBrowse2R::JBrowse2Output(ns("jbrowse"), height = "600px")
         }, error = function(e) {
           tags$div(
             class = "alert alert-danger",
@@ -274,7 +274,7 @@ annotationServer <- function(
     # Render JBrowse2 genome browser
     output$jbrowse <- JBrowse2R::renderJBrowse2({
       # Only render if annotation is ready
-      status <- annotationReady()
+      status <- annotationStatus()
       if (!status$ready) {
         return(NULL)
       }
@@ -284,10 +284,17 @@ annotationServer <- function(
         genome_file <- fileNames$teGenome
         gff_file <- file.path(fileNames$teAnnotationDir, "onecode.gff")
         
-        # Parse species and strain for assembly name
+        # Parse species and strain for assembly name with fallback
         species <- parsePath(genome_file, 3)
         strain <- parsePath(genome_file, 4)
-        assembly_name <- paste(species, strain, sep = "_")
+        
+        # Validate parsed values and provide fallback
+        if (is.na(species) || is.na(strain) || species == "" || strain == "") {
+          # Use filename as fallback
+          assembly_name <- tools::file_path_sans_ext(basename(genome_file))
+        } else {
+          assembly_name <- paste(species, strain, sep = "_")
+        }
         
         # Initialize JBrowse2 configuration
         config <- initialize_jbrowse_annotation(

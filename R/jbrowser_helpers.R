@@ -160,17 +160,30 @@ initialize_jbrowse_annotation <- function(genome_file, gff_file,
   fai_file <- paste0(genome_file, ".fai")
   if (!file.exists(fai_file)) {
     warning("FASTA index file (.fai) not found. Attempting to create index...")
+    
+    # Check if Rsamtools is available
+    if (!requireNamespace("Rsamtools", quietly = TRUE)) {
+      stop("Rsamtools package not available. Please install it using:\n",
+           "  BiocManager::install('Rsamtools')\n",
+           "Or manually index the FASTA file using:\n",
+           "  samtools faidx ", genome_file)
+    }
+    
+    # Try to create index
     tryCatch({
-      # Try to create index using Rsamtools if available
-      if (requireNamespace("Rsamtools", quietly = TRUE)) {
-        Rsamtools::indexFa(genome_file)
-      } else {
-        stop("Rsamtools package not available. Please install it or manually index the FASTA file using 'samtools faidx'")
+      Rsamtools::indexFa(genome_file)
+      
+      # Verify index was created
+      if (!file.exists(fai_file)) {
+        stop("Index file was not created at expected location: ", fai_file)
       }
+      
+      message("Successfully created FASTA index: ", fai_file)
+      
     }, error = function(e) {
-      stop("Failed to create FASTA index: ", e$message, 
-           "\nPlease manually index the FASTA file using 'samtools faidx ", 
-           genome_file, "'")
+      stop("Failed to create FASTA index. Error: ", e$message,
+           "\nPlease manually index the FASTA file using:\n",
+           "  samtools faidx ", genome_file)
     })
   }
   

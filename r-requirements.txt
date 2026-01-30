@@ -13,3 +13,4 @@ rvest
 seqinr
 markdown
 JBrowse2R
+Rsamtools
