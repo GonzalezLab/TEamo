@@ -37,10 +37,14 @@ Before running the annotation pipeline, you must:
 ### Outputs
 
 Annotation results are stored in `data/<species>/<strain>/Annotation/`:
-- `repeatmasker.out` - RepeatMasker output file
-- `repeatmasker.log` - RepeatMasker execution log
-- `onecode.gff` - OneCodeToFindThemAll GFF annotation file
-- `onecode.log` - OneCodeToFindThemAll execution log
+- **RepeatMasker outputs** in `RM/` subdirectory:
+  - `*.out` - RepeatMasker output file
+  - `repeatmasker.log` - RepeatMasker execution log
+- **OneCodeToFindThemAll outputs** in `OCTFTA/` subdirectory:
+  - `element_sorted.gff` - Final GFF annotation file
+  - `octfta.log` - OneCodeToFindThemAll execution log
+  - `RM-clean.out` - Cleaned RepeatMasker output
+  - `octfta_dict.txt` - LTR dictionary file
 
 ### Genome Browser
 
@@ -72,7 +76,9 @@ Click the "Reset" button to clear annotation results and start fresh. This will 
 **Genome browser not loading**: 
 - Ensure JBrowseR package is installed: `install.packages('JBrowseR')`
 - Check that the genome FASTA file has an index (.fai). If not, install Rsamtools: `BiocManager::install('Rsamtools')`
-- Verify that annotation output files (repeatmasker.out, onecode.gff) exist in the annotation directory
+- Verify that annotation output files exist:
+  - RepeatMasker .out file in `data/<species>/<strain>/Annotation/RM/`
+  - `element_sorted.gff` file in `data/<species>/<strain>/Annotation/OCTFTA/`
 
 ### Notes
 

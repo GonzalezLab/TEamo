@@ -278,7 +278,7 @@ annotationServer <- function(
       }
       
       # Validate annotation outputs exist
-      status <- check_annotation_complete(fileNames$teAnnotationDir)
+      status <- check_annotation_complete(fileNames$teAnnotationDir, fileNames$octftaDir)
       
       if (!status$complete) {
         return(list(ready = FALSE, message = status$message))
@@ -342,7 +342,7 @@ annotationServer <- function(
       tryCatch({
         # Get paths to annotation files
         genome_file <- fileNames$teGenome
-        gff_file <- file.path(fileNames$teAnnotationDir, "onecode.gff")
+        gff_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
         
         # Parse species and strain for assembly name with fallback
         species <- parsePath(genome_file, 3)

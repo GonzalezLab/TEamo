@@ -1,36 +1,38 @@
 #' Check if Annotation Pipeline has been Run
 #'
 #' Verifies that both RepeatMasker and OneCodeToFindThemAll have completed
-#' successfully by checking for required output files.
+#' successfully by checking for required output files in their respective
+#' subdirectories.
 #'
-#' @param annotation_dir Path to the annotation output directory
+#' @param rm_dir Path to RepeatMasker output directory (RM subdirectory)
+#' @param octfta_dir Path to OneCodeToFindThemAll output directory (OCTFTA subdirectory)
 #'
 #' @return A list with 'complete' (logical), 'message' (character), and 
 #'   'missing_files' (character vector) indicating which files are missing
 #' @export
-check_annotation_complete <- function(annotation_dir) {
+check_annotation_complete <- function(rm_dir, octfta_dir) {
   
-  # Check if annotation directory exists
-  if (is.null(annotation_dir) || !dir.exists(annotation_dir)) {
-    return(list(
-      complete = FALSE,
-      message = "Annotation directory does not exist. Please run the annotation pipeline first.",
-      missing_files = c("annotation_dir")
-    ))
+  missing_files <- character()
+  
+  # Check RepeatMasker output directory and files
+  if (is.null(rm_dir) || !dir.exists(rm_dir)) {
+    missing_files <- c(missing_files, "RepeatMasker output directory (RM)")
+  } else {
+    # Look for any .out file in the RepeatMasker directory
+    rm_out_files <- list.files(rm_dir, pattern = "\\.out$", full.names = FALSE)
+    if (length(rm_out_files) == 0) {
+      missing_files <- c(missing_files, "RepeatMasker .out file")
+    }
   }
   
-  # Required output files from annotation pipeline
-  required_files <- c(
-    repeatmasker_out = "repeatmasker.out",
-    onecode_gff = "onecode.gff"
-  )
-  
-  # Check for each required file
-  missing_files <- character()
-  for (file_name in required_files) {
-    file_path <- file.path(annotation_dir, file_name)
-    if (!file.exists(file_path)) {
-      missing_files <- c(missing_files, file_name)
+  # Check OneCodeToFindThemAll output directory and files
+  if (is.null(octfta_dir) || !dir.exists(octfta_dir)) {
+    missing_files <- c(missing_files, "OneCodeToFindThemAll output directory (OCTFTA)")
+  } else {
+    # Check for element_sorted.gff file
+    gff_file <- file.path(octfta_dir, "element_sorted.gff")
+    if (!file.exists(gff_file)) {
+      missing_files <- c(missing_files, "element_sorted.gff")
     }
   }
   
@@ -45,7 +47,7 @@ check_annotation_complete <- function(annotation_dir) {
     return(list(
       complete = FALSE,
       message = paste(
-        "Annotation incomplete. Missing files:",
+        "Annotation incomplete. Missing:",
         paste(missing_files, collapse = ", ")
       ),
       missing_files = missing_files
