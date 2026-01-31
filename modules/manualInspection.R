@@ -67,11 +67,11 @@ manualInspectionUI <- function(
       , mainPanel = mainPanel(
         width = 8
         # , tableOutput("te80CuratedClass")
-          , column(6, plotOutput(ns("teConsDivergence")))
+          , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
-          , column(6, plotOutput(ns("teConsSelf")))
-          , column(6, plotOutput(ns("teConsStructure")))
-          , column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
+          , column(6, plotlyOutput(ns("teConsSelf")))
+          , column(6, plotlyOutput(ns("teConsStructure")))
+          , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -242,9 +242,35 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     ##### TE-Aid plots ----
     ######-
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
-    output$teConsDivergence <- renderPlot({
+    output$teConsDivergence <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
-      teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      p1 <- teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # Convert to plotly with source="A" for trim region interaction
+      p1_plotly <- plotly::ggplotly(p1, source = "A") %>%
+        plotly::layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE),  # Lock y-axis zoom
+          legend = list(
+            orientation = "h",
+            x = 0.5,
+            y = -0.2,
+            xanchor = "center",
+            yanchor = "top"
+          )
+          , title = list(text = paste0(
+            p1@labels$title, "\n"
+            , p1@labels$subtitle
+          ))
+        ) %>%
+        plotly::style(
+          hoverinfo = "none"
+        )
+      
+      
+      # Register relayout event for interactive zoom
+      plotly::event_register(p1_plotly, "plotly_relayout")
+      
+      p1_plotly
     })
     
     output$teConsCoverage <- renderPlotly({
@@ -265,28 +291,60 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             xanchor = "center",   # Anchored to center
             yanchor = "top"       # Anchored to top
           )
-        )
-      
+        ) 
       # Register the relayout event for this plot
       event_register(p, "plotly_relayout")
       p
     })
     
-    output$teConsSelf <- renderPlot({
+    output$teConsSelf <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      p <- teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # Convert to plotly with source="A" for trim region interaction
+      p_plotly <- plotly::ggplotly(p, source = "A") %>%
+        plotly::layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
+          , showlegend = FALSE
+        ) %>%
+        plotly::style(
+          hoverinfo = "none"
+        )
+      
+      # Register relayout event for interactive zoom
+      plotly::event_register(p_plotly, "plotly_relayout")
+      
+      p_plotly
     })
     
-    output$teConsStructure <- renderPlot({
+    output$teConsStructure <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # p <- teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # # Convert to plotly with source="A" for trim region interaction
+      # p_plotly <- plotly::ggplotly(p, source = "A") %>%
+      #   plotly::layout(
+      #     dragmode = "zoom",
+      #     yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
+      #     , annotations = list(
+      #       ax = p@layers$geom_segment$data$xend[1]
+      #       , y = p@layers$geom_segment$data$y
+      #       , x = p@layers$geom_segment$data$xend
+      #       , showarrow = TRUE
+      #     )
+      #   )
+      # 
+      # # Register relayout event for interactive zoom
+      # plotly::event_register(p_plotly, "plotly_relayout")
+      # 
+      # p_plotly
+      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
     # This prevents re-discovering the file on every trim slider change
     msaFilePath <- reactive({
       req(seqData$seqName, moduleDirs$MI)
-      
+
       # First, search recursively for MSA files (to find both trimmed and original versions)
       # This is similar to how blast files are searched (line 159)
       msa_file <- list.files(
@@ -294,19 +352,19 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         pattern = glob2rx(paste0("*", seqData$seqName, "*")),
         recursive = TRUE,
         full.names = TRUE
-      ) %>% 
+      ) %>%
         grep(pattern = "MI_MCH", value = TRUE) %>%
         grep(pattern = "\\.mafft$", value = TRUE)
-      
+
       # Prioritize trimmed MSA files over original ones
       # Trimmed files are in trimming/<seqName>.fa_MCH/MSA_seeds/
       trimmed_msa <- grep("trimming", msa_file, value = TRUE)
-      
+
       if (length(trimmed_msa) > 0) {
         # Use trimmed MSA file (use first match if multiple exist)
         selected_msa <- trimmed_msa[1]
         if (length(trimmed_msa) > 1) {
-          warning(paste("Multiple trimmed MSA files found for", seqData$seqName, 
+          warning(paste("Multiple trimmed MSA files found for", seqData$seqName,
                        "- using:", basename(selected_msa)))
         }
         list(
@@ -317,7 +375,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         # Use original MSA file
         selected_msa <- msa_file[1]
         if (length(msa_file) > 1) {
-          warning(paste("Multiple MSA files found for", seqData$seqName, 
+          warning(paste("Multiple MSA files found for", seqData$seqName,
                        "- using:", basename(selected_msa)))
         }
         list(
@@ -332,41 +390,33 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
     })
-    
-    # Cache the base MSA plot per sequence so that slider/zoom interactions
-    # only adjust the view and do not trigger a full re-read/reshape of the MSA.
-    msaBasePlot <- reactive({
+
+    # Load and cache MSA data per sequence (reactive to seqData$seqName only)
+    # This prevents re-reading/reshaping the MSA file on every trim slider change
+    msaDataReactive <- reactive({
       msa_info <- msaFilePath()
-      
+
       if (msa_info$suppressWarning) {
         suppressWarnings(
-          teMsaPlot(
-            msa_path = msa_info$path,
-            show_text = TRUE  # Show text for better readability
-          )
+          loadMsaData(msa_info$path)
         )
       } else {
-        teMsaPlot(
-          msa_path = msa_info$path,
-          show_text = TRUE  # Show text for better readability
-        )
+        loadMsaData(msa_info$path)
       }
     })
-    
-    output$teMsaPlot <- renderPlot({
-      req(trimRange$left, trimRange$right)
-      
-      # Get cached base ggplot object for the current MSA (recomputed only when
-      # the underlying MSA file/sequence changes, not on every trimRange change)
-      basePlot <- msaBasePlot()
-      
-      if (is.null(basePlot)) {
-        return(NULL)
-      }
-      
-      # Apply coordinate zoom based on trim range without re-reading the MSA
-      basePlot + ggplot2::coord_cartesian(
-        xlim = c(trimRange$left, trimRange$right)
+
+    output$teMsaPlot <- renderPlotly({
+      # Get cached MSA data (recomputed only when the sequence changes)
+      # MSA plot is independent of trim range - shows full alignment
+      msa_data <- msaDataReactive()
+
+      # Use native plotly implementation for better performance
+      # teMsaPlotly handles error plots internally
+      # Pass NULL for trim lines since MSA shows full alignment independent of trim
+      teMsaPlotly(
+        msa_data = msa_data,
+        leftTrim = NULL,
+        rightTrim = NULL
       )
     })
     
