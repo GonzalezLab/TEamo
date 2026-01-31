@@ -427,6 +427,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     observeEvent(event_data("plotly_relayout", source = "teMSA"), {
       cat("Esto se ejecuta")
       ed <- event_data("plotly_relayout", source = "teMSA")
+      if (is.null(ed)) {
+        return()
+      }
       # zoom horizontal
       if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
         #
