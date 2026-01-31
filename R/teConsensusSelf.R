@@ -103,17 +103,7 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
       title = paste0("TE consensus self dotplot", unique(df$pTitle))
     ) +
     theme_classic() +
-    theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5))
+    ggplot2::theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5))
   
-  # Convert to plotly with source="A" for trim region interaction
-  p_plotly <- plotly::ggplotly(p, source = "A") %>%
-    plotly::layout(
-      dragmode = "zoom",
-      yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
-    )
-  
-  # Register relayout event for interactive zoom
-  plotly::event_register(p_plotly, "plotly_relayout")
-  
-  p_plotly
+  p
 }

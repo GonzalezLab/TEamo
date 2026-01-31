@@ -261,7 +261,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             p1@labels$title, "\n"
             , p1@labels$subtitle
           ))
+        ) %>%
+        plotly::style(
+          hoverinfo = "none"
         )
+      
       
       # Register relayout event for interactive zoom
       plotly::event_register(p1_plotly, "plotly_relayout")
@@ -287,8 +291,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             xanchor = "center",   # Anchored to center
             yanchor = "top"       # Anchored to top
           )
-        )
-      
+        ) 
       # Register the relayout event for this plot
       event_register(p, "plotly_relayout")
       p
@@ -296,12 +299,45 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teConsSelf <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      p <- teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # Convert to plotly with source="A" for trim region interaction
+      p_plotly <- plotly::ggplotly(p, source = "A") %>%
+        plotly::layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
+          , showlegend = FALSE
+        ) %>%
+        plotly::style(
+          hoverinfo = "none"
+        )
+      
+      # Register relayout event for interactive zoom
+      plotly::event_register(p_plotly, "plotly_relayout")
+      
+      p_plotly
     })
     
     output$teConsStructure <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # p <- teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # # Convert to plotly with source="A" for trim region interaction
+      # p_plotly <- plotly::ggplotly(p, source = "A") %>%
+      #   plotly::layout(
+      #     dragmode = "zoom",
+      #     yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
+      #     , annotations = list(
+      #       ax = p@layers$geom_segment$data$xend[1]
+      #       , y = p@layers$geom_segment$data$y
+      #       , x = p@layers$geom_segment$data$xend
+      #       , showarrow = TRUE
+      #     )
+      #   )
+      # 
+      # # Register relayout event for interactive zoom
+      # plotly::event_register(p_plotly, "plotly_relayout")
+      # 
+      # p_plotly
+      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$rights)
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
