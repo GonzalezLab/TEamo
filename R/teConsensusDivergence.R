@@ -70,7 +70,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
   } else {
     subBlast <- blast
   }
-  p1 <- subBlast %>% arrange(desc(full_length)) %>%
+  p1 <- subBlast %>% arrange(full_length) %>%  # Changed from desc(full_length) to put FLF on top
     ggplot() + theme_classic() +
     geom_segment(aes(x = qstart, xend = qend, y = 100 - pident, yend = 100 - pident, colour = full_length)) +
     geom_vline(xintercept = leftTrim, lty = 2) +

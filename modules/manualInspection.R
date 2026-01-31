@@ -208,8 +208,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         left  <- max(1, left)
         right <- min(trimRange$seqWidth, right)
 
-        trimRange$left  <- left
-        trimRange$right <- right
+        # Update both values together using isolate to avoid double evaluation
+        isolate({
+          trimRange$left  <- left
+          trimRange$right <- right
+        })
       #
         updateSliderInput(
           session,
@@ -221,8 +224,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # Handle double-click reset (autorange event)
       if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
         # Reset to full sequence boundaries
-        trimRange$left  <- 1
-        trimRange$right <- trimRange$seqWidth
+        isolate({
+          trimRange$left  <- 1
+          trimRange$right <- trimRange$seqWidth
+        })
         
         updateSliderInput(
           session,
@@ -234,8 +239,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     # Slider updates the plot
     observeEvent(input$trimSlider, {
-      trimRange$left  <- input$trimSlider[1]
-      trimRange$right <- input$trimSlider[2]
+      # Update both values together using isolate to avoid double evaluation
+      isolate({
+        trimRange$left  <- input$trimSlider[1]
+        trimRange$right <- input$trimSlider[2]
+      })
     })
     
     ######-

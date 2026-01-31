@@ -429,23 +429,20 @@ teConsStructurePlotly <- function(
       col = rainbow(n())
     )
   
-  # Create arrows data frame with both query and subject segments
-  arrows_df <- bind_rows(
-    selfBlast |>
-      transmute(
-        xstart = qstart,
-        xend   = qend,
-        y      = i,
-        col
-      ),
-    selfBlast |>
-      transmute(
-        xstart = sstart,
-        xend   = send,
-        y      = i,
-        col
-      )
-  )
+  # Create arrows data frame for add_arrow_df function
+  arrows_df <- selfBlast |>
+    mutate(
+      xmin = pmin(qstart, qend),
+      xmax = pmax(qstart, qend),
+      y = row_number(),
+      col = rainbow(n())
+    ) |>
+    select(xmin, xmax, y, col) |>
+    tidyr::uncount(2, .id = "dir") |>
+    mutate(
+      x0 = ifelse(dir == 1, xmin, xmax),
+      x1 = ifelse(dir == 1, xmax, xmin)
+    )
   
   ## -----------------------------
   ## Read ORFs
@@ -481,87 +478,74 @@ teConsStructurePlotly <- function(
   if (is.null(rightTrim)) rightTrim <- max(selfBlast$send, selfBlast$qend)
   
   ## -----------------------------
-  ## Build Plotly visualization
+  ## Base plot
   ## -----------------------------
+  p <- plot_ly(source = "A", type = "scatter", mode = "lines") |>
+    
+    ## Trimming lines
+    add_segments(
+      x = c(leftTrim, rightTrim),
+      xend = c(leftTrim, rightTrim),
+      y = -max(arrows_df$y) - 1,
+      yend = max(arrows_df$y) + 1,
+      line = list(dash = "dot", color = "black"),
+      showlegend = FALSE,
+      hoverinfo = "skip"
+    ) |>
+    
+    layout(
+      title = list(
+        text = "TE consensus structure and protein hits",
+        font = list(size = 14)
+      ),
+      xaxis = list(
+        title = paste0(selfBlast$qseqid[1], " (bp)"),
+        range = c(leftTrim, rightTrim),
+        showgrid = FALSE
+      ),
+      yaxis = list(
+        showticklabels = FALSE,
+        showgrid = FALSE,
+        title = "",
+        fixedrange = TRUE
+      ),
+      dragmode = "zoom",
+      hovermode = "closest"
+    )
   
-  # Start with empty plot
-  p <- plot_ly(source = "A")
+  # Add arrows using function
+  p <- add_arrow_df(p, arrows_df)
   
-  # Add BLAST alignment segments
-  for (i in seq_len(nrow(arrows_df))) {
-    p <- p |>
-      add_segments(
-        x = arrows_df$xstart[i],
-        xend = arrows_df$xend[i],
-        y = arrows_df$y[i],
-        yend = arrows_df$y[i],
-        line = list(color = arrows_df$col[i], width = 3),
-        showlegend = FALSE,
-        hoverinfo = "skip"
-      )
-  }
-  
-  # Add ORF rectangles and labels if ORFs exist
+  ## -----------------------------
+  ## ORFs
+  ## -----------------------------
   if (nrow(orf_df) > 0) {
     
+    ## ORF backbone and protein hits
     for (i in seq_len(nrow(orf_df))) {
-      # Add ORF backbone (outline only)
       p <- p |>
-        add_segments(
-          x = orf_df$orf_xmin[i],
-          xend = orf_df$orf_xmax[i],
-          y = orf_df$y0[i],
-          yend = orf_df$y0[i],
+        add_shapes(
+          type = "rect",
+          x0 = orf_df$orf_xmin[i],
+          x1 = orf_df$orf_xmax[i],
+          y0 = orf_df$y0[i],
+          y1 = orf_df$y1[i],
           line = list(color = orf_df$strand_col[i], width = 2),
-          showlegend = FALSE,
-          hoverinfo = "skip"
+          fillcolor = "rgba(0,0,0,0)"
         ) |>
-        add_segments(
-          x = orf_df$orf_xmin[i],
-          xend = orf_df$orf_xmax[i],
-          y = orf_df$y1[i],
-          yend = orf_df$y1[i],
-          line = list(color = orf_df$strand_col[i], width = 2),
-          showlegend = FALSE,
-          hoverinfo = "skip"
+        
+        ## Protein hit
+        add_shapes(
+          type = "rect",
+          x0 = orf_df$hit_xmin[i],
+          x1 = orf_df$hit_xmax[i],
+          y0 = orf_df$y0[i],
+          y1 = orf_df$y1[i],
+          line = list(color = "white", width = 1),
+          fillcolor = orf_df$fill_col[i]
         ) |>
-        add_segments(
-          x = orf_df$orf_xmin[i],
-          xend = orf_df$orf_xmin[i],
-          y = orf_df$y0[i],
-          yend = orf_df$y1[i],
-          line = list(color = orf_df$strand_col[i], width = 2),
-          showlegend = FALSE,
-          hoverinfo = "skip"
-        ) |>
-        add_segments(
-          x = orf_df$orf_xmax[i],
-          xend = orf_df$orf_xmax[i],
-          y = orf_df$y0[i],
-          yend = orf_df$y1[i],
-          line = list(color = orf_df$strand_col[i], width = 2),
-          showlegend = FALSE,
-          hoverinfo = "skip"
-        )
-      
-      # Add protein hit fill (as a filled rectangle using scatter)
-      if (!is.na(orf_df$hit_xmin[i]) && !is.na(orf_df$hit_xmax[i])) {
-        p <- p |>
-          add_trace(
-            type = "scatter",
-            mode = "lines",
-            x = c(orf_df$hit_xmin[i], orf_df$hit_xmax[i], orf_df$hit_xmax[i], orf_df$hit_xmin[i], orf_df$hit_xmin[i]),
-            y = c(orf_df$y0[i], orf_df$y0[i], orf_df$y1[i], orf_df$y1[i], orf_df$y0[i]),
-            fill = "toself",
-            fillcolor = orf_df$fill_col[i],
-            line = list(color = "white", width = 1),
-            showlegend = FALSE,
-            hoverinfo = "skip"
-          )
-      }
-      
-      # Add ORF label
-      p <- p |>
+        
+        ## Label
         add_annotations(
           x = orf_df$label_x[i],
           y = orf_df$label_y[i],
@@ -574,7 +558,7 @@ teConsStructurePlotly <- function(
     }
     
   } else {
-    # No ORFs found - add message
+    
     p <- p |>
       add_annotations(
         x = (leftTrim + rightTrim) / 2,
@@ -586,55 +570,6 @@ teConsStructurePlotly <- function(
         yref = "y"
       )
   }
-  
-  # Add trim lines as shapes (so they appear on top)
-  shapes_list <- list(
-    list(
-      type = "line",
-      x0 = leftTrim,
-      x1 = leftTrim,
-      y0 = 0,
-      y1 = 1,
-      xref = "x",
-      yref = "paper",
-      line = list(color = "black", width = 2, dash = "dash"),
-      layer = "above"
-    ),
-    list(
-      type = "line",
-      x0 = rightTrim,
-      x1 = rightTrim,
-      y0 = 0,
-      y1 = 1,
-      xref = "x",
-      yref = "paper",
-      line = list(color = "black", width = 2, dash = "dash"),
-      layer = "above"
-    )
-  )
-  
-  # Configure layout
-  p <- p |>
-    layout(
-      title = list(
-        text = "TE consensus structure and protein hits",
-        font = list(size = 14)
-      ),
-      xaxis = list(
-        title = paste0(selfBlast$qseqid[1], " (bp)"),
-        showgrid = FALSE,
-        range = c(leftTrim, rightTrim)
-      ),
-      yaxis = list(
-        showticklabels = FALSE,
-        showgrid = FALSE,
-        title = "",
-        fixedrange = TRUE
-      ),
-      shapes = shapes_list,
-      dragmode = "zoom",
-      hovermode = "closest"
-    )
   
   # Register relayout event
   plotly::event_register(p, "plotly_relayout")
