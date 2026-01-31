@@ -340,85 +340,85 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
-    # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
-    # This prevents re-discovering the file on every trim slider change
-    msaFilePath <- reactive({
-      req(seqData$seqName, moduleDirs$MI)
-      
-      # First, search recursively for MSA files (to find both trimmed and original versions)
-      # This is similar to how blast files are searched (line 159)
-      msa_file <- list.files(
-        path = dirname(fileName()),
-        pattern = glob2rx(paste0("*", seqData$seqName, "*")),
-        recursive = TRUE,
-        full.names = TRUE
-      ) %>% 
-        grep(pattern = "MI_MCH", value = TRUE) %>%
-        grep(pattern = "\\.mafft$", value = TRUE)
-      
-      # Prioritize trimmed MSA files over original ones
-      # Trimmed files are in trimming/<seqName>.fa_MCH/MSA_seeds/
-      trimmed_msa <- grep("trimming", msa_file, value = TRUE)
-      
-      if (length(trimmed_msa) > 0) {
-        # Use trimmed MSA file (use first match if multiple exist)
-        selected_msa <- trimmed_msa[1]
-        if (length(trimmed_msa) > 1) {
-          warning(paste("Multiple trimmed MSA files found for", seqData$seqName, 
-                       "- using:", basename(selected_msa)))
-        }
-        list(
-          path = selected_msa,
-          suppressWarning = FALSE
-        )
-      } else if (length(msa_file) > 0) {
-        # Use original MSA file
-        selected_msa <- msa_file[1]
-        if (length(msa_file) > 1) {
-          warning(paste("Multiple MSA files found for", seqData$seqName, 
-                       "- using:", basename(selected_msa)))
-        }
-        list(
-          path = selected_msa,
-          suppressWarning = FALSE
-        )
-      } else {
-        # No MSA file found - teMsaPlot will handle this with informative message
-        list(
-          path = paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft"),
-          suppressWarning = TRUE
-        )
-      }
-    })
-    
-    # Load and cache MSA data per sequence (reactive to seqData$seqName only)
-    # This prevents re-reading/reshaping the MSA file on every trim slider change
-    msaDataReactive <- reactive({
-      msa_info <- msaFilePath()
-      
-      if (msa_info$suppressWarning) {
-        suppressWarnings(
-          loadMsaData(msa_info$path)
-        )
-      } else {
-        loadMsaData(msa_info$path)
-      }
-    })
-    
-    output$teMsaPlot <- renderPlotly({
-      req(trimRange$left, trimRange$right)
-      
-      # Get cached MSA data (recomputed only when the sequence changes)
-      msa_data <- msaDataReactive()
-      
-      # Use native plotly implementation for better performance
-      # teMsaPlotly handles error plots internally
-      teMsaPlotly(
-        msa_data = msa_data,
-        leftTrim = trimRange$left,
-        rightTrim = trimRange$right
-      )
-    })
+    # # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
+    # # This prevents re-discovering the file on every trim slider change
+    # msaFilePath <- reactive({
+    #   req(seqData$seqName, moduleDirs$MI)
+    #   
+    #   # First, search recursively for MSA files (to find both trimmed and original versions)
+    #   # This is similar to how blast files are searched (line 159)
+    #   msa_file <- list.files(
+    #     path = dirname(fileName()),
+    #     pattern = glob2rx(paste0("*", seqData$seqName, "*")),
+    #     recursive = TRUE,
+    #     full.names = TRUE
+    #   ) %>% 
+    #     grep(pattern = "MI_MCH", value = TRUE) %>%
+    #     grep(pattern = "\\.mafft$", value = TRUE)
+    #   
+    #   # Prioritize trimmed MSA files over original ones
+    #   # Trimmed files are in trimming/<seqName>.fa_MCH/MSA_seeds/
+    #   trimmed_msa <- grep("trimming", msa_file, value = TRUE)
+    #   
+    #   if (length(trimmed_msa) > 0) {
+    #     # Use trimmed MSA file (use first match if multiple exist)
+    #     selected_msa <- trimmed_msa[1]
+    #     if (length(trimmed_msa) > 1) {
+    #       warning(paste("Multiple trimmed MSA files found for", seqData$seqName, 
+    #                    "- using:", basename(selected_msa)))
+    #     }
+    #     list(
+    #       path = selected_msa,
+    #       suppressWarning = FALSE
+    #     )
+    #   } else if (length(msa_file) > 0) {
+    #     # Use original MSA file
+    #     selected_msa <- msa_file[1]
+    #     if (length(msa_file) > 1) {
+    #       warning(paste("Multiple MSA files found for", seqData$seqName, 
+    #                    "- using:", basename(selected_msa)))
+    #     }
+    #     list(
+    #       path = selected_msa,
+    #       suppressWarning = FALSE
+    #     )
+    #   } else {
+    #     # No MSA file found - teMsaPlot will handle this with informative message
+    #     list(
+    #       path = paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft"),
+    #       suppressWarning = TRUE
+    #     )
+    #   }
+    # })
+    # 
+    # # Load and cache MSA data per sequence (reactive to seqData$seqName only)
+    # # This prevents re-reading/reshaping the MSA file on every trim slider change
+    # msaDataReactive <- reactive({
+    #   msa_info <- msaFilePath()
+    #   
+    #   if (msa_info$suppressWarning) {
+    #     suppressWarnings(
+    #       loadMsaData(msa_info$path)
+    #     )
+    #   } else {
+    #     loadMsaData(msa_info$path)
+    #   }
+    # })
+    # 
+    # output$teMsaPlot <- renderPlotly({
+    #   req(trimRange$left, trimRange$right)
+    #   
+    #   # Get cached MSA data (recomputed only when the sequence changes)
+    #   msa_data <- msaDataReactive()
+    #   
+    #   # Use native plotly implementation for better performance
+    #   # teMsaPlotly handles error plots internally
+    #   teMsaPlotly(
+    #     msa_data = msa_data,
+    #     leftTrim = trimRange$left,
+    #     rightTrim = trimRange$right
+    #   )
+    # })
     
     ######-
     #### MCH tables ----
