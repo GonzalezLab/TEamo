@@ -476,8 +476,8 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
     source = "teMSA"
   )
-  p
-  # Prepare shapes for trim lines (shapes render on top)
+
+    # Prepare shapes for trim lines (shapes render on top)
   shapes_list <- list()
   
   if (!is.null(leftTrim)) {
@@ -535,7 +535,9 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
         fixedrange = TRUE  # Disable y-axis zoom
       ),
       dragmode = "zoom"
-      # hovermode = "closest"
+      , margin = list(
+        t = 50
+      )
     )
   
   p
