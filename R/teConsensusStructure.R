@@ -430,19 +430,23 @@ teConsStructurePlotly <- function(
     )
   
   # Create arrows data frame for add_arrow_df function
-  arrows_df <- selfBlast |>
-    mutate(
-      xmin = pmin(qstart, qend),
-      xmax = pmax(qstart, qend),
-      y = row_number(),
-      col = rainbow(n())
-    ) |>
-    select(xmin, xmax, y, col) |>
-    tidyr::uncount(2, .id = "dir") |>
-    mutate(
-      x0 = ifelse(dir == 1, xmin, xmax),
-      x1 = ifelse(dir == 1, xmax, xmin)
-    )
+  # Need to create TWO arrows per BLAST hit: one for query region, one for subject region
+  arrows_df <- bind_rows(
+    selfBlast |>
+      transmute(
+        x0 = qstart,
+        x1 = qend,
+        y = i,
+        col
+      ),
+    selfBlast |>
+      transmute(
+        x0 = sstart,
+        x1 = send,
+        y = i,
+        col
+      )
+  )
   
   ## -----------------------------
   ## Read ORFs

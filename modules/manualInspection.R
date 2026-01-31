@@ -406,17 +406,17 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
 
     output$teMsaPlot <- renderPlotly({
-      req(trimRange$left, trimRange$right)
-
       # Get cached MSA data (recomputed only when the sequence changes)
+      # MSA plot is independent of trim range - shows full alignment
       msa_data <- msaDataReactive()
 
       # Use native plotly implementation for better performance
       # teMsaPlotly handles error plots internally
+      # Pass NULL for trim lines since MSA shows full alignment independent of trim
       teMsaPlotly(
         msa_data = msa_data,
-        leftTrim = trimRange$left,
-        rightTrim = trimRange$right
+        leftTrim = NULL,
+        rightTrim = NULL
       )
     })
     
