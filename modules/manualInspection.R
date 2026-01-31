@@ -337,7 +337,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # plotly::event_register(p_plotly, "plotly_relayout")
       # 
       # p_plotly
-      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$rights)
+      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
