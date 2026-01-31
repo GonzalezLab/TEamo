@@ -430,6 +430,26 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         return()
       }
       
+      # Handle double-click reset (autorange event) - unpopulate text
+      if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
+        # Clear text trace data when zooming out to full view
+        plotlyProxy(
+          outputId = "teMsaPlot",
+          session = session
+        ) %>%
+          plotlyProxyInvoke(
+            "restyle",
+            list(
+              x = list(numeric(0)),
+              y = list(character(0)),
+              text = list(character(0)),
+              visible = FALSE
+            ),
+            list(1)
+          )
+        return()
+      }
+      
       # Handle horizontal zoom events
       if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
         left  <- floor(ed[["xaxis.range[0]"]])
@@ -459,6 +479,12 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
           text_y <- df_visible$seq
           text_labels <- df_visible$base
           
+          # Prepare custom hover text with only position and copy name
+          hover_text <- paste0(
+            "Copy: ", df_visible$seq, "<br>",
+            "Position: ", df_visible$pos
+          )
+          
           # Update text trace with only visible data
           plotlyProxy(
             outputId = "teMsaPlot",
@@ -470,6 +496,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
                 x = list(text_x),
                 y = list(text_y),
                 text = list(text_labels),
+                hovertext = list(hover_text),
+                hoverinfo = list("text"),
                 visible = TRUE
               ),
               list(1)  # Index 1 is the text trace
@@ -482,7 +510,12 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
           ) %>%
             plotlyProxyInvoke(
               "restyle",
-              list(visible = FALSE),
+              list(
+                x = list(numeric(0)),
+                y = list(character(0)),
+                text = list(character(0)),
+                visible = FALSE
+              ),
               list(1)
             )
         }

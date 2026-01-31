@@ -486,8 +486,9 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
       x = numeric(0),  # Start empty
       y = character(0),  # Start empty
       text = character(0),  # Start empty
+      hovertext = character(0),  # Custom hover text
+      hoverinfo = "text",  # Use custom hover text only
       textfont = list(size = 10, color = "black"),
-      hoverinfo = "skip",
       showlegend = FALSE,
       visible = FALSE,
       name = "bases_text"
