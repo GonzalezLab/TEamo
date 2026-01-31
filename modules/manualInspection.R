@@ -443,8 +443,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         if (abs(zoom_width) < 100 && !is.null(msa_data$data)) {
           # Extract only the visible range of positions
           df <- msa_data$data
-          seq_names <- msa_data$seq_names
-          n_seq <- msa_data$n_seq
           
           # Clamp to valid position range
           left <- max(1, left)
