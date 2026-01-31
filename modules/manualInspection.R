@@ -244,7 +244,29 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
     output$teConsDivergence <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
-      teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      p1 <- teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # Convert to plotly with source="A" for trim region interaction
+      p1_plotly <- plotly::ggplotly(p1, source = "A") %>%
+        plotly::layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE),  # Lock y-axis zoom
+          legend = list(
+            orientation = "h",
+            x = 0.5,
+            y = -0.2,
+            xanchor = "center",
+            yanchor = "top"
+          )
+          , title = list(text = paste0(
+            p1@labels$title, "\n"
+            , p1@labels$subtitle
+          ))
+        )
+      
+      # Register relayout event for interactive zoom
+      plotly::event_register(p1_plotly, "plotly_relayout")
+      
+      p1_plotly
     })
     
     output$teConsCoverage <- renderPlotly({
