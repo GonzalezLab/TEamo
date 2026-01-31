@@ -484,26 +484,30 @@ teConsStructurePlotly <- function(
   ## -----------------------------
   ## Base plot
   ## -----------------------------
-  p <- plot_ly(source = "A", type = "scatter", mode = "lines") |>
-    
-    ## Trimming lines
-    add_segments(
-      x = c(leftTrim, rightTrim),
-      xend = c(leftTrim, rightTrim),
-      y = -max(arrows_df$y) - 1,
-      yend = max(arrows_df$y) + 1,
-      line = list(dash = "dot", color = "black"),
-      showlegend = FALSE,
-      hoverinfo = "skip"
-    ) |>
-    
+  p <- plot_ly(source = "A", type = "scatter", mode = "lines")
+  
+  # Add trimming lines only if we have arrows to plot
+  if (nrow(arrows_df) > 0) {
+    p <- p |>
+      add_segments(
+        x = c(leftTrim, rightTrim),
+        xend = c(leftTrim, rightTrim),
+        y = -max(arrows_df$y) - 1,
+        yend = max(arrows_df$y) + 1,
+        line = list(dash = "dot", color = "black"),
+        showlegend = FALSE,
+        hoverinfo = "skip"
+      )
+  }
+  
+  p <- p |>
     layout(
       title = list(
         text = "TE consensus structure and protein hits",
         font = list(size = 14)
       ),
       xaxis = list(
-        title = paste0(selfBlast$qseqid[1], " (bp)"),
+        title = paste0(seqName, " (bp)"),
         range = c(leftTrim, rightTrim),
         showgrid = FALSE
       ),
