@@ -82,6 +82,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
   
   moduleServer(id, function(input, output, session) {
     
+    # Trace indices for teMsaPlotly() - must match trace order in R/teMsaPlot.R
+    # Index 0: heatmap trace (main plot)
+    # Index 1: text trace (bases_text) - added via add_trace() with name = "bases_text"
+    MSA_TEXT_TRACE_INDEX <- 1
+    
     teLib <- reactiveVal(teReadLib(fileName()))
     
     teIndex <- reactiveVal({
@@ -445,7 +450,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
               text = list(character(0)),
               visible = FALSE
             ),
-            list(1)
+            list(MSA_TEXT_TRACE_INDEX)
           )
         return()
       }
@@ -500,7 +505,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
                 hoverinfo = list("text"),
                 visible = TRUE
               ),
-              list(1)  # Index 1 is the text trace
+              list(MSA_TEXT_TRACE_INDEX)
             )
         } else {
           # Hide text when zoomed out or no data
@@ -516,7 +521,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
                 text = list(character(0)),
                 visible = FALSE
               ),
-              list(1)
+              list(MSA_TEXT_TRACE_INDEX)
             )
         }
       }
