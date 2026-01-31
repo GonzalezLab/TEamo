@@ -468,7 +468,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   p <- plotly::plot_ly(
     z = mat_num,
     x = seq_len(n_pos),
-    y = rev(seq_names),
+    y = seq_names,
     text = mat_hover,
     type = "heatmap",
     colorscale = colorscale,
