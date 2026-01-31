@@ -477,19 +477,21 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     source = "teMSA"
   )
   
-  mat_char[mat_char == "-"] <- ""
+  # Add empty text trace initially - data will be populated dynamically on zoom
+  # This avoids loading all text upfront which causes performance issues
   p <- p %>%
     plotly::add_trace(
       type = "scatter",
       mode = "text",
-      x = rep(seq_len(n_pos), each = n_seq),
-      y = rep(rev(seq_names), times = n_pos),
-      text = as.vector(mat_char),
+      x = numeric(0),  # Start empty
+      y = character(0),  # Start empty
+      text = character(0),  # Start empty
+      hovertext = character(0),  # Custom hover text
+      hoverinfo = "text",  # Use custom hover text only
       textfont = list(size = 10, color = "black"),
-      hoverinfo = "skip",
-      showlegend = FALSE
-      , visible = FALSE
-      , name = "bases_text"
+      showlegend = FALSE,
+      visible = FALSE,
+      name = "bases_text"
     )
 
     # Prepare shapes for trim lines (shapes render on top)
