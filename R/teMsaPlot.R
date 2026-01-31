@@ -469,14 +469,14 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     z = mat_num,
     x = seq_len(n_pos),
     y = rev(seq_names),
-    text = mat_hover[nrow(mat_hover):1, ],  # Reverse to match y-axis reversal
+    text = mat_hover,
     type = "heatmap",
     colorscale = colorscale,
     showscale = FALSE,
     hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
     source = "teMSA"
   )
-  
+  p
   # Prepare shapes for trim lines (shapes render on top)
   shapes_list <- list()
   
