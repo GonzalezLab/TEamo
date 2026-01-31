@@ -218,6 +218,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
       
+      
       # Handle double-click reset (autorange event)
       if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
         # Reset to full sequence boundaries
@@ -231,6 +232,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
     })
+    
     
     # Slider updates the plot
     observeEvent(input$trimSlider, {
@@ -413,11 +415,111 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # Use native plotly implementation for better performance
       # teMsaPlotly handles error plots internally
       # Pass NULL for trim lines since MSA shows full alignment independent of trim
-      teMsaPlotly(
+      p <- teMsaPlotly(
         msa_data = msa_data,
         leftTrim = NULL,
         rightTrim = NULL
-      )
+      ) 
+      event_register(p, "plotly_relayout")
+      p
+    })
+    
+    observeEvent(event_data("plotly_relayout", source = "teMSA"), {
+      ed <- event_data("plotly_relayout", source = "teMSA")
+      if (is.null(ed)) {
+        return()
+      }
+      
+      # Handle double-click reset (autorange event) - unpopulate text
+      if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
+        # Clear text trace data when zooming out to full view
+        plotlyProxy(
+          outputId = "teMsaPlot",
+          session = session
+        ) %>%
+          plotlyProxyInvoke(
+            "restyle",
+            list(
+              x = list(numeric(0)),
+              y = list(character(0)),
+              text = list(character(0)),
+              visible = FALSE
+            ),
+            list(1)
+          )
+        return()
+      }
+      
+      # Handle horizontal zoom events
+      if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
+        left  <- floor(ed[["xaxis.range[0]"]])
+        right <- ceiling(ed[["xaxis.range[1]"]])
+        zoom_width <- right - left
+        
+        # Get MSA data to extract visible bases
+        msa_data <- msaDataReactive()
+        
+        # Only show text when zoomed to less than 100 columns
+        if (abs(zoom_width) < 100 && !is.null(msa_data$data)) {
+          # Extract only the visible range of positions
+          df <- msa_data$data
+          
+          # Clamp to valid position range
+          left <- max(1, left)
+          right <- min(msa_data$n_pos, right)
+          
+          # Filter data to only visible positions
+          df_visible <- df[df$pos >= left & df$pos <= right, ]
+          
+          # Replace gaps with empty strings for cleaner display
+          df_visible$base[df_visible$base == "-"] <- ""
+          
+          # Prepare data for text trace (only visible positions)
+          text_x <- df_visible$pos
+          text_y <- df_visible$seq
+          text_labels <- df_visible$base
+          
+          # Prepare custom hover text with only position and copy name
+          hover_text <- paste0(
+            "Copy: ", df_visible$seq, "<br>",
+            "Position: ", df_visible$pos
+          )
+          
+          # Update text trace with only visible data
+          plotlyProxy(
+            outputId = "teMsaPlot",
+            session = session
+          ) %>%
+            plotlyProxyInvoke(
+              "restyle",
+              list(
+                x = list(text_x),
+                y = list(text_y),
+                text = list(text_labels),
+                hovertext = list(hover_text),
+                hoverinfo = list("text"),
+                visible = TRUE
+              ),
+              list(1)  # Index 1 is the text trace
+            )
+        } else {
+          # Hide text when zoomed out or no data
+          plotlyProxy(
+            outputId = "teMsaPlot",
+            session = session
+          ) %>%
+            plotlyProxyInvoke(
+              "restyle",
+              list(
+                x = list(numeric(0)),
+                y = list(character(0)),
+                text = list(character(0)),
+                visible = FALSE
+              ),
+              list(1)
+            )
+        }
+      }
     })
     
     ######-
