@@ -534,10 +534,11 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   p <- p %>%
     plotly::layout(
       title = list(
-        text = "Multiple Sequence Alignment (MAFFT)",
-        font = list(size = 14)
+        text = paste0("Multiple Sequence Alignment (MAFFT)\n"
+                     ,paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"))
+        , font = list(size = 14)
       ),
-      annotations = annotations_list,
+      # annotations = annotations_list,
       shapes = shapes_list,
       xaxis = list(
         title = "Alignment Position (bp)",
@@ -549,8 +550,8 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
         showgrid = FALSE,
         fixedrange = TRUE  # Disable y-axis zoom
       ),
-      dragmode = "zoom",
-      hovermode = "closest"
+      dragmode = "zoom"
+      # hovermode = "closest"
     )
   
   p
