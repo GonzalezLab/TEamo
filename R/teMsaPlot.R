@@ -464,6 +464,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   colorscale[[length(colorscale) + 1]] <- list(1.0, colors[n_colors])
   
   # ---- plotly heatmap ----
+  # Create basic heatmap without text annotations for performance
   p <- plotly::plot_ly(
     z = mat_num,
     x = seq_len(n_pos),
@@ -476,59 +477,20 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     source = "teMSA"
   )
   
-  # Add nucleotide letter annotations for small alignments
-  # Only add text if alignment is small enough (performance consideration)
-  if (n_pos <= 100 && n_seq <= 20) {
-    annotations_list <- list()
-    for (i in seq_len(nrow(mat_char))) {
-      for (j in seq_len(ncol(mat_char))) {
-        annotations_list[[length(annotations_list) + 1]] <- list(
-          x = j,
-          y = rev(seq_names)[i],
-          text = mat_char[nrow(mat_char) - i + 1, j],
-          xref = "x",
-          yref = "y",
-          showarrow = FALSE,
-          font = list(size = 10, color = "black"),
-          xanchor = "center",
-          yanchor = "middle"
-        )
-      }
-    }
-    
-    # Add subtitle as first annotation
-    annotations_list <- c(
-      list(
-        list(
-          text = paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"),
-          xref = "paper",
-          yref = "paper",
-          x = 0.5,
-          y = 1.02,
-          xanchor = "center",
-          yanchor = "bottom",
-          showarrow = FALSE,
-          font = list(size = 12, color = "gray")
-        )
-      ),
-      annotations_list
+  # Simple subtitle only (no nucleotide letters for performance)
+  annotations_list <- list(
+    list(
+      text = paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"),
+      xref = "paper",
+      yref = "paper",
+      x = 0.5,
+      y = 1.02,
+      xanchor = "center",
+      yanchor = "bottom",
+      showarrow = FALSE,
+      font = list(size = 12, color = "gray")
     )
-  } else {
-    # Just subtitle for large alignments
-    annotations_list <- list(
-      list(
-        text = paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"),
-        xref = "paper",
-        yref = "paper",
-        x = 0.5,
-        y = 1.02,
-        xanchor = "center",
-        yanchor = "bottom",
-        showarrow = FALSE,
-        font = list(size = 12, color = "gray")
-      )
-    )
-  }
+  )
   
   # Prepare shapes for trim lines (shapes render on top)
   shapes_list <- list()

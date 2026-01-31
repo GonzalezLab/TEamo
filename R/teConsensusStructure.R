@@ -521,31 +521,69 @@ teConsStructurePlotly <- function(
   ## -----------------------------
   if (nrow(orf_df) > 0) {
     
-    ## ORF backbone and protein hits
+    ## Add ORF rectangles and protein hits using segments for better visibility
     for (i in seq_len(nrow(orf_df))) {
+      # ORF backbone - draw 4 edges as segments
       p <- p |>
-        add_shapes(
-          type = "rect",
-          x0 = orf_df$orf_xmin[i],
-          x1 = orf_df$orf_xmax[i],
-          y0 = orf_df$y0[i],
-          y1 = orf_df$y1[i],
+        # Bottom edge
+        add_segments(
+          x = orf_df$orf_xmin[i],
+          xend = orf_df$orf_xmax[i],
+          y = orf_df$y0[i],
+          yend = orf_df$y0[i],
           line = list(color = orf_df$strand_col[i], width = 2),
-          fillcolor = "rgba(0,0,0,0)"
+          showlegend = FALSE,
+          hoverinfo = "skip"
         ) |>
-        
-        ## Protein hit
-        add_shapes(
-          type = "rect",
-          x0 = orf_df$hit_xmin[i],
-          x1 = orf_df$hit_xmax[i],
-          y0 = orf_df$y0[i],
-          y1 = orf_df$y1[i],
-          line = list(color = "white", width = 1),
-          fillcolor = orf_df$fill_col[i]
+        # Top edge
+        add_segments(
+          x = orf_df$orf_xmin[i],
+          xend = orf_df$orf_xmax[i],
+          y = orf_df$y1[i],
+          yend = orf_df$y1[i],
+          line = list(color = orf_df$strand_col[i], width = 2),
+          showlegend = FALSE,
+          hoverinfo = "skip"
         ) |>
-        
-        ## Label
+        # Left edge
+        add_segments(
+          x = orf_df$orf_xmin[i],
+          xend = orf_df$orf_xmin[i],
+          y = orf_df$y0[i],
+          yend = orf_df$y1[i],
+          line = list(color = orf_df$strand_col[i], width = 2),
+          showlegend = FALSE,
+          hoverinfo = "skip"
+        ) |>
+        # Right edge
+        add_segments(
+          x = orf_df$orf_xmax[i],
+          xend = orf_df$orf_xmax[i],
+          y = orf_df$y0[i],
+          yend = orf_df$y1[i],
+          line = list(color = orf_df$strand_col[i], width = 2),
+          showlegend = FALSE,
+          hoverinfo = "skip"
+        )
+      
+      # Protein hit - filled rectangle using polygon
+      if (!is.na(orf_df$hit_xmin[i]) && !is.na(orf_df$hit_xmax[i])) {
+        p <- p |>
+          add_trace(
+            type = "scatter",
+            mode = "lines",
+            x = c(orf_df$hit_xmin[i], orf_df$hit_xmax[i], orf_df$hit_xmax[i], orf_df$hit_xmin[i], orf_df$hit_xmin[i]),
+            y = c(orf_df$y0[i], orf_df$y0[i], orf_df$y1[i], orf_df$y1[i], orf_df$y0[i]),
+            fill = "toself",
+            fillcolor = orf_df$fill_col[i],
+            line = list(color = "white", width = 1),
+            showlegend = FALSE,
+            hoverinfo = "skip"
+          )
+      }
+      
+      # ORF label
+      p <- p |>
         add_annotations(
           x = orf_df$label_x[i],
           y = orf_df$label_y[i],
