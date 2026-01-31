@@ -218,6 +218,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
       
+      
       # Handle double-click reset (autorange event)
       if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
         # Reset to full sequence boundaries
@@ -231,6 +232,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
     })
+    
     
     # Slider updates the plot
     observeEvent(input$trimSlider, {
@@ -413,11 +415,39 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # Use native plotly implementation for better performance
       # teMsaPlotly handles error plots internally
       # Pass NULL for trim lines since MSA shows full alignment independent of trim
-      teMsaPlotly(
+      p <- teMsaPlotly(
         msa_data = msa_data,
         leftTrim = NULL,
         rightTrim = NULL
-      )
+      ) 
+      event_register(p, "plotly_relayout")
+      p
+    })
+    
+    observeEvent(event_data("plotly_relayout", source = "teMSA"), {
+      cat("Esto se ejecuta")
+      ed <- event_data("plotly_relayout", source = "teMSA")
+      # zoom horizontal
+      if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
+        #
+        left  <- floor(ed[["xaxis.range[0]"]])
+        right <- ceiling(ed[["xaxis.range[1]"]])
+        zoom_width <- right - left
+        print(zoom_width)
+        # cat(ns("teMsaPlot"))
+        plotlyProxy(
+          outputId = "teMsaPlot",
+          session = session
+        ) %>%
+          plotlyProxyInvoke(
+            "restyle",
+            list(visible = abs(zoom_width) < 100),
+            list(1)
+            # which(p$x$data, function(tr) tr$name == "bases_text")
+          )
+        
+      }
+      
     })
     
     ######-
