@@ -477,21 +477,6 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     source = "teMSA"
   )
   
-  # Simple subtitle only (no nucleotide letters for performance)
-  annotations_list <- list(
-    list(
-      text = paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"),
-      xref = "paper",
-      yref = "paper",
-      x = 0.5,
-      y = 1.02,
-      xanchor = "center",
-      yanchor = "bottom",
-      showarrow = FALSE,
-      font = list(size = 12, color = "gray")
-    )
-  )
-  
   # Prepare shapes for trim lines (shapes render on top)
   shapes_list <- list()
   
@@ -538,7 +523,6 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
                      ,paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"))
         , font = list(size = 14)
       ),
-      # annotations = annotations_list,
       shapes = shapes_list,
       xaxis = list(
         title = "Alignment Position (bp)",
