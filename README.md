@@ -92,6 +92,10 @@ Rscript TEammo_app.R
 
 By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true'), which hides the delete button for end-user safety.
 
+### Documentación técnica
+
+- [Evaluación del MSA para curación manual de TEs](docs/technical_notes/msa_curation_vs_goubert.md)
+
 # Known bugs
 
 
