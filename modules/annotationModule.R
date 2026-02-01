@@ -10,12 +10,8 @@ annotationUI <- function(id) {
           width = 4
           , fluidRow(
             column(12, 
-              h4("Annotation Pipeline"),
+              h2("Annotation Pipeline"),
               p("Run RepeatMasker and OneCodeToFindThemAll on your curated library."),
-              tags$label("Selected Assembly"),
-              verbatimTextOutput(ns("selectedAssembly"), placeholder = TRUE),
-              tags$label("Selected Library"),
-              verbatimTextOutput(ns("selectedLibrary"), placeholder = TRUE)
             )
           )
           , fluidRow(
