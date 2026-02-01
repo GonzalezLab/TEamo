@@ -10,19 +10,30 @@ annotationUI <- function(id) {
           width = 4
           , fluidRow(
             column(12, 
-              h4("Annotation Pipeline"),
+              h2("Annotation Pipeline"),
               p("Run RepeatMasker and OneCodeToFindThemAll on your curated library."),
-              tags$label("Selected Assembly"),
-              verbatimTextOutput(ns("selectedAssembly"), placeholder = TRUE),
-              tags$label("Selected Library"),
-              verbatimTextOutput(ns("selectedLibrary"), placeholder = TRUE)
             )
           )
           , fluidRow(
-            column(4, numericInput(ns("annCores"), label = "Number of cores", 
-                                  min = 1, max = parallel::detectCores(), 
-                                  value = ceiling(min(parallel::detectCores()/2, 10)), 
-                                  width = "100%"))
+            column(12, 
+              h5("RepeatMasker Configuration"),
+              tags$label("RepeatMasker Library Path"),
+              verbatimTextOutput(ns("rmLibraryPath"), placeholder = TRUE)
+            )
+          )
+          , fluidRow(
+            column(4, 
+              selectizeInput(ns("rmEngine"), label = "Search Engine", 
+                           choices = c("ncbi", "rmblast"), 
+                           selected = "rmblast",
+                           width = "100%")
+            )
+            , column(4, 
+              numericInput(ns("annCores"), label = "Number of cores", 
+                         min = 1, max = parallel::detectCores(), 
+                         value = ceiling(min(parallel::detectCores()/2, 10)), 
+                         width = "100%")
+            )
             , column(4, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
           )
           , fluidRow(
@@ -92,6 +103,37 @@ annotationServer <- function(
       } else {
         "No curated library available"
       }
+    })
+    
+    # Display RepeatMasker library path
+    output$rmLibraryPath <- renderText({
+      if (!is.null(fileNames$teFinalLib) && file.exists(fileNames$teFinalLib)) {
+        fileNames$teFinalLib
+      } else {
+        "No library path available"
+      }
+    })
+    
+    
+    # Fetch Dfam species button handler
+    observeEvent(input$fetchDfamSpecies, {
+      showModal(modalDialog(
+        title = "Fetch Dfam Species",
+        p("Fetching available species from Dfam..."),
+        footer = NULL
+      ))
+      
+      tryCatch({
+        species_list <- teDfamSpecies()
+        updateSelectizeInput(session, "rmSpecies", 
+                           choices = c("", species_list),
+                           selected = "")
+        removeModal()
+        showNotification("Species list updated", type = "message")
+      }, error = function(e) {
+        removeModal()
+        showNotification(paste("Failed to fetch species:", e$message), type = "error")
+      })
     })
     
     # Display annotation status
@@ -170,11 +212,20 @@ annotationServer <- function(
       
       # Run RepeatMasker
       tryCatch({
+        # Get species parameter (NULL if empty string or not selected)
+        species_param <- if (is.null(input$rmSpecies) || input$rmSpecies == "") {
+          NULL
+        } else {
+          input$rmSpecies
+        }
+        
         run_repeatmasker(
           genome = fileNames$teGenome,
           library = fileNames$teFinalLib,
           cores = input$annCores,
-          outdir = fileNames$teAnnotationDir
+          outdir = fileNames$teAnnotationDir,
+          engine = input$rmEngine,
+          species = species_param
         )
         annotationState$repeatmaskerLog <- "RepeatMasker completed"
       }, error = function(e) {

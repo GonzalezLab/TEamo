@@ -138,6 +138,7 @@ teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineage
   file_links
 }
 
+
 moveToLast <- function(teLib, seqID) {
   seqIDs <- names(teLib)
   idxToLast <- which(seqIDs == seqID)
