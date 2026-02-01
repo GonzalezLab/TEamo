@@ -42,8 +42,17 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
     if(wait){
       # User wants to wait for the trim - keep current sequence selected
       removeModal()
-      # Update choices but keep the current sequence selected
-      updateSelectizeInput(session = session, inputId = inputId, choices = names(teLib), selected = seqId)
+      # Force plot refresh by temporarily changing selection, then changing back
+      # This triggers the observeEvent(input$teSeq) to reload the trimmed TE-Aid plots
+      # Find a temporary selection that's different from current
+      allNames <- names(teLib)
+      if(length(allNames) > 1) {
+        tempSelection <- allNames[allNames != seqId][1]
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = tempSelection)
+      }
+      # Then immediately update back to the original selection
+      # Shiny processes these sequentially, so both updates will fire
+      updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = seqId)
       return(teLib) # Return library unchanged in order
     } else {
       # We send it to last position of the library

@@ -570,8 +570,16 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       seqFa <- paste0(moduleDirs$MI, "/trimming/", seqName, ".fa*")
       cat("Undoing the trimming of the sequence: ", seqName, "\n")
       unlink(seqFa, recursive = TRUE, expand = TRUE)
-      # Update choices but keep the current sequence selected
-      updateSelectizeInput(session = session, inputId = "teSeq", choices = names(teLib()), selected = currentSeq)
+      # Force plot refresh by temporarily changing selection, then changing back
+      # This triggers the observeEvent(input$teSeq) to reload the original TE-Aid plots
+      allNames <- names(teLib())
+      if(length(allNames) > 1) {
+        tempSelection <- allNames[allNames != currentSeq][1]
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = tempSelection)
+      }
+      # Then immediately update back to the original selection
+      # Shiny processes these sequentially, so both updates will fire
+      updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = currentSeq)
     })
     
     #### Discard TE model --------
