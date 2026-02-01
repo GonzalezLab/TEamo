@@ -22,21 +22,19 @@ annotationUI <- function(id) {
             )
           )
           , fluidRow(
-            column(6, 
+            column(4, 
               selectizeInput(ns("rmEngine"), label = "Search Engine", 
                            choices = c("ncbi", "rmblast"), 
                            selected = teGetDefaultRMEngine(),
                            width = "100%")
             )
-            , column(6, 
+            , column(4, 
               numericInput(ns("annCores"), label = "Number of cores", 
                          min = 1, max = parallel::detectCores(), 
                          value = ceiling(min(parallel::detectCores()/2, 10)), 
                          width = "100%")
             )
-          )
-          , fluidRow(
-            column(12, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
+            , column(4, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
           )
           , fluidRow(
             column(4, actionButton(ns("runAnnotation"), label = "Run Annotation", 
