@@ -273,12 +273,8 @@ annotationServer <- function(
     
     # Reactive to check annotation completion status
     annotationStatus <- reactive({
-      # Check if annotation has been marked as completed
-      if (!annotationState$completed) {
-        return(list(ready = FALSE, message = "Run annotation pipeline first"))
-      }
-      
-      # Validate annotation outputs exist
+      # First, check if annotation outputs exist on disk
+      # This allows detecting previously completed annotations
       status <- check_annotation_complete(fileNames$teAnnotationDir, fileNames$octftaDir)
       
       if (!status$complete) {
@@ -288,6 +284,12 @@ annotationServer <- function(
       # Check that genome file exists
       if (is.null(fileNames$teGenome) || !file.exists(fileNames$teGenome)) {
         return(list(ready = FALSE, message = "Genome assembly file not found"))
+      }
+      
+      # If we reach here, annotation is complete (either from current or previous session)
+      # Update the state to reflect completion if not already set
+      if (!annotationState$completed) {
+        annotationState$completed <- TRUE
       }
       
       return(list(ready = TRUE, message = "Ready to display genome browser"))
