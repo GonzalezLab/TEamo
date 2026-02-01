@@ -25,7 +25,7 @@ annotationUI <- function(id) {
             column(4, 
               selectizeInput(ns("rmEngine"), label = "Search Engine", 
                            choices = c("ncbi", "rmblast"), 
-                           selected = teGetDefaultRMEngine(),
+                           selected = "rmblast",
                            width = "100%")
             )
             , column(4, 
@@ -113,12 +113,6 @@ annotationServer <- function(
       }
     })
     
-    # Initialize available engines
-    observe({
-      engines <- teGetRMEngines()
-      default_engine <- teGetDefaultRMEngine()
-      updateSelectizeInput(session, "rmEngine", choices = engines, selected = default_engine)
-    })
     
     # Fetch Dfam species button handler
     observeEvent(input$fetchDfamSpecies, {
