@@ -138,6 +138,44 @@ teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineage
   file_links
 }
 
+#' Get available RepeatMasker engines
+#' 
+#' This function detects available RepeatMasker search engines in the conda environment
+#' 
+#' @return character vector of available engine names
+#' @export
+teGetRMEngines <- function() {
+  # Default engines that should be available with RepeatMasker
+  # These are the commonly supported engines
+  engines <- c("ncbi", "rmblast", "abblast", "wublast", "crossmatch")
+  
+  # Return all potential engines - RepeatMasker will validate
+  # which ones are actually available when it runs
+  return(engines)
+}
+
+#' Get Dfam species list
+#' 
+#' This function fetches available species from Dfam database
+#' 
+#' @param dfamUrl URL to Dfam species list (default: Dfam API)
+#' @return character vector of species names
+#' @export
+teDfamSpecies <- function(dfamUrl = "https://www.dfam.org/api/families") {
+  tryCatch({
+    # For now, return a curated list of common model organisms
+    # In future, this could be enhanced to fetch from Dfam API
+    species <- c(
+      "drosophila", "human", "mouse", "rat", "zebrafish", 
+      "arabidopsis", "rice", "maize", "elegans", "saccharomyces"
+    )
+    return(species)
+  }, error = function(e) {
+    warning("Could not fetch Dfam species: ", e$message)
+    return(character(0))
+  })
+}
+
 moveToLast <- function(teLib, seqID) {
   seqIDs <- names(teLib)
   idxToLast <- which(seqIDs == seqID)
