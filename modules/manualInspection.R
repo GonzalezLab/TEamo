@@ -67,11 +67,11 @@ manualInspectionUI <- function(
       , mainPanel = mainPanel(
         width = 8
         # , tableOutput("te80CuratedClass")
-          , column(6, plotOutput(ns("teConsDivergence")))
+          , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
-          , column(6, plotOutput(ns("teConsSelf")))
-          , column(6, plotOutput(ns("teConsStructure")))
-          , column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
+          , column(6, plotlyOutput(ns("teConsSelf")))
+          , column(6, plotlyOutput(ns("teConsStructure")))
+          , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -218,6 +218,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         )
       }
       
+      
       # Handle double-click reset (autorange event)
       if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
         # Reset to full sequence boundaries
@@ -232,6 +233,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }
     })
     
+    
     # Slider updates the plot
     observeEvent(input$trimSlider, {
       trimRange$left  <- input$trimSlider[1]
@@ -242,9 +244,35 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     ##### TE-Aid plots ----
     ######-
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
-    output$teConsDivergence <- renderPlot({
+    output$teConsDivergence <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
-      teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      p1 <- teConsDivergencePlot(seqData$teSeq, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # Convert to plotly with source="A" for trim region interaction
+      p1_plotly <- plotly::ggplotly(p1, source = "A") %>%
+        plotly::layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE),  # Lock y-axis zoom
+          legend = list(
+            orientation = "h",
+            x = 0.5,
+            y = -0.2,
+            xanchor = "center",
+            yanchor = "top"
+          )
+          , title = list(text = paste0(
+            p1@labels$title, "\n"
+            , p1@labels$subtitle
+          ))
+        ) %>%
+        plotly::style(
+          hoverinfo = "none"
+        )
+      
+      
+      # Register relayout event for interactive zoom
+      plotly::event_register(p1_plotly, "plotly_relayout")
+      
+      p1_plotly
     })
     
     output$teConsCoverage <- renderPlotly({
@@ -265,94 +293,233 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             xanchor = "center",   # Anchored to center
             yanchor = "top"       # Anchored to top
           )
-        )
-      
+        ) 
       # Register the relayout event for this plot
       event_register(p, "plotly_relayout")
       p
     })
     
-    output$teConsSelf <- renderPlot({
+    output$teConsSelf <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      p <- teConsSelfPlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # Convert to plotly with source="A" for trim region interaction
+      p_plotly <- plotly::ggplotly(p, source = "A") %>%
+        plotly::layout(
+          dragmode = "zoom",
+          yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
+          , showlegend = FALSE
+        ) %>%
+        plotly::style(
+          hoverinfo = "none"
+        )
+      
+      # Register relayout event for interactive zoom
+      plotly::event_register(p_plotly, "plotly_relayout")
+      
+      p_plotly
     })
     
-    output$teConsStructure <- renderPlot({
+    output$teConsStructure <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # p <- teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      # # Convert to plotly with source="A" for trim region interaction
+      # p_plotly <- plotly::ggplotly(p, source = "A") %>%
+      #   plotly::layout(
+      #     dragmode = "zoom",
+      #     yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
+      #     , annotations = list(
+      #       ax = p@layers$geom_segment$data$xend[1]
+      #       , y = p@layers$geom_segment$data$y
+      #       , x = p@layers$geom_segment$data$xend
+      #       , showarrow = TRUE
+      #     )
+      #   )
+      # 
+      # # Register relayout event for interactive zoom
+      # plotly::event_register(p_plotly, "plotly_relayout")
+      # 
+      # p_plotly
+      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
     # This prevents re-discovering the file on every trim slider change
     msaFilePath <- reactive({
       req(seqData$seqName, moduleDirs$MI)
-      
-      # Construct path to MSA file
+
+      # First, search recursively for MSA files (to find both trimmed and original versions)
+      # This is similar to how blast files are searched (line 159)
       msa_file <- list.files(
-        path = paste0(moduleDirs$MI, "/MSA_seeds"),
+        path = dirname(fileName()),
         pattern = glob2rx(paste0("*", seqData$seqName, "*")),
+        recursive = TRUE,
         full.names = TRUE
-      )
-      
-      # Handle no matches or multiple matches
-      if (length(msa_file) == 0) {
+      ) %>%
+        grep(pattern = "MI_MCH", value = TRUE) %>%
+        grep(pattern = "\\.mafft$", value = TRUE)
+
+      # Prioritize trimmed MSA files over original ones
+      # Trimmed files are in trimming/<seqName>.fa_MCH/MSA_seeds/
+      trimmed_msa <- grep("trimming", msa_file, value = TRUE)
+
+      if (length(trimmed_msa) > 0) {
+        # Use trimmed MSA file (use first match if multiple exist)
+        selected_msa <- trimmed_msa[1]
+        if (length(trimmed_msa) > 1) {
+          warning(paste("Multiple trimmed MSA files found for", seqData$seqName,
+                       "- using:", basename(selected_msa)))
+        }
+        list(
+          path = selected_msa,
+          suppressWarning = FALSE
+        )
+      } else if (length(msa_file) > 0) {
+        # Use original MSA file
+        selected_msa <- msa_file[1]
+        if (length(msa_file) > 1) {
+          warning(paste("Multiple MSA files found for", seqData$seqName,
+                       "- using:", basename(selected_msa)))
+        }
+        list(
+          path = selected_msa,
+          suppressWarning = FALSE
+        )
+      } else {
         # No MSA file found - teMsaPlot will handle this with informative message
-        # Create a non-existent path that teMsaPlot will detect
         list(
           path = paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft"),
           suppressWarning = TRUE
         )
-      } else if (length(msa_file) > 1) {
-        # Multiple files match - use first and log warning
-        warning(paste("Multiple MSA files found for", seqData$seqName, 
-                     "- using:", basename(msa_file[1])))
-        list(
-          path = msa_file[1],
-          suppressWarning = FALSE
-        )
-      } else {
-        list(
-          path = msa_file[1],
-          suppressWarning = FALSE
-        )
       }
     })
-    
-    # Cache the base MSA plot per sequence so that slider/zoom interactions
-    # only adjust the view and do not trigger a full re-read/reshape of the MSA.
-    msaBasePlot <- reactive({
+
+    # Load and cache MSA data per sequence (reactive to seqData$seqName only)
+    # This prevents re-reading/reshaping the MSA file on every trim slider change
+    msaDataReactive <- reactive({
       msa_info <- msaFilePath()
-      
+
       if (msa_info$suppressWarning) {
         suppressWarnings(
-          teMsaPlot(
-            msa_path = msa_info$path,
-            show_text = TRUE  # Show text for better readability
-          )
+          loadMsaData(msa_info$path)
         )
       } else {
-        teMsaPlot(
-          msa_path = msa_info$path,
-          show_text = TRUE  # Show text for better readability
-        )
+        loadMsaData(msa_info$path)
       }
     })
+
+    output$teMsaPlot <- renderPlotly({
+      # Get cached MSA data (recomputed only when the sequence changes)
+      # MSA plot is independent of trim range - shows full alignment
+      msa_data <- msaDataReactive()
+
+      # Use native plotly implementation for better performance
+      # teMsaPlotly handles error plots internally
+      # Pass NULL for trim lines since MSA shows full alignment independent of trim
+      p <- teMsaPlotly(
+        msa_data = msa_data,
+        leftTrim = NULL,
+        rightTrim = NULL
+      ) 
+      event_register(p, "plotly_relayout")
+      p
+    })
     
-    output$teMsaPlot <- renderPlot({
-      req(trimRange$left, trimRange$right)
-      
-      # Get cached base ggplot object for the current MSA (recomputed only when
-      # the underlying MSA file/sequence changes, not on every trimRange change)
-      basePlot <- msaBasePlot()
-      
-      if (is.null(basePlot)) {
-        return(NULL)
+    observeEvent(event_data("plotly_relayout", source = "teMSA"), {
+      ed <- event_data("plotly_relayout", source = "teMSA")
+      if (is.null(ed)) {
+        return()
       }
       
-      # Apply coordinate zoom based on trim range without re-reading the MSA
-      basePlot + ggplot2::coord_cartesian(
-        xlim = c(trimRange$left, trimRange$right)
-      )
+      # Handle double-click reset (autorange event) - unpopulate text
+      if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
+        # Clear text trace data when zooming out to full view
+        plotlyProxy(
+          outputId = "teMsaPlot",
+          session = session
+        ) %>%
+          plotlyProxyInvoke(
+            "restyle",
+            list(
+              x = list(numeric(0)),
+              y = list(character(0)),
+              text = list(character(0)),
+              visible = FALSE
+            ),
+            list(1)
+          )
+        return()
+      }
+      
+      # Handle horizontal zoom events
+      if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
+        left  <- floor(ed[["xaxis.range[0]"]])
+        right <- ceiling(ed[["xaxis.range[1]"]])
+        zoom_width <- right - left
+        
+        # Get MSA data to extract visible bases
+        msa_data <- msaDataReactive()
+        
+        # Only show text when zoomed to less than 100 columns
+        if (abs(zoom_width) < 100 && !is.null(msa_data$data)) {
+          # Extract only the visible range of positions
+          df <- msa_data$data
+          
+          # Clamp to valid position range
+          left <- max(1, left)
+          right <- min(msa_data$n_pos, right)
+          
+          # Filter data to only visible positions
+          df_visible <- df[df$pos >= left & df$pos <= right, ]
+          
+          # Replace gaps with empty strings for cleaner display
+          df_visible$base[df_visible$base == "-"] <- ""
+          
+          # Prepare data for text trace (only visible positions)
+          text_x <- df_visible$pos
+          text_y <- df_visible$seq
+          text_labels <- df_visible$base
+          
+          # Prepare custom hover text with only position and copy name
+          hover_text <- paste0(
+            "Copy: ", df_visible$seq, "<br>",
+            "Position: ", df_visible$pos
+          )
+          
+          # Update text trace with only visible data
+          plotlyProxy(
+            outputId = "teMsaPlot",
+            session = session
+          ) %>%
+            plotlyProxyInvoke(
+              "restyle",
+              list(
+                x = list(text_x),
+                y = list(text_y),
+                text = list(text_labels),
+                hovertext = list(hover_text),
+                hoverinfo = list("text"),
+                visible = TRUE
+              ),
+              list(1)  # Index 1 is the text trace
+            )
+        } else {
+          # Hide text when zoomed out or no data
+          plotlyProxy(
+            outputId = "teMsaPlot",
+            session = session
+          ) %>%
+            plotlyProxyInvoke(
+              "restyle",
+              list(
+                x = list(numeric(0)),
+                y = list(character(0)),
+                text = list(character(0)),
+                visible = FALSE
+              ),
+              list(1)
+            )
+        }
+      }
     })
     
     ######-
