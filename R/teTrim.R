@@ -1,5 +1,8 @@
 
-teTrim <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL, wait = TRUE, session){
+# Module server function for TE trimming
+# This is a helper function that performs the trimming operation
+# and returns the updated library with proper sequence ordering
+teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL, wait = TRUE, session = getDefaultReactiveDomain()){
   teSeq <- teLib[seqId]
   # trimDir <- paste0(outDir, "/trimming")
   if(dir.exists(trimDir)){
@@ -37,21 +40,27 @@ teTrim <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL
     write.table(data.frame(leftTrim = leftTrim, rightTrim = rightTrim), row.names = FALSE
                 , file = paste0(seqPath, "_trimPositions.tsv"), sep = "\t")
     if(wait){
-      # User wants to wait for the trim
-      #update the TE seq to analyze
-      updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
+      # User wants to wait for the trim - keep current sequence selected
       removeModal()
-      updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
+      # Update choices but keep the current sequence selected
+      updateSelectizeInput(session = session, inputId = inputId, choices = names(teLib), selected = seqId)
+      return(teLib) # Return library unchanged in order
     } else {
       # We send it to last position of the library
       teLib <- moveToLast(teLib = teLib, seqID = seqId)
       removeModal()
-      updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
+      # Update choices with reordered library, sequence is now at the end
+      updateSelectizeInput(session = session, inputId = inputId, choices = names(teLib), selected = seqId)
+      return(teLib) # Return reordered library
     }
   } else{
     showModal(modalDialog(
       title = "¡Trimming parameters are not met!",
       "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
     ))
+    return(teLib) # Return library unchanged on error
   }
 }
+
+# Legacy wrapper for backwards compatibility
+teTrim <- teTrimModule
