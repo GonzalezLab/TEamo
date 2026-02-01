@@ -40,14 +40,15 @@ annotationUI <- function(id) {
               h4("Annotation Status"),
               verbatimTextOutput(ns("annotationStatus"), placeholder = TRUE)
             )
-          ),
-          fluidRow(
-            column(12,
-              uiOutput(ns("genomeBrowserContainer"))
-            )
           )
         )# end of mainPanel
       )# end of sidebarLayout
+      ,
+      fluidRow(
+        column(12,
+               uiOutput(ns("genomeBrowserContainer"))
+        )
+      )
     )
   )
 }
