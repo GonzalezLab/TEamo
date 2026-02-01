@@ -349,13 +349,20 @@ annotationServer <- function(
         species <- parsePath(genome_file, 3)
         strain <- parsePath(genome_file, 4)
         
+        # Get the original genome filename for display
+        original_genome_name <- if (!is.null(fileNames$teGenomeDisplayName)) {
+          fileNames$teGenomeDisplayName
+        } else {
+          basename(genome_file)
+        }
+        
         # Validate parsed values and provide fallback
         if (is.na(species) || is.na(strain) || species == "" || strain == "") {
           # Use filename as fallback
-          assembly_name <- tools::file_path_sans_ext(basename(genome_file))
+          assembly_name <- tools::file_path_sans_ext(original_genome_name)
         } else {
-          # Use "species (strain)" format
-          assembly_name <- paste0(species, " (", strain, ")")
+          # Use "Species (original_genome_filename)" format
+          assembly_name <- paste0(species, " (", original_genome_name, ")")
         }
         
         # Initialize JBrowseR configuration

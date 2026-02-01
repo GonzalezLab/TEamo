@@ -66,19 +66,26 @@ check_annotation_complete <- function(rm_dir, octfta_dir) {
 #' @return HTTP URL string for accessing the file through Shiny
 #' @export
 convert_path_to_url <- function(file_path) {
-  # Normalize the path
+  # Normalize the path to handle different OS path formats
   file_path <- normalizePath(file_path, mustWork = FALSE)
   
-  # Get the data directory path
+  # Get the absolute data directory path
   data_dir <- normalizePath("./data", mustWork = FALSE)
   
+  # Check if the file is within the data directory
+  if (!grepl(paste0("^", gsub("\\\\", "\\\\\\\\", data_dir)), file_path)) {
+    stop("File must be within the data directory: ", file_path)
+  }
+  
   # Extract the relative path from data directory
-  rel_path <- sub(paste0("^", data_dir, "/?"), "", file_path)
+  # Remove the data_dir prefix and any leading separators
+  rel_path <- sub(paste0("^", gsub("\\\\", "\\\\\\\\", data_dir)), "", file_path)
+  rel_path <- sub("^[\\/\\\\]+", "", rel_path)
   
   # Convert to URL with forward slashes
   rel_path <- gsub("\\\\", "/", rel_path)
   
-  # Build the URL using the resource path
+  # Build the URL using the resource path (no leading slash)
   url <- paste0("genome_data/", rel_path)
   
   return(url)
