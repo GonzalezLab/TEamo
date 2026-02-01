@@ -23,19 +23,6 @@ annotationUI <- function(id) {
           )
           , fluidRow(
             column(6, 
-              selectizeInput(ns("rmSpecies"), label = "Species (optional)", 
-                           choices = NULL, 
-                           options = list(placeholder = "No species selected"),
-                           width = "100%")
-            )
-            , column(6, 
-              actionButton(ns("fetchDfamSpecies"), label = "Fetch Dfam Species", 
-                         title = "Download species list from Dfam database",
-                         style = "margin-top: 25px;")
-            )
-          )
-          , fluidRow(
-            column(6, 
               selectizeInput(ns("rmEngine"), label = "Search Engine", 
                            choices = c("ncbi", "rmblast"), 
                            selected = teGetDefaultRMEngine(),
