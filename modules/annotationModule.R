@@ -319,7 +319,7 @@ annotationServer <- function(
       
       # Show JBrowseR genome browser when annotation is ready
       tagList(
-        h4("Genome Browser"),
+        h2("Genome Browser"),
         p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
         tryCatch({
           # Render JBrowseR output
