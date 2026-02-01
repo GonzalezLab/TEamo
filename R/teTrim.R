@@ -56,7 +56,7 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
   } else{
     showModal(modalDialog(
       title = "¡Trimming parameters are not met!",
-      "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
+      "You are trying to trim a sequence larger than the sequence itself. Please review your trimming parameters and re-trim"
     ))
     return(teLib) # Return library unchanged on error
   }
