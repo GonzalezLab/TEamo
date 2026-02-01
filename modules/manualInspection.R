@@ -96,6 +96,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       , MI = paste0(dirname(fileName()), "/MI_MCH")
     )
     
+    # Reactive trigger for MSA file discovery
+    # Incremented on sequence selection to force re-discovery of MSA files
+    # This ensures trimmed MSA files are used when available after trim operations
+    msaTrigger <- reactiveVal(0)
+    
     ######-
     #### Outputs ----
     ######-
@@ -192,11 +197,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teBlastGenome = NULL,
       teTable = NULL
     )
-    
-    # Reactive trigger for MSA file discovery
-    # Incremented on sequence selection to force re-discovery of MSA files
-    # This ensures trimmed MSA files are used when available after trim operations
-    msaTrigger <- reactiveVal(0)
     
     # Update trimValues with plotly relayout from the coverage plot (source = "A")
     observeEvent(event_data("plotly_relayout", source = "A"), {
@@ -358,6 +358,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       req(seqData$seqName, moduleDirs$MI)
       
       # Depend on msaTrigger to force re-discovery when sequence is selected
+      # (calling msaTrigger() without assignment creates a reactive dependency)
       msaTrigger()
 
       # First, search recursively for MSA files (to find both trimmed and original versions)
