@@ -169,6 +169,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }
       , error = function(e) read.table(paste0(moduleDirs$MI,"/denovoLibTEs_PC.classif"), sep = "\t", header = TRUE)
       )
+      
+      # Increment MSA trigger whenever a sequence is selected
+      # This forces re-discovery of MSA files, ensuring trimmed files are used when available
+      msaTrigger(msaTrigger() + 1)
     })
     
     ######-
@@ -188,6 +192,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teBlastGenome = NULL,
       teTable = NULL
     )
+    
+    # Reactive trigger for MSA file discovery
+    # Incremented when trim operations complete to force re-discovery of MSA files
+    msaTrigger <- reactiveVal(0)
     
     # Update trimValues with plotly relayout from the coverage plot (source = "A")
     observeEvent(event_data("plotly_relayout", source = "A"), {
@@ -342,10 +350,14 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
     })
     
-    # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
+    # Reactive expression to resolve MSA file path (depends on sequence and msaTrigger)
     # This prevents re-discovering the file on every trim slider change
+    # but re-runs when msaTrigger changes (e.g., after trim operations)
     msaFilePath <- reactive({
       req(seqData$seqName, moduleDirs$MI)
+      
+      # Depend on msaTrigger to force re-discovery after trim operations
+      msaTrigger()
 
       # First, search recursively for MSA files (to find both trimmed and original versions)
       # This is similar to how blast files are searched (line 159)
