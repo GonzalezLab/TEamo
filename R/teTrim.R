@@ -44,15 +44,19 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
       removeModal()
       # Force plot refresh by temporarily changing selection, then changing back
       # This triggers the observeEvent(input$teSeq) to reload the trimmed TE-Aid plots
-      # Find a temporary selection that's different from current
       allNames <- names(teLib)
       if(length(allNames) > 1) {
+        # Find a temporary selection that's different from current
         tempSelection <- allNames[allNames != seqId][1]
         updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = tempSelection)
+        # Then immediately update back to the original selection
+        # Shiny processes these sequentially, so both updates will fire
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = seqId)
+      } else {
+        # Only one sequence - update twice with same selection to force reactive
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = NULL)
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = seqId)
       }
-      # Then immediately update back to the original selection
-      # Shiny processes these sequentially, so both updates will fire
-      updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = seqId)
       return(teLib) # Return library unchanged in order
     } else {
       # We send it to last position of the library

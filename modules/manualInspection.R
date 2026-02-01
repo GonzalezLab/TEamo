@@ -574,12 +574,17 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # This triggers the observeEvent(input$teSeq) to reload the original TE-Aid plots
       allNames <- names(teLib())
       if(length(allNames) > 1) {
+        # Find a temporary selection that's different from current
         tempSelection <- allNames[allNames != currentSeq][1]
         updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = tempSelection)
+        # Then immediately update back to the original selection
+        # Shiny processes these sequentially, so both updates will fire
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = currentSeq)
+      } else {
+        # Only one sequence - update twice with same selection to force reactive
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = NULL)
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = currentSeq)
       }
-      # Then immediately update back to the original selection
-      # Shiny processes these sequentially, so both updates will fire
-      updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = currentSeq)
     })
     
     #### Discard TE model --------
