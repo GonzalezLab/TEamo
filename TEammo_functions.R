@@ -154,20 +154,30 @@ teGetRMEngines <- function() {
   return(engines)
 }
 
+#' Get default RepeatMasker engine
+#' 
+#' This function returns the default RepeatMasker engine
+#' 
+#' @return character string of default engine name
+#' @export
+teGetDefaultRMEngine <- function() {
+  return("ncbi")
+}
+
 #' Get Dfam species list
 #' 
-#' This function fetches available species from Dfam database
+#' This function returns a curated list of common species for RepeatMasker
 #' 
-#' @param dfamUrl URL to Dfam species list (default: Dfam API)
 #' @return character vector of species names
 #' @export
-teDfamSpecies <- function(dfamUrl = "https://www.dfam.org/api/families") {
+teDfamSpecies <- function() {
   tryCatch({
-    # For now, return a curated list of common model organisms
+    # Return a curated list of common model organisms
+    # Using genus names consistently for RepeatMasker compatibility
     # In future, this could be enhanced to fetch from Dfam API
     species <- c(
-      "drosophila", "human", "mouse", "rat", "zebrafish", 
-      "arabidopsis", "rice", "maize", "elegans", "saccharomyces"
+      "drosophila", "homo", "mus", "rattus", "danio", 
+      "arabidopsis", "oryza", "zea", "caenorhabditis", "saccharomyces"
     )
     return(species)
   }, error = function(e) {
