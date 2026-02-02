@@ -50,7 +50,7 @@ masterTable <- buildMasterTable(fileNames) %>%
 
 masterTable
 
-selectedRow <- 3
+selectedRow <- 2
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)
