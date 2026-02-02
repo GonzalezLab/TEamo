@@ -234,7 +234,7 @@ mchelper_server <- function(input, output, session) {
       if ("Message" %in% colnames(tbl)) {
         tbl <- tbl %>% dplyr::select(Message)
       } else {
-        tbl <- tbl %>% dplyr::select(all_of(cols))
+        tbl <- tbl %>% dplyr::select(dplyr::all_of(cols))
       }
       
       datatable(
@@ -252,6 +252,10 @@ mchelper_server <- function(input, output, session) {
       )
     })
   }
+  
+  output$genomeData <- renderMasterDT(
+    c("Species", "Strain", "Genome_file", "Progress", "Action")
+  )
   
   observeEvent(input$masterAction, {
     
@@ -271,9 +275,16 @@ mchelper_server <- function(input, output, session) {
     }
     
     
-    updateFileNames(fileNames, masterTable(), i)
-    status <- masterTable()[i, "Status"]
-    print(status)
+    tbl <- masterTable()
+    
+    # Ensure master table has a stable schema for updateFileNames()
+    if (!"Raw_file" %in% colnames(tbl)) {
+      tbl$Raw_file <- NA_character_
+    }
+    
+    updateFileNames(fileNames, tbl, i)
+    status <- tbl[i, "Status"]
+    
     if (action == "delete") {
       showModal(confirmModal())
       return()
@@ -319,10 +330,6 @@ mchelper_server <- function(input, output, session) {
       }
     }
   })
-  
-  output$genomeData <- renderMasterDT(
-    c("Species", "Strain", "Genome_file", "Progress", "Action")
-  )
   
   
   observeEvent(input$rmConfirm, {
