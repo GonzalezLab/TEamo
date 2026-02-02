@@ -80,8 +80,8 @@ mchelper_ui <- dashboardPage(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
       , menuItem("TE modeling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
-      , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
-      , menuItem("Annotation", tabName = "teAnnotation")
+      , menuItem("MCHelper", tabName = "teMchelper", selected = FALSE)
+      , menuItem("Annotation", tabName = "teAnnotation", selected = TRUE)
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -230,6 +230,9 @@ mchelper_ui <- dashboardPage(
 
 
 mchelper_server <- function(input, output, session) {
+  # Add resource path for JBrowseR to access genome files via HTTP
+  shiny::addResourcePath("genome_data", normalizePath("./data"))
+  
   #Initialize internal objects----
   updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- do.call(reactiveValues, initFiles())

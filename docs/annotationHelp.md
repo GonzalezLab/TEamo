@@ -7,7 +7,7 @@ The Annotation module allows you to annotate transposable elements (TEs) in your
 1. **RepeatMasker** - Screens DNA sequences for interspersed repeats and low complexity DNA sequences
 2. **OneCodeToFindThemAll** - Identifies and annotates complete TE structures in the genome
 
-The results are visualized in an interactive genome browser (JBrowse2) that displays the annotated TE features.
+The results are visualized in an interactive genome browser (JBrowse2 via JBrowseR) that displays the annotated TE features.
 
 ### Requirements
 
@@ -37,10 +37,14 @@ Before running the annotation pipeline, you must:
 ### Outputs
 
 Annotation results are stored in `data/<species>/<strain>/Annotation/`:
-- `repeatmasker.out` - RepeatMasker output file
-- `repeatmasker.log` - RepeatMasker execution log
-- `onecode.gff` - OneCodeToFindThemAll GFF annotation file
-- `onecode.log` - OneCodeToFindThemAll execution log
+- **RepeatMasker outputs** in `RM/` subdirectory:
+  - `*.out` - RepeatMasker output file
+  - `repeatmasker.log` - RepeatMasker execution log
+- **OneCodeToFindThemAll outputs** in `OCTFTA/` subdirectory:
+  - `element_sorted.gff` - Final GFF annotation file
+  - `octfta.log` - OneCodeToFindThemAll execution log
+  - `RM-clean.out` - Cleaned RepeatMasker output
+  - `octfta_dict.txt` - LTR dictionary file
 
 ### Genome Browser
 
@@ -48,7 +52,14 @@ The embedded JBrowse2 genome browser allows you to:
 - Browse the genome and view annotated TE features
 - Zoom in/out to examine specific regions
 - View detailed information about individual TE elements
+- Navigate between chromosomes/contigs
 - Export annotations for downstream analysis
+
+The browser displays two default tracks:
+1. **Reference Sequence Track**: The genome assembly sequence
+2. **TE Annotation Track**: TE features identified by OneCodeToFindThemAll
+
+**Note**: The genome browser requires the JBrowseR package and a FASTA index (.fai) file. If the index doesn't exist, the system will attempt to create it automatically using the Rsamtools package.
 
 ### Reset
 
@@ -62,9 +73,17 @@ Click the "Reset" button to clear annotation results and start fresh. This will 
 
 **Annotation fails**: Check the log files in the Annotation output directory for error messages.
 
+**Genome browser not loading**: 
+- Ensure JBrowseR package is installed: `install.packages('JBrowseR')`
+- Check that the genome FASTA file has an index (.fai). If not, install Rsamtools: `BiocManager::install('Rsamtools')`
+- Verify that annotation output files exist:
+  - RepeatMasker .out file in `data/<species>/<strain>/Annotation/RM/`
+  - `element_sorted.gff` file in `data/<species>/<strain>/Annotation/OCTFTA/`
+
 ### Notes
 
 - Annotation can take significant time depending on genome size and available CPU cores
 - Ensure sufficient disk space for annotation outputs
 - RepeatMasker and OneCodeToFindThemAll must be installed and available in the system PATH
-- Currently, stub functions are used as placeholders - replace with actual tool integrations
+- The genome browser automatically checks for required annotation outputs before loading
+- FASTA indexing is required for genome visualization - the system attempts to create it automatically if missing
