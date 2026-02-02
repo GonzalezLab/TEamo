@@ -37,7 +37,6 @@ curationUI <- function(
               , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MI")) #this undoes the manual inspection
               , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
             )
-            # , tableOutput(ns("teStats"))
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 8,
             fluidRow(
@@ -54,6 +53,7 @@ curationServer <- function(
     id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE
     , mchDb
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
+    , showProgress = TRUE
     , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL) {
   moduleServer(id, function(input, output, session){
     
@@ -72,11 +72,6 @@ curationServer <- function(
       teLibList <- reactiveValuesToList(teLibs)
       tePlotLib(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)], libType = "Final TE libraries to join")
     })
-    
-    output$teStats <- renderTable({
-      teLibList <- reactiveValuesToList(teLibs)
-      teCurationStats(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)])
-    }, rownames = TRUE)
     
     output$teMchDb <- renderText(mchDb)
     
@@ -296,6 +291,7 @@ curationServer <- function(
         , showNext = showNext
         , showPrev = showPrev
         , showAnnotate = showAnnotate
+        , showProgress = showProgress
       )
     })
     

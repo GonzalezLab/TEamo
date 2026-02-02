@@ -27,3 +27,20 @@ addProgressBar <- function(tbl) {
 
 
 # addProgressBar(masterTable)
+
+addProgressBar2 <- function(inspected, totalSeqs) {
+  # Crear un elemento HTML para la barra de progreso
+  progress_text <- paste0("Consensus seqs inspected: ", inspected, "/", totalSeqs)
+  sprintf(
+    '<div class="progress-container" style="position: relative; width: 100%%; cursor: pointer;" title="%s" data-step="%s">
+     <div class="progress-bar" style="width: %.0f%%; background-color: #bbff00;">&nbsp;</div>
+     <span style="position: absolute; top: 50%%; left: 50%%; transform: translate(-50%%, -10%%); color: black; font-weight: bold;">%s</span>
+   </div>',
+    progress_text,                        # para title
+    progress_text,                        # para data-step
+    (inspected / totalSeqs) * 100,        # ancho de la barra en %
+    progress_text                         # texto a mostrar encima
+  )
+}
+
+# addProgressBar2(2, 10)

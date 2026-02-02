@@ -9,6 +9,7 @@ manualInspectionUI <- function(
     , showNext = FALSE
     , showPrev = FALSE
     , showAnnotate = FALSE
+    , showProgress = TRUE
 ){
   
   ns <- NS(id)
@@ -60,6 +61,8 @@ manualInspectionUI <- function(
         , h4("TE structure")
         , tableOutput(ns("teStructure"))
         , tableOutput(ns("teStats"))
+        , if (showProgress) h3("Manual Inspection progress")
+        , if (showProgress) uiOutput(ns("teStatus"))
       ) #end sidebarPanel for MCHelper_test
       , mainPanel = mainPanel(
         width = 8
@@ -114,6 +117,18 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       md_path = md_path,
       title = "Manual Inspection help"
     )
+    
+    output$teStatus <- renderUI({
+      nonTmpLib <- gsub("tmp_", replacement = "", fixed = TRUE, fileName())
+      lib <- teReadLib(nonTmpLib)
+      if (is.null(lib) || length(lib) == 0) {
+        # No sequences available; avoid calling addProgressBar2 with totalSeqs == 0
+        return(HTML(""))
+      }
+      totalSeqs <- length(lib)
+      inspected <- totalSeqs - length(teLib())
+      HTML(addProgressBar2(inspected, totalSeqs))
+    })
     
     observeEvent(input$teSeq, {
       # input$teSeq <- names(teLibs$teFinalNR)[1] #for debugging
