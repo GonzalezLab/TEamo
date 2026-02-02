@@ -13,6 +13,7 @@ restart_standby_models <- function(fileNames, teLibs, modal, mchStatus) {
   
   restart_incomplete_models(fileNames, teLibs)
   message("Standby models restarted")
+  TRUE
 }
 
 run_standby_pipeline <- function(
