@@ -42,23 +42,6 @@ echo "Starting Shiny..."
 Rscript TEammo_app.R &
 SHINY_PID=$!
 
-# 3.1 Add dummy chromosome from Goubert et al 2022
-DATA_DIR="data/dev/msa/0_raw"
-FASTA_FILE="chr.fasta"
-FASTA_PATH="$DATA_DIR/$FASTA_FILE"
-FASTA_URL="https://github.com/annaprotasio/TE_ManAnnot/raw/refs/heads/main/tutorial_data/chr.fasta"
-
-mkdir -p "$DATA_DIR"
-
-if [[ ! -f "$FASTA_PATH" ]]; then
-  echo "Downloading $FASTA_FILE..."
-  wget "$FASTA_URL" -O "$FASTA_PATH"
-  cp "$FASTA_PATH" "data/dev/msa/0_raw/assembly_for_TEammo.fasta"
-else
-  echo "$FASTA_FILE already exists, skipping download."
-fi
-
-# 4. Esperar a Shiny
 # 4. Esperar a Shiny (with timeout)
 MAX_RETRIES=600  # 300 seconds total (60 * 0.5s)
 RETRY_COUNT=0

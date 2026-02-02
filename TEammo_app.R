@@ -7,13 +7,19 @@ dev_mode <- Sys.getenv("DEV_MODE", "false") == "true"
 
 # if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
-
+cat("Loading packages.....\n")
 for (i in 1:length(pkgs.list)){
-  if(!require(pkgs.list[i], character.only = T)){
-    # BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+  if (dev_mode) {
     require(pkgs.list[i], character.only = TRUE)
-  }else{require(pkgs.list[1],character.only = TRUE)}
+  } else {
+    suppressPackageStartupMessages(require(pkgs.list[i], character.only = TRUE))
+  }
+  # if(!require(pkgs.list[i], character.only = T)){
+  #   # BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+  #   # require(pkgs.list[i], character.only = TRUE)
+  # }else{require(pkgs.list[1],character.only = TRUE)}
 }
+cat("Packages loaded\n")
 
 # Load app modules
 invisible(
@@ -32,7 +38,12 @@ invisible(
 )
 source("TEammo_functions.R")
 
-options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
+fileSizeLimit <- 100 #file upload size limit in MB
+options(shiny.maxRequestSize = fileSizeLimit*1024^2) 
+fileSizeLog <- paste0("###### ⚠️ Important #####
+    #### Upload size is limited to ", fileSizeLimit, " MB 
+    ####you can adjust accordingly by changing variable fileSizeLimit for longer genomes/raw libraries.\n##########\n")
+
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
   mutate(AppName = paste(Class, Order, Superfamily, sep ="/") %>% sub("/$", "", .) %>% sub("/$", "", .))
@@ -46,21 +57,31 @@ if(!file.exists("data/BUSCO_libs/diptera_odb12_ALL.hmm")){
   dir.create("data/BUSCO_libs")
   cat("BUSCO library for diptera not found, downloading version 12 ----\n")
   system("wget https://busco-data.ezlab.org/v5/data/lineages/diptera_odb12.2025-07-01.tar.gz -O - > data/BUSCO_libs/diptera_odb12.2025-07-01.tar.gz && cd data/BUSCO_libs && tar xzf diptera_odb12.2025-07-01.tar.gz")
+  cat("Concatenating hmm files into one species file.....\n")
   system("cat data/BUSCO_libs/diptera_odb12/hmms/*.hmm > data/BUSCO_libs/diptera_odb12_ALL.hmm")
   cat("Cleanning intermediate files ----\n")
   system("rm -rd data/BUSCO_libs/*.tar.gz data/BUSCO_libs/diptera_odb12")
-}else{cat("Diptera busco lib already existing")}
+}else{cat("Diptera busco lib already existing\n\n")}
 
 #check for MCHelper databases ----
 if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
-  cat("Adding MCHelper databases ----\n")
-  system("unzip -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
-  system("conda run -n TEammo --no-capture-output makeblastdb -in mchelper-ats/db/allDatabases.clustered_rename.fa -dbtype nucl")
+  cat("\nAdding MCHelper databases ----\n")
+  system("unzip -o -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
+  system2("conda"
+    , args = c(
+      "run -n TEammo --no-capture-output makeblastdb"
+      , "-in mchelper-ats/db/allDatabases.clustered_rename.fa"
+      , "-dbtype nucl"
+      )
+    , stdout = ""
+    , stderr = NULL
+  )
   cat("MCHelper databases created (only shown first time executed) ----\n")
 }else{cat("MCHelper databases already exist ----\n")}
 
 #adding Repet databases
 if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
+  cat("Downloading protein database from Dfam (Pfam35.0)....\n")
   system("wget https://urgi.versailles.inrae.fr/download/repet/profiles/ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
   system("tar xvf ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
   system("mv ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm mchelper-ats/db/Pfam35.0.hmm")
@@ -71,7 +92,7 @@ if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
 if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
   cat("fastalib_Repbase_JS.fasta library not found, checking if gzipped file is present....\n")
   if(file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta.gz")) {
-    system("gunzip Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
+    system("gunzip -k Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
     cat("fastalib for curation toolkit cross_match created....\n")
   } else{
     stop("Please check TEammo installation, Curation_toolkit not found.")
@@ -663,7 +684,7 @@ mchelper_server <- function(input, output, session) {
 
 
 # Run App ----
-
+cat(fileSizeLog)
 shinyApp(
   ui = mchelper_ui,
   server = mchelper_server, options = list(port = 38421)
