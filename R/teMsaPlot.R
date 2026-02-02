@@ -276,6 +276,7 @@ teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = T
            R = "#9467bd", Y = "#8c564b", W = "#e377c2", S = "#bcbd22",
            M = "#17becf", K = "#aec7e8", B = "#ffbb78", D = "#98df8a",
            H = "#ff9896", V = "#c5b0d5")
+  df$base[is.na(df$base)] <- "-"      # safety
   
   # Create base plot
   p <- ggplot2::ggplot(df, ggplot2::aes(x = pos, y = factor(seq, levels = rev(seq_names)), fill = base)) +
@@ -468,7 +469,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   p <- plotly::plot_ly(
     z = mat_num,
     x = seq_len(n_pos),
-    y = rev(seq_names),
+    y = seq_names,
     text = mat_hover,
     type = "heatmap",
     colorscale = colorscale,
