@@ -320,7 +320,6 @@ mchelper_server <- function(input, output, session) {
     if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
       cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
       clearTeLibs()
-      clearMIOutputs()
       mchStatus("mchInput")
     }
     currentAssembly(newAssemblyKey)
@@ -454,7 +453,6 @@ mchelper_server <- function(input, output, session) {
   
   mchStatus <- reactiveVal("mchInput")
   
-  # Track the current assembly to prevent stale pipeline callbacks
   currentAssembly <- reactiveVal(NULL)
   
   observe({
@@ -476,45 +474,23 @@ mchelper_server <- function(input, output, session) {
     }
   }
   
-  # Helper function to nullify MI plot outputs using regex
-  clearMIOutputs <- function() {
-    # Get all output names
-    outputNames <- names(output)
-    
-    # Find MI plot outputs using pattern matching
-    # Pattern 1: Outputs at inspection sub-module level (e.g., mchAuto-inspection-teConsDivergence)
-    miInspectionPattern <- "^mch(Auto|Complete|Standby|Incomplete|Final)-inspection-(teConsDivergence|teConsCoverage|teConsSelf|teConsStructure|teCoding|teStructure|telClass|teLibReview|teStatus|teSeq)$"
-    # Pattern 2: Outputs at module level (e.g., mchAuto-manualInspection, mchAuto-libPlot)
-    miModulePattern <- "^mch(Auto|Complete|Standby|Incomplete|Final)-(manualInspection|libPlot)$"
-    
-    miInspectionOutputs <- grep(miInspectionPattern, outputNames, value = TRUE)
-    miModuleOutputs <- grep(miModulePattern, outputNames, value = TRUE)
-    miOutputs <- c(miInspectionOutputs, miModuleOutputs)
-    
-    # Nullify all MI outputs
-    nullifyOutput(miOutputs, output)
-    
-    cat("Cleared", length(miOutputs), "MI outputs (", length(miInspectionOutputs), "inspection +", length(miModuleOutputs), "module)\n")
-  }
-  
   # Observer for appSidebar changes (main sidebar menu)
   observeEvent(input$appSidebar, {
     cat("AppSidebar changed to:", input$appSidebar, "\n")
-    # When switching away from teMchelper, clear all state
+    # When switching away from teMchelper, clear all TE libraries and reset status
     if (input$appSidebar != "teMchelper") {
       clearTeLibs()
-      clearMIOutputs()
       mchStatus("mchInput")
       currentAssembly(NULL)
     }
   })
   
+  # Observer for mchTabs changes (MCHelper sub-tabs)
   observeEvent(input$mchTabs, {
     if(input$mchTabs == "mchInput") {
       cat("MCH Tab selected:", input$mchTabs, "\n")
-      # Clear all TE libraries and MI outputs when returning to mchInput tab
+      # Clear all TE libraries when returning to mchInput tab
       clearTeLibs()
-      clearMIOutputs()
       mchStatus("mchInput")
     }
   })
