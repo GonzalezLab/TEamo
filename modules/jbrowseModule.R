@@ -4,7 +4,7 @@ library(JBrowseR)
 jbrowseUi <- function(id){
   ns <- NS(id)
   tagList(
-    titlePanel("C. elegans – JBrowse2 (local)"),
+    titlePanel("Genome browser of selected assembly"),
     
     JBrowseROutput(ns("jbrowse"), height = "600px")
   )
@@ -12,67 +12,103 @@ jbrowseUi <- function(id){
 
 jbrowseServer <- function(
     id
+    , fileNames
 ) {
   moduleServer(id, function(input, output, session) {
     
     ns <- session$ns
     
-    # 1. Definir la referencia
-    assembly <- assembly(assembly_data = "/jbrowse_data/c_elegans.PRJNA13758.WS296.genomic.fa.gz", bgzip = TRUE)
-    # 2. Crear el viewer
+    # Crear el viewer
     output$jbrowse <- renderJBrowseR({
+      
+      fn <- fileNames %>% lapply(., function(x)gsub(pattern = "./data", replacement = "/jbrowse_data", x))
+      
+      # Check for indexed FASTA (required for JBrowse2)
+      genome_file <- fileNames$teGenome
+      fai_file <- paste0(genome_file, ".fai")
+      if (!file.exists(fai_file)) {
+        warning("FASTA index file (.fai) not found. Attempting to create index...")
+        
+        # Check if Rsamtools is available
+        if (!requireNamespace("Rsamtools", quietly = TRUE)) {
+          stop("Rsamtools package not available. Please install it using:\n",
+               "  BiocManager::install('Rsamtools')\n",
+               "Or manually index the FASTA file using:\n",
+               "  samtools faidx ", genome_file)
+        }
+        
+        # Try to create index
+        tryCatch({
+          Rsamtools::indexFa(genome_file)
+          
+          # Verify index was created
+          if (!file.exists(fai_file)) {
+            stop("Index file was not created at expected location: ", fai_file)
+          }
+          
+          message("Successfully created FASTA index: ", fai_file)
+          
+        }, error = function(e) {
+          stop("Failed to create FASTA index. Error: ", e$message,
+               "\nPlease manually index the FASTA file using:\n",
+               "  samtools faidx ", genome_file)
+        })
+      }
+      
+      # 1. Define reference
+      assembly <- assembly(
+        assembly_data = fn$teGenome, bgzip = FALSE
+      )
+      
+      te_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
+      te_gzip <- paste0(te_file, ".gz")
+      if (!file.exists(te_gzip)) {
+        warning("Bgzipped file not found")
+        Rsamtools::bgzip(te_file, te_gzip, overwrite = TRUE)
+      }
+      
+      tabix_file <- paste0(te_gzip, ".tbi")
+      if (!file.exists(tabix_file)) {
+        warning("Tabix file not found. Attempting to create it...")
+        # Try to create index
+        tryCatch({
+          Rsamtools::indexTabix(te_gzip, format = "gff")
+          
+          # Verify index was created
+          if (!file.exists(tabix_file)) {
+            stop("Index file was not created at expected location: ", tabix_file)
+          }
+          
+          message("Successfully created TAB index: ", tabix_file)
+          
+        }, error = function(e) {
+          stop("Failed to create TAB index. Error: ", e$message,
+               "\nPlease manually index the TAB file using:\n",
+               "  tabix ", te_gzip)
+        })
+      }
+        
+      annotations_track <- track_feature(
+        te_gzip %>% gsub(pattern = "./data", replacement = "/jbrowse_data", .)
+        , assembly
+      )
+      
+      tracks <- tracks(
+        annotations_track
+      )
+      
+      # Define a default session
+      default_session <- default_session(
+        assembly,
+        c(annotations_track)
+      )
+      
       JBrowseR(
         "View"
         , assembly = assembly
-        # defaultSession = defaultSession(
-        #   name = "C. elegans WS296",
-        #   view = list(
-        #     id = "linearGenomeView",
-        #     type = "LinearGenomeView",
-        #     displayedRegions = list(
-        #       list(
-        #         refName = "I",
-        #         start = 0,
-        #         end = 15000000
-        #       )
-        #     )
-        #   )
-        # )
+        , tracks = tracks
+        , defaultSession = default_session
       )
     })
   })
 }
-# server <- function(input, output, session) {
-#   
-  # # 1. Definir la referencia
-  # assembly <- assembly(assembly_data = "/jbrowse_data/c_elegans.PRJNA13758.WS296.genomic.fa.gz", bgzip = TRUE
-  #   # name = "celegans_WS296",
-  #   # sequence = fasta(
-  #   #   url = "c_elegans.PRJNA13758.WS296.genomic.fa.gz"
-  #   # )
-  # )
-#   
-  # # 2. Crear el viewer
-  # output$jbrowse <- renderJBrowseR({
-  #   JBrowseR(
-  #     "View"
-  #     , assembly = assembly
-  #     # defaultSession = defaultSession(
-  #     #   name = "C. elegans WS296",
-  #     #   view = list(
-  #     #     id = "linearGenomeView",
-  #     #     type = "LinearGenomeView",
-  #     #     displayedRegions = list(
-  #     #       list(
-  #     #         refName = "I",
-  #     #         start = 0,
-  #     #         end = 15000000
-  #     #       )
-  #     #     )
-  #     #   )
-  #     # )
-  #   )
-  # })
-# }
-# 
-# shinyApp(ui, server, options = list(port = 38421, host = "127.0.0.1"))
