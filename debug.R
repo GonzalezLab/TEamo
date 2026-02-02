@@ -49,7 +49,7 @@ masterTable <- buildMasterTable(fileNames) %>%
 
 masterTable
 
-selectedRow <- 1
+selectedRow <- 3
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)
@@ -73,6 +73,12 @@ run_MCH_automatic(
 )
 
 # Now it comes manual inspection with the app
+
+teSeq <- teLibs$teAutoCuratedTmp[1]
+seqName <- names(teSeq) %>% gsub(pattern = "#.*", replacement = "", x = .)
+blastFiles <- list.files(dirname(fileNames$teAutoCuratedTmpLib), pattern = "self.blastn.out", full.names = TRUE, recursive = TRUE) %>%
+  grep(pattern = "MI_MCH", value = TRUE) %>%
+  grep(pattern = seqName, value = TRUE)
 
 ## 2 Complete models ----
 
