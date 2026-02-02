@@ -7,7 +7,7 @@ This document tracks all significant changes made to the TEammo application.
 ## MSA Plot Integration - ggplot2-based Multiple Sequence Alignment Visualization
 
 ### Overview
-Replaced static CIAlign PNG images with ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow. Uses coordinate zooming for efficient rendering.
+Introduced ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow, using coordinate zooming for efficient rendering.
 
 ### Problem Statement
 The original issue requested:
@@ -67,28 +67,37 @@ fluidRow(
 - Uses `renderPlot` with coordinate zoom based on `trimRange$left` and `trimRange$right`
 - Text labels enabled by default for better readability
 
-**Key Implementation:**
+**Key Implementation (pseudocode):**
 ```r
 output$teMsaPlot <- renderPlot({
   req(seqData$seqName, moduleDirs$MI, trimRange$left, trimRange$right)
-  
-  # Find MSA file
-  msa_file <- list.files(
-    path = paste0(moduleDirs$MI, "/MSA_seeds"),
+
+  # Discover matching MSA files for the current sequence
+  msa_files <- list.files(
+    path = file.path(moduleDirs$MI, "MSA_seeds"),
     pattern = glob2rx(paste0("*", seqData$seqName, "*")),
     full.names = TRUE
   )
-  
+
+  # Handle cases with zero or multiple matches (actual code has explicit logic here)
+  if (length(msa_files) == 0) {
+    # No MSA available for this sequence: skip plotting or show a user message
+    return(NULL)
+  } else if (length(msa_files) > 1) {
+    # Multiple MSA files found: choose one or notify the user, as implemented in server code
+    msa_path <- msa_files[1]  # placeholder for actual selection logic
+  } else {
+    msa_path <- msa_files[1]
+  }
+
   # Render plot with trim boundaries and coordinate zoom
-  msaPlot <- teMsaPlot(
-    msa_path = msa_file[1], 
-    leftTrim = trimRange$left, 
+  teMsaPlot(
+    msa_path = msa_path,
+    leftTrim = trimRange$left,
     rightTrim = trimRange$right,
     show_text = TRUE,
     xlim = c(trimRange$left, trimRange$right)  # Coordinate zoom
   )
-  
-  return(msaPlot)
 })
 ```
 
@@ -109,10 +118,10 @@ The MSA visualization maintains all critical information for TE curation:
 - Synchronized with slider trim controls via reactive `trimRange` values
 - Updates automatically when slider is moved or when plotly zoom events occur on coverage plot
 - No plotly conversion (avoids performance issues with large alignments)
-- Efficient rendering without recreating underlying data
+- Efficient coordinate-based rendering (plot data currently recomputed on trim changes)
 
 **Trim Boundary Integration:**
-- Red dashed vertical lines show current trim positions
+- Black dashed vertical lines show current trim positions
 - Lines update dynamically with slider changes
 - Lines update with zoom events on coverage plot
 
@@ -168,8 +177,8 @@ The MSA visualization maintains all critical information for TE curation:
 - Validate file discovery works with various sequence naming patterns
 
 **Edge Cases Handled:**
-- MSA file not found: Plot returns NULL (graceful degradation)
-- Empty MSA: Warning issued, NULL returned
+- MSA file not found: Informative ggplot object returned (e.g., panel message indicating file not found), no error thrown
+- Empty MSA: Warning issued, informative ggplot object returned indicating no sequences to display
 - Large alignments: Text labels automatically disabled (>100 sequences or >1000 positions)
 - No trim boundaries: Lines not drawn (NULL parameters)
 - Coordinate zoom: Applied via coord_cartesian() for efficient rendering

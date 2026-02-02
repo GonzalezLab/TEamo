@@ -65,7 +65,7 @@ when a MAFFT alignment file is available for the consensus sequence. This plot s
 
 * Each sequence aligned to the consensus as a colored row
 * Nucleotides colored by base: A (blue), C (orange), G (green), T (red), gaps (light grey)
-* Vertical dashed red lines indicating the current trim boundaries
+* Vertical dashed black lines indicating the current trim boundaries
 
 **Note:** If you see a message instead of an alignment, it indicates:
 * "No MSA file available" - The alignment file was not found (typically because only one full-length sequence exists)

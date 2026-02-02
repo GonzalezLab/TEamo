@@ -3,8 +3,9 @@
 #' This function generates a ggplot2 visualization of a multiple sequence alignment
 #' from a MAFFT file. The plot displays nucleotides as colored tiles with letters
 #' and can show vertical lines indicating trimming boundaries. Coordinate zooming
-#' can be applied to focus on specific regions of the alignment without recreating
-#' the underlying data.
+#' via \code{coord_cartesian()} allows efficient view updates after the alignment
+#' data has been prepared, but the function reads and reshapes the alignment file
+#' each time it is called.
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
@@ -32,8 +33,11 @@
 #'         on specific regions of the alignment
 #' }
 #'
-#' The plot uses ggplot2's \code{coord_cartesian()} for coordinate zooming, which
-#' allows dynamic view changes without recreating the underlying data.
+#' The plot uses ggplot2's \code{coord_cartesian()} for coordinate zooming.
+#' Note that \code{teMsaPlot()} currently rebuilds the alignment data each time
+#' it is called (e.g., in response to Shiny trim/xlim changes), so callers who
+#' need highly dynamic view updates should cache and reuse prepared alignment
+#' data outside this function.
 #' 
 #' \strong{Performance considerations:}
 #' \itemize{
@@ -110,8 +114,89 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   
   seq_names <- names(seqs)
   
+  # convert sequences to character and validate that all have equal width
+  seq_char <- as.character(seqs)
+  seq_widths <- nchar(seq_char)
+  
+  # Handle missing, undefined, or zero-width sequences
+  if (length(seq_widths) == 0L || any(is.na(seq_widths)) || any(seq_widths == 0L)) {
+    warning("MSA file contains sequences with missing, undefined, or zero widths")
+    return(
+      ggplot2::ggplot() +
+        ggplot2::annotate(
+          "text",
+          x = 0.5, y = 0.5,
+          label = paste0(
+            "MSA file contains no valid alignment columns\n\n",
+            "Please verify:\n",
+            "- File is a multiple sequence alignment\n",
+            "- Sequences contain valid characters\n",
+            "- File is not empty or corrupted"
+          ),
+          hjust = 0.5, vjust = 0.5, size = 5, color = "darkred"
+        ) +
+        ggplot2::theme_void() +
+        ggplot2::labs(
+          title = "Multiple Sequence Alignment (MAFFT)",
+          subtitle = "Invalid MSA data"
+        )
+    )
+  }
+  
+  # Detect malformed alignments with unequal sequence lengths
+  if (length(unique(seq_widths)) > 1L) {
+    warning("MSA file contains sequences with unequal lengths (malformed alignment)")
+    return(
+      ggplot2::ggplot() +
+        ggplot2::annotate(
+          "text",
+          x = 0.5, y = 0.5,
+          label = paste0(
+            "Malformed MSA: sequences have different alignment lengths\n\n",
+            "Please verify:\n",
+            "- All sequences are aligned to the same length\n",
+            "- The file is a complete MAFFT alignment output\n",
+            "- No sequences were partially trimmed or corrupted"
+          ),
+          hjust = 0.5, vjust = 0.5, size = 5, color = "darkred"
+        ) +
+        ggplot2::theme_void() +
+        ggplot2::labs(
+          title = "Multiple Sequence Alignment (MAFFT)",
+          subtitle = "Malformed MSA (unequal sequence lengths)"
+        )
+    )
+  }
+  
   # convert to matrix: rows = sequences, cols = alignment positions
-  mat <- do.call(rbind, lapply(as.character(seqs), function(s) strsplit(s, "")[[1]]))
+  mat <- tryCatch({
+    do.call(rbind, lapply(seq_char, function(s) strsplit(s, "")[[1]]))
+  }, error = function(e) {
+    warning(paste("Error converting MSA to alignment matrix:", e$message))
+    return(NULL)
+  })
+  
+  # Return informative plot if matrix conversion failed
+  if (is.null(mat)) {
+    return(
+      ggplot2::ggplot() +
+        ggplot2::annotate(
+          "text",
+          x = 0.5, y = 0.5,
+          label = paste0(
+            "Error processing MSA alignment matrix\n\n",
+            "Please verify the MSA file format and contents"
+          ),
+          hjust = 0.5, vjust = 0.5, size = 5, color = "darkred"
+        ) +
+        ggplot2::theme_void() +
+        ggplot2::labs(
+          title = "Multiple Sequence Alignment (MAFFT)",
+          subtitle = "Error converting MSA data"
+        )
+    )
+  }
+  
   n_seq <- nrow(mat); n_pos <- ncol(mat)
   
   # Validate alignment dimensions
@@ -155,7 +240,7 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
       axis.title.y = ggplot2::element_blank(),
       axis.ticks = ggplot2::element_blank(),
       panel.grid = ggplot2::element_blank(),
-      plot.margin = ggplot2::unit(c(0.5, 0.5, 0.5, 0.5), "cm"),
+      plot.margin = grid::unit(c(0.5, 0.5, 0.5, 0.5), "cm"),
       axis.text.y = ggplot2::element_blank()  # hide sequence names (often too long)
     ) +
     ggplot2::labs(x = "Alignment Position (bp)", 
