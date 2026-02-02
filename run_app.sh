@@ -53,7 +53,7 @@ mkdir -p "$DATA_DIR"
 if [[ ! -f "$FASTA_PATH" ]]; then
   echo "Downloading $FASTA_FILE..."
   wget "$FASTA_URL" -O "$FASTA_PATH"
-  cp "$FASTA_PATH" "data/dev/msa/assembly_for_TEammo.fasta"
+  cp "$FASTA_PATH" "data/dev/msa/0_raw/assembly_for_TEammo.fasta"
 else
   echo "$FASTA_FILE already exists, skipping download."
 fi
