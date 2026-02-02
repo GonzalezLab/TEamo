@@ -1,20 +1,16 @@
 
-#' Run OneCodeToFindThemAll
+#' Build Dictionary from RepeatMasker Output
 #'
-#' This function runs OneCodeToFindThemAll on RepeatMasker output to identify
-#' and annotate transposable elements. It performs post-processing and runs
-#' the OneCode pipeline with default parameters.
+#' This function prepares RepeatMasker output for OneCodeToFindThemAll by
+#' cleaning the output file and building a dictionary of LTR elements.
 #'
-#' @param genome Path to genome assembly FASTA file
-#' @param repeatmasker_out Path to RepeatMasker output file (.out file)
-#' @param outdir Output directory for OneCodeToFindThemAll results
+#' @param rm_output Path to directory containing RepeatMasker .out file
+#' @param outdir Output directory for cleaned output and dictionary files
 #' @param cores Number of CPU cores to use (default: 1)
-#' @param use_unknown Include unknown TEs in the analysis (default: TRUE)
-#' @param strict Use strict mode for OneCode (default: TRUE)
+#' @param logFile Path to log file for build_dictionary.pl output
 #'
-#' @return NULL (side effect: creates output files in outdir)
+#' @return NULL (side effect: creates cleaned RM output and dictionary files)
 #' @export
-
 run_onecode_dictionary <- function(
     rm_output = "genome.out"
     , outdir = NULL
@@ -90,25 +86,29 @@ run_onecode_dictionary <- function(
     
     cat("  Created dictionary:", dict_file, "\n")
     
+    # Write completion message to log file for logPanelServer
+    write("Dictionary building completed successfully", file = logFile, append = TRUE)
+    
   })
   
 }
 
 
-#' Run OneCodeToFindThemAll with actual execution
+#' Run OneCodeToFindThemAll Pipeline
 #'
-#' This function runs OneCodeToFindThemAll on RepeatMasker output to identify
-#' and annotate transposable elements in the genome.
-#' Use this function once OneCodeToFindThemAll is properly configured in the environment.
+#' This function runs OneCodeToFindThemAll on cleaned RepeatMasker output to
+#' identify and annotate transposable elements, producing CSV and GFF output files.
 #'
-#' @param genome Path to genome assembly FASTA file
-#' @param repeatmasker_out Path to RepeatMasker .out file
+#' @param rm_clean Path to cleaned RepeatMasker output file
+#' @param dict_file Path to dictionary file created by build_dictionary.pl
 #' @param outdir Output directory for OneCodeToFindThemAll results
-#' @param cores Number of CPU cores to use
-#' @param min_length Minimum TE length to report (default: 80)
-#' @param max_distance Maximum distance between nested TEs (default: 5000)
+#' @param cores Number of CPU cores to use (default: 1)
+#' @param use_unknown Include unknown TEs in the analysis (default: TRUE)
+#' @param strict Use strict mode for OneCode (default: TRUE)
+#' @param logFile Path to log file for one_code_to_find_them_all.pl output
+#' @param curator Curator name or identifier for GFF output
 #'
-#' @return NULL (side effect: creates output files in outdir)
+#' @return NULL (side effect: creates CSV and GFF output files)
 #' @export
 run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
                         , use_unknown = TRUE, strict = TRUE
@@ -244,6 +244,9 @@ run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
     cat("  Dictionary:", dict_file, "\n")
     cat("  All CSV:", all_csv, "\n")
     cat("  Final GFF:", final_gff, "\n\n")
+    
+    # Write completion message to log file for logPanelServer
+    write("OneCodeToFindThemAll pipeline completed successfully", file = logFile, append = TRUE)
   })
   
   invisible(NULL)
