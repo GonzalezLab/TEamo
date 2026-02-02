@@ -655,13 +655,3 @@ mchelper_server <- function(input, output, session) {
   ## End of Annotation module----
   #############-
 }
-
-
-# Run App ----
-
-shinyApp(
-  ui = mchelper_ui,
-  server = mchelper_server, options = list(host="0.0.0.0", port = 3001)
-)
-
-
