@@ -21,7 +21,8 @@ jbrowseServer <- function(
     # Crear el viewer
     output$jbrowse <- renderJBrowseR({
       
-      fn <- fileNames %>% lapply(., function(x)gsub(pattern = "./data", replacement = "/jbrowse_data", x))
+      fn <- reactiveValuesToList(fileNames) %>%
+        lapply(function(x) gsub(pattern = "./data", replacement = "/jbrowse_data", x))
       
       # Check for indexed FASTA (required for JBrowse2)
       genome_file <- fileNames$teGenome
