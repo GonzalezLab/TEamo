@@ -103,7 +103,7 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
       title = paste0("TE consensus self dotplot", unique(df$pTitle))
     ) +
     theme_classic() +
-    theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5))
+    ggplot2::theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5))
   
   p
 }
