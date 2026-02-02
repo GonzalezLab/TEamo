@@ -54,11 +54,7 @@ annotationUI <- function(id) {
           )
         )# end of mainPanel
       )# end of sidebarLayout
-      # fluidRow(
-      #   column(12,
-      #          uiOutput(ns("genomeBrowserContainer"))
-      #   )
-      # )
+      , jbrowseUi(ns("JBrowse2"))
     )
   )
 }
@@ -308,45 +304,6 @@ annotationServer <- function(
       return(list(ready = TRUE, message = "Ready to display genome browser"))
     })
     
-    # Render genome browser container
-    output$genomeBrowserContainer <- renderUI({
-      status <- annotationStatus()
-      
-      if (!status$ready) {
-        # Show message when annotation is not ready
-        return(tags$div(
-          style = "padding: 20px; text-align: center; color: #999;",
-          status$message
-        ))
-      }
-      
-      # Check if JBrowseR package is available before rendering
-      if (!requireNamespace("JBrowseR", quietly = TRUE)) {
-        return(tags$div(
-          class = "alert alert-warning",
-          tags$strong("JBrowseR package not installed."),
-          tags$p("Please install JBrowseR package to view the genome browser:"),
-          tags$code("install.packages('JBrowseR')")
-        ))
-      }
-      
-      # Show JBrowseR genome browser when annotation is ready
-      tagList(
-        h2("Genome Browser"),
-        p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
-        tryCatch({
-          # Render JBrowseR output
-          JBrowseR::JBrowseROutput(ns("jbrowse"), height = "600px")
-        }, error = function(e) {
-          tags$div(
-            class = "alert alert-danger",
-            tags$strong("Error loading genome browser:"),
-            tags$p(e$message)
-          )
-        })
-      )
-    })
-    
     # Render JBrowseR genome browser
     output$jbrowse <- JBrowseR::renderJBrowseR({
       # Only render if annotation is ready
@@ -380,21 +337,6 @@ annotationServer <- function(
           assembly_name <- paste0(species, " (", original_genome_name, ")")
         }
         
-        # Initialize JBrowseR configuration
-        # config <- initialize_jbrowse_annotation(
-        #   genome_file = genome_file,
-        #   gff_file = gff_file,
-        #   assembly_name = assembly_name
-        # )
-        assembly <- JBrowseR::assembly(
-          "http://127.0.0.1:5000/c_elegans.PRJNA13758.WS296.genomic.fa.gz",
-          bgzip = TRUE
-        )
-        # annotation_track <- JBrowseR::track_feature(
-        #   "http://127.0.0.1:5000/c_elegans.PRJNA13758.WS297.canonical_geneset.sorted.gff3.gz",
-        #   assembly
-        # )
-        # tracks <- tracks(annotation_track)
         # Create and return JBrowseR instance
         JBrowseR::JBrowseR(
           "View",
@@ -413,6 +355,11 @@ annotationServer <- function(
         return(NULL)
       })
     })
+    
+    jbrowseServer(
+      id = "JBrowse2"
+      , fileNames = fileNames
+    )
     
   })
 }
