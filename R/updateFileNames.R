@@ -71,6 +71,16 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   fileNames$teFinishLog <- file.path(fileNames$teFinalMchDir, "finish_curation.log")
   
+  ## Annotation folder ----
+  fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation", "RM")
+  
+  ## OCTFTA (OneCodeToFindThemAll) folder ----
+  fileNames$octftaDir <- file.path(fileNames$teBase, "Annotation", "OCTFTA")
+  fileNames$octftaBuildLog <- file.path(fileNames$octftaDir, "build_dictionary.log")
+  fileNames$octftaClean <- file.path(fileNames$octftaDir, "RM-clean.out")
+  fileNames$octftaDict <- file.path(fileNames$octftaDir, "octfta_dict.txt")
+  fileNames$octftaLog <- file.path(fileNames$octftaDir, "octfta.log")
+  
   fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- file.path(fileNames$teAutoMiDir, "splitted_curated_sequences_NR.fa")
   fileNames$teManualDiscardedLib <- file.path(fileNames$teAutoMiDir, "discarded_sequences.fa")
@@ -97,5 +107,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   
   fileNames$teFinalRenamed <- file.path(fileNames$teOutDir, paste0(species, "_", strain, "_curated-TE-library.fa"))
+  fileNames$teFinalLib <- fileNames$teFinalRenamed  # Alias for annotation module
+  
   fileNames
 }

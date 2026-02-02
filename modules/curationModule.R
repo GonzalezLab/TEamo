@@ -42,9 +42,7 @@ curationUI <- function(
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 8,
-            fluidRow(
-              column(10, plotlyOutput(ns("libPlot")))
-            )
+              column(12, plotlyOutput(ns("libPlot")))
           )#end of mainPanel for automatic tabPanle
         )#end of sidebarLayout for automatic tabpanel
         , uiOutput(ns("manualInspection"))
@@ -57,7 +55,8 @@ curationServer <- function(
     , mchDb
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
     , showProgress = TRUE
-    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL) {
+    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL
+    , currentAssembly = NULL) {
   moduleServer(id, function(input, output, session){
     
     ns <- session$ns
@@ -199,8 +198,36 @@ curationServer <- function(
     
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
+    pipelineAssembly <- reactiveVal(NULL)  # Track which assembly the pipeline was started for
+    miServerInitialized <- reactiveVal(FALSE)  # Track if manual inspection server has been initialized
+    
+    # Observer to reset pipeState when assembly changes
+    observe({
+      if (!is.null(currentAssembly)) {
+        # Trigger when currentAssembly changes
+        assemblyValue <- currentAssembly()
+        
+        # If we had a pipeline running for a different assembly, reset state
+        if (!is.null(pipelineAssembly()) && !is.null(assemblyValue)) {
+          if (pipelineAssembly() != assemblyValue) {
+            cat("Module", id, ": Assembly changed, resetting pipeState\n")
+            pipeState(FALSE)
+            pipelineAssembly(NULL)
+            miServerInitialized(FALSE)  # Reset so MI server can be reinitialized for new assembly
+          }
+        }
+      }
+    })
+    
     observeEvent(input$run, {
       pressedStatus <- getMchStatus(fileNames)
+      
+      # Capture the current assembly when starting the pipeline
+      if (!is.null(currentAssembly)) {
+        pipelineAssembly(currentAssembly())
+        cat("Starting pipeline for assembly:", currentAssembly(), "\n")
+      }
+      
       if(id == "mchAuto") {
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(
@@ -276,6 +303,16 @@ curationServer <- function(
       
       observeEvent(logState()$finished(), {
         req(logState()$finished())
+        
+        # Check if assembly has changed since pipeline started
+        if (!is.null(currentAssembly) && !is.null(pipelineAssembly())) {
+          if (is.null(currentAssembly()) || currentAssembly() != pipelineAssembly()) {
+            cat("Pipeline finished for assembly (", pipelineAssembly(), 
+                ") but current assembly is (", currentAssembly(), "). Ignoring.\n")
+            return()
+          }
+        }
+        
         loadLibs(fileNames, teLibs) #load libraries when MI is ready
         pipeState(TRUE)
       }, once = FALSE)
@@ -288,8 +325,15 @@ curationServer <- function(
     output$manualInspection <- renderUI({
       req(pipeState())
       
+      # Use assembly-specific namespace to ensure clean separation
+      inspectionId <- if (!is.null(currentAssembly) && !is.null(currentAssembly())) {
+        paste0("inspection-", gsub("/", "-", currentAssembly()))
+      } else {
+        "inspection"
+      }
+      
       manualInspectionUI(
-        session$ns("inspection"),
+        session$ns(inspectionId),
         showTrim     = showTrim,
         showDiscard  = showDiscard,
         showStand    = showStand,
@@ -308,17 +352,29 @@ curationServer <- function(
     
     observeEvent(pipeState(), {
       req(pipeState())
-      # teList <- reactiveValuesToList(teLibs)
-      manualInspectionServer(
-        id = "inspection"
-        , fileName = fileNameTmp
-        , genome = reactive(fileNames$teGenome)
-        , fileNames = fileNames
-        , mchStatus = mchStatus
-        , teLibs = teLibs
-        , md_path = "docs/manualInspectionHelp.md"
-      )
-    })
+      
+      # Use assembly-specific ID to ensure each assembly gets its own server instance
+      inspectionId <- if (!is.null(currentAssembly) && !is.null(currentAssembly())) {
+        paste0("inspection-", gsub("/", "-", currentAssembly()))
+      } else {
+        "inspection"
+      }
+      
+      # Only initialize manual inspection server once per assembly
+      if (!miServerInitialized()) {
+        # teList <- reactiveValuesToList(teLibs)
+        manualInspectionServer(
+          id = inspectionId
+          , fileName = fileNameTmp
+          , genome = reactive(fileNames$teGenome)
+          , fileNames = fileNames
+          , mchStatus = mchStatus
+          , teLibs = teLibs
+          , md_path = "docs/manualInspectionHelp.md"
+        )
+        miServerInitialized(TRUE)
+      }
+    }, ignoreInit = TRUE)
     
     #############-
     ## Finish and add curated TE lib to DB----

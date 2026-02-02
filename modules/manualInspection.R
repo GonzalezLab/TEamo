@@ -14,7 +14,7 @@ manualInspectionUI <- function(
   
   ns <- NS(id)
   
-  fluidRow(
+  tagList(
     h1("TE Aid plots for manual curation")
     , sidebarLayout(
       sidebarPanel = sidebarPanel(
@@ -67,17 +67,11 @@ manualInspectionUI <- function(
       , mainPanel = mainPanel(
         width = 8
         # , tableOutput("te80CuratedClass")
-        , fluidRow(
-          column(6, plotOutput(ns("teConsDivergence")))
+          , column(6, plotOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
-        )
-        , fluidRow(
-          column(6, plotOutput(ns("teConsSelf")))
+          , column(6, plotOutput(ns("teConsSelf")))
           , column(6, plotOutput(ns("teConsStructure")))
-        )
-        , fluidRow(
-          column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
-        )
+          , column(12, plotOutput(ns("teMsaPlot"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
