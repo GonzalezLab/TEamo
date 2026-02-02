@@ -199,25 +199,6 @@ curationServer <- function(
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     pipelineAssembly <- reactiveVal(NULL)  # Track which assembly the pipeline was started for
-    miServerInitialized <- reactiveVal(FALSE)  # Track if manual inspection server has been initialized
-    
-    # Observer to reset pipeState when assembly changes
-    observe({
-      if (!is.null(currentAssembly)) {
-        # Trigger when currentAssembly changes
-        assemblyValue <- currentAssembly()
-        
-        # If we had a pipeline running for a different assembly, reset state
-        if (!is.null(pipelineAssembly()) && !is.null(assemblyValue)) {
-          if (pipelineAssembly() != assemblyValue) {
-            cat("Module", id, ": Assembly changed, resetting pipeState\n")
-            pipeState(FALSE)
-            pipelineAssembly(NULL)
-            miServerInitialized(FALSE)  # Reset so MI server can be reinitialized for new assembly
-          }
-        }
-      }
-    })
     
     observeEvent(input$run, {
       pressedStatus <- getMchStatus(fileNames)
