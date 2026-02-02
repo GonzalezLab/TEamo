@@ -277,7 +277,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teConsCoverage <- renderPlotly({
       req(seqData$seqName, seqData$teBlastGenome, trimRange$left, trimRange$right)
-      
       # Get ggplot object from the plotting function
       covPlot <- teConsCoveragePlot(seqData$seqName, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
       

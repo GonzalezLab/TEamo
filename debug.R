@@ -5,6 +5,7 @@
 # #####-
 setwd("~/6_TransposableElements/TEammo")
 source("TEammo_functions.R")
+use_condaenv("TEammo")
 invisible(
   lapply(
     list.files("R", pattern = "\\.R$", full.names = TRUE),
@@ -49,7 +50,7 @@ masterTable <- buildMasterTable(fileNames) %>%
 
 masterTable
 
-selectedRow <- 3
+selectedRow <- 2
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)
