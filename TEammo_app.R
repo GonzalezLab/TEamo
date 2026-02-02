@@ -110,8 +110,8 @@ mchelper_ui <- dashboardPage(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
       , menuItem("TE modeling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
-      , menuItem("MCHelper", tabName = "teMchelper", selected = FALSE)
-      , menuItem("Annotation", tabName = "teAnnotation", selected = TRUE)
+      , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
+      , menuItem("Annotation", tabName = "teAnnotation", selected = FALSE)
     )
   )# end dashboardSidebar
   , dashboardBody(
