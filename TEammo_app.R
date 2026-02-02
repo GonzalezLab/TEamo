@@ -214,7 +214,6 @@ mchelper_ui <- dashboardPage(
             , column(12, DTOutput("teAnnotationData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , p("Select an assembly with finished curation to proceed with annotation.")
-            , jbrowseUi("test")
           )
           
           # #############-
@@ -648,9 +647,6 @@ mchelper_server <- function(input, output, session) {
     md_path = "docs/annotationHelp.md"
   )
   
-  jbrowseServer(
-    id = "test"
-  )
   #############-
   ## End of Annotation module----
   #############-
@@ -661,7 +657,7 @@ mchelper_server <- function(input, output, session) {
 
 shinyApp(
   ui = mchelper_ui,
-  server = mchelper_server, options = list(host="0.0.0.0", port = 3001)
+  server = mchelper_server, options = list(port = 38421)
 )
 
 
