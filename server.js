@@ -11,16 +11,20 @@ const SHINY_PORT = 38421;
 const DATA_DIR = path.join(__dirname, 'data');
 
 // ---- /jbrowse_data ----
-app.use(
-  '/jbrowse_data',
+const jbrowseMiddlewares = [
   express.static(DATA_DIR, {
     setHeaders: (res) => {
       res.setHeader('Accept-Ranges', 'bytes');
     }
-  }),
-  serveIndex(DATA_DIR)
-);
+  })
+];
 
+// Only enable directory listing in development to avoid leaking data in production
+if (process.env.NODE_ENV === 'development') {
+  jbrowseMiddlewares.push(serveIndex(DATA_DIR));
+}
+
+app.use('/jbrowse_data', ...jbrowseMiddlewares);
 // ---- / → Shiny ----
 app.use(
   '/',
