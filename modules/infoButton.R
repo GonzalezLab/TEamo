@@ -36,6 +36,9 @@ markdownInfoServer <- function(
         fragment.only = TRUE
       )
       
+      # --- Make all links open in a new tab ---
+      html_content <- gsub('<a ', '<a target="_blank" ', html_content, fixed = FALSE)
+      
       # --- Mostrar modal ---
       showModal(modalDialog(
         title = title,

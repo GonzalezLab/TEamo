@@ -50,7 +50,7 @@ manualInspectionUI <- function(
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
           , if (showStand) column(2, actionButton(ns("teStand"), "To standby"))
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
-          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Re-annotate"))
+          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
         )
         # , verbatimTextOutput("te80TrimError")
