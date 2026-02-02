@@ -41,9 +41,9 @@ annotationUI <- function(id) {
               verbatimTextOutput(ns("annotationStatus"), placeholder = TRUE)
             )
           )
-          , jbrowseUi(ns("JBrowse2"))
         )# end of mainPanel
       )# end of sidebarLayout
+      , jbrowseUi(ns("JBrowse2"))
     )
   )
 }
