@@ -16,8 +16,7 @@ app.use(
     setHeaders: (res) => {
       res.setHeader('Accept-Ranges', 'bytes');
     }
-  }),
-  serveIndex(DATA_DIR)
+  })
 );
 
 // ---- / → Shiny ----
