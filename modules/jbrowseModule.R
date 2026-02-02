@@ -21,11 +21,21 @@ jbrowseServer <- function(
     # Crear el viewer
     output$jbrowse <- renderJBrowseR({
       
+      # Check that required files exist before rendering
+      req(fileNames$teGenome)
+      req(fileNames$octftaDir)
+      
+      genome_file <- fileNames$teGenome
+      te_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
+      
+      # Verify files exist
+      req(file.exists(genome_file))
+      req(file.exists(te_file))
+      
       fn <- reactiveValuesToList(fileNames) %>%
         lapply(function(x) gsub(pattern = "./data", replacement = "/jbrowse_data", x))
       
       # Check for indexed FASTA (required for JBrowse2)
-      genome_file <- fileNames$teGenome
       fai_file <- paste0(genome_file, ".fai")
       if (!file.exists(fai_file)) {
         warning("FASTA index file (.fai) not found. Attempting to create index...")
@@ -61,7 +71,6 @@ jbrowseServer <- function(
         assembly_data = fn$teGenome, bgzip = FALSE
       )
       
-      te_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
       te_gzip <- paste0(te_file, ".gz")
       if (!file.exists(te_gzip)) {
         warning("Bgzipped file not found")
