@@ -10,19 +10,30 @@ annotationUI <- function(id) {
           width = 4
           , fluidRow(
             column(12, 
-              h4("Annotation Pipeline"),
+              h2("Annotation Pipeline"),
               p("Run RepeatMasker and OneCodeToFindThemAll on your curated library."),
-              tags$label("Selected Assembly"),
-              verbatimTextOutput(ns("selectedAssembly"), placeholder = TRUE),
-              tags$label("Selected Library"),
-              verbatimTextOutput(ns("selectedLibrary"), placeholder = TRUE)
             )
           )
           , fluidRow(
-            column(4, numericInput(ns("annCores"), label = "Number of cores", 
-                                  min = 1, max = parallel::detectCores(), 
-                                  value = ceiling(min(parallel::detectCores()/2, 10)), 
-                                  width = "100%"))
+            column(12, 
+              h5("RepeatMasker Configuration"),
+              tags$label("RepeatMasker Library Path"),
+              verbatimTextOutput(ns("rmLibraryPath"), placeholder = TRUE)
+            )
+          )
+          , fluidRow(
+            column(4, 
+              selectizeInput(ns("rmEngine"), label = "Search Engine", 
+                           choices = c("ncbi", "rmblast"), 
+                           selected = "rmblast",
+                           width = "100%")
+            )
+            , column(4, 
+              numericInput(ns("annCores"), label = "Number of cores", 
+                         min = 1, max = parallel::detectCores(), 
+                         value = ceiling(min(parallel::detectCores()/2, 10)), 
+                         width = "100%")
+            )
             , column(4, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
           )
           , fluidRow(
@@ -40,18 +51,30 @@ annotationUI <- function(id) {
               h4("Annotation Status"),
               verbatimTextOutput(ns("annotationStatus"), placeholder = TRUE)
             )
-          ),
-          fluidRow(
-            column(12,
-              uiOutput(ns("genomeBrowser"))
-            )
           )
         )# end of mainPanel
       )# end of sidebarLayout
+      ,
+      # Only show JBrowse when annotation is complete; otherwise show a "not ready" message.
+      conditionalPanel(
+        condition = "output.annotationStatus.indexOf('Complete') === -1",
+        div(
+          class = "alert alert-info",
+          "Genome browser is not ready yet. It will become available once the annotation pipeline has completed."
+        )
+      ),
+      conditionalPanel(
+        condition = "output.annotationStatus.indexOf('Complete') !== -1",
+        jbrowseUi(ns("JBrowse2"))
+      )
     )
   )
 }
-
+# tryCatch({
+#   data_server <- JBrowseR::serve_data("www")
+# }, error = function(e) {
+#   message("Error serving JBrowseR data: ", e$message)
+# })
 annotationServer <- function(
     id, fileNames, teLibs, nCores, mchStatus, currentAssembly = NULL, md_path = NULL) {
   moduleServer(id, function(input, output, session){
@@ -73,25 +96,15 @@ annotationServer <- function(
       onecodeLog = NULL
     )
     
-    # Display selected assembly information
-    output$selectedAssembly <- renderText({
-      if (!is.null(fileNames$teGenome) && file.exists(fileNames$teGenome)) {
-        species <- parsePath(fileNames$teGenome, 3)
-        strain <- parsePath(fileNames$teGenome, 4)
-        paste0(species, " / ", strain)
+    # Display RepeatMasker library path
+    output$rmLibraryPath <- renderText({
+      if (!is.null(fileNames$teFinalLib) && file.exists(fileNames$teFinalLib)) {
+        fileNames$teFinalLib
       } else {
-        "No assembly selected"
+        "No library path available"
       }
     })
     
-    # Display selected library information
-    output$selectedLibrary <- renderText({
-      if (!is.null(teLibs$teFinalNR) && length(teLibs$teFinalNR) > 0) {
-        paste0("Final library: ", length(teLibs$teFinalNR), " elements")
-      } else {
-        "No curated library available"
-      }
-    })
     
     # Display annotation status
     output$annotationStatus <- renderText({
@@ -169,11 +182,20 @@ annotationServer <- function(
       
       # Run RepeatMasker
       tryCatch({
+        # Get species parameter (NULL if empty string or not selected)
+        species_param <- if (is.null(input$rmSpecies) || input$rmSpecies == "") {
+          NULL
+        } else {
+          input$rmSpecies
+        }
+        
         run_repeatmasker(
           genome = fileNames$teGenome,
           library = fileNames$teFinalLib,
           cores = input$annCores,
-          outdir = fileNames$teAnnotationDir
+          outdir = fileNames$teAnnotationDir,
+          engine = input$rmEngine,
+          species = species_param
         )
         annotationState$repeatmaskerLog <- "RepeatMasker completed"
       }, error = function(e) {
@@ -294,45 +316,6 @@ annotationServer <- function(
       return(list(ready = TRUE, message = "Ready to display genome browser"))
     })
     
-    # Render genome browser container
-    output$genomeBrowserContainer <- renderUI({
-      status <- annotationStatus()
-      
-      if (!status$ready) {
-        # Show message when annotation is not ready
-        return(tags$div(
-          style = "padding: 20px; text-align: center; color: #999;",
-          status$message
-        ))
-      }
-      
-      # Check if JBrowseR package is available before rendering
-      if (!requireNamespace("JBrowseR", quietly = TRUE)) {
-        return(tags$div(
-          class = "alert alert-warning",
-          tags$strong("JBrowseR package not installed."),
-          tags$p("Please install JBrowseR package to view the genome browser:"),
-          tags$code("install.packages('JBrowseR')")
-        ))
-      }
-      
-      # Show JBrowseR genome browser when annotation is ready
-      tagList(
-        h2("Genome Browser"),
-        p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
-        tryCatch({
-          # Render JBrowseR output
-          JBrowseR::JBrowseROutput(ns("jbrowse"), height = "600px")
-        }, error = function(e) {
-          tags$div(
-            class = "alert alert-danger",
-            tags$strong("Error loading genome browser:"),
-            tags$p(e$message)
-          )
-        })
-      )
-    })
-    
     # Render JBrowseR genome browser
     output$jbrowse <- JBrowseR::renderJBrowseR({
       # Only render if annotation is ready
@@ -366,19 +349,12 @@ annotationServer <- function(
           assembly_name <- paste0(species, " (", original_genome_name, ")")
         }
         
-        # Initialize JBrowseR configuration
-        config <- initialize_jbrowse_annotation(
-          genome_file = genome_file,
-          gff_file = gff_file,
-          assembly_name = assembly_name
-        )
-        
         # Create and return JBrowseR instance
         JBrowseR::JBrowseR(
           "View",
-          assembly = config$assembly,
-          tracks = config$tracks,
-          defaultSession = config$default_session
+          assembly = assembly
+          # tracks = config$tracks,
+          # defaultSession = config$default_session
         )
         
       }, error = function(e) {
@@ -391,6 +367,11 @@ annotationServer <- function(
         return(NULL)
       })
     })
+    
+    jbrowseServer(
+      id = "JBrowse2"
+      , fileNames = fileNames
+    )
     
   })
 }
