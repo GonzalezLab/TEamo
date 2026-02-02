@@ -9,6 +9,13 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teGenome <- teData[selectedRow, "Genome_file"]
   fileNames$teRepeatLib <- teData[selectedRow, "Raw_file"]
   
+  # Store the original genome filename for display purposes
+  if ("Genome" %in% colnames(teData)) {
+    fileNames$teGenomeDisplayName <- teData[selectedRow, "Genome"]
+  } else {
+    fileNames$teGenomeDisplayName <- basename(fileNames$teGenome)
+  }
+  
   ## TE Modeling folder ----
   fileNames$rm2Dir <- file.path(fileNames$teBase, "RM2_output")
   fileNames$helOutDir <- file.path(fileNames$rm2Dir, "heliano")
