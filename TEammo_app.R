@@ -214,7 +214,9 @@ mchelper_ui <- dashboardPage(
             , column(12, DTOutput("teAnnotationData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , p("Select an assembly with finished curation to proceed with annotation.")
+            , jbrowseUi("test")
           )
+          
           # #############-
           # ## Annotation Pipeline UI----
           # #############-
@@ -645,7 +647,10 @@ mchelper_server <- function(input, output, session) {
     currentAssembly = currentAssembly,
     md_path = "docs/annotationHelp.md"
   )
-
+  
+  jbrowseServer(
+    id = "test"
+  )
   #############-
   ## End of Annotation module----
   #############-

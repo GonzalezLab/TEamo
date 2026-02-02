@@ -54,20 +54,19 @@ annotationUI <- function(id) {
           )
         )# end of mainPanel
       )# end of sidebarLayout
-      ,
-      fluidRow(
-        column(12,
-               uiOutput(ns("genomeBrowserContainer"))
-        )
-      )
+      # fluidRow(
+      #   column(12,
+      #          uiOutput(ns("genomeBrowserContainer"))
+      #   )
+      # )
     )
   )
 }
-tryCatch({
-  data_server <- JBrowseR::serve_data("www")
-}, error = function(e) {
-  message("Error serving JBrowseR data: ", e$message)
-})
+# tryCatch({
+#   data_server <- JBrowseR::serve_data("www")
+# }, error = function(e) {
+#   message("Error serving JBrowseR data: ", e$message)
+# })
 annotationServer <- function(
     id, fileNames, teLibs, nCores, mchStatus, currentAssembly = NULL, md_path = NULL) {
   moduleServer(id, function(input, output, session){
