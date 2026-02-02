@@ -1,5 +1,8 @@
 
-teTrim <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL, wait = TRUE, session){
+# Module server function for TE trimming
+# This is a helper function that performs the trimming operation
+# and returns the updated library with proper sequence ordering
+teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL, leftTrim = NA, rightTrim = NA, teGenome = NULL, wait = TRUE, session = getDefaultReactiveDomain()){
   teSeq <- teLib[seqId]
   # trimDir <- paste0(outDir, "/trimming")
   if(dir.exists(trimDir)){
@@ -37,21 +40,40 @@ teTrim <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib = NULL
     write.table(data.frame(leftTrim = leftTrim, rightTrim = rightTrim), row.names = FALSE
                 , file = paste0(seqPath, "_trimPositions.tsv"), sep = "\t")
     if(wait){
-      # User wants to wait for the trim
-      #update the TE seq to analyze
-      updateSelectizeInput(inputId = inputId, selected = "__tmp__", choices = c("__tmp__", names(teLib)))
+      # User wants to wait for the trim - keep current sequence selected
       removeModal()
-      updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
+      # Force plot refresh by temporarily changing selection, then changing back
+      # This triggers the observeEvent(input$teSeq) to reload the trimmed TE-Aid plots
+      allNames <- names(teLib)
+      if(length(allNames) > 1) {
+        # Find a temporary selection that's different from current
+        tempSelection <- allNames[allNames != seqId][1]
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = tempSelection)
+        # Then immediately update back to the original selection
+        # Shiny processes these sequentially, so both updates will fire
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = seqId)
+      } else {
+        # Only one sequence - update twice with same selection to force reactive
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = NULL)
+        updateSelectizeInput(session = session, inputId = inputId, choices = allNames, selected = seqId)
+      }
+      return(teLib) # Return library unchanged in order
     } else {
       # We send it to last position of the library
       teLib <- moveToLast(teLib = teLib, seqID = seqId)
       removeModal()
-      updateSelectizeInput(inputId = inputId, choices = c(names(teLib)))
+      # Update choices with reordered library, sequence is now at the end
+      updateSelectizeInput(session = session, inputId = inputId, choices = names(teLib), selected = seqId)
+      return(teLib) # Return reordered library
     }
   } else{
     showModal(modalDialog(
       title = "¡Trimming parameters are not met!",
-      "You are trying to trim a sequence larger thant the sequence itself. Please review your trimming parameters and re-trim"
+      "You are trying to trim a sequence larger than the sequence itself. Please review your trimming parameters and re-trim"
     ))
+    return(teLib) # Return library unchanged on error
   }
 }
+
+# Legacy wrapper for backwards compatibility
+teTrim <- teTrimModule

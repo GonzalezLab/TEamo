@@ -616,20 +616,47 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     #### Trim TE ------
     observeEvent(input$teTrim, {
-      teTrim(trimDir = paste0(dirname(fileName()), "/MI_MCH/trimming")
-             , seqId = input$teSeq, teLib = teLib(), leftTrim = trimRange$left
-             , rightTrim = trimRange$right, teGenome = genome(),
-             wait = input$waitTrim)
+      # Store current sequence before trimming
+      currentSeq <- input$teSeq
+      # Call trim function and update the library with returned value
+      updatedLib <- teTrimModule(
+        inputId = "teSeq",
+        seqId = currentSeq,
+        trimDir = paste0(dirname(fileName()), "/MI_MCH/trimming"),
+        teLib = teLib(),
+        leftTrim = trimRange$left,
+        rightTrim = trimRange$right,
+        teGenome = genome(),
+        wait = input$waitTrim,
+        session = session
+      )
+      # Update the reactive library with the potentially reordered library
+      teLib(updatedLib)
     })
     
     #### Undo trimming ----
     observeEvent(input$teTrimDiscard, {
-      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
+      # Store current sequence to preserve selection
+      currentSeq <- input$teSeq
+      seqName <- currentSeq %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
       seqFa <- paste0(moduleDirs$MI, "/trimming/", seqName, ".fa*")
-      updateSelectizeInput(inputId = "teSeq", selected = "__tmp__", choices = c("__tmp__", names(teLib())))
-      cat("Undoing the trimming of the sequence: ", seqName)
+      cat("Undoing the trimming of the sequence: ", seqName, "\n")
       unlink(seqFa, recursive = TRUE, expand = TRUE)
-      updateSelectizeInput(inputId = "teSeq", choices = c(names(teLib())))
+      # Force plot refresh by temporarily changing selection, then changing back
+      # This triggers the observeEvent(input$teSeq) to reload the original TE-Aid plots
+      allNames <- names(teLib())
+      if(length(allNames) > 1) {
+        # Find a temporary selection that's different from current
+        tempSelection <- allNames[allNames != currentSeq][1]
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = tempSelection)
+        # Then immediately update back to the original selection
+        # Shiny processes these sequentially, so both updates will fire
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = currentSeq)
+      } else {
+        # Only one sequence - update twice with same selection to force reactive
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = NULL)
+        updateSelectizeInput(session = session, inputId = "teSeq", choices = allNames, selected = currentSeq)
+      }
     })
     
     #### Discard TE model --------
