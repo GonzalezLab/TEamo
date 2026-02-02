@@ -5,20 +5,6 @@
 # - Delete buttons in master table
 dev_mode <- Sys.getenv("DEV_MODE", "false") == "true"
 
-source("TEammo_functions.R")
-invisible(
-  lapply(
-    list.files("R", pattern = "\\.R$", full.names = TRUE),
-    source
-  )
-)
-invisible(
-  lapply(
-    list.files("modules", pattern = "\\.R$", full.names = TRUE),
-    source
-  )
-)
-
 # if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
 
@@ -28,6 +14,23 @@ for (i in 1:length(pkgs.list)){
     require(pkgs.list[i], character.only = TRUE)
   }else{require(pkgs.list[1],character.only = TRUE)}
 }
+
+# Load app modules
+invisible(
+  lapply(
+    list.files("modules", pattern = "\\.R$", full.names = TRUE),
+    source
+  )
+)
+
+# Load app functions
+invisible(
+  lapply(
+    list.files("R", pattern = "\\.R$", full.names = TRUE),
+    source
+  )
+)
+source("TEammo_functions.R")
 
 options(shiny.maxRequestSize = 100*1024^2) # 100 MB, change according to genome sizes to upload
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
@@ -41,12 +44,12 @@ teClassification <- rbind(
 #check nematoda BUSCO libs
 if(!file.exists("data/BUSCO_libs/diptera_odb12_ALL.hmm")){
   dir.create("data/BUSCO_libs")
-  cat("BUSCO library for nematode not found, downloading version 10 ----\n")
+  cat("BUSCO library for diptera not found, downloading version 12 ----\n")
   system("wget https://busco-data.ezlab.org/v5/data/lineages/diptera_odb12.2025-07-01.tar.gz -O - > data/BUSCO_libs/diptera_odb12.2025-07-01.tar.gz && cd data/BUSCO_libs && tar xzf diptera_odb12.2025-07-01.tar.gz")
   system("cat data/BUSCO_libs/diptera_odb12/hmms/*.hmm > data/BUSCO_libs/diptera_odb12_ALL.hmm")
   cat("Cleanning intermediate files ----\n")
   system("rm -rd data/BUSCO_libs/*.tar.gz data/BUSCO_libs/diptera_odb12")
-}else{cat("Nematode busco lib already existing")}
+}else{cat("Diptera busco lib already existing")}
 
 #check for MCHelper databases ----
 if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
