@@ -4,7 +4,7 @@ channels:
   - bioconda
 dependencies:
   # --- Core ---
-  - python=3.12
+  - python=3.10
   - pip
   - setuptools
   - wheel
@@ -13,8 +13,8 @@ dependencies:
   - nodejs
 
   # --- Python scientific ---
-  - numpy==2.0.0
-  - pandas
+  - numpy<=2
+  - pandas<2.1
   - scipy
   - scikit-learn
   - matplotlib
