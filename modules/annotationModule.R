@@ -54,7 +54,19 @@ annotationUI <- function(id) {
           )
         )# end of mainPanel
       )# end of sidebarLayout
-      , jbrowseUi(ns("JBrowse2"))
+      ,
+      # Only show JBrowse when annotation is complete; otherwise show a "not ready" message.
+      conditionalPanel(
+        condition = "output.annotationStatus.indexOf('Complete') === -1",
+        div(
+          class = "alert alert-info",
+          "Genome browser is not ready yet. It will become available once the annotation pipeline has completed."
+        )
+      ),
+      conditionalPanel(
+        condition = "output.annotationStatus.indexOf('Complete') !== -1",
+        jbrowseUi(ns("JBrowse2"))
+      )
     )
   )
 }
