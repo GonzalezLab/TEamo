@@ -23,6 +23,7 @@ annotationUI <- function(id) {
                                   min = 1, max = parallel::detectCores(), 
                                   value = ceiling(min(parallel::detectCores()/2, 10)), 
                                   width = "100%"))
+            , column(4, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
           )
           , fluidRow(
             column(4, actionButton(ns("runAnnotation"), label = "Run Annotation", 
@@ -39,14 +40,15 @@ annotationUI <- function(id) {
               h4("Annotation Status"),
               verbatimTextOutput(ns("annotationStatus"), placeholder = TRUE)
             )
-          ),
-          fluidRow(
-            column(12,
-              uiOutput(ns("genomeBrowserContainer"))
-            )
           )
         )# end of mainPanel
       )# end of sidebarLayout
+      ,
+      fluidRow(
+        column(12,
+               uiOutput(ns("genomeBrowserContainer"))
+        )
+      )
     )
   )
 }
@@ -136,39 +138,97 @@ annotationServer <- function(
         return()
       }
       
+      # Check if annotation has already been run to prevent double execution
+      if (!is.null(fileNames$octftaDir) && dir.exists(fileNames$octftaDir)) {
+        gff_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
+        if (file.exists(gff_file)) {
+          showModal(modalDialog(
+            title = "Annotation Already Exists",
+            "Annotation has already been run for this sample. Reset the annotation if you want to run it again.",
+            footer = modalButton("Close")
+          ))
+          return()
+        }
+      }
+      
       # Start annotation process
       annotationState$running <- TRUE
       annotationState$completed <- FALSE
       
-      showModal(modalDialog(
-        title = "Starting Annotation",
-        "Annotation process is starting. This may take a while...",
-        footer = NULL
-      ))
+      # Create log file paths
+      rm_log <- file.path(fileNames$teAnnotationDir, "repeatmasker.log")
       
-      # Run RepeatMasker (stub)
+      # Show log panel for RepeatMasker
+      logPanelServer(
+        id = "rm_log_panel",
+        log_path = rm_log,
+        title = "RepeatMasker Progress",
+        nLines = 50,
+        refresh_ms = 500,
+        finished_token = "RepeatMasker completed at:"
+      )
+      
+      # Run RepeatMasker
       tryCatch({
-        run_repeatmasker_stub(
+        run_repeatmasker(
           genome = fileNames$teGenome,
           library = fileNames$teFinalLib,
           cores = input$annCores,
           outdir = fileNames$teAnnotationDir
         )
-        annotationState$repeatmaskerLog <- "RepeatMasker completed (stub)"
+        annotationState$repeatmaskerLog <- "RepeatMasker completed"
       }, error = function(e) {
         showNotification(paste("RepeatMasker error:", e$message), type = "error")
         annotationState$running <- FALSE
         return()
       })
       
-      # Run OneCodeToFindThemAll (stub)
+      # Show log panel for OneCode dictionary building
+      logPanelServer(
+        id = "onecode_dict_log_panel",
+        log_path = fileNames$octftaBuildLog,
+        title = "Building Dictionary",
+        nLines = 50,
+        refresh_ms = 500,
+        finished_token = "Dictionary building completed"
+      )
+      
+      # Run OneCodeToFindThemAll dictionary building
       tryCatch({
-        run_onecode_stub(
-          genome = fileNames$teGenome,
-          repeatmasker_out = file.path(fileNames$teAnnotationDir, "repeatmasker.out"),
-          outdir = fileNames$teAnnotationDir
+        run_onecode_dictionary(
+          rm_output = fileNames$teAnnotationDir
+          , outdir = fileNames$octftaDir
+          , logFile = fileNames$octftaBuildLog
         )
-        annotationState$onecodeLog <- "OneCodeToFindThemAll completed (stub)"
+      }, error = function(e) {
+        showNotification(paste("OneCode dictionary error:", e$message), type = "error")
+        annotationState$running <- FALSE
+        return()
+      })
+      
+      # Show log panel for OneCode main pipeline
+      logPanelServer(
+        id = "onecode_log_panel",
+        log_path = fileNames$octftaLog,
+        title = "OneCodeToFindThemAll Progress",
+        nLines = 50,
+        refresh_ms = 500,
+        finished_token = "OneCodeToFindThemAll pipeline completed successfully"
+      )
+      
+      # Run OneCode main pipeline
+      tryCatch({
+        run_onecode(
+          rm_clean = fileNames$octftaClean
+          , dict_file = fileNames$octftaDict
+          , outdir = fileNames$octftaDir
+          , cores = input$annCores
+          , use_unknown = TRUE
+          , strict = TRUE
+          , logFile = fileNames$octftaLog
+          , curator = input$teCurator
+        )
+        annotationState$onecodeLog <- "OneCodeToFindThemAll completed"
       }, error = function(e) {
         showNotification(paste("OneCodeToFindThemAll error:", e$message), type = "error")
         annotationState$running <- FALSE
@@ -178,7 +238,6 @@ annotationServer <- function(
       annotationState$running <- FALSE
       annotationState$completed <- TRUE
       
-      removeModal()
       showNotification("Annotation completed successfully", type = "message")
     })
     
@@ -201,9 +260,11 @@ annotationServer <- function(
       annotationState$repeatmaskerLog <- NULL
       annotationState$onecodeLog <- NULL
       
-      # Remove annotation output directory if it exists
-      if (!is.null(fileNames$teAnnotationDir) && dir.exists(fileNames$teAnnotationDir)) {
-        unlink(fileNames$teAnnotationDir, recursive = TRUE)
+      # Remove entire Annotation folder (both RM and OCTFTA subdirectories)
+      annotation_parent <- file.path(fileNames$teBase, "Annotation")
+      if (dir.exists(annotation_parent)) {
+        unlink(annotation_parent, recursive = TRUE)
+        cat("Removed annotation folder:", annotation_parent, "\n")
       }
       
       removeModal()
@@ -212,13 +273,9 @@ annotationServer <- function(
     
     # Reactive to check annotation completion status
     annotationStatus <- reactive({
-      # Check if annotation has been marked as completed
-      if (!annotationState$completed) {
-        return(list(ready = FALSE, message = "Run annotation pipeline first"))
-      }
-      
-      # Validate annotation outputs exist
-      status <- check_annotation_complete(fileNames$teAnnotationDir)
+      # First, check if annotation outputs exist on disk
+      # This allows detecting previously completed annotations
+      status <- check_annotation_complete(fileNames$teAnnotationDir, fileNames$octftaDir)
       
       if (!status$complete) {
         return(list(ready = FALSE, message = status$message))
@@ -227,6 +284,12 @@ annotationServer <- function(
       # Check that genome file exists
       if (is.null(fileNames$teGenome) || !file.exists(fileNames$teGenome)) {
         return(list(ready = FALSE, message = "Genome assembly file not found"))
+      }
+      
+      # If we reach here, annotation is complete (either from current or previous session)
+      # Update the state to reflect completion if not already set
+      if (!annotationState$completed) {
+        annotationState$completed <- TRUE
       }
       
       return(list(ready = TRUE, message = "Ready to display genome browser"))
@@ -256,7 +319,7 @@ annotationServer <- function(
       
       # Show JBrowseR genome browser when annotation is ready
       tagList(
-        h4("Genome Browser"),
+        h2("Genome Browser"),
         p("Interactive genome browser showing TE annotations. Use the controls to navigate and zoom."),
         tryCatch({
           # Render JBrowseR output
@@ -282,18 +345,26 @@ annotationServer <- function(
       tryCatch({
         # Get paths to annotation files
         genome_file <- fileNames$teGenome
-        gff_file <- file.path(fileNames$teAnnotationDir, "onecode.gff")
+        gff_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
         
         # Parse species and strain for assembly name with fallback
         species <- parsePath(genome_file, 3)
         strain <- parsePath(genome_file, 4)
         
+        # Get the original genome filename for display
+        original_genome_name <- if (!is.null(fileNames$teGenomeDisplayName)) {
+          fileNames$teGenomeDisplayName
+        } else {
+          basename(genome_file)
+        }
+        
         # Validate parsed values and provide fallback
         if (is.na(species) || is.na(strain) || species == "" || strain == "") {
           # Use filename as fallback
-          assembly_name <- tools::file_path_sans_ext(basename(genome_file))
+          assembly_name <- tools::file_path_sans_ext(original_genome_name)
         } else {
-          assembly_name <- paste(species, strain, sep = "_")
+          # Use "Species (original_genome_filename)" format
+          assembly_name <- paste0(species, " (", original_genome_name, ")")
         }
         
         # Initialize JBrowseR configuration
@@ -305,9 +376,10 @@ annotationServer <- function(
         
         # Create and return JBrowseR instance
         JBrowseR::JBrowseR(
+          "View",
           assembly = config$assembly,
           tracks = config$tracks,
-          defaultSession = config$defaultSession
+          defaultSession = config$default_session
         )
         
       }, error = function(e) {

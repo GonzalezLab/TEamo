@@ -1,36 +1,38 @@
 #' Check if Annotation Pipeline has been Run
 #'
 #' Verifies that both RepeatMasker and OneCodeToFindThemAll have completed
-#' successfully by checking for required output files.
+#' successfully by checking for required output files in their respective
+#' subdirectories.
 #'
-#' @param annotation_dir Path to the annotation output directory
+#' @param rm_dir Path to RepeatMasker output directory (RM subdirectory)
+#' @param octfta_dir Path to OneCodeToFindThemAll output directory (OCTFTA subdirectory)
 #'
 #' @return A list with 'complete' (logical), 'message' (character), and 
 #'   'missing_files' (character vector) indicating which files are missing
 #' @export
-check_annotation_complete <- function(annotation_dir) {
+check_annotation_complete <- function(rm_dir, octfta_dir) {
   
-  # Check if annotation directory exists
-  if (is.null(annotation_dir) || !dir.exists(annotation_dir)) {
-    return(list(
-      complete = FALSE,
-      message = "Annotation directory does not exist. Please run the annotation pipeline first.",
-      missing_files = c("annotation_dir")
-    ))
+  missing_files <- character()
+  
+  # Check RepeatMasker output directory and files
+  if (is.null(rm_dir) || !dir.exists(rm_dir)) {
+    missing_files <- c(missing_files, "RepeatMasker output directory (RM)")
+  } else {
+    # Look for any .out file in the RepeatMasker directory
+    rm_out_files <- list.files(rm_dir, pattern = "\\.out$", full.names = FALSE)
+    if (length(rm_out_files) == 0) {
+      missing_files <- c(missing_files, "RepeatMasker .out file")
+    }
   }
   
-  # Required output files from annotation pipeline
-  required_files <- c(
-    repeatmasker_out = "repeatmasker.out",
-    onecode_gff = "onecode.gff"
-  )
-  
-  # Check for each required file
-  missing_files <- character()
-  for (file_name in required_files) {
-    file_path <- file.path(annotation_dir, file_name)
-    if (!file.exists(file_path)) {
-      missing_files <- c(missing_files, file_name)
+  # Check OneCodeToFindThemAll output directory and files
+  if (is.null(octfta_dir) || !dir.exists(octfta_dir)) {
+    missing_files <- c(missing_files, "OneCodeToFindThemAll output directory (OCTFTA)")
+  } else {
+    # Check for element_sorted.gff file
+    gff_file <- file.path(octfta_dir, "element_sorted.gff")
+    if (!file.exists(gff_file)) {
+      missing_files <- c(missing_files, "element_sorted.gff")
     }
   }
   
@@ -45,7 +47,7 @@ check_annotation_complete <- function(annotation_dir) {
     return(list(
       complete = FALSE,
       message = paste(
-        "Annotation incomplete. Missing files:",
+        "Annotation incomplete. Missing:",
         paste(missing_files, collapse = ", ")
       ),
       missing_files = missing_files
@@ -54,16 +56,52 @@ check_annotation_complete <- function(annotation_dir) {
 }
 
 
-#' Get JBrowse2 Assembly Configuration
+#' Convert File Path to HTTP URL for Shiny
 #'
-#' Creates assembly configuration for JBrowse2R from a genome FASTA file.
+#' Converts an absolute file path to an HTTP URL that can be accessed
+#' through Shiny's resource path system.
+#'
+#' @param file_path Absolute path to a file in the data directory
+#'
+#' @return HTTP URL string for accessing the file through Shiny
+#' @export
+convert_path_to_url <- function(file_path) {
+  # Normalize the path to handle different OS path formats
+  file_path <- normalizePath(file_path, mustWork = FALSE)
+  
+  # Get the absolute data directory path
+  data_dir <- normalizePath("./data", mustWork = FALSE)
+  
+  # Check if the file is within the data directory
+  if (!grepl(paste0("^", gsub("\\\\", "\\\\\\\\", data_dir)), file_path)) {
+    stop("File must be within the data directory: ", file_path)
+  }
+  
+  # Extract the relative path from data directory
+  # Remove the data_dir prefix and any leading separators
+  rel_path <- sub(paste0("^", gsub("\\\\", "\\\\\\\\", data_dir)), "", file_path)
+  rel_path <- sub("^[\\/\\\\]+", "", rel_path)
+  
+  # Convert to URL with forward slashes
+  rel_path <- gsub("\\\\", "/", rel_path)
+  
+  # Build the URL using the resource path (no leading slash)
+  url <- paste0("genome_data/", rel_path)
+  
+  return(url)
+}
+
+
+#' Create JBrowseR Assembly Configuration
+#'
+#' Creates assembly configuration for JBrowseR from a genome FASTA file.
 #'
 #' @param genome_file Path to the genome assembly FASTA file
 #' @param assembly_name Name for the assembly (defaults to basename without extension)
 #'
-#' @return A list containing assembly configuration for JBrowse2R
+#' @return A JBrowseR assembly object
 #' @export
-get_jbrowse_assembly_config <- function(genome_file, assembly_name = NULL) {
+create_jbrowse_assembly <- function(genome_file, assembly_name = NULL) {
   
   if (!file.exists(genome_file)) {
     stop("Genome file does not exist: ", genome_file)
@@ -74,75 +112,70 @@ get_jbrowse_assembly_config <- function(genome_file, assembly_name = NULL) {
     assembly_name <- tools::file_path_sans_ext(basename(genome_file))
   }
   
-  # Create assembly configuration
-  assembly_config <- list(
-    name = assembly_name,
-    sequence = list(
-      type = "ReferenceSequenceTrack",
-      trackId = paste0(assembly_name, "_sequence"),
-      adapter = list(
-        type = "IndexedFastaAdapter",
-        fastaLocation = list(
-          uri = genome_file
-        ),
-        faiLocation = list(
-          uri = paste0(genome_file, ".fai")
-        )
-      )
-    )
+  # Convert absolute path to HTTP URL for Shiny resource path
+  # Assumes data files are in ./data directory and resource path "genome_data" is set
+  genome_url <- convert_path_to_url(genome_file)
+  
+  # Check if genome file is bgzipped
+  is_bgzipped <- grepl("\\.gz$", genome_file, ignore.case = TRUE)
+  
+  # Create assembly using JBrowseR's assembly() function
+  assembly_obj <- JBrowseR::assembly(
+    genome_url,
+    bgzip = is_bgzipped,
+    aliases = c(assembly_name)
   )
   
-  return(assembly_config)
+  return(assembly_obj)
 }
 
 
-#' Get JBrowse2 GFF Track Configuration
+#' Create JBrowseR GFF Track
 #'
-#' Creates track configuration for displaying GFF3 annotations in JBrowse2R.
+#' Creates track configuration for displaying GFF3 annotations in JBrowseR.
 #'
 #' @param gff_file Path to the GFF3 annotation file
 #' @param track_id Unique identifier for the track
-#' @param track_name Display name for the track
-#' @param track_category Category for organizing tracks (optional)
+#' @param assembly_obj JBrowseR assembly object
+#' @param track_name Display name for the track (optional)
 #'
-#' @return A list containing track configuration for JBrowse2R
+#' @return A JBrowseR track object
 #' @export
-get_jbrowse_gff_track <- function(gff_file, track_id, track_name, 
-                                    track_category = "Annotation") {
+create_jbrowse_gff_track <- function(gff_file, track_id, assembly_obj, 
+                                      track_name = NULL) {
   
   if (!file.exists(gff_file)) {
     stop("GFF file does not exist: ", gff_file)
   }
   
-  # Create track configuration
-  track_config <- list(
-    type = "FeatureTrack",
-    trackId = track_id,
-    name = track_name,
-    category = list(track_category),
-    assemblyNames = list(),  # Will be set by assembly configuration
-    adapter = list(
-      type = "Gff3Adapter",
-      gffLocation = list(
-        uri = gff_file
-      )
-    )
+  # Use track_id as name if not provided
+  if (is.null(track_name)) {
+    track_name <- track_id
+  }
+  
+  # Convert absolute path to HTTP URL for Shiny resource path
+  gff_url <- convert_path_to_url(gff_file)
+  
+  # Create track using JBrowseR's track_feature() function
+  track_obj <- JBrowseR::track_feature(
+    gff_url,
+    assembly_obj
   )
   
-  return(track_config)
+  return(track_obj)
 }
 
 
-#' Initialize JBrowse2 Instance for Annotation Results
+#' Initialize JBrowseR Instance for Annotation Results
 #'
-#' Sets up a complete JBrowse2R instance with genome assembly and 
+#' Sets up a complete JBrowseR instance with genome assembly and 
 #' TE annotation tracks.
 #'
 #' @param genome_file Path to genome assembly FASTA file
 #' @param gff_file Path to OneCodeToFindThemAll GFF output
 #' @param assembly_name Name for the assembly (optional)
 #'
-#' @return A JBrowse2R configuration list ready for rendering
+#' @return A list with assembly, tracks, and default_session for JBrowseR
 #' @export
 initialize_jbrowse_annotation <- function(genome_file, gff_file, 
                                           assembly_name = NULL) {
@@ -192,54 +225,30 @@ initialize_jbrowse_annotation <- function(genome_file, gff_file,
     assembly_name <- tools::file_path_sans_ext(basename(genome_file))
   }
   
-  # Create assembly configuration
-  assembly_config <- get_jbrowse_assembly_config(genome_file, assembly_name)
+  # Create assembly using JBrowseR
+  assembly_obj <- create_jbrowse_assembly(genome_file, assembly_name)
   
   # Create TE annotation track
-  te_track <- get_jbrowse_gff_track(
+  te_track <- create_jbrowse_gff_track(
     gff_file = gff_file,
     track_id = "te_annotation",
-    track_name = "TE Annotation (OneCodeToFindThemAll)",
-    track_category = "TE Annotation"
+    assembly_obj = assembly_obj,
+    track_name = "TE Annotation (OneCodeToFindThemAll)"
   )
   
-  # Update track assembly reference
-  te_track$assemblyNames <- list(assembly_name)
+  # Wrap tracks in JBrowseR tracks() function
+  tracks_obj <- JBrowseR::tracks(te_track)
   
-  # Create JBrowse2 configuration
-  jbrowse_config <- list(
-    assembly = assembly_config,
-    tracks = list(te_track),
-    defaultSession = list(
-      name = "TE Annotation Session",
-      view = list(
-        id = "linearGenomeView",
-        type = "LinearGenomeView",
-        tracks = list(
-          list(
-            type = "ReferenceSequenceTrack",
-            configuration = paste0(assembly_name, "_sequence"),
-            displays = list(
-              list(
-                type = "LinearReferenceSequenceDisplay",
-                configuration = paste0(assembly_name, "_sequence-LinearReferenceSequenceDisplay")
-              )
-            )
-          ),
-          list(
-            type = "FeatureTrack",
-            configuration = "te_annotation",
-            displays = list(
-              list(
-                type = "LinearBasicDisplay",
-                configuration = "te_annotation-LinearBasicDisplay"
-              )
-            )
-          )
-        )
-      )
-    )
+  # Create default session
+  default_session_obj <- JBrowseR::default_session(
+    assembly_obj,
+    c(te_track)
   )
   
-  return(jbrowse_config)
+  # Return configuration components
+  return(list(
+    assembly = assembly_obj,
+    tracks = tracks_obj,
+    default_session = default_session_obj
+  ))
 }
