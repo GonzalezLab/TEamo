@@ -199,6 +199,7 @@ curationServer <- function(
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
     pipelineAssembly <- reactiveVal(NULL)  # Track which assembly the pipeline was started for
+    miServerInitialized <- reactiveVal(FALSE)  # Track if manual inspection server has been initialized
     
     # Observer to reset pipeState when assembly changes
     observe({
@@ -212,6 +213,7 @@ curationServer <- function(
             cat("Module", id, ": Assembly changed, resetting pipeState\n")
             pipeState(FALSE)
             pipelineAssembly(NULL)
+            miServerInitialized(FALSE)  # Reset so MI server can be reinitialized for new assembly
           }
         }
       }
@@ -351,18 +353,11 @@ curationServer <- function(
     observeEvent(pipeState(), {
       req(pipeState())
       
-      # Use assembly-specific ID to ensure each assembly gets its own server instance
-      inspectionId <- if (!is.null(currentAssembly) && !is.null(currentAssembly())) {
-        paste0("inspection-", gsub("/", "-", currentAssembly()))
-      } else {
-        "inspection"
-      }
-      
-      # Only initialize manual inspection server once per assembly
+      # Only initialize manual inspection server once
       if (!miServerInitialized()) {
         # teList <- reactiveValuesToList(teLibs)
         manualInspectionServer(
-          id = inspectionId
+          id = "inspection"
           , fileName = fileNameTmp
           , genome = reactive(fileNames$teGenome)
           , fileNames = fileNames
@@ -372,7 +367,7 @@ curationServer <- function(
         )
         miServerInitialized(TRUE)
       }
-    }, ignoreInit = TRUE)
+    })
     
     #############-
     ## Finish and add curated TE lib to DB----
