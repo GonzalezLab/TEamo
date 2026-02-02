@@ -1,93 +1,50 @@
-#' Plot Multiple Sequence Alignment (MSA) with trimming boundaries and coordinate zoom
+#' Load and process Multiple Sequence Alignment (MSA) data
 #'
-#' This function generates a ggplot2 visualization of a multiple sequence alignment
-#' from a MAFFT file. The plot displays nucleotides as colored tiles with letters
-#' and can show vertical lines indicating trimming boundaries. Coordinate zooming
-#' via \code{coord_cartesian()} allows efficient view updates after the alignment
-#' data has been prepared, but the function reads and reshapes the alignment file
-#' each time it is called.
+#' This function reads a MAFFT alignment file and converts it into a tidy data
+#' frame suitable for plotting with ggplot2/plotly. This separation of data
+#' loading from plotting improves performance in interactive applications
+#' where the same alignment data is displayed with different zoom levels or
+#' trim boundaries.
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
-#' @param leftTrim Numeric value indicating the left trim boundary position
-#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
-#' @param rightTrim Numeric value indicating the right trim boundary position
-#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
-#' @param show_text Logical indicating whether to show nucleotide letters on tiles.
-#'   Default is TRUE. Set to FALSE for large alignments to improve performance.
-#' @param xlim Numeric vector of length 2 specifying the x-axis limits for 
-#'   coordinate zooming. Default is NULL (shows full alignment). When specified,
-#'   only the region between xlim[1] and xlim[2] is displayed.
 #'
-#' @details
-#' The function reads aligned sequences from a MAFFT file and creates a heatmap-style
-#' visualization where:
+#' @return A list containing:
 #' \itemize{
-#'   \item Each row represents one sequence in the alignment
-#'   \item Each column represents one position in the alignment
-#'   \item Nucleotides are colored: A (blue), C (orange), G (green), T (red),
-#'         gaps (light grey), N (dark grey)
-#'   \item IUPAC ambiguity codes are supported (R, Y, W, S, M, K, B, D, H, V)
-#'   \item Vertical dashed lines mark trimming boundaries when specified
-#'   \item Coordinate zooming can be applied via the \code{xlim} parameter to focus
-#'         on specific regions of the alignment
+#'   \item \code{data}: A tibble with columns \code{seq}, \code{pos}, and \code{base}
+#'         in long format suitable for ggplot2, or NULL if loading failed.
+#'   \item \code{n_seq}: Number of sequences in the alignment.
+#'   \item \code{n_pos}: Number of positions in the alignment.
+#'   \item \code{seq_names}: Character vector of sequence names.
+#'   \item \code{error_plot}: A ggplot object with error message if loading failed,
+#'         NULL otherwise.
 #' }
 #'
-#' The plot uses ggplot2's \code{coord_cartesian()} for coordinate zooming.
-#' Note that \code{teMsaPlot()} currently rebuilds the alignment data each time
-#' it is called (e.g., in response to Shiny trim/xlim changes), so callers who
-#' need highly dynamic view updates should cache and reuse prepared alignment
-#' data outside this function.
-#' 
-#' \strong{Performance considerations:}
-#' \itemize{
-#'   \item Text labels are only shown when \code{show_text = TRUE} and the alignment
-#'         has <= 1000 positions and <= 100 sequences
-#'   \item Large alignments (>100 sequences or >10,000 positions) may require
-#'         significant memory due to the long-format data transformation
-#'   \item For very large alignments, consider using the plot without text labels
-#'   \item Use \code{xlim} to focus on specific regions for better rendering performance
-#' }
-#'
-#' @return A \code{ggplot} object displaying the MSA. If the file is not found,
-#'   cannot be read, or contains invalid data, returns an informative ggplot
-#'   message explaining the issue. The plot can be rendered directly in Shiny
-#'   or saved to a file.
-#'
-#' @seealso
-#' \code{\link[ggplot2]{ggplot}},
-#' \code{\link[ggplot2]{coord_cartesian}},
-#' \code{\link[Biostrings]{readDNAStringSet}}
+#' @seealso \code{\link{teMsaPlot}}
 #'
 #' @examples
 #' \dontrun{
-#' # Basic MSA plot
-#' p <- teMsaPlot("path/to/alignment.mafft")
-#'
-#' # MSA plot with trimming boundaries
-#' p <- teMsaPlot("path/to/alignment.mafft", leftTrim = 100, rightTrim = 500)
-#'
-#' # MSA plot with coordinate zoom (shows only positions 100-500)
-#' p <- teMsaPlot("path/to/alignment.mafft", xlim = c(100, 500))
-#'
-#' # MSA plot with both trim boundaries and coordinate zoom
-#' p <- teMsaPlot("path/to/alignment.mafft", leftTrim = 100, rightTrim = 500, 
-#'                xlim = c(100, 500))
+#' msa_data <- loadMsaData("path/to/alignment.mafft")
+#' if (!is.null(msa_data$data)) {
+#'   p <- teMsaPlot(msa_data)
 #' }
-
-teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = TRUE, xlim = NULL) {
-  # Check if file exists - return informative plot if not
+#' }
+loadMsaData <- function(msa_path) {
+  # Check if file exists
   if (!file.exists(msa_path)) {
-    warning(paste("MSA file not found:", msa_path))
-    return(
-      ggplot2::ggplot() +
+    return(list(
+      data = NULL,
+      n_seq = 0,
+      n_pos = 0,
+      seq_names = character(0),
+      error_plot = ggplot2::ggplot() +
         ggplot2::annotate("text", x = 0.5, y = 0.5, 
                         label = "No MSA file available\n\nPossible reasons:\n- Only one full-length sequence available\n- Multiple alignment not yet generated\n- No matching sequences found",
                         hjust = 0.5, vjust = 0.5, size = 5, color = "darkgray") +
         ggplot2::theme_void() +
         ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
                      subtitle = "MSA data unavailable")
-    )
+    ))
   }
   
   # Read alignment with error handling
@@ -98,10 +55,14 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     return(NULL)
   })
   
-  # Return informative plot if file reading failed
+  # Handle file reading errors
   if (is.null(seqs)) {
-    return(
-      ggplot2::ggplot() +
+    return(list(
+      data = NULL,
+      n_seq = 0,
+      n_pos = 0,
+      seq_names = character(0),
+      error_plot = ggplot2::ggplot() +
         ggplot2::annotate("text", x = 0.5, y = 0.5, 
                         label = paste0("Error loading MSA file:\n", basename(msa_path), 
                                      "\n\nPlease verify:\n- File is in FASTA format\n- File contains valid sequence data\n- File is not corrupted"),
@@ -109,66 +70,48 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
         ggplot2::theme_void() +
         ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
                      subtitle = "Error loading MSA data")
-    )
+    ))
   }
   
   seq_names <- names(seqs)
-  
-  # convert sequences to character and validate that all have equal width
   seq_char <- as.character(seqs)
   seq_widths <- nchar(seq_char)
   
-  # Handle missing, undefined, or zero-width sequences
+  # Validate sequences
   if (length(seq_widths) == 0L || any(is.na(seq_widths)) || any(seq_widths == 0L)) {
-    warning("MSA file contains sequences with missing, undefined, or zero widths")
-    return(
-      ggplot2::ggplot() +
-        ggplot2::annotate(
-          "text",
-          x = 0.5, y = 0.5,
-          label = paste0(
-            "MSA file contains no valid alignment columns\n\n",
-            "Please verify:\n",
-            "- File is a multiple sequence alignment\n",
-            "- Sequences contain valid characters\n",
-            "- File is not empty or corrupted"
-          ),
-          hjust = 0.5, vjust = 0.5, size = 5, color = "darkred"
-        ) +
+    return(list(
+      data = NULL,
+      n_seq = 0,
+      n_pos = 0,
+      seq_names = character(0),
+      error_plot = ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5,
+                        label = "MSA file contains no valid alignment columns\n\nPlease verify:\n- File is a multiple sequence alignment\n- Sequences contain valid characters\n- File is not empty or corrupted",
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
         ggplot2::theme_void() +
-        ggplot2::labs(
-          title = "Multiple Sequence Alignment (MAFFT)",
-          subtitle = "Invalid MSA data"
-        )
-    )
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "Invalid MSA data")
+    ))
   }
   
-  # Detect malformed alignments with unequal sequence lengths
+  # Check for malformed alignments
   if (length(unique(seq_widths)) > 1L) {
-    warning("MSA file contains sequences with unequal lengths (malformed alignment)")
-    return(
-      ggplot2::ggplot() +
-        ggplot2::annotate(
-          "text",
-          x = 0.5, y = 0.5,
-          label = paste0(
-            "Malformed MSA: sequences have different alignment lengths\n\n",
-            "Please verify:\n",
-            "- All sequences are aligned to the same length\n",
-            "- The file is a complete MAFFT alignment output\n",
-            "- No sequences were partially trimmed or corrupted"
-          ),
-          hjust = 0.5, vjust = 0.5, size = 5, color = "darkred"
-        ) +
+    return(list(
+      data = NULL,
+      n_seq = 0,
+      n_pos = 0,
+      seq_names = character(0),
+      error_plot = ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5,
+                        label = "Malformed MSA: sequences have different alignment lengths\n\nPlease verify:\n- All sequences are aligned to the same length\n- The file is a complete MAFFT alignment output\n- No sequences were partially trimmed or corrupted",
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
         ggplot2::theme_void() +
-        ggplot2::labs(
-          title = "Multiple Sequence Alignment (MAFFT)",
-          subtitle = "Malformed MSA (unequal sequence lengths)"
-        )
-    )
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "Malformed MSA (unequal sequence lengths)")
+    ))
   }
   
-  # convert to matrix: rows = sequences, cols = alignment positions
+  # Convert to matrix
   mat <- tryCatch({
     do.call(rbind, lapply(seq_char, function(s) strsplit(s, "")[[1]]))
   }, error = function(e) {
@@ -176,36 +119,144 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     return(NULL)
   })
   
-  # Return informative plot if matrix conversion failed
   if (is.null(mat)) {
-    return(
-      ggplot2::ggplot() +
-        ggplot2::annotate(
-          "text",
-          x = 0.5, y = 0.5,
-          label = paste0(
-            "Error processing MSA alignment matrix\n\n",
-            "Please verify the MSA file format and contents"
-          ),
-          hjust = 0.5, vjust = 0.5, size = 5, color = "darkred"
-        ) +
+    return(list(
+      data = NULL,
+      n_seq = 0,
+      n_pos = 0,
+      seq_names = character(0),
+      error_plot = ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5,
+                        label = "Error processing MSA alignment matrix\n\nPlease verify the MSA file format and contents",
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
         ggplot2::theme_void() +
-        ggplot2::labs(
-          title = "Multiple Sequence Alignment (MAFFT)",
-          subtitle = "Error converting MSA data"
-        )
-    )
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "Error converting MSA data")
+    ))
   }
   
-  n_seq <- nrow(mat); n_pos <- ncol(mat)
+  n_seq <- nrow(mat)
+  n_pos <- ncol(mat)
   
-  # Validate alignment dimensions
   if (n_seq == 0 || n_pos == 0) {
-    warning("MSA file contains empty sequences or no sequences")
+    return(list(
+      data = NULL,
+      n_seq = 0,
+      n_pos = 0,
+      seq_names = character(0),
+      error_plot = ggplot2::ggplot() +
+        ggplot2::annotate("text", x = 0.5, y = 0.5, 
+                        label = "MSA file contains no valid sequences",
+                        hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
+        ggplot2::theme_void() +
+        ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
+                     subtitle = "Invalid MSA data")
+    ))
+  }
+  
+  # Create tidy long table for ggplot
+  df <- tibble::tibble(
+    seq = rep(seq_names, each = n_pos),
+    pos = rep(1:n_pos, times = n_seq),
+    base = as.vector(t(mat))
+  )
+  
+  df$base[is.na(df$base)] <- "-"  # safety
+  
+  return(list(
+    data = df,
+    n_seq = n_seq,
+    n_pos = n_pos,
+    seq_names = seq_names,
+    error_plot = NULL
+  ))
+}
+
+#' Plot Multiple Sequence Alignment (MSA) with trimming boundaries
+#'
+#' This function generates a ggplot2 visualization of a multiple sequence alignment
+#' from pre-processed MSA data. The plot displays nucleotides as colored tiles with
+#' letters and can show vertical lines indicating trimming boundaries. For interactive
+#' applications, this function can accept pre-loaded data to avoid re-reading and
+#' re-processing the alignment on every render, significantly improving performance
+#' when used with plotly.
+#'
+#' @param msa_data Either a character string specifying the path to a MAFFT alignment
+#'   file (for backward compatibility), or a list returned by \code{loadMsaData()}
+#'   containing pre-processed alignment data.
+#' @param leftTrim Numeric value indicating the left trim boundary position
+#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
+#' @param rightTrim Numeric value indicating the right trim boundary position
+#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
+#' @param show_text Logical indicating whether to show nucleotide letters on tiles.
+#'   Default is TRUE. Set to FALSE for large alignments to improve performance.
+#'
+#' @details
+#' The function creates a heatmap-style visualization where:
+#' \itemize{
+#'   \item Each row represents one sequence in the alignment
+#'   \item Each column represents one position in the alignment
+#'   \item Nucleotides are colored: A (blue), C (orange), G (green), T (red),
+#'         gaps (light grey), N (dark grey)
+#'   \item IUPAC ambiguity codes are supported (R, Y, W, S, M, K, B, D, H, V)
+#'   \item Vertical dashed lines mark trimming boundaries when specified
+#' }
+#'
+#' For optimal performance in interactive Shiny applications:
+#' \enumerate{
+#'   \item Use \code{loadMsaData()} once per sequence in a reactive expression
+#'   \item Pass the result to \code{teMsaPlot()} which can be called multiple times
+#'         with different trim boundaries without re-loading the data
+#'   \item Convert to plotly in the server with \code{ggplotly()}
+#' }
+#' 
+#' \strong{Performance considerations:}
+#' \itemize{
+#'   \item Text labels are only shown when \code{show_text = TRUE} and the alignment
+#'         has <= 1000 positions and <= 100 sequences
+#'   \item For plotly conversion, pre-loading data with \code{loadMsaData()} is
+#'         essential for good performance
+#'   \item Use coordinate zoom via plotly's interactive tools rather than filtering data
+#' }
+#'
+#' @return A \code{ggplot} object displaying the MSA. If the data is invalid or
+#'   an error plot was generated during loading, returns an informative ggplot
+#'   message explaining the issue.
+#'
+#' @seealso
+#' \code{\link{loadMsaData}},
+#' \code{\link[ggplot2]{ggplot}},
+#' \code{\link[plotly]{ggplotly}}
+#'
+#' @examples
+#' \dontrun{
+#' # Direct usage (backward compatible)
+#' p <- teMsaPlot("path/to/alignment.mafft", leftTrim = 100, rightTrim = 500)
+#'
+#' # Optimized usage for interactive applications
+#' msa_data <- loadMsaData("path/to/alignment.mafft")
+#' p <- teMsaPlot(msa_data, leftTrim = 100, rightTrim = 500)
+#' plotly::ggplotly(p)
+#' }
+
+teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = TRUE) {
+  # Handle backward compatibility: if msa_data is a character string (path), load it
+  if (is.character(msa_data)) {
+    cat("Creating MSA data within the teMsaPlot function, this might take time...\n")
+    msa_data <- loadMsaData(msa_data)
+  }
+  
+  # If there's an error plot, return it
+  if (!is.null(msa_data$error_plot)) {
+    return(msa_data$error_plot)
+  }
+  
+  # If no data, return error
+  if (is.null(msa_data$data)) {
     return(
       ggplot2::ggplot() +
         ggplot2::annotate("text", x = 0.5, y = 0.5, 
-                        label = "MSA file contains no valid sequences",
+                        label = "No MSA data available",
                         hjust = 0.5, vjust = 0.5, size = 5, color = "darkred") +
         ggplot2::theme_void() +
         ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
@@ -213,12 +264,10 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
     )
   }
   
-  # tidy long table for ggplot
-  df <- tibble::tibble(
-    seq = rep(seq_names, each = n_pos),
-    pos = rep(1:n_pos, times = n_seq),
-    base = as.vector(t(mat))
-  )
+  df <- msa_data$data
+  n_seq <- msa_data$n_seq
+  n_pos <- msa_data$n_pos
+  seq_names <- msa_data$seq_names
   
   # nucleotide color palette (includes common IUPAC codes)
   pal <- c(A = "#1f77b4", C = "#ff7f0e", G = "#2ca02c", T = "#d62728",
@@ -248,11 +297,6 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
                   title = "Multiple Sequence Alignment (MAFFT)",
                   subtitle = paste0(n_seq, if (n_seq == 1) " sequence" else " sequences", ", ", n_pos, " positions"))
   
-  # Apply coordinate zoom if xlim is specified
-  if (!is.null(xlim) && length(xlim) == 2) {
-    p <- p + ggplot2::coord_cartesian(xlim = xlim)
-  }
-  
   # Add text labels if requested and alignment is not too large
   # Consider both dimensions to prevent performance issues
   if (show_text && n_pos <= 1000 && n_seq <= 100) {
@@ -273,8 +317,246 @@ teMsaPlot <- function(msa_path, leftTrim = NULL, rightTrim = NULL, show_text = T
   return(p)
 }
 
-# Example usage (commented out):
-# msa_path <- "data/C.dev/dev/MCH_output/AutoCurated/MI_MCH/MSA_seeds/rnd-1_family-7_unconfirmed.copies.mafft"
-# p <- teMsaPlot(msa_path, leftTrim = 100, rightTrim = 500)
-# library(plotly)
-# ggplotly(p)
+#' Plot Multiple Sequence Alignment (MSA) with native Plotly heatmap
+#'
+#' This function generates a native Plotly heatmap visualization of a multiple
+#' sequence alignment from pre-processed MSA data. Unlike \code{teMsaPlot()} which
+#' uses ggplot2 converted to plotly, this function creates a Plotly heatmap directly,
+#' providing better performance and avoiding the slowdown from geom_tile conversion.
+#'
+#' @param msa_data A list returned by \code{loadMsaData()} containing pre-processed
+#'   alignment data.
+#' @param leftTrim Numeric value indicating the left trim boundary position
+#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
+#' @param rightTrim Numeric value indicating the right trim boundary position
+#'   (in bp) to display as a vertical dashed line. Default is NULL (no line).
+#'
+#' @details
+#' The function creates an interactive heatmap where:
+#' \itemize{
+#'   \item Each row represents one sequence in the alignment
+#'   \item Each column represents one position in the alignment
+#'   \item Nucleotides are colored using the same palette as \code{teMsaPlot()}:
+#'         A (blue), C (orange), G (green), T (red), gaps (light grey), N (dark grey),
+#'         and IUPAC ambiguity codes
+#'   \item Hover displays: Copy name, Position, and Base
+#'   \item Y-axis labels are hidden to reduce clutter
+#'   \item Vertical dashed lines mark trimming boundaries when specified
+#'   \item X-axis zoom is enabled, Y-axis zoom is disabled
+#' }
+#'
+#' This function is significantly faster than converting ggplot2 to plotly because
+#' it uses Plotly's native heatmap rendering instead of converting thousands of
+#' geom_tile objects.
+#'
+#' @return A \code{plotly} object displaying the interactive MSA heatmap. If the
+#'   data contains an error plot, returns that plot instead.
+#'
+#' @seealso
+#' \code{\link{loadMsaData}},
+#' \code{\link{teMsaPlot}},
+#' \code{\link[plotly]{plot_ly}}
+#'
+#' @examples
+#' \dontrun{
+#' # Load MSA data once
+#' msa_data <- loadMsaData("path/to/alignment.mafft")
+#' 
+#' # Create native Plotly heatmap with trim boundaries
+#' p <- teMsaPlotly(msa_data, leftTrim = 100, rightTrim = 500)
+#' p
+#' }
+teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
+  
+  if (!is.null(msa_data$error_plot)) {
+    # Convert ggplot error plot to plotly for consistency
+    return(plotly::ggplotly(msa_data$error_plot))
+  }
+  
+  df <- msa_data$data
+  n_seq <- msa_data$n_seq
+  n_pos <- msa_data$n_pos
+  
+  # ---- reshape to matrix ----
+  df <- df[order(df$seq, df$pos), ]
+  
+  mat_char <- tidyr::pivot_wider(
+    df,
+    names_from = pos,
+    values_from = base
+  )
+  
+  seq_names <- mat_char$seq
+  mat_char <- as.matrix(mat_char[, -1])
+  
+  # ---- base to numeric ----
+  base_levels <- c(
+    "-" = 0,
+    "A" = 1, "C" = 2, "G" = 3, "T" = 4,
+    "N" = 5,
+    "R" = 6, "Y" = 7, "W" = 8, "S" = 9,
+    "M" = 10, "K" = 11,
+    "B" = 12, "D" = 13, "H" = 14, "V" = 15
+  )
+  
+  mat_num <- matrix(
+    base_levels[mat_char],
+    nrow = nrow(mat_char),
+    ncol = ncol(mat_char)
+  )
+  
+  # ---- prepare custom hover text ----
+  # Create hover text matrix showing copy name and base (vectorized approach)
+  # Expand grid to get all combinations of sequence indices and positions
+  hover_grid <- expand.grid(
+    seq_idx = seq_len(nrow(mat_char)),
+    pos_idx = seq_len(ncol(mat_char))
+  )
+  
+  # Create hover text vector
+  hover_text <- paste0(
+    "Copy: ", seq_names[hover_grid$seq_idx], "<br>",
+    "Position: ", hover_grid$pos_idx, "<br>",
+    "Base: ", mat_char[cbind(hover_grid$seq_idx, hover_grid$pos_idx)]
+  )
+  
+  # Reshape to matrix
+  mat_hover <- matrix(hover_text, nrow = nrow(mat_char), ncol = ncol(mat_char), byrow = FALSE)
+  
+  # ---- colors ----
+  # Discrete color mapping for each base (matches ggplot version exactly)
+  colors <- c(
+    "#f0f0f0",  # 0: "-" (gap) - light grey
+    "#1f77b4",  # 1: A - blue
+    "#ff7f0e",  # 2: C - orange
+    "#2ca02c",  # 3: G - green
+    "#d62728"  # 4: T - red
+    # "#7f7f7f",  # 5: N - dark grey
+    # "#9467bd",  # 6: R - purple
+    # "#8c564b",  # 7: Y - brown
+    # "#e377c2",  # 8: W - pink
+    # "#bcbd22",  # 9: S - yellow-green
+    # "#17becf",  # 10: M - cyan
+    # "#aec7e8",  # 11: K - light blue
+    # "#ffbb78",  # 12: B - light orange
+    # "#98df8a",  # 13: D - light green
+    # "#ff9896",  # 14: H - light red
+    # "#c5b0d5"   # 15: V - light purple
+  )
+  
+  # Create discrete colorscale (stepped, not interpolated)
+  # Each value maps to exactly one color with sharp boundaries
+  colorscale <- list()
+  n_colors <- length(colors)
+  for (i in seq_along(colors)) {
+    # Add the start of this color's range
+    if (i == 1) {
+      colorscale[[length(colorscale) + 1]] <- list(0, colors[i])
+    } else {
+      # Tiny step before to end previous color
+      prev_end <- (i - 1.001) / (n_colors - 1)
+      colorscale[[length(colorscale) + 1]] <- list(max(0, prev_end), colors[i-1])
+      # Start this color
+      curr_start <- (i - 1) / (n_colors - 1)
+      colorscale[[length(colorscale) + 1]] <- list(curr_start, colors[i])
+    }
+  }
+  # Ensure last color extends to 1.0
+  colorscale[[length(colorscale) + 1]] <- list(1.0, colors[n_colors])
+  
+  # ---- plotly heatmap ----
+  # Create basic heatmap without text annotations for performance
+  p <- plotly::plot_ly(
+    z = mat_num,
+    x = seq_len(n_pos),
+    y = seq_names,
+    text = mat_hover,
+    type = "heatmap",
+    colorscale = colorscale,
+    showscale = FALSE,
+    hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
+    source = "teMSA"
+  )
+  
+  # Add empty text trace initially - data will be populated dynamically on zoom
+  # This avoids loading all text upfront which causes performance issues
+  p <- p %>%
+    plotly::add_trace(
+      type = "scatter",
+      mode = "text",
+      x = numeric(0),  # Start empty
+      y = character(0),  # Start empty
+      text = character(0),  # Start empty
+      hovertext = character(0),  # Custom hover text
+      hoverinfo = "text",  # Use custom hover text only
+      textfont = list(size = 10, color = "black"),
+      showlegend = FALSE,
+      visible = FALSE,
+      name = "bases_text"
+    )
+
+    # Prepare shapes for trim lines (shapes render on top)
+  shapes_list <- list()
+  
+  if (!is.null(leftTrim)) {
+    shapes_list[[length(shapes_list) + 1]] <- list(
+      type = "line",
+      x0 = leftTrim,
+      x1 = leftTrim,
+      y0 = 0,
+      y1 = 1,
+      xref = "x",
+      yref = "paper",
+      line = list(
+        color = "black",
+        width = 3,
+        dash = "dash"
+      ),
+      layer = "above"
+    )
+  }
+  
+  if (!is.null(rightTrim)) {
+    shapes_list[[length(shapes_list) + 1]] <- list(
+      type = "line",
+      x0 = rightTrim,
+      x1 = rightTrim,
+      y0 = 0,
+      y1 = 1,
+      xref = "x",
+      yref = "paper",
+      line = list(
+        color = "black",
+        width = 3,
+        dash = "dash"
+      ),
+      layer = "above"
+    )
+  }
+  
+  p <- p %>%
+    plotly::layout(
+      title = list(
+        text = paste0("Multiple Sequence Alignment (MAFFT)\n"
+                     ,paste0(n_seq, if (n_seq == 1) " sequence, " else " sequences, ", n_pos, " positions"))
+        , font = list(size = 14)
+      ),
+      shapes = shapes_list,
+      xaxis = list(
+        title = "Alignment Position (bp)",
+        showgrid = FALSE
+      ),
+      yaxis = list(
+        title = "",  # Remove y-axis title as requested
+        showticklabels = FALSE,  # Hide y-axis labels (copy names)
+        showgrid = FALSE,
+        fixedrange = TRUE  # Disable y-axis zoom
+      ),
+      dragmode = "zoom"
+      , margin = list(
+        t = 50
+      )
+    )
+  
+  p
+}

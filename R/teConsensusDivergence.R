@@ -70,18 +70,22 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
   } else {
     subBlast <- blast
   }
-  p1 <- subBlast %>% arrange(desc(full_length)) %>%
+  p1 <- subBlast %>% arrange(full_length) %>%  # Changed from desc(full_length) to put FLF on top
     ggplot() + theme_classic() +
-    geom_segment(aes(x = qstart, xend = qend, y = 100 - pident, colour = full_length)) +
+    geom_segment(aes(x = qstart, xend = qend, y = 100 - pident, yend = 100 - pident, colour = full_length)) +
     geom_vline(xintercept = leftTrim, lty = 2) +
     geom_vline(xintercept = rightTrim, lty = 2) +
     labs(x = "TE consensus (bp)", y = "divergence to consensus (%)"
          , title = paste0("TE: ", unique(blast$pTitle))
-         , subtitle = paste0("consensus size:", unique(blast$cons_len)
-                             , "bp; fragments: ", nrow(blast)
-                             , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
-                             , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))) +
-    theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
+         , subtitle = paste0("consensus size: ", unique(blast$cons_len), "bp; "
+                             # , "bp; fragments: ", nrow(blast)
+                             , "FLF(>=", FL_thresh*unique(blast$cons_len), "bp): ", sum(blast$is_full_length), " / ", nrow(blast), " fragments"
+                             , paste0(" (FLF no trim: ", unique(blast$nFlcNoTrim), ")")
+                             # , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
+                             # , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))
+         )) +
+    ggplot2::theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
+  
   p1
 }

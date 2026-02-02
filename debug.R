@@ -77,9 +77,8 @@ run_MCH_automatic(
 
 teSeq <- teLibs$teAutoCuratedTmp[1]
 seqName <- names(teSeq) %>% gsub(pattern = "#.*", replacement = "", x = .)
-blastFiles <- list.files(dirname(fileNames$teAutoCuratedTmpLib), pattern = "self.blastn.out", full.names = TRUE, recursive = TRUE) %>%
-  grep(pattern = "MI_MCH", value = TRUE) %>%
-  grep(pattern = seqName, value = TRUE)
+blastFiles <- list.files(dirname(fileNames$teAutoCuratedTmpLib), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+blastFiles <- list.files(dirname(fileNames$teAutoCuratedTmpLib), pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
 
 ## 2 Complete models ----
 

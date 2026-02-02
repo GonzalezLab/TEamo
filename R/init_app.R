@@ -38,18 +38,34 @@ clean_genome_for_teammo <- function(
   message("Genome assembly cleaned")
 }
 
+
 if(dir.exists("./data")) {
   message("Existing data directory, skip initialization")
 } else {
   dir.create("./data")
-  message("Initiating an empty app...")
+  message("Initiating an empty app...\n\n")
+}
+
+if (dev_mode){
+  cat("\n\n ⚠️ dev mode enabled ⚠️\n\n")
+  # Prepare a dummy genome for app testing/developing
+  dev_genome <- "data/dev/dev/0_raw/assembly_for_TEammo.fasta"
+  if(!file.exists(dev_genome)) {
+    cat("Preparing dummy genome....\n")
+    dir.create("data/dev/dev/0_raw", recursive = TRUE)
+    cleanFasta("N2_subset3.fna.gz", outfile = dev_genome)
+  }
   
-  
-  unzip("mchelper-ats/Test_dir/fasta_input/Dmel_genome.zip", exdir = "data/dmel/toy/0_raw")
-  clean_genome_for_teammo("data/dmel/toy/0_raw/Dmel_genome.fna", "data/dmel/toy/0_raw")
-  
-  dir.create("data/dmel/toy/RM2_output", recursive = TRUE)
-  # Toy library uses "RM2-Heliano" prefix with -rawLib.fa suffix
-  file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dmel/toy/RM2_output/RM2-Heliano-rawLib.fa")
-  writeLines("Toy library included in MCHelper", con = "data/dmel/toy/RM2_output/toy-rmod.log")
+  # Prepare a Toy library from MCHelper
+  dev_genome <- "data/dev/toy/0_raw/assembly_for_TEammo.fasta"
+  if(!file.exists(dev_genome)) {
+    cat("Preparing toy library....\n\n")
+    unzip("mchelper-ats/Test_dir/fasta_input/Dmel_genome.zip", exdir = "data/dev/toy/0_raw")
+    cleanFasta("data/dev/toy/0_raw/Dmel_genome.fna", outfile = "data/dev/toy/0_raw/assembly_for_TEammo.fasta")
+    
+    dir.create("data/dev/toy/RM2_output", recursive = TRUE)
+    # Toy library uses "RM2-Heliano" prefix with -rawLib.fa suffix
+    file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dev/toy/RM2_output/RM2-Heliano-rawLib.fa")
+    writeLines("Toy library included in MCHelper", con = "data/dev/toy/RM2_output/toy-rmod.log")
+  }
 }

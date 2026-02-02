@@ -51,10 +51,17 @@ vignettes/*.pdf
 .Renviron
 
 # pkgdown site
-docs/
+# docs/
 
 # translation temp files
 po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# Node.js dependencies
+node_modules/
+package-lock.json
+
+# Big fasta from curation toolkit
+Curation_toolkit/fastalib_Repbase_JS.fasta

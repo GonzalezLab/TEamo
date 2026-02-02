@@ -37,7 +37,7 @@ TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and
 1. Clone the repository with the submodules
 
 ```
-git clone -b dev --recurse-submodules git@github.com:AdriTara/TEammo.git 
+git clone --recurse-submodules git@github.com:AdriTara/TEammo.git 
 ```
 <!-- docker run -it -v `pwd`/TEammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
 
@@ -91,6 +91,10 @@ Rscript TEammo_app.R
 ```
 
 By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true'), which hides the delete button for end-user safety.
+
+### Documentación técnica
+
+- [Evaluación del MSA para curación manual de TEs](docs/technical_notes/msa_curation_vs_goubert.md)
 
 # Known bugs
 
