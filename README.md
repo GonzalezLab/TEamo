@@ -2,6 +2,15 @@
 
 TEammo: the final toolkit for genome-wide transposable element annotation
 
+## Key Features
+
+- **De novo TE library generation**: Generate TE libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment
+- **Automated curation**: MCHelper-based curation pipeline for high-quality TE libraries
+- **Manual inspection**: Fine-grained control over TE classification and curation
+- **Extensible naming**: Clear, standardized naming for raw TE libraries reflecting tool combinations
+
+For details on TE library naming conventions and tool execution, see [Library Naming Guide](docs/libraryNamingGuide.md).
+
 # Installation instructions
 
 ## Windows
@@ -28,7 +37,7 @@ TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and
 1. Clone the repository with the submodules
 
 ```
-git clone -b dev --recurse-submodules git@github.com:AdriTara/TEammo.git 
+git clone --recurse-submodules git@github.com:AdriTara/TEammo.git 
 ```
 <!-- docker run -it -v `pwd`/TEammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
 

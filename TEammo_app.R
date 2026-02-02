@@ -79,7 +79,7 @@ mchelper_ui <- dashboardPage(
     sidebarMenu(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
-      , menuItem("Repeat modelling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
+      , menuItem("TE modeling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
       , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
     )
   )# end dashboardSidebar
@@ -102,7 +102,8 @@ mchelper_ui <- dashboardPage(
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
       tabItem(tabName = "teRepeatModelling"
-              , h1("Space to run either RM2 or any other repeat modeller")
+              , h1("De novo TE library generation")
+              , p("Generate transposable element libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment. Both tools run on the entire genome assembly with default parameters.")
               , DTOutput("genomeData")
               , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
@@ -254,7 +255,7 @@ mchelper_server <- function(input, output, session) {
   }
   
   output$genomeData <- renderMasterDT(
-    c("Species", "Strain", "Genome_file", "Progress", "Action")
+    c("Species", "Strain", "Genome", "Progress", "Action")
   )
   
   observeEvent(input$masterAction, {
@@ -299,7 +300,7 @@ mchelper_server <- function(input, output, session) {
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
           showModal(modalDialog(
-            title = "Repeat modelling finished",
+            title = "TE modeling finished",
             footer = modalButton("Close"),
             easyClose = TRUE
           ))
@@ -320,9 +321,26 @@ mchelper_server <- function(input, output, session) {
           mchStatus(status)
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teMchelper")
+        } else if (status == -2) {
+          # RM2 is still running - show log panel
+          showModal(modalDialog(
+            title = "TE modeling in progress",
+            "RepeatModeler2 is still running. Please wait for it to complete before starting curation.",
+            footer = modalButton("Ok")
+          ))
+          
+          # Show RM2 log panel
+          strain <- fileNames$teGenome %>% parsePath(position = 4)
+          tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(fileNames$rm2Dir, recursive = FALSE), value = TRUE)
+          if(length(tmpRm2) > 0) {
+            rm2TmpLog <- list.files(tmpRm2, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)[1]
+            if(!is.na(rm2TmpLog) && file.exists(rm2TmpLog)) {
+              logPanelServer(id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")
+            }
+          }
         } else {
           showModal(modalDialog(
-            title = "Please run repeat modelling first",
+            title = "Please run TE modeling first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")
@@ -344,7 +362,7 @@ mchelper_server <- function(input, output, session) {
   #############-
   
   output$teData <- renderMasterDT(
-    c("Species", "Strain", "Genome_file", "Raw_lib", "Progress", "Action")
+    c("Species", "Strain", "Genome", "Raw_lib", "Progress", "Action")
   )
   
   mchStatus <- reactiveVal("mchInput")

@@ -101,7 +101,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
       ## ---- TE library ----
       if (!is.null(input$libFile)) {
         teLog <- tryCatch({
-          dest <- file.path("./data", species, strain, "RM2_output", "RM2-Heliano-families.fa")
+          # User-uploaded libraries use "User" as prefix with -rawLib.fa suffix
+          dest <- file.path("./data", species, strain, "RM2_output", "User-rawLib.fa")
           if(file.exists(dest)){
             stop("Raw library already exists for this species and strain!")
           }
@@ -110,8 +111,8 @@ fileUploadServer <- function(id, fileNames = NULL) {
             outFile = dest
           )
           # simulate a log file for function getMchStatus
-          writeLines("Raw library is a user-updated file!", con = file.path(dirname(dest), "user-rmod.log"))
-          "Raw library successfully uplodaded.\n"
+          writeLines("Raw library is a user-uploaded file!", con = file.path(dirname(dest), "user-rmod.log"))
+          "Raw library successfully uploaded.\n"
         }, error = function(e) {
           showModal(modalDialog(
             title = "TE library upload failed",
@@ -122,9 +123,11 @@ fileUploadServer <- function(id, fileNames = NULL) {
         })
       }
       
-      #Update table
-      fileNames$teGenomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
-      fileNames$teRm2Files <- list.files(path = "./data", pattern = "RM2-Heliano-families.fa$", recursive = TRUE, full.names = TRUE)
+      #Update table with refreshed file lists
+      refreshedFiles <- initFiles()
+      fileNames$teGenomes <- refreshedFiles$teGenomes
+      fileNames$teOriginalGenomes <- refreshedFiles$teOriginalGenomes
+      fileNames$teRm2Files <- refreshedFiles$teRm2Files
       output$submitLog <- renderText(paste0(res, teLog))
       
     })
