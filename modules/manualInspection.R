@@ -249,7 +249,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teConsCoverage <- renderPlotly({
       req(seqData$seqName, seqData$teBlastGenome, trimRange$left, trimRange$right)
-      
       # Get ggplot object from the plotting function
       covPlot <- teConsCoveragePlot(seqData$seqName, blastFiles = seqData$teBlastGenome, leftTrim = trimRange$left, rightTrim = trimRange$right)
       
@@ -287,48 +286,33 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     msaFilePath <- reactive({
       req(seqData$seqName, moduleDirs$MI)
       
-      # First, search recursively for MSA files (to find both trimmed and original versions)
-      # This is similar to how blast files are searched (line 159)
+      # Construct path to MSA file
       msa_file <- list.files(
-        path = dirname(fileName()),
+        path = paste0(moduleDirs$MI, "/MSA_seeds"),
         pattern = glob2rx(paste0("*", seqData$seqName, "*")),
-        recursive = TRUE,
         full.names = TRUE
-      ) %>% 
-        grep(pattern = "MI_MCH", value = TRUE) %>%
-        grep(pattern = "\\.mafft$", value = TRUE)
+      )
       
-      # Prioritize trimmed MSA files over original ones
-      # Trimmed files are in trimming/<seqName>.fa_MCH/MSA_seeds/
-      trimmed_msa <- grep("trimming", msa_file, value = TRUE)
-      
-      if (length(trimmed_msa) > 0) {
-        # Use trimmed MSA file (use first match if multiple exist)
-        selected_msa <- trimmed_msa[1]
-        if (length(trimmed_msa) > 1) {
-          warning(paste("Multiple trimmed MSA files found for", seqData$seqName, 
-                       "- using:", basename(selected_msa)))
-        }
-        list(
-          path = selected_msa,
-          suppressWarning = FALSE
-        )
-      } else if (length(msa_file) > 0) {
-        # Use original MSA file
-        selected_msa <- msa_file[1]
-        if (length(msa_file) > 1) {
-          warning(paste("Multiple MSA files found for", seqData$seqName, 
-                       "- using:", basename(selected_msa)))
-        }
-        list(
-          path = selected_msa,
-          suppressWarning = FALSE
-        )
-      } else {
+      # Handle no matches or multiple matches
+      if (length(msa_file) == 0) {
         # No MSA file found - teMsaPlot will handle this with informative message
+        # Create a non-existent path that teMsaPlot will detect
         list(
           path = paste0(moduleDirs$MI, "/MSA_seeds/", seqData$seqName, ".mafft"),
           suppressWarning = TRUE
+        )
+      } else if (length(msa_file) > 1) {
+        # Multiple files match - use first and log warning
+        warning(paste("Multiple MSA files found for", seqData$seqName, 
+                     "- using:", basename(msa_file[1])))
+        list(
+          path = msa_file[1],
+          suppressWarning = FALSE
+        )
+      } else {
+        list(
+          path = msa_file[1],
+          suppressWarning = FALSE
         )
       }
     })

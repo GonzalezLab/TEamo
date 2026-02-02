@@ -31,6 +31,8 @@ cleanFasta <- function(infile, outfile) {
   
   new_ids <- gsub("[^A-Za-z0-9_-]", "_", old_ids)
   
+  #RepeatMasker restricts max id length to 50, set to 20 because with 49 it was failing
+  new_ids <- substr(new_ids, start = 1, stop = 20)
   names(dna) <- new_ids
   
   writeXStringSet(dna, outfile)
