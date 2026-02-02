@@ -1,4 +1,10 @@
 # setwd("~/6_TransposableElements/TEammo/")
+
+# Check if dev mode is enabled (show delete button)
+# Set DEV_MODE environment variable to "true" to enable developer options:
+# - Delete buttons in master table
+dev_mode <- Sys.getenv("DEV_MODE", "false") == "true"
+
 source("TEammo_functions.R")
 invisible(
   lapply(
@@ -288,6 +294,7 @@ mchelper_server <- function(input, output, session) {
     c("Species", "Strain", "Genome", "Progress", "Action")
   )
   
+  # Master action button ----
   observeEvent(input$masterAction, {
     
     btn_id <- input$masterAction

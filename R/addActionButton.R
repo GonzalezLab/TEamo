@@ -1,7 +1,4 @@
 addActionButton <- function(tbl) {
-  # Check if dev mode is enabled (show delete button)
-  # Set DEV_MODE environment variable to "true" to enable delete buttons
-  dev_mode <- Sys.getenv("DEV_MODE", "false") == "true"
   
   tbl$Action <- vapply(seq_len(nrow(tbl)), function(i) {
     # Always show the play button
@@ -14,6 +11,7 @@ addActionButton <- function(tbl) {
     )
     
     # Only show delete button in dev mode
+    # dev_mode is defined in the global environment (TEammo_app.R)
     delete_button <- if (dev_mode) {
       as.character(
         actionButton(
