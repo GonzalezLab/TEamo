@@ -34,6 +34,21 @@ addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE, mchStatus) {
     
     observeEvent(input$confirm, {
       
+      # Validate ID inputs
+      validation1 <- validateIdInput(input$id1, "Lib ID 1")
+      validation2 <- validateIdInput(input$id2, "Lib ID 2")
+      
+      # Check if either validation failed
+      if (!validation1$valid) {
+        showNotification(validation1$message, type = "error", duration = 5)
+        return()
+      }
+      
+      if (!validation2$valid) {
+        showNotification(validation2$message, type = "error", duration = 5)
+        return()
+      }
+      
       modalSpinner(
         title = "Assigning names to new families"
         , close = FALSE
