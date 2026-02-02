@@ -3,8 +3,9 @@
 #' This function generates a ggplot2 visualization of a multiple sequence alignment
 #' from a MAFFT file. The plot displays nucleotides as colored tiles with letters
 #' and can show vertical lines indicating trimming boundaries. Coordinate zooming
-#' can be applied to focus on specific regions of the alignment without recreating
-#' the underlying data.
+#' via \code{coord_cartesian()} allows efficient view updates after the alignment
+#' data has been prepared, but the function reads and reshapes the alignment file
+#' each time it is called.
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
@@ -32,8 +33,11 @@
 #'         on specific regions of the alignment
 #' }
 #'
-#' The plot uses ggplot2's \code{coord_cartesian()} for coordinate zooming, which
-#' allows dynamic view changes without recreating the underlying data.
+#' The plot uses ggplot2's \code{coord_cartesian()} for coordinate zooming.
+#' Note that \code{teMsaPlot()} currently rebuilds the alignment data each time
+#' it is called (e.g., in response to Shiny trim/xlim changes), so callers who
+#' need highly dynamic view updates should cache and reuse prepared alignment
+#' data outside this function.
 #' 
 #' \strong{Performance considerations:}
 #' \itemize{

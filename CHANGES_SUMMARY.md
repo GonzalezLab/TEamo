@@ -7,7 +7,7 @@ This document tracks all significant changes made to the TEammo application.
 ## MSA Plot Integration - ggplot2-based Multiple Sequence Alignment Visualization
 
 ### Overview
-Replaced static CIAlign PNG images with ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow. Uses coordinate zooming for efficient rendering.
+Introduced ggplot2-based multiple sequence alignment (MSA) visualizations integrated into the Shiny manual inspection workflow, using coordinate zooming for efficient rendering.
 
 ### Problem Statement
 The original issue requested:
@@ -118,7 +118,7 @@ The MSA visualization maintains all critical information for TE curation:
 - Synchronized with slider trim controls via reactive `trimRange` values
 - Updates automatically when slider is moved or when plotly zoom events occur on coverage plot
 - No plotly conversion (avoids performance issues with large alignments)
-- Efficient rendering without recreating underlying data
+- Efficient coordinate-based rendering (plot data currently recomputed on trim changes)
 
 **Trim Boundary Integration:**
 - Black dashed vertical lines show current trim positions
