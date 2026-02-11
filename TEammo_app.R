@@ -109,14 +109,48 @@ mchelper_ui <- dashboardPage(
     sidebarMenu(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
-      , menuItem("TE modeling", tabName = "teRepeatModelling", badgeColor = "red", badgeLabel = "dev")
-      , menuItem("MCHelper", tabName = "teMchelper", selected = TRUE)
-      , menuItem("Annotation", tabName = "teAnnotation", selected = FALSE)
+      , menuItem("Repeat finder", tabName = "teRepeatModelling")
+      , menuItem("TE curation", tabName = "teMchelper", selected = TRUE)
+      , menuItem("TE annotation", tabName = "teAnnotation", selected = FALSE, badgeColor = "orange", badgeLabel = "dev")
+      , selectInput("fontSize", "Text size:",
+                    choices = c("Normal" = "16px",
+                                "Large" = "18px",
+                                "Extra Large" = "20px"))
     )
   )# end dashboardSidebar
   , dashboardBody(
     # add_busy_spinner(spin = "fading-circle", position = "full-page")
     shinyjs::useShinyjs()
+    , tags$head(
+      
+      # JS handler
+      tags$script(HTML("
+        Shiny.addCustomMessageHandler('changeFontSize', function(size) {
+          document.documentElement.style.setProperty('--app-font-size', size);
+        });
+      ")),
+      
+      # CSS override AdminLTE
+      tags$style(HTML("
+        body,
+        .content-wrapper,
+        .box,
+        .box-body,
+        .main-sidebar {
+          font-size: var(--app-font-size, 14px) !important;
+        }
+        
+        table.dataTable {
+          font-size: inherit !important;
+          table-layout: fixed !important;
+        }
+        table.dataTable td {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      "))
+    )
     , tabItems(
       # tabItem(tabName = "teGenomeAssembly"
       #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
@@ -260,6 +294,11 @@ mchelper_ui <- dashboardPage(
 
 
 mchelper_server <- function(input, output, session) {
+  
+  observe({
+    session$sendCustomMessage("changeFontSize", input$fontSize)
+  })
+  
   # Add resource path for JBrowseR to access genome files via HTTP
   shiny::addResourcePath("genome_data", normalizePath("./data"))
   
@@ -303,7 +342,13 @@ mchelper_server <- function(input, output, session) {
         escape = FALSE,
         rownames = FALSE,
         selection = "single",
-        options = list(paging = FALSE, dom = "t"),
+        options = list(
+          paging = FALSE, dom = "t"
+          , autoWidth = FALSE
+          , columnDefs = list(
+            list(className = 'dt-center', targets = "_all") # to center text in the table
+          )
+        ),
         callback = JS(
           "table.on('click', 'button', function(e) {",
           "  e.stopPropagation();",

@@ -18,6 +18,7 @@ curationUI <- function(
             , fluidRow(
               column(3, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
               , if(showBusco) column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
+              , br()
               , if(showBusco) column(3, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
               
               , if(showFinish) column(3, actionButton(ns("teFinish"), label = "Finish curation"))
