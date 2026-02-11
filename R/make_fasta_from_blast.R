@@ -135,6 +135,12 @@ blast_db_check <- function(genome, modal = FALSE) {
   
   if (modal) removeModal()
   
+  # Check if command succeeded
+  if (!is.null(attr(result, "status")) && attr(result, "status") != 0) {
+    stop("makeblastdb failed with exit code ", attr(result, "status"), 
+         ". Error: ", paste(result, collapse = "\n"))
+  }
+  
   # Check if database was created successfully
   if (!all(file.exists(db_files))) {
     stop("Failed to create BLAST database")
@@ -174,6 +180,12 @@ samtools_index_check <- function(genome, genome_index, modal = FALSE) {
   )
   
   if (modal) removeModal()
+  
+  # Check if command succeeded
+  if (!is.null(attr(result, "status")) && attr(result, "status") != 0) {
+    stop("samtools faidx failed with exit code ", attr(result, "status"), 
+         ". Error: ", paste(result, collapse = "\n"))
+  }
   
   if (!file.exists(genome_index)) {
     stop("Failed to create genome index")
@@ -221,6 +233,12 @@ run_blast_for_extraction <- function(query, db, cores, outfile, modal = FALSE) {
   
   if (modal) removeModal()
   
+  # Check if command succeeded
+  if (!is.null(attr(result, "status")) && attr(result, "status") != 0) {
+    stop("blastn failed with exit code ", attr(result, "status"), 
+         ". Error: ", paste(result, collapse = "\n"))
+  }
+  
   if (!file.exists(outfile) || file.info(outfile)$size == 0) {
     stop("BLAST failed or produced no results")
   }
@@ -250,6 +268,11 @@ blast_to_bed <- function(blast_file, bed_file, fasta_in, min_length = NULL) {
   }
   
   # Calculate query coverage
+  # Note: qstart can be > qend for minus strand alignments, so we use abs()
+  # Check for zero-length queries to avoid division by zero
+  if (any(blast_data$qlen == 0)) {
+    stop("BLAST results contain zero-length queries")
+  }
   blast_data$qcov <- (abs(blast_data$qend - blast_data$qstart) + 1) / blast_data$qlen
   
   # Filter by coverage (>90%) or minimum length
@@ -316,16 +339,12 @@ extend_bed_regions <- function(bed_file, extended_bed, genome_index, flank) {
   extended_data <- bed_data
   extended_data[, 2] <- pmax(0, bed_data[, 2] - flank)  # start (0-based, can't be negative)
   
-  # End can't exceed chromosome length
-  for (i in seq_len(nrow(extended_data))) {
-    chr <- extended_data[i, 1]
-    if (chr %in% names(chr_sizes)) {
-      extended_data[i, 3] <- pmin(bed_data[i, 3] + flank, chr_sizes[chr])
-    } else {
-      # If chromosome not found, just extend without checking
-      extended_data[i, 3] <- bed_data[i, 3] + flank
-    }
-  }
+  # End can't exceed chromosome length - vectorized approach
+  extended_end <- bed_data[, 3] + flank
+  # Look up chromosome sizes for each entry
+  chr_max <- chr_sizes[as.character(extended_data[, 1])]
+  # Use chromosome size limit where available, otherwise use extended_end
+  extended_data[, 3] <- ifelse(!is.na(chr_max), pmin(extended_end, chr_max), extended_end)
   
   # Write extended BED file
   write.table(
@@ -370,6 +389,12 @@ extract_sequences <- function(genome, bed_file, output_fasta, modal = FALSE) {
   )
   
   if (modal) removeModal()
+  
+  # Check if command succeeded
+  if (!is.null(attr(result, "status")) && attr(result, "status") != 0) {
+    stop("bedtools getfasta failed with exit code ", attr(result, "status"), 
+         ". Error: ", paste(result, collapse = "\n"))
+  }
   
   if (!file.exists(output_fasta)) {
     stop("Failed to extract sequences with bedtools")
