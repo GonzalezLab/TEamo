@@ -3,6 +3,7 @@
 #####-
 # Debug----
 # #####-
+dev_mode <- TRUE
 setwd("~/6_TransposableElements/TEammo")
 source("TEammo_functions.R")
 use_condaenv("TEammo")
@@ -48,7 +49,8 @@ masterTable <- buildMasterTable(fileNames) %>%
   addActionButton() %>%
   addProgressBar()
 
-masterTable
+masterTable %>% 
+  select(Species, Strain, Genome, Raw_lib, Status)
 
 selectedRow <- 2
 
@@ -71,6 +73,14 @@ run_MCH_automatic(
   fileNames = fileNames
   , cores = nCores
   , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" 
+)
+
+make_fasta_from_blast(
+  genome = fileNames$teGenome
+  , fasta_in = fileNames$teAutoCuratedTmpLib
+  , min_length = NULL
+  , flank = 50
+  , outdir = "output"
 )
 
 # Now it comes manual inspection with the app
