@@ -224,7 +224,7 @@ run_blast_for_extraction <- function(query, db, cores, outfile, modal = FALSE) {
       "-query", query,
       "-db", db,
       "-num_threads", cores,
-      "-outfmt", "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen",
+      "-outfmt", "6",
       "-out", outfile
     ),
     stdout = TRUE,
