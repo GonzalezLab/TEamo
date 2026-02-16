@@ -35,6 +35,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   ## Automatic MI folder ---- # This is the folder for MI module
   fileNames$teAutoMiDir <- file.path(fileNames$teAutoDir,"MI_MCH") #./data/MCH_output/species/strain/AutoCurated/MI_MCH
   fileNames$teManualTrimDir <- file.path(fileNames$teAutoMiDir, "trimming")
+  fileNames$teAutoMsaDir <- file.path(fileNames$teAutoMiDir, "MSA_extended")
   
   ## Complete Models folder ----
   fileNames$teCompleteDir <- file.path(fileNames$teOutDir, "CompleteModels")

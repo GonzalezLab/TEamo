@@ -366,7 +366,7 @@ teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = T
 #' p <- teMsaPlotly(msa_data, leftTrim = 100, rightTrim = 500)
 #' p
 #' }
-teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
+teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "teMSA") {
   
   if (!is.null(msa_data$error_plot)) {
     # Convert ggplot error plot to plotly for consistency
@@ -475,7 +475,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     colorscale = colorscale,
     showscale = FALSE,
     hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
-    source = "teMSA"
+    source = source
   )
   
   # Add empty text trace initially - data will be populated dynamically on zoom

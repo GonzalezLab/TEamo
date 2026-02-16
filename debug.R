@@ -52,7 +52,7 @@ masterTable <- buildMasterTable(fileNames) %>%
 masterTable %>% 
   select(Species, Strain, Genome, Raw_lib, Status)
 
-selectedRow <- 2
+selectedRow <- 3
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)
@@ -72,15 +72,21 @@ run_heliano(
 run_MCH_automatic(
   fileNames = fileNames
   , cores = nCores
+  , mchDb = fileNames$teMchDb
+  , sParam = 60
+  , eParam = 500
+  , xParam = 16
   , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" 
 )
 
-make_fasta_from_blast(
+extend_consensus(
   genome = fileNames$teGenome
   , fasta_in = fileNames$teAutoCuratedTmpLib
   , min_perc_length = 90
   , flank = 50
   , outdir = "output"
+  , cores = 11
+  , logFile = "output/test.log"
 )
 msa_data <- loadMsaData(msa_path = "output/rnd-1_family-146.aln.fa")
 msaPlot <- teMsaPlot()

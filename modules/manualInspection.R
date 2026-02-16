@@ -72,6 +72,7 @@ manualInspectionUI <- function(
           , column(6, plotlyOutput(ns("teConsSelf")))
           , column(6, plotlyOutput(ns("teConsStructure")))
           , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
+          , column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -505,6 +506,189 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
           # Hide text when zoomed out or no data
           plotlyProxy(
             outputId = "teMsaPlot",
+            session = session
+          ) %>%
+            plotlyProxyInvoke(
+              "restyle",
+              list(
+                x = list(numeric(0)),
+                y = list(character(0)),
+                text = list(character(0)),
+                visible = FALSE
+              ),
+              list(1)
+            )
+        }
+      }
+    })
+    
+    #### Extended MSA ----
+    
+    # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
+    # This prevents re-discovering the file on every trim slider change
+    msaFilePathExt <- reactive({
+      req(seqData$seqName, moduleDirs$MI)
+      
+      # First, search recursively for MSA files (to find both trimmed and original versions)
+      # This is similar to how blast files are searched (line 159)
+      msa_file <- list.files(
+        path = dirname(fileName()),
+        pattern = glob2rx(paste0("*", seqData$seqName, "*")),
+        recursive = TRUE,
+        full.names = TRUE
+      ) %>%
+        grep(pattern = "MI_MCH", value = TRUE) %>%
+        grep(pattern = "\\.aln.fa$", value = TRUE)
+      
+      # Prioritize trimmed MSA files over original ones
+      # Trimmed files are in trimming/<seqName>.fa_MCH/MSA_seeds/
+      trimmed_msa <- grep("trimming", msa_file, value = TRUE)
+      
+      if (length(trimmed_msa) > 0) {
+        # Use trimmed MSA file (use first match if multiple exist)
+        selected_msa <- trimmed_msa[1]
+        if (length(trimmed_msa) > 1) {
+          warning(paste("Multiple trimmed MSA files found for", seqData$seqName,
+                        "- using:", basename(selected_msa)))
+        }
+        list(
+          path = selected_msa,
+          suppressWarning = FALSE
+        )
+      } else if (length(msa_file) > 0) {
+        # Use original MSA file
+        selected_msa <- msa_file[1]
+        if (length(msa_file) > 1) {
+          warning(paste("Multiple MSA files found for", seqData$seqName,
+                        "- using:", basename(selected_msa)))
+        }
+        list(
+          path = selected_msa,
+          suppressWarning = FALSE
+        )
+      } else {
+        # No MSA file found - teMsaPlot will handle this with informative message
+        list(
+          path = paste0(moduleDirs$MI, "/MSA_extended/", seqData$seqName, ".mafft"),
+          suppressWarning = TRUE
+        )
+      }
+    })
+    
+    # Load and cache MSA data per sequence (reactive to seqData$seqName only)
+    # This prevents re-reading/reshaping the MSA file on every trim slider change
+    msaDataReactiveExt <- reactive({
+      msa_info <- msaFilePathExt()
+      
+      if (msa_info$suppressWarning) {
+        suppressWarnings(
+          loadMsaData(msa_info$path)
+        )
+      } else {
+        loadMsaData(msa_info$path)
+      }
+    })
+    
+    output$teMsaPlotExt <- renderPlotly({
+      # Get cached MSA data (recomputed only when the sequence changes)
+      # MSA plot is independent of trim range - shows full alignment
+      msa_data <- msaDataReactiveExt()
+      
+      # Use native plotly implementation for better performance
+      # teMsaPlotly handles error plots internally
+      # Pass NULL for trim lines since MSA shows full alignment independent of trim
+      p <- teMsaPlotly(
+        msa_data = msa_data,
+        leftTrim = NULL,
+        rightTrim = NULL
+        , source = "teMsaExt"
+      ) 
+      event_register(p, "plotly_relayout")
+      p
+    })
+    
+    observeEvent(event_data("plotly_relayout", source = "teMsaExt"), {
+      ed <- event_data("plotly_relayout", source = "teMsaExt")
+      if (is.null(ed)) {
+        return()
+      }
+      
+      # Handle double-click reset (autorange event) - unpopulate text
+      if ("xaxis.autorange" %in% names(ed) && ed[["xaxis.autorange"]] == TRUE) {
+        # Clear text trace data when zooming out to full view
+        plotlyProxy(
+          outputId = "teMsaPlotExt",
+          session = session
+        ) %>%
+          plotlyProxyInvoke(
+            "restyle",
+            list(
+              x = list(numeric(0)),
+              y = list(character(0)),
+              text = list(character(0)),
+              visible = FALSE
+            ),
+            list(1)
+          )
+        return()
+      }
+      
+      # Handle horizontal zoom events
+      if (all(c("xaxis.range[0]", "xaxis.range[1]") %in% names(ed))) {
+        left  <- floor(ed[["xaxis.range[0]"]])
+        right <- ceiling(ed[["xaxis.range[1]"]])
+        zoom_width <- right - left
+        
+        # Get MSA data to extract visible bases
+        msa_data <- msaDataReactiveExt()
+        
+        # Only show text when zoomed to less than 100 columns
+        if (abs(zoom_width) < 100 && !is.null(msa_data$data)) {
+          # Extract only the visible range of positions
+          df <- msa_data$data
+          
+          # Clamp to valid position range
+          left <- max(1, left)
+          right <- min(msa_data$n_pos, right)
+          
+          # Filter data to only visible positions
+          df_visible <- df[df$pos >= left & df$pos <= right, ]
+          
+          # Replace gaps with empty strings for cleaner display
+          df_visible$base[df_visible$base == "-"] <- ""
+          
+          # Prepare data for text trace (only visible positions)
+          text_x <- df_visible$pos
+          text_y <- df_visible$seq
+          text_labels <- df_visible$base
+          
+          # Prepare custom hover text with only position and copy name
+          hover_text <- paste0(
+            "Copy: ", df_visible$seq, "<br>",
+            "Position: ", df_visible$pos
+          )
+          
+          # Update text trace with only visible data
+          plotlyProxy(
+            outputId = "teMsaPlotExt",
+            session = session
+          ) %>%
+            plotlyProxyInvoke(
+              "restyle",
+              list(
+                x = list(text_x),
+                y = list(text_y),
+                text = list(text_labels),
+                hovertext = list(hover_text),
+                hoverinfo = list("text"),
+                visible = TRUE
+              ),
+              list(1)  # Index 1 is the text trace
+            )
+        } else {
+          # Hide text when zoomed out or no data
+          plotlyProxy(
+            outputId = "teMsaPlotExt",
             session = session
           ) %>%
             plotlyProxyInvoke(

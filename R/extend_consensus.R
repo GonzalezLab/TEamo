@@ -14,10 +14,11 @@
 #'
 #' @return Path to output FASTA file with extended sequences
 #' @export
-make_fasta_from_blast <- function(genome, fasta_in, min_perc_length = 90, 
-                                   flank = 50, outdir = ".", cores = 1, 
-                                   modal = FALSE) {
-  
+extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
+                             flank = 50, outdir = ".", cores = 1
+                             , logFile = NULL
+                             , modal = FALSE) {
+  require(dplyr)
   # Validate inputs
   if (!file.exists(genome)) {
     stop("Genome file does not exist: ", genome)
@@ -42,7 +43,7 @@ make_fasta_from_blast <- function(genome, fasta_in, min_perc_length = 90,
   BiocParallel::bplapply(names(teLib), function(seqId) {
     # seqId <- names(teLib)[1] # debug
     seqName <- seqId %>% gsub(pattern = "#.*", replacement = "", .)
-    seqLength <- width(teLib[seqId])
+    seqLength <- Biostrings::width(teLib[seqId])
     seqPath <- file.path(outdir, paste0(seqName, ".fasta"))
     extPath <- file.path(outdir, paste0(seqName, ".fasta.blast.bed.fa"))
     alnPath <- file.path(outdir, paste0(seqName, ".aln.fa"))
@@ -78,5 +79,6 @@ make_fasta_from_blast <- function(genome, fasta_in, min_perc_length = 90,
     grep(pattern = ".aln.fa$", value = TRUE, invert = TRUE)
   unlink(files2Remove)
   
+  write(x = "Consensus were extended sucessfully!", file = logFile, append = TRUE)
 }
 
