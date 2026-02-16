@@ -3,6 +3,7 @@
 #####-
 # Debug----
 # #####-
+dev_mode <- TRUE
 setwd("~/6_TransposableElements/TEammo")
 source("TEammo_functions.R")
 use_condaenv("TEammo")
@@ -48,7 +49,8 @@ masterTable <- buildMasterTable(fileNames) %>%
   addActionButton() %>%
   addProgressBar()
 
-masterTable
+masterTable %>% 
+  select(Species, Strain, Genome, Raw_lib, Status)
 
 selectedRow <- 2
 
@@ -73,6 +75,20 @@ run_MCH_automatic(
   , buscoLib = "./data/BUSCO_libs/diptera_odb12_ALL.hmm" 
 )
 
+make_fasta_from_blast(
+  genome = fileNames$teGenome
+  , fasta_in = fileNames$teAutoCuratedTmpLib
+  , min_perc_length = 90
+  , flank = 50
+  , outdir = "output"
+)
+msa_data <- loadMsaData(msa_path = "output/rnd-1_family-146.aln.fa")
+msaPlot <- teMsaPlot()
+p <- teMsaPlotly(
+  msa_data = msa_data,
+  leftTrim = NULL,
+  rightTrim = NULL
+) 
 # Now it comes manual inspection with the app
 
 teSeq <- teLibs$teAutoCuratedTmp[1]

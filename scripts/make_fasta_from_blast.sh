@@ -2,16 +2,17 @@
 
 # This is a vendorized version coming from commit hash 4932af4 of https://github.com/annaprotasio/TE_ManAnnot
 
-if [ $# -ne 4 ]
+if [ $# -lt 4 ] || [ $# -gt 5 ]
 then
 short_name=`basename $0`
-    echo -e "\nusage: `basename $0` <genome> <fasta.in> <min_length> <flank>\n"
+    echo -e "\nusage: `basename $0` <genome> <fasta.in> <min_length> <flank> <outdir>\n"
     echo -e "DESCRIPTION: This script takes a fasta sequence <fasta.in>, blasts it to the genome, recovers locations with alingment length > <min_length>, prints them as bed file, extends bed coordinates <flank> bases in each direction, and makes fasta from that BED.\n"
 
     echo -e "INPUT:     <genome>      location of genome in fasta format"
     echo -e "           <fasta.in>    query sequence if fasta format"
     echo -e "           <min_length>  min length of the blast hit. If set to 0, min length = (length of query)/2"
     echo -e "           <flank>       number of bases to extend the genome coordinates of the matched locus\n"
+    echo -e "           <outdir>      output directory, set to working directory by default\n"
     
     echo -e "OUTPUT:    produces a <fasta.in.bed> which is the blast results BED file file"
     echo -e "           produces a <fasta.in.blast.flank.bed> which is the extended BED"
@@ -26,10 +27,28 @@ fi
 
 genome=$1
 fasta_in=$2
-out=`basename $2`
 min_length=$3
 flank=$4
 
+
+# Optional outdir
+if [ $# -eq 5 ]
+then
+  echo -e "Output directory set to $5"
+  outdir="$5"
+else
+  echo -e "Output directory set to working directory"
+  outdir="$(pwd)"
+fi
+
+# Create directory if it doesn't exist
+if [ ! -d "$outdir" ]
+then
+    echo "Creating output directory: $outdir"
+    mkdir -p "$outdir"
+fi
+
+out="$outdir/$(basename $fasta_in)"
 
 # look for blast database, if not found, make it
 FILE=$genome.nin
@@ -84,4 +103,4 @@ fasta_count=`grep -c ">" $out.blast.bed.fa`
 echo "the fasta has "$fasta_count " sequences"
 
 # remove redundant files
-rm $out.blast.o $out.blast.bed *.blast.flank.bed
+rm $out.blast.o $out.blast.bed
