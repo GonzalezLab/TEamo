@@ -260,7 +260,9 @@ blast_to_bed <- function(blast_file, bed_file, fasta_in, min_length = NULL) {
     stringsAsFactors = FALSE,
     col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", 
                   "gapopen", "qstart", "qend", "sstart", "send", 
-                  "evalue", "bitscore", "qlen", "slen")
+                  "evalue", "bitscore")
+    , comment.char = "" # there is a # character in the IDs of the query
+    , sep = "\t"
   )
   
   if (nrow(blast_data) == 0) {
@@ -273,7 +275,7 @@ blast_to_bed <- function(blast_file, bed_file, fasta_in, min_length = NULL) {
   if (any(blast_data$qlen == 0)) {
     stop("BLAST results contain zero-length queries")
   }
-  blast_data$qcov <- (abs(blast_data$qend - blast_data$qstart) + 1) / blast_data$qlen
+  blast_data$qcov <- (abs(blast_data$qend - blast_data$qstart) + 1) / blast_data$length
   
   # Filter by coverage (>90%) or minimum length
   if (is.null(min_length)) {
