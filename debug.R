@@ -89,7 +89,7 @@ extend_consensus(
   , logFile = "output/test.log"
 )
 msa_data <- loadMsaData(msa_path = "output/rnd-1_family-146.aln.fa")
-msaPlot <- teMsaPlot()
+msaPlot <- teMsaPlot(msa_data = msa_data)
 p <- teMsaPlotly(
   msa_data = msa_data,
   leftTrim = NULL,
