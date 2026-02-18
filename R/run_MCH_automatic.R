@@ -8,6 +8,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     warning("Automatic curation log exist, skipping")
     return(invisible(FALSE))
   }
+  extLog <- file.path(dirname(fileNames$teAutoMiLog), "flank_extend.log")
   system2(
     "conda",
     args = c(
@@ -51,6 +52,8 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
         , ")"
       ))
     )
+    , stdout = extLog
+    , stderr = extLog
     , wait = FALSE
   )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
   dir.create(fileNames$teCompleteDir)
