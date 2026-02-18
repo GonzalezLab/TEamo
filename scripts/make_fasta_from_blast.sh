@@ -51,19 +51,19 @@ fi
 out="$outdir/$(basename $fasta_in)"
 
 # look for blast database, if not found, make it
-FILE=$genome.nin
+FILE="$genome.nin"
 if [ ! -f "$FILE" ]; then
     echo -e "\n\nBlast database doesn't exist. Running makeblastdb, this can take some time\n\n"
-    makeblastdb -in $genome -dbtype nucl
+    makeblastdb -in "$genome" -dbtype nucl
     echo -e "\n\n"
 fi
 
 # look for genome.fasta.length file, if not found, make it
-FILE=$genome.length
+FILE="$genome.length"
 if [ ! -f "$FILE" ]; then
     echo -e "\n\nFile with genome lengths not found. Making it now, this can take some time"
-    samtools faidx $genome
-    awk '{OFS="\t"; print $1,$2}' < $genome.fai > $genome.length
+    samtools faidx "$genome"
+    awk '{OFS="\t"; print $1,$2}' < "$genome.fai" > "$genome.length"
 	echo -e "\n\n"
 fi
 
@@ -80,29 +80,29 @@ else
 fi
 
 
-echo "query sequence" $out
-echo "minimum length of blast hit = " $min_length
-echo "the hit locus will be extended" = $flank "bases in each direction"
+echo "query sequence" "$out"
+echo "minimum length of blast hit = " "$min_length"
+echo "the hit locus will be extended" = "$flank" "bases in each direction"
 
 # run blast # evalue cutoff is 1e-20
-echo "#qseqid sseqid pident length mismatch qstart qend sstart send sstrand" > $out.blast.o
-blastn -query $fasta_in -db $genome -outfmt "6 qseqid sseqid pident length mismatch qstart qend sstart send sstrand" -evalue 1e-20 | awk -v "ml=$min_length" '{OFS="\t"; if ($4 > ml) {print $0}}' >> $out.blast.o
+echo "#qseqid sseqid pident length mismatch qstart qend sstart send sstrand" > "$out.blast.o"
+blastn -query "$fasta_in" -db "$genome" -outfmt "6 qseqid sseqid pident length mismatch qstart qend sstart send sstrand" -evalue 1e-20 | awk -v "ml=$min_length" '{OFS="\t"; if ($4 > ml) {print $0}}' >> "$out.blast.o"
 
 # parse blast result into a bed file. 
-awk '{OFS="\t"; if ($1~/^\#/) {} else { if ($10~/plus/) {print $2, $8, $9, $1, $3, "+"} else {print $2, $9, $8, $1, $3, "-"}}}' < $out.blast.o > $out.blast.bed
+awk '{OFS="\t"; if ($1~/^\#/) {} else { if ($10~/plus/) {print $2, $8, $9, $1, $3, "+"} else {print $2, $9, $8, $1, $3, "-"}}}' < "$out.blast.o" > "$out.blast.bed"
 
 # extend boundaries "flank" bases up and down of the blast hit locations
-bedtools slop -s  -i $out.blast.bed  -g $genome.length -b $flank > $out.blast.flank.bed
+bedtools slop -s  -i "$out.blast.bed"  -g "$genome.length" -b "$flank" > "$out.blast.flank.bed"
 
 
 # extract fasta sequence from the reference genome
 
-bedtools getfasta -fi  $genome -fo $out.blast.bed.fa  -bed $out.blast.flank.bed -s 
+bedtools getfasta -fi  "$genome" -fo "$out.blast.bed.fa"  -bed "$out.blast.flank.bed" -s 
 
 # how many sequences ended up in the multi fasta 
-fasta_count=`grep -c ">" $out.blast.bed.fa`
+fasta_count=$(grep -c ">" "$out.blast.bed.fa")
 
 echo "the fasta has "$fasta_count " sequences"
 
 # remove redundant files
-rm $out.blast.o $out.blast.bed
+rm "$out.blast.o" "$out.blast.bed"

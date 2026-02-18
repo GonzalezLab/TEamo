@@ -569,7 +569,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       } else {
         # No MSA file found - teMsaPlot will handle this with informative message
         list(
-          path = paste0(moduleDirs$MI, "/MSA_extended/", seqData$seqName, ".mafft"),
+          path = paste0(moduleDirs$MI, "/MSA_extended/", seqData$seqName, ".aln.fa"),
           suppressWarning = TRUE
         )
       }

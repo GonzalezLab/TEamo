@@ -238,7 +238,7 @@ curationServer <- function(
           , eParam = input$eParam
           , xParam = input$xParam
         )
-        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs", finished_token = "Consensus were extended sucessfully!"))
+        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs", finished_token = "Consensus were extended successfully!"))
         logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
