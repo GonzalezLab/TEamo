@@ -6,13 +6,14 @@
 #'
 #' @param genome Path to genome FASTA file
 #' @param fasta_in Path to input FASTA consensus sequence(s) file
-#' @param min_length Minimum alignment length threshold (default: NULL, uses 90% query coverage)
+#' @param min_perc_length Minimum alignment length as percentage of query (default: 90)
 #' @param flank Number of base pairs to extend on each side (default: 50)
 #' @param outdir Output directory for results (default: current directory)
-#' @param cores Number of CPU cores for BLAST (default: 1)
+#' @param cores Number of CPU cores for parallel processing (default: 1)
+#' @param logFile Optional path to log file for completion message (default: NULL)
 #' @param modal Whether to show modal spinner (default: FALSE)
 #'
-#' @return Path to output FASTA file with extended sequences
+#' @return NULL (invisibly). Creates alignment files in outdir as side effect.
 #' @export
 extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
                              flank = 50, outdir = ".", cores = 1
@@ -43,6 +44,11 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
   BiocParallel::bplapply(names(teLib), function(seqId) {
     # seqId <- names(teLib)[1] # debug
     seqName <- seqId %>% gsub(pattern = "#.*", replacement = "", .)
+    
+    # SECURITY: Sanitize seqName to prevent command injection
+    # Only allow alphanumeric, underscore, hyphen, and period
+    seqName <- gsub("[^A-Za-z0-9._-]", "_", seqName)
+    
     seqLength <- Biostrings::width(teLib[seqId])
     seqPath <- file.path(outdir, paste0(seqName, ".fasta"))
     extPath <- file.path(outdir, paste0(seqName, ".fasta.blast.bed.fa"))
@@ -74,13 +80,20 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
   }
   ,BPPARAM = BiocParallel::MulticoreParam(cores))
   
-  # Remove files not related to alignment
-  files2Remove <- list.files(outdir, recursive = TRUE, full.names = TRUE) %>%
-    grep(pattern = ".aln.fa$", value = TRUE, invert = TRUE)
+  # Remove intermediate files created by the pipeline
+  # Only remove files with specific extensions to avoid deleting unrelated files
+  intermediate_extensions <- c(
+    ".fasta$", ".fasta.blast.bed$", ".fasta.blast.flank.bed$", 
+    ".fasta.blast.bed.fa$", ".fai$", ".nin$", ".nhr$", ".nsq$"
+  )
+  files2Remove <- list.files(outdir, recursive = TRUE, full.names = TRUE)
+  files2Remove <- files2Remove[grepl(paste(intermediate_extensions, collapse = "|"), files2Remove)]
+  # Extra safety: ensure we're not deleting alignment files
+  files2Remove <- files2Remove[!grepl(".aln.fa$", files2Remove)]
   unlink(files2Remove)
   
   if (!is.null(logFile)) {
-    write(x = "Consensus were extended sucessfully!", file = logFile, append = TRUE)
+    write(x = "Consensus were extended successfully!", file = logFile, append = TRUE)
   }
 }
 
