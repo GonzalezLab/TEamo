@@ -79,6 +79,8 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
     grep(pattern = ".aln.fa$", value = TRUE, invert = TRUE)
   unlink(files2Remove)
   
-  write(x = "Consensus were extended sucessfully!", file = logFile, append = TRUE)
+  if (!is.null(logFile)) {
+    write(x = "Consensus were extended sucessfully!", file = logFile, append = TRUE)
+  }
 }
 
