@@ -69,12 +69,14 @@ fi
 
 
 
-# if the value 0 is entered as min_length by the user, redifine min_length as half the length of  fasta.in 
-if [ $3 == 0 ]
-then 
-	min_length=`grep -v ">" $2 | wc | awk '{print $3/2}'`
+# if the value 0 is entered as min_length by the user, redefine min_length as half the length of fasta.in
+if [ "$3" -eq 0 ]
+then
+    # compute sequence length as number of bases (concatenate non-header lines and count characters)
+    seq_len=$(grep -v "^>" "$fasta_in" | tr -d '\n\r' | wc -c)
+    min_length=$((seq_len / 2))
 else
-	min_length=$3
+    min_length=$3
 fi
 
 
