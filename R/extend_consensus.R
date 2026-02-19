@@ -66,13 +66,23 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
         , outdir
       )
     )
+    # add consensus sequence to multiple alignment
+    tmpPath <- file.path(outdir, paste0(seqName, "_tmp.fa"))
+    system2(
+      "cat"
+      , args = c(
+        seqPath
+        , extPath
+        , ">", tmpPath
+      )
+    )
     # run MAFFT
     system2(
       "conda"
       , args = c(
         "run -n TEammo --no-capture-output"
         , "mafft"
-        , extPath
+        , tmpPath
       )
       , stdout = alnPath
       # , stderr = 
