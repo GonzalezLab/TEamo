@@ -8,6 +8,10 @@
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
+#' @param max_seqs Integer or NULL. When set, limits the output to at most this many
+#'   sequences by retaining the ones with the highest per-sequence conservation score
+#'   (fraction of non-gap positions matching the column plurality base). Pass NULL
+#'   (the default) to keep all sequences.
 #'
 #' @return A list containing:
 #' \itemize{
@@ -29,7 +33,7 @@
 #'   p <- teMsaPlot(msa_data)
 #' }
 #' }
-loadMsaData <- function(msa_path) {
+loadMsaData <- function(msa_path, max_seqs = NULL) {
   # Check if file exists
   if (!file.exists(msa_path)) {
     return(list(
@@ -152,6 +156,29 @@ loadMsaData <- function(msa_path) {
         ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
                      subtitle = "Invalid MSA data")
     ))
+  }
+  
+  # Subsample to the most conserved sequences when max_seqs is specified
+  if (!is.null(max_seqs) && n_seq > max_seqs) {
+    # Vectorized conservation score: fraction of non-gap positions matching column plurality
+    # Step 1: for each unique non-gap base, count occurrences per column
+    all_bases <- unique(as.vector(mat))
+    all_bases <- all_bases[all_bases != "-"]
+    if (length(all_bases) > 0L) {
+      # count_mat: n_pos x n_bases — each row is a column of the alignment
+      count_mat <- vapply(all_bases, function(b) colSums(mat == b), numeric(n_pos))
+      col_plurality <- all_bases[apply(count_mat, 1L, which.max)]
+    } else {
+      col_plurality <- rep("-", n_pos)
+    }
+    # Step 2: vectorized match + non-gap masks → per-sequence score
+    non_gap_mat <- mat != "-"
+    match_mat   <- sweep(mat, 2L, col_plurality, "==") & non_gap_mat
+    scores <- rowSums(match_mat) / pmax(rowSums(non_gap_mat), 1L)
+    top_idx <- order(scores, decreasing = TRUE)[seq_len(max_seqs)]
+    mat       <- mat[top_idx, , drop = FALSE]
+    seq_names <- seq_names[top_idx]
+    n_seq     <- max_seqs
   }
   
   # Create tidy long table for ggplot

@@ -19,6 +19,14 @@ manualInspectionUI <- function(
     , conditionalPanel(
       condition = "input.showMsaExt == true",
       ns = ns,
+      shinyjs::hidden(
+        tags$div(
+          id = ns("msaExtSpinner"),
+          style = "text-align: center; padding: 40px;",
+          tags$i(class = "fa fa-spinner fa-spin", style = "font-size: 40px; color: #3c8dbc;"),
+          tags$p("Loading extended MSA...")
+        )
+      ),
       column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
     )
     , sidebarLayout(
@@ -589,11 +597,16 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       if (msa_info$suppressWarning) {
         suppressWarnings(
-          loadMsaData(msa_info$path)
+          loadMsaData(msa_info$path, max_seqs = 10)
         )
       } else {
-        loadMsaData(msa_info$path)
+        loadMsaData(msa_info$path, max_seqs = 10)
       }
+    })
+    
+    # Show spinner when user enables extended MSA, hide when rendering is done
+    observeEvent(input$showMsaExt, {
+      shinyjs::toggle("msaExtSpinner", condition = isTRUE(input$showMsaExt))
     })
     
     output$teMsaPlotExt <- renderPlotly({
@@ -613,6 +626,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         , source = "teMsaExt"
       ) 
       event_register(p, "plotly_relayout")
+      shinyjs::hide("msaExtSpinner")
       p
     })
     
