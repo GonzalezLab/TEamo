@@ -44,7 +44,7 @@ manualInspectionUI <- function(
           , if (showTrim) column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
         )
         , fluidRow(
-          column(6, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
+          column(4, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
@@ -52,15 +52,13 @@ manualInspectionUI <- function(
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
           , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
+          , column(2, actionButton(ns("showMSA"), "Show MSA"))
         )
-        # , verbatimTextOutput("te80TrimError")
-        
-        # , tableOutput("te80Class")
-        , h4("TE coding")
-        , tableOutput(ns("teCoding"))
-        , h4("TE structure")
-        , tableOutput(ns("teStructure"))
-        , tableOutput(ns("teStats"))
+        , fluidRow(
+          column(6, tableOutput(ns("teCoding")))
+          , column(6, tableOutput(ns("teStructure")))
+        )
+        # , tableOutput(ns("teStats"))
         , if (showProgress) h3("Manual Inspection progress")
         , if (showProgress) uiOutput(ns("teStatus"))
       ) #end sidebarPanel for MCHelper_test
@@ -718,13 +716,19 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     output$teCoding <- renderTable({
       req(seqData$teTable, seqData$seqName)
       teClassOutput(seqData$teTable, seqData$seqName)$teCoding
-    }, colnames = FALSE
+    }
+    , colnames = TRUE
+    , bordered = TRUE
+    , caption = "TE coding table", caption.placement = "top"
     )
     
     output$teStructure <- renderTable({
       req(seqData$teTable, seqData$seqName)
       teClassOutput(seqData$teTable, seqData$seqName)$teStruc
-    })
+    }
+    , colnames = FALSE
+    , caption = "TE Structure table", caption.placement = "top"
+    )
     
     
     #### Trim TE ------
