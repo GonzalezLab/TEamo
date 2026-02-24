@@ -103,5 +103,7 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
   if (!is.null(logFile)) {
     write(x = "Consensus were extended successfully!", file = logFile, append = TRUE)
   }
+  
+  invisible(NULL)
 }
 
