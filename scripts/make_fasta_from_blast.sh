@@ -48,7 +48,7 @@ then
     mkdir -p "$outdir"
 fi
 
-out="$outdir/$(basename $fasta_in)"
+out="$outdir/$(basename "$fasta_in")"
 
 # look for blast database, if not found, make it
 FILE="$genome.nin"
