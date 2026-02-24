@@ -345,6 +345,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
     # This prevents re-discovering the file on every trim slider change
     msaFilePath <- reactive({
+      req(input$teSeq)
       req(seqData$seqName, moduleDirs$MI)
 
       # First, search recursively for MSA files (to find both trimmed and original versions)
@@ -527,6 +528,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
     # This prevents re-discovering the file on every trim slider change
     msaFilePathExt <- reactive({
+      req(input$teSeq)
       req(seqData$seqName, moduleDirs$MI)
       
       # First, search recursively for MSA files (to find both trimmed and original versions)
