@@ -16,6 +16,19 @@ manualInspectionUI <- function(
   
   tagList(
     h1("TE Aid plots for manual curation")
+    , conditionalPanel(
+      condition = "input.showMsaExt == true",
+      ns = ns,
+      shinyjs::hidden(
+        tags$div(
+          id = ns("msaExtSpinner"),
+          style = "text-align: center; padding: 40px;",
+          tags$i(class = "fa fa-spinner fa-spin", style = "font-size: 40px; color: #3c8dbc;"),
+          tags$p("Loading extended MSA...")
+        )
+      ),
+      column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
+    )
     , sidebarLayout(
       sidebarPanel = sidebarPanel(
         width = 4
@@ -52,7 +65,7 @@ manualInspectionUI <- function(
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
           , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
-          , column(2, actionButton(ns("showMSA"), "Show MSA"))
+          , column(2, checkboxInput(ns("showMsaExt"), "Show extended MSA", value = FALSE))
         )
         , fluidRow(
           column(6, tableOutput(ns("teCoding")))
@@ -64,13 +77,11 @@ manualInspectionUI <- function(
       ) #end sidebarPanel for MCHelper_test
       , mainPanel = mainPanel(
         width = 8
-        # , tableOutput("te80CuratedClass")
           , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotlyOutput(ns("teConsSelf")))
           , column(6, plotlyOutput(ns("teConsStructure")))
           # , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
-          , column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -130,6 +141,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # input$teSeq <- names(teLibs$teFinalNR)[1] #for debugging
       
       req(input$teSeq)
+      # Reset extended MSA visibility when switching sequence
+      updateCheckboxInput(session, "showMsaExt", value = FALSE)
+      
       
       teIds <- names(teLib())
       teIdx <- which(input$teSeq == teIds)
@@ -156,6 +170,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       seqData$teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       seqData$teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+      
       
       ######-
       #### MCH tables ----
@@ -582,14 +597,21 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       if (msa_info$suppressWarning) {
         suppressWarnings(
-          loadMsaData(msa_info$path)
+          loadMsaData(msa_info$path, max_seqs = 10)
         )
       } else {
-        loadMsaData(msa_info$path)
+        loadMsaData(msa_info$path, max_seqs = 10)
       }
     })
     
+    # Show spinner when user enables extended MSA, hide when rendering is done
+    observeEvent(input$showMsaExt, {
+      shinyjs::toggle("msaExtSpinner", condition = isTRUE(input$showMsaExt))
+    })
+    
     output$teMsaPlotExt <- renderPlotly({
+      # Only render when the extended MSA checkbox is checked
+      req(input$showMsaExt)
       # Get cached MSA data (recomputed only when the sequence changes)
       # MSA plot is independent of trim range - shows full alignment
       msa_data <- msaDataReactiveExt()
@@ -604,8 +626,10 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         , source = "teMsaExt"
       ) 
       event_register(p, "plotly_relayout")
+      shinyjs::hide("msaExtSpinner")
       p
     })
+    
     
     observeEvent(event_data("plotly_relayout", source = "teMsaExt"), {
       ed <- event_data("plotly_relayout", source = "teMsaExt")
