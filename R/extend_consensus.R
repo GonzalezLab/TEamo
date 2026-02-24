@@ -11,14 +11,12 @@
 #' @param outdir Output directory for results (default: current directory)
 #' @param cores Number of CPU cores for parallel processing (default: 1)
 #' @param logFile Optional path to log file for completion message (default: NULL)
-#' @param modal Whether to show modal spinner (default: FALSE)
 #'
 #' @return NULL (invisibly). Creates alignment files in outdir as side effect.
 #' @export
 extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
                              flank = 50, outdir = ".", cores = 1
-                             , logFile = NULL
-                             , modal = FALSE) {
+                             , logFile = NULL) {
   require(dplyr)
   # Validate inputs
   if (!file.exists(genome)) {
