@@ -8,10 +8,10 @@
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
-#' @param max_seqs Integer or NULL. When set, limits the output to at most this many
-#'   sequences by retaining the ones with the highest per-sequence conservation score
-#'   (fraction of non-gap positions matching the column plurality base). Pass NULL
-#'   (the default) to keep all sequences.
+#' @param max_seqs Integer or NULL. When set, the output is limited to the consensus
+#'   (always the first sequence in the file) plus at most this many additional copies
+#'   selected by their per-sequence conservation score (fraction of non-gap positions
+#'   matching the column plurality base). Pass NULL (the default) to keep all sequences.
 #'
 #' @return A list containing:
 #' \itemize{
@@ -158,27 +158,35 @@ loadMsaData <- function(msa_path, max_seqs = NULL) {
     ))
   }
   
-  # Subsample to the most conserved sequences when max_seqs is specified
-  if (!is.null(max_seqs) && n_seq > max_seqs) {
-    # Vectorized conservation score: fraction of non-gap positions matching column plurality
-    # Step 1: for each unique non-gap base, count occurrences per column
+  # Subsample to the most conserved sequences when max_seqs is specified.
+  # The consensus is always the first sequence in the alignment file, so it is
+  # always kept; up to max_seqs additional copies are selected by conservation score.
+  if (!is.null(max_seqs) && n_seq > (max_seqs + 1L)) {
+    # Separate consensus (row 1) from the rest
+    mat_copies       <- mat[-1L, , drop = FALSE]
+    seq_names_copies <- seq_names[-1L]
+    n_copies         <- nrow(mat_copies)
+
+    # Vectorized conservation score on copies only:
+    # fraction of non-gap positions matching the column plurality base.
+    # Column plurality is computed from the full matrix (including consensus)
+    # so scores reflect conservation relative to the entire alignment.
     all_bases <- unique(as.vector(mat))
     all_bases <- all_bases[all_bases != "-"]
     if (length(all_bases) > 0L) {
-      # count_mat: n_pos x n_bases — each row is a column of the alignment
-      count_mat <- vapply(all_bases, function(b) colSums(mat == b), numeric(n_pos))
+      count_mat    <- vapply(all_bases, function(b) colSums(mat == b), numeric(n_pos))
       col_plurality <- all_bases[apply(count_mat, 1L, which.max)]
     } else {
       col_plurality <- rep("-", n_pos)
     }
-    # Step 2: vectorized match + non-gap masks → per-sequence score
-    non_gap_mat <- mat != "-"
-    match_mat   <- sweep(mat, 2L, col_plurality, "==") & non_gap_mat
-    scores <- rowSums(match_mat) / pmax(rowSums(non_gap_mat), 1L)
-    top_idx <- order(scores, decreasing = TRUE)[seq_len(max_seqs)]
-    mat       <- mat[top_idx, , drop = FALSE]
-    seq_names <- seq_names[top_idx]
-    n_seq     <- max_seqs
+    non_gap_mat <- mat_copies != "-"
+    match_mat   <- sweep(mat_copies, 2L, col_plurality, "==") & non_gap_mat
+    scores      <- rowSums(match_mat) / pmax(rowSums(non_gap_mat), 1L)
+
+    top_idx      <- order(scores, decreasing = TRUE)[seq_len(min(max_seqs, n_copies))]
+    mat          <- rbind(mat[1L, , drop = FALSE], mat_copies[top_idx, , drop = FALSE])
+    seq_names    <- c(seq_names[1L], seq_names_copies[top_idx])
+    n_seq        <- nrow(mat)
   }
   
   # Create tidy long table for ggplot
