@@ -21,7 +21,8 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
     teSeq <- subseq(teSeq, start = leftTrim, end = rightTrim)
     if(file.exists(seqPath)){
       cat(seqPath, " already trimmed ----\n")
-      system(paste0("rm -rd ", seqPath, "*"))}
+      unlink(seqPath, recursive = TRUE, force = TRUE)
+    }
     Biostrings::writeXStringSet(teSeq, filepath = seqPath, append = FALSE)
     cat("Running MCHelper TE-aid for seq", seqPath, " ----\n")
     miDir <- paste0(seqPath, "_MCH")
