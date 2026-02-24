@@ -52,7 +52,7 @@ manualInspectionUI <- function(
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
           , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
-          , column(2, actionButton(ns("showMSA"), "Show MSA"))
+          , column(2, checkboxInput(ns("showMsaExt"), "Show extended MSA", value = FALSE))
         )
         , fluidRow(
           column(6, tableOutput(ns("teCoding")))
@@ -70,7 +70,11 @@ manualInspectionUI <- function(
           , column(6, plotlyOutput(ns("teConsSelf")))
           , column(6, plotlyOutput(ns("teConsStructure")))
           # , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
-          , column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
+          , conditionalPanel(
+              condition = "input.showMsaExt == true",
+              ns = ns,
+              column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
+            )
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -156,6 +160,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       
       seqData$teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       seqData$teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+      
+      # Reset extended MSA visibility when switching sequence
+      updateCheckboxInput(session, "showMsaExt", value = FALSE)
       
       ######-
       #### MCH tables ----
@@ -590,6 +597,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
     
     output$teMsaPlotExt <- renderPlotly({
+      # Only render when the extended MSA checkbox is checked
+      req(input$showMsaExt)
       # Get cached MSA data (recomputed only when the sequence changes)
       # MSA plot is independent of trim range - shows full alignment
       msa_data <- msaDataReactiveExt()
