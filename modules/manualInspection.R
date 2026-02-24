@@ -134,6 +134,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # input$teSeq <- names(teLibs$teFinalNR)[1] #for debugging
       
       req(input$teSeq)
+      # Reset extended MSA visibility when switching sequence
+      updateCheckboxInput(session, "showMsaExt", value = FALSE)
+      
       
       teIds <- names(teLib())
       teIdx <- which(input$teSeq == teIds)
@@ -161,8 +164,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       seqData$teBlastSelf <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       seqData$teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       
-      # Reset extended MSA visibility when switching sequence
-      updateCheckboxInput(session, "showMsaExt", value = FALSE)
       
       ######-
       #### MCH tables ----
