@@ -16,6 +16,11 @@ manualInspectionUI <- function(
   
   tagList(
     h1("TE Aid plots for manual curation")
+    , conditionalPanel(
+      condition = "input.showMsaExt == true",
+      ns = ns,
+      column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
+    )
     , sidebarLayout(
       sidebarPanel = sidebarPanel(
         width = 4
@@ -64,17 +69,11 @@ manualInspectionUI <- function(
       ) #end sidebarPanel for MCHelper_test
       , mainPanel = mainPanel(
         width = 8
-        # , tableOutput("te80CuratedClass")
           , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotlyOutput(ns("teConsSelf")))
           , column(6, plotlyOutput(ns("teConsStructure")))
           # , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
-          , conditionalPanel(
-              condition = "input.showMsaExt == true",
-              ns = ns,
-              column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
-            )
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
   )
@@ -616,6 +615,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       event_register(p, "plotly_relayout")
       p
     })
+    
     
     observeEvent(event_data("plotly_relayout", source = "teMsaExt"), {
       ed <- event_data("plotly_relayout", source = "teMsaExt")
