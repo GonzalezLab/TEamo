@@ -71,7 +71,7 @@ manualInspectionUI <- function(
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotlyOutput(ns("teConsSelf")))
           , column(6, plotlyOutput(ns("teConsStructure")))
-          , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
+          # , column(12, plotlyOutput(ns("teMsaPlot"), height = "400px"))
           , column(12, plotlyOutput(ns("teMsaPlotExt"), height = "400px"))
       )# end of mainPanel for MCHelper
     )#end sidebarLayout for MCHelper
