@@ -465,18 +465,18 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "t
     "#1f77b4",  # 1: A - blue
     "#ff7f0e",  # 2: C - orange
     "#2ca02c",  # 3: G - green
-    "#d62728"  # 4: T - red
-    # "#7f7f7f",  # 5: N - dark grey
-    # "#9467bd",  # 6: R - purple
-    # "#8c564b",  # 7: Y - brown
-    # "#e377c2",  # 8: W - pink
-    # "#bcbd22",  # 9: S - yellow-green
-    # "#17becf",  # 10: M - cyan
-    # "#aec7e8",  # 11: K - light blue
-    # "#ffbb78",  # 12: B - light orange
-    # "#98df8a",  # 13: D - light green
-    # "#ff9896",  # 14: H - light red
-    # "#c5b0d5"   # 15: V - light purple
+    "#d62728",  # 4: T - red
+    "#7f7f7f",  # 5: N - dark grey
+    "#9467bd",  # 6: R - purple
+    "#8c564b",  # 7: Y - brown
+    "#e377c2",  # 8: W - pink
+    "#bcbd22",  # 9: S - yellow-green
+    "#17becf",  # 10: M - cyan
+    "#aec7e8",  # 11: K - light blue
+    "#ffbb78",  # 12: B - light orange
+    "#98df8a",  # 13: D - light green
+    "#ff9896",  # 14: H - light red
+    "#c5b0d5"   # 15: V - light purple
   )
   
   # Create discrete colorscale (stepped, not interpolated)
