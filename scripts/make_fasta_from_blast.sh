@@ -100,7 +100,7 @@ bedtools slop -s  -i "$out.blast.bed"  -g "$genome.length" -b "$flank" > "$out.b
 bedtools getfasta -fi  "$genome" -fo "$out.blast.bed.fa"  -bed "$out.blast.flank.bed" -s 
 
 # how many sequences ended up in the multi fasta 
-fasta_count=$(grep -c ">" "$out.blast.bed.fa")
+fasta_count=$(grep -c ">" "$out.blast.bed.fa" || true)
 
 echo "the fasta has "$fasta_count " sequences"
 
