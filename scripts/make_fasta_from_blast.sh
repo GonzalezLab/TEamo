@@ -14,7 +14,7 @@ short_name=`basename $0`
     echo -e "           <flank>       number of bases to extend the genome coordinates of the matched locus\n"
     echo -e "           <outdir>      output directory, set to working directory by default\n"
     
-    echo -e "OUTPUT:    produces a <fasta.in.bed> which is the blast results BED file file"
+    echo -e "OUTPUT:    produces a <fasta.in.bed> which is the blast results BED file"
     echo -e "           produces a <fasta.in.blast.flank.bed> which is the extended BED"
     echo -e "           produces a <fasta.in.blast.flank.bed.fa> bedtools getfasta \n"
     
