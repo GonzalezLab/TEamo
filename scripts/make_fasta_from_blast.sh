@@ -6,7 +6,7 @@ if [ $# -lt 4 ] || [ $# -gt 5 ]
 then
 short_name=`basename $0`
     echo -e "\nusage: `basename $0` <genome> <fasta.in> <min_length> <flank> <outdir>\n"
-    echo -e "DESCRIPTION: This script takes a fasta sequence <fasta.in>, blasts it to the genome, recovers locations with alingment length > <min_length>, prints them as bed file, extends bed coordinates <flank> bases in each direction, and makes fasta from that BED.\n"
+    echo -e "DESCRIPTION: This script takes a fasta sequence <fasta.in>, blasts it to the genome, recovers locations with alignment length > <min_length>, prints them as bed file, extends bed coordinates <flank> bases in each direction, and makes fasta from that BED.\n"
 
     echo -e "INPUT:     <genome>      location of genome in fasta format"
     echo -e "           <fasta.in>    query sequence if fasta format"

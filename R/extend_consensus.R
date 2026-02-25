@@ -17,7 +17,6 @@
 extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
                              flank = 50, outdir = ".", cores = 1
                              , logFile = NULL) {
-  require(dplyr)
   # Validate inputs
   if (!file.exists(genome)) {
     stop("Genome file does not exist: ", genome)
@@ -31,6 +30,12 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
     stop("Flank size must be non-negative")
   }
   
+  # Require outdir to be a dedicated directory (not the current working directory)
+  # to prevent the cleanup step from accidentally deleting unrelated files.
+  if (normalizePath(outdir, mustWork = FALSE) == normalizePath(".")) {
+    stop("outdir must not be the current working directory. Please provide a dedicated output directory.")
+  }
+  
   # Create output directory if it doesn't exist
   if (!dir.exists(outdir)) {
     dir.create(outdir, recursive = TRUE)
@@ -41,7 +46,7 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
   teLib <- Biostrings::readDNAStringSet(fasta_in)
   BiocParallel::bplapply(names(teLib), function(seqId) {
     # seqId <- names(teLib)[1] # debug
-    seqName <- seqId %>% gsub(pattern = "#.*", replacement = "", .)
+    seqName <- gsub(pattern = "#.*", replacement = "", x = seqId)
     
     # SECURITY: Sanitize seqName to prevent command injection
     # Only allow alphanumeric, underscore, hyphen, and period
@@ -89,7 +94,7 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
   # Only remove files with specific extensions to avoid deleting unrelated files.
   intermediate_extensions <- c(
     ".fasta$", ".fasta.blast.bed$", ".fasta.blast.flank.bed$",
-    ".fasta.blast.bed.fa$"
+    ".fasta.blast.bed.fa$", "_tmp.fa$"
   )
   files2Remove <- list.files(outdir, recursive = TRUE, full.names = TRUE)
   files2Remove <- files2Remove[grepl(paste(intermediate_extensions, collapse = "|"), files2Remove)]
