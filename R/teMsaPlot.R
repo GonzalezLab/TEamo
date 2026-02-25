@@ -521,6 +521,7 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "t
   # This avoids loading all text upfront which causes performance issues
   p <- p %>%
     plotly::add_trace(
+      inherit = FALSE,
       type = "scatter",
       mode = "text",
       x = numeric(0),  # Start empty
