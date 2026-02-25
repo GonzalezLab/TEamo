@@ -553,6 +553,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         full.names = TRUE
       ) %>%
         grep(pattern = "MI_MCH", value = TRUE) %>%
+        grep(pattern = "MSA_extended", value = TRUE) %>%
         grep(pattern = "\\.aln.fa$", value = TRUE)
       
       # Prioritize trimmed MSA files over original ones
