@@ -30,6 +30,10 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
     stop("Flank size must be non-negative")
   }
   
+  if (min_perc_length < 0 || min_perc_length > 100) {
+    stop("min_perc_length must be between 0 and 100 (percentage of query length)")
+  }
+  
   # Require outdir to be a dedicated directory (not the current working directory)
   # to prevent the cleanup step from accidentally deleting unrelated files.
   if (normalizePath(outdir, mustWork = FALSE) == normalizePath(".")) {
