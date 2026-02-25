@@ -501,6 +501,8 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "t
   
   # ---- plotly heatmap ----
   # Create basic heatmap without text annotations for performance
+  # zmin/zmax are pinned to 0/15 so the stepped colorscale always maps each
+  # base_level to the correct color regardless of which bases appear in the data.
   p <- plotly::plot_ly(
     z = mat_num,
     x = seq_len(n_pos),
@@ -508,6 +510,8 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "t
     text = mat_hover,
     type = "heatmap",
     colorscale = colorscale,
+    zmin = 0,
+    zmax = 15,
     showscale = FALSE,
     hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
     source = source
