@@ -1,4 +1,35 @@
 
+#' Trim a TE consensus sequence and rerun MCHelper TE-Aid analysis
+#'
+#' Extracts a sub-sequence from the selected consensus using the provided left
+#' and right trim positions, writes it to the trimming directory, and launches
+#' MCHelper in TE-Aid mode (\code{-r T}) followed by \code{extend_consensus()}
+#' to regenerate all TE-Aid plots and the extended MSA for the trimmed version.
+#'
+#' When \code{wait = TRUE} the Shiny session is blocked until the analysis
+#' finishes and the plots are refreshed in place. When \code{wait = FALSE} the
+#' job runs in the background and the trimmed sequence is moved to the end of
+#' the dropdown list so the curator can continue inspecting other sequences.
+#'
+#' @param inputId Character string. The \code{selectizeInput} ID used to
+#'   select the sequence being inspected (default: \code{"teSeq"}).
+#' @param seqId Character string. Full sequence identifier (including the
+#'   \code{#classification} suffix) of the sequence to trim.
+#' @param trimDir Character string. Directory where trimmed sequences and their
+#'   MCHelper outputs are stored.
+#' @param teLib A \code{DNAStringSet} of the current library under inspection.
+#' @param leftTrim Integer. 1-based left boundary of the region to keep.
+#' @param rightTrim Integer. 1-based right boundary of the region to keep.
+#' @param teGenome Character string. Path to the genome assembly FASTA.
+#' @param wait Logical. Whether to block the session until trimming finishes.
+#'   Default is \code{TRUE}.
+#' @param session Shiny session object used to update the sequence selector.
+#'
+#' @return The (potentially reordered) \code{DNAStringSet} library. If
+#'   \code{wait = FALSE} the trimmed sequence is moved to the last position;
+#'   otherwise the library order is unchanged.
+#'
+#' @seealso \code{\link{moveToLast}}, \code{\link{run_MCH_MI}}
 # Module server function for TE trimming
 # This is a helper function that performs the trimming operation
 # and returns the updated library with proper sequence ordering

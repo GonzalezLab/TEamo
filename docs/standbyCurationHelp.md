@@ -15,7 +15,7 @@ by using a more permissive homology-based strategy combined with additional vali
 ## Help usage
 
 The only parameter that user has to choose is **number of CPU cores**.
-When click on "Run pipeline" button, the app will follow this workflow:
+When clicking on "Run pipeline" button, the app will follow this workflow:
 
 ### Step 1. Extend the Reference Database
 

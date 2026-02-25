@@ -1,4 +1,27 @@
 
+#' Discover genome assemblies, raw TE libraries, and the active BLAST database
+#'
+#' Scans the \code{./data} directory for TEammo-standardised genome files and
+#' raw TE libraries, and selects the appropriate BLAST reference database for
+#' MCHelper.
+#'
+#' @return A named list with:
+#' \describe{
+#'   \item{\code{teGenomes}}{Character vector of paths to
+#'     \code{assembly_for_TEammo.fasta} files.}
+#'   \item{\code{teOriginalGenomes}}{Character vector of paths to the
+#'     corresponding original genome files (for display).}
+#'   \item{\code{teRm2Files}}{Character vector of paths to raw TE library
+#'     files matching the \code{*-rawLib.fa} suffix pattern.}
+#'   \item{\code{teMchDb}}{Path to the active BLAST reference database.
+#'     Prefers the extended user database in \code{data/db/}; falls back to
+#'     the bundled MCHelper database.}
+#' }
+#'
+#' @examples
+#' \dontrun{
+#' files <- initFiles()
+#' }
 initFiles <- function() {
   # Find TEammo-standardized genome files (used internally)
   teammo_genomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
@@ -30,6 +53,21 @@ initFiles <- function() {
   )
 }
 
+#' Clean a genome assembly FASTA for TEammo compatibility
+#'
+#' Runs a \code{sed} command to replace any non-standard characters in
+#' sequence header lines with underscores, writing the cleaned assembly to
+#' \code{<dirDest>/assembly_for_TEammo.fasta}. This ensures compatibility with
+#' downstream tools such as RepeatMasker (which restricts identifier
+#' characters).
+#'
+#' @param genomeFile Character string. Path to the input genome FASTA file.
+#' @param dirDest Character string. Destination directory for the cleaned
+#'   file.
+#'
+#' @return Called for its side effects. Prints a message on completion.
+#'
+#' @seealso \code{\link{cleanFasta}}
 clean_genome_for_teammo <- function(
     genomeFile
     , dirDest

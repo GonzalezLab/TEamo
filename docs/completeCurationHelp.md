@@ -18,7 +18,7 @@ to standby library for extra checking.
 ## Help usage
 
 The only parameter that user has to choose is **number of CPU cores**.
-When click on "Run pipeline" button, the app will follow this workflow:
+When clicking on "Run pipeline" button, the app will follow this workflow:
 
   
 ### Step 1. 80-80 BLASTn Against the Reference Database

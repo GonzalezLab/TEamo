@@ -1,4 +1,30 @@
 
+#' Create a confirmation modal dialog
+#'
+#' Builds a \code{modalDialog} asking the user to confirm a potentially
+#' destructive action. The dialog content and button labels are determined
+#' by the \code{type} argument.
+#'
+#' @param type Character string specifying the action type. One of:
+#' \describe{
+#'   \item{\code{"delete"}}{Confirm deletion of all sample data.}
+#'   \item{\code{"restart_pipeline"}}{Confirm full pipeline restart.}
+#'   \item{\code{"restart_mi"}}{Confirm manual-inspection restart only.}
+#' }
+#' Any other value falls back to a generic confirmation message.
+#' @param buttonId Character string. The \code{inputId} of the confirmation
+#'   action button. Defaults to \code{"rmConfirm"}.
+#' @param ns Optional namespace function (typically \code{session$ns}) used
+#'   to scope the button ID inside a Shiny module. Pass \code{NULL} for
+#'   top-level server code.
+#'
+#' @return A \code{modalDialog} object ready to be passed to
+#'   \code{showModal()}.
+#'
+#' @examples
+#' \dontrun{
+#' showModal(confirmModal("delete", "deleteConfirm", ns = ns))
+#' }
 confirmModal <- function(type = "delete", buttonId = "rmConfirm", ns = NULL) {
   if (type == "delete") {
     title <- "⚠️ Confirm Deletion - Restart Everything"

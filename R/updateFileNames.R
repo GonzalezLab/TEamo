@@ -1,4 +1,45 @@
 
+#' Build the full set of file paths for a selected species/strain
+#'
+#' Populates a \code{fileNames} list with all paths needed by the curation
+#' pipeline for the species/strain combination identified by
+#' \code{selectedRow} in the master table. All paths follow the TEammo
+#' directory convention:
+#' \code{./data/<species>/<strain>/<module>/<file>}.
+#'
+#' @param fileNames A list (typically created with \code{reactiveValues()}) to
+#'   be populated with file path entries.
+#' @param teData Data frame. The master table of available assemblies, with at
+#'   least \code{Species}, \code{Strain}, \code{Genome_file}, and
+#'   \code{Raw_file} columns.
+#' @param selectedRow Integer. 1-based index of the selected row in
+#'   \code{teData}.
+#'
+#' @return The updated \code{fileNames} list with entries for all pipeline
+#'   input/output files covering: raw libraries, RM2 output, MCHelper automatic
+#'   curation, complete models, standby models, incomplete models, final
+#'   library, and annotation modules.
+#'
+#' @details
+#' Key path groups populated:
+#' \itemize{
+#'   \item \code{teBase}, \code{teGenome}, \code{teRepeatLib} — base paths
+#'   \item \code{rm2Dir}, \code{helOutDir} — TE modelling
+#'   \item \code{teOutDir}, \code{teCleanLib}, \code{teAutoDir}, … — automatic
+#'     curation
+#'   \item \code{teCompleteDir}, \code{teStandbyDir}, \code{teIncompleteOutDir}
+#'     — family assignment steps
+#'   \item \code{teFinalMchDir}, \code{teFinalRenamed} — final library
+#'   \item \code{teAnnotationDir}, \code{octftaDir} — genome annotation
+#' }
+#'
+#' @seealso \code{\link{getMchStatus}}, \code{\link{loadLibs}}
+#'
+#' @examples
+#' \dontrun{
+#' fileNames <- reactiveValues()
+#' fileNames <- updateFileNames(fileNames, masterTable, selectedRow = 2)
+#' }
 updateFileNames <- function(fileNames, teData, selectedRow) {
   
   species <- teData[selectedRow, "Species"]

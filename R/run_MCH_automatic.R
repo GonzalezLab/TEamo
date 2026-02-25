@@ -1,4 +1,32 @@
 
+#' Run MCHelper in fully automatic curation mode
+#'
+#' Executes MCHelper with \code{-r A -a F} to perform automated curation of
+#' the clean TE library, followed by a second MCHelper run in TE-Aid mode
+#' (\code{-r T}) on the curated output and a call to
+#' \code{extend_consensus()} to generate extended MSA files. All three steps
+#' are chained into a single background command.
+#' Skips execution if the curated library or the automatic log already exist
+#' (idempotent).
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param cores Integer. Number of CPU cores for MCHelper.
+#' @param buscoLib Character string. Path to the BUSCO HMM profile library
+#'   (e.g. \code{"data/BUSCO_libs/diptera_odb12_ALL.hmm"}).
+#' @param mchDb Character string. Path to the BLAST reference database for
+#'   MCHelper.
+#' @param eParam Integer. Number of nucleotides to extend each side of the
+#'   element (MCHelper \code{-e} parameter). Default: 500.
+#' @param xParam Integer. Number of BEE extension iterations (MCHelper
+#'   \code{-x} parameter). Default: 16.
+#' @param sParam Numeric. Maximum percentage of sequence length covered by
+#'   single-sequence repeats (MCHelper \code{-s} parameter). Default: 60.
+#'
+#' @return Called for its side effects (launches background process).
+#'   Invisibly \code{FALSE} if already executed.
+#'
+#' @seealso \code{\link{run_MCH_MI}}, \code{\link{validate_raw_lib}}
 run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam, sParam) {
   if (file.exists(fileNames$teAutoCuratedLib)) {
     warning("Automatic curation already executed, skipping")

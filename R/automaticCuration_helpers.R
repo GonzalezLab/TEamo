@@ -1,4 +1,19 @@
 
+#' Restart the automatic curation pipeline
+#'
+#' Removes the automatic curation directory and log, then resets the downstream
+#' manual inspection by calling \code{reset_manual_inspection()}.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param modal Logical. Whether modal dialogs are used (passed through to
+#'   downstream helpers).
+#' @param mchStatus Reactive value holding the current MCHelper pipeline status.
+#'
+#' @return \code{TRUE} invisibly on success.
+#'
+#' @seealso \code{\link{reset_manual_inspection}}
 restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$teAutoDir
@@ -10,6 +25,21 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
   TRUE
 }
 
+#' Reset only the manual inspection step of automatic curation
+#'
+#' Removes downstream library files (complete, standby, incomplete models)
+#' and resets the temporary curated library to the original automatically
+#' curated version, allowing the manual inspection to be restarted without
+#' re-running MCHelper.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#'
+#' @return Called for its side effects. Invisibly \code{NULL}.
+#'
+#' @seealso \code{\link{restart_automatic_curation}},
+#'   \code{\link{restart_complete_models}}
 reset_manual_inspection <- function(fileNames, teLibs) {
   message("Restarting manual inspection of automatic curated library")
   # Remove all downstream libraries
@@ -26,6 +56,20 @@ reset_manual_inspection <- function(fileNames, teLibs) {
   message("MI of auto curated restarted")
 }
 
+#' Validate that the clean TE library file exists before running MCHelper
+#'
+#' Checks that the clean families FASTA file is present on disk before the
+#' automatic curation pipeline is started. Throws an error if the file is
+#' missing.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container (currently unused but kept
+#'   for interface consistency).
+#'
+#' @return \code{TRUE} invisibly if the file exists.
+#'
+#' @seealso \code{\link{run_MCH_automatic}}
 validate_raw_lib <- function(fileNames, teLibs) {
   if (!file.exists(fileNames$teCleanLib)) {
     stop("Clean library input library not found")

@@ -1,4 +1,17 @@
 
+#' Validate prerequisites before running the complete-models pipeline
+#'
+#' Checks that the complete models FASTA library exists and that there are no
+#' sequences still pending manual review in the automatic curation step.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#'
+#' @return \code{TRUE} invisibly if all preconditions are met. Throws an error
+#'   otherwise.
+#'
+#' @seealso \code{\link{run_808080_pipeline}}
 validate_complete_models <- function(fileNames, teLibs) {
   if (!file.exists(fileNames$teCompleteModelsLib)) {
     stop("80-80-80 input library not found")
@@ -10,8 +23,21 @@ validate_complete_models <- function(fileNames, teLibs) {
   TRUE
 }
 
-# validate_complete_models(fileNames, teLibs)
-
+#' Restart the complete-models curation step
+#'
+#' Removes all files generated during the complete-models pipeline (BLAST
+#' outputs, assignment logs, recovered libraries, and the MI directory),
+#' then cascades the restart to the standby-models step.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param modal Logical. Whether modal dialogs are used (passed through).
+#' @param mchStatus Reactive value holding the current pipeline status.
+#'
+#' @return \code{TRUE} invisibly on success.
+#'
+#' @seealso \code{\link{restart_standby_models}}
 restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"

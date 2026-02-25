@@ -1,4 +1,34 @@
 
+#' Read and normalise a TE library from a FASTA file
+#'
+#' Reads a FASTA file containing transposable element (TE) consensus sequences,
+#' standardises classification names to the TEammo nomenclature, and attaches
+#' metadata (species, strain, library identifier) to the returned object.
+#'
+#' @param libPath Character string. Path to the FASTA library file, expected to
+#'   follow the TEammo directory convention
+#'   `"./data/<species>/<strain>/<filename>.fa"`.
+#' @param libIdentifier Optional character string used to label the library
+#'   (e.g. `"Raw lib"`, `"Curated sequences"`). Stored in
+#'   `teLib@metadata$libID`. Defaults to `NULL`.
+#'
+#' @return A \code{DNAStringSet} with additional metadata:
+#' \describe{
+#'   \item{\code{@metadata$species}}{Species extracted from the path.}
+#'   \item{\code{@metadata$strain}}{Strain extracted from the path.}
+#'   \item{\code{@metadata$libID}}{Library identifier supplied by the caller.}
+#'   \item{\code{@ranges@metadata$repetitiveType}}{Mapped TE classification
+#'     names as used in the app (from \code{teClassification}).}
+#' }
+#' Returns \code{NULL} if the file does not exist or contains no sequences.
+#'
+#' @seealso \code{\link{loadLibs}}, \code{\link{tePlotLib}}
+#'
+#' @examples
+#' \dontrun{
+#' lib <- teReadLib("./data/Drosophila/melanogaster/RM2-rawLib.fa",
+#'                  libIdentifier = "Raw lib")
+#' }
 teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./outDir/species/strain/lib.fa")
   if(file.exists(libPath)){
     cat("Loading TE library:", libPath, "\n")
@@ -34,8 +64,39 @@ teReadLib <- function(libPath, libIdentifier = NULL){#libpath in the format ("./
 
 
 
-# deNovoClass <- read.table("MCHelper/Anopheles/gambiae/1_MI_MCH/denovoLibTEs_PC.classif", sep = "\t", header = TRUE)
-# seqName <- "rnd-6_family-30"
+
+#' Extract classification, coding, and structural information for a TE sequence
+#'
+#' Parses the MCHelper classification table for a single TE consensus sequence
+#' and returns three separate data frames: general classification info, coding
+#' domain hits with e-values, and structural features.
+#'
+#' @param deNovoClass Data frame. The MCHelper classification table
+#'   (`denovoLibTEs_PC.classif`), with at least the columns \code{Seq_name},
+#'   \code{class}, \code{order}, \code{sFamily}, \code{other}, \code{strand},
+#'   \code{coding}, and \code{struct}.
+#' @param seqName Character string. The name of the sequence to look up in
+#'   \code{deNovoClass}.
+#'
+#' @return A named list with three elements:
+#' \describe{
+#'   \item{\code{teInfo}}{A data frame with one row containing general
+#'     classification columns: \code{Seq_name}, \code{class}, \code{order},
+#'     \code{sFamily}, \code{other}, \code{strand}.}
+#'   \item{\code{teCoding}}{A data frame with columns \code{Coding} and
+#'     \code{Evalue} for each detected protein domain. An empty data frame if
+#'     no coding information is available.}
+#'   \item{\code{teStruc}}{A transposed data frame (or matrix) of structural
+#'     features parsed from the \code{struct} field. An empty data frame if
+#'     no structural information is available.}
+#' }
+#'
+#' @examples
+#' \dontrun{
+#' classif <- read.table("denovoLibTEs_PC.classif", sep = "\t", header = TRUE)
+#' teClassOutput(classif, "rnd-6_family-30")
+#' }
+# teClassOutput(deNovoClass, seqName)
 teClassOutput <- function(deNovoClass, seqName){
   teInfo <- deNovoClass %>% subset(Seq_name == seqName) %>% select(Seq_name, class, order, sFamily,  other, strand)
   
@@ -74,8 +135,25 @@ teClassOutput <- function(deNovoClass, seqName){
 
 # teClassOutput(deNovoClass, seqName)
 
-library(rvest)
 
+#' Fetch available BUSCO lineage library files from the EZlab server
+#'
+#' Retrieves the list of downloadable BUSCO lineage library archives
+#' (`.tar.gz` or `.gz`) from the specified BUSCO data URL.
+#'
+#' @param buscoUrl Character string. URL of the BUSCO lineage data directory.
+#'   Defaults to the BUSCO v5 EZlab server:
+#'   `"https://busco-data.ezlab.org/v5/data/lineages/"`.
+#'   Pass `""` or `NULL` to use the default URL.
+#'
+#' @return A character vector of file names (hrefs) available at the given URL
+#'   that match compressed archive extensions (`.tar.gz`, `.gz`).
+#'
+#' @examples
+#' \dontrun{
+#' libs <- teBuscoLibs()
+#' head(libs)
+#' }
 teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineages/"){
   if(buscoUrl == "" | is.null(buscoUrl)){
     #use BUSCO v5 if no URL is given
@@ -94,6 +172,23 @@ teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineage
 }
 
 
+#' Move a sequence to the last position in a TE library
+#'
+#' Reorders a \code{DNAStringSet} so that the sequence identified by
+#' \code{seqID} is placed at the end, keeping all other sequences in their
+#' original relative order. Used after background trimming to defer the
+#' trimmed sequence until re-analysis is complete.
+#'
+#' @param teLib A \code{DNAStringSet} TE library.
+#' @param seqID Character string. Name of the sequence to move to the last
+#'   position.
+#'
+#' @return The reordered \code{DNAStringSet}.
+#'
+#' @examples
+#' \dontrun{
+#' lib <- moveToLast(lib, "rnd-4_family-1#LTR/Gypsy")
+#' }
 moveToLast <- function(teLib, seqID) {
   seqIDs <- names(teLib)
   idxToLast <- which(seqIDs == seqID)
@@ -102,6 +197,23 @@ moveToLast <- function(teLib, seqID) {
   teLib
 }
 
+#' Set multiple Shiny output slots to NULL
+#'
+#' A convenience helper that iterates over a character vector of output IDs
+#' and sets each to \code{NULL} in the provided Shiny \code{output} list.
+#' Useful for clearing plots or tables when the user switches context.
+#'
+#' @param outIds Character vector of output IDs to nullify.
+#' @param output The Shiny \code{output} reactive list (available inside
+#'   \code{server()} or a module server function).
+#'
+#' @return \code{NULL} invisibly. Side effect: nullifies each slot in
+#'   \code{output}.
+#'
+#' @examples
+#' \dontrun{
+#' nullifyOutput(c("teConsDivergence", "teConsCoverage"), output)
+#' }
 nullifyOutput <- function(outIds, output) {
   for(outId in outIds){
     output[[outId]] <- NULL

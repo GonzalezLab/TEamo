@@ -1,3 +1,37 @@
+#' Plot TE library composition as an interactive bar chart
+#'
+#' Generates an interactive Plotly bar chart showing the number of sequences
+#' per TE classification in one or more libraries. When a list of libraries
+#' is supplied each library is shown as a separate bar series (grouped
+#' bars), allowing direct comparison across curation stages or curators.
+#'
+#' @param teLibList Either a named list of \code{DNAStringSet} objects (one
+#'   per library) or a single \code{DNAStringSet}. Temporary libraries
+#'   (names containing \code{"Tmp"}) are automatically excluded.
+#' @param libType Character string used as the plot subtitle when a single
+#'   library is supplied. Default is a reminder string.
+#' @param libIdentifier Character string label used when a single library is
+#'   supplied (currently unused in the list branch). Default is a reminder
+#'   string.
+#'
+#' @return A \code{plotly} object (list branch) or a \code{ggplot} object
+#'   (single library branch).
+#'
+#' @details
+#' When \code{teLibList} is a list the function:
+#' \enumerate{
+#'   \item Filters out entries whose name contains \code{"Tmp"}.
+#'   \item Combines all libraries into a single long data frame.
+#'   \item Renders grouped bars (one per \code{libID}) with TE classification
+#'     on the x-axis, converting the ggplot to an interactive Plotly chart.
+#' }
+#'
+#' @seealso \code{\link{teReadLib}}, \code{\link{teCurationStats}}
+#'
+#' @examples
+#' \dontrun{
+#' tePlotLib(reactiveValuesToList(teLibs)[c("teRepeatLib", "teAutoCuratedLib")])
+#' }
 tePlotLib <- function(teLibList, libType = "Please identify the library plot!!", libIdentifier = "Please identify the library"){
   if(class(teLibList) == "list"){
     # cat("This is executed")

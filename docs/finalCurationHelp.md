@@ -9,7 +9,7 @@ a sequence that migth have been included by mistake.
 ## Help usage
 
 The only parameter that user has to choose is **number of CPU cores**.
-When click on "Run pipeline" button, the app will follow this workflow:
+When clicking on "Run pipeline" button, the app will follow this workflow:
 
 ### 1 Unification of Curated TE Models
 

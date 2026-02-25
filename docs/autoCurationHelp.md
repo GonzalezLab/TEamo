@@ -11,7 +11,7 @@ to assign correct TE classification. Curator must **only discard** very bad TE m
 
 ## Help usage
 
-When click on "Run pipeline" button, the workflow starts by running **MCHelper** in fully automated mode 
+When clicking on "Run pipeline" button, the workflow starts by running **MCHelper** in fully automated mode 
 (parameters: `-r A -a F`). Detailed information about these parameters can be found in the official MCHelper GitHub repository.
 
 ### Basic parameters
