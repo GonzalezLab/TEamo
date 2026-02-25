@@ -82,7 +82,7 @@ fi
 
 echo "query sequence" "$out"
 echo "minimum length of blast hit = " "$min_length"
-echo "the hit locus will be extended" = "$flank" "bases in each direction"
+echo "the hit locus will be extended" "$flank" "bases in each direction"
 
 # run blast # evalue cutoff is 1e-20
 echo "#qseqid sseqid pident length mismatch qstart qend sstart send sstrand" > "$out.blast.o"
