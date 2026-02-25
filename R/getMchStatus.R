@@ -1,4 +1,37 @@
 
+#' Get the current MCHelper curation pipeline status for a sample
+#'
+#' Inspects the file system to determine how far the curation pipeline has
+#' progressed for the selected species/strain and returns an integer status
+#' code. Status codes are used throughout the app to enable or disable UI
+#' elements and to show the correct curation step.
+#'
+#' @param fn Named list of file paths as returned by \code{updateFileNames()}.
+#'
+#' @return An integer status code:
+#' \describe{
+#'   \item{\code{-2}}{RepeatModeler2 is currently running.}
+#'   \item{\code{-1}}{No RM2 output found (RM2 not yet run).}
+#'   \item{\code{0}}{RM2 finished; curation not yet started.}
+#'   \item{\code{1}}{MCHelper automatic curation log exists.}
+#'   \item{\code{2}}{MCHelper TE-Aid MI log exists.}
+#'   \item{\code{3}}{MCHelper TE-Aid MI finished successfully.}
+#'   \item{\code{4}}{Temporary curated library created (MI started).}
+#'   \item{\code{5}}{All automatic-curation sequences inspected (MI empty).}
+#'   \item{\code{6}}{Complete-models MI log exists.}
+#'   \item{\code{8}}{All complete non-808080 sequences inspected (MI empty).}
+#'   \item{\code{9}}{Standby BLAST 70-70-70 log exists.}
+#'   \item{\code{10}}{All incomplete non-808080 sequences inspected (MI empty).}
+#'   \item{\code{11}}{Finish-curation log exists (pipeline complete).}
+#' }
+#'
+#' @details
+#' Also creates the MCHelper output directory if it does not yet exist, and
+#' generates the clean families FASTA (\code{teCleanLib}) by removing
+#' Satellite, Simple_repeat, tRNA, rRNA, Retroposon, snRNA, and scRNA entries
+#' from the raw library if the file is absent.
+#'
+#' @seealso \code{\link{updateFileNames}}, \code{\link{loadLibs}}
 getMchStatus <- function(fn){
   status <- 0
   mchDir <- fn$teOutDir

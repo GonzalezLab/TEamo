@@ -1,4 +1,20 @@
 
+#' Validate a user-supplied identifier string
+#'
+#' Checks that the identifier is non-empty and contains only alphanumeric
+#' characters or periods (no spaces or other special characters), consistent
+#' with the naming convention used in FASTA headers.
+#'
+#' @param id Character string. The identifier to validate.
+#' @param field_name Character string. Human-readable name of the field, used
+#'   in error messages (e.g. \code{"ID1"}).
+#'
+#' @return A named list with:
+#' \describe{
+#'   \item{\code{valid}}{Logical. \code{TRUE} if the identifier is valid.}
+#'   \item{\code{message}}{Character string describing the problem, or
+#'     \code{""} if valid.}
+#' }
 validateIdInput <- function(id, field_name) {
   # Check if the ID is empty or only whitespace
   if (is.null(id) || trimws(id) == "") {
@@ -21,12 +37,51 @@ validateIdInput <- function(id, field_name) {
   return(list(valid = TRUE, message = ""))
 }
 
+#' Check whether the curated library can still be added to the database
+#'
+#' Returns \code{TRUE} if the "finish log" does not yet exist, meaning the
+#' library has not yet been renamed and merged into the global TE database.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#'
+#' @return Logical. \code{TRUE} if the library has not yet been submitted to
+#'   the database.
+#'
+#' @seealso \code{\link{mergeLibraryIntoDb}}
 canAddLibToDb <- function(fileNames) {
   libLog <- paste0(fileNames$teFinalNR, ".log")
   !file.exists(libLog)
 }
 
 
+
+#' Rename new TE families in the final curated library
+#'
+#' Assigns standardised names to sequences that did not receive an 80-80-80
+#' homology hit (identified by \code{rnd} or \code{ltr} prefixes). New families
+#' are named following the convention
+#' \code{<ID1>_<ID2>_<TE-class>_<n>--newFamily#<CLASSIFICATION>}.
+#' Sequences already in the database retain their original names.
+#'
+#' @param teLib A \code{DNAStringSet} containing the final curated library.
+#' @param id1 Character string. First user-supplied identifier (e.g. genus
+#'   abbreviation).
+#' @param id2 Character string. Second user-supplied identifier (e.g. species
+#'   abbreviation).
+#' @param classification Character vector of TE classifications corresponding
+#'   to each sequence in \code{teLib}.
+#'
+#' @return A named list with:
+#' \describe{
+#'   \item{\code{renamedLib}}{A \code{DNAStringSet} with updated sequence
+#'     names.}
+#'   \item{\code{relations}}{A data frame mapping original IDs to new names,
+#'     with columns \code{seqID}, \code{seqName}, \code{teClass},
+#'     \code{dbName}, \code{newNames}, and \code{newIDs}.}
+#' }
+#'
+#' @seealso \code{\link{mergeLibraryIntoDb}}
 renameFinalLibrary <- function(teLib, id1, id2, classification) {
   
   relations <- data.frame(
@@ -58,6 +113,26 @@ renameFinalLibrary <- function(teLib, id1, id2, classification) {
   )
 }
 
+#' Merge the curated TE library into the global database
+#'
+#' Writes the renamed library to disk, saves the name-correspondence table,
+#' backs up the current database, appends the new sequences, removes duplicate
+#' IDs with the Curation Toolkit, and rebuilds the BLAST index. A finish-log
+#' file is written on success to prevent re-execution.
+#'
+#' @param renamedLib A \code{DNAStringSet} returned by
+#'   \code{renameFinalLibrary()}.
+#' @param relations Data frame returned by \code{renameFinalLibrary()}.
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param species Character string. Species name.
+#' @param strain Character string. Strain name.
+#' @param finishLog Character string. Path to the finish log file written on
+#'   successful completion.
+#'
+#' @return Called for its side effects. Invisibly \code{NULL}.
+#'
+#' @seealso \code{\link{renameFinalLibrary}}, \code{\link{canAddLibToDb}}
 mergeLibraryIntoDb <- function(
     renamedLib,
     relations,
