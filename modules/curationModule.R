@@ -238,7 +238,7 @@ curationServer <- function(
           , eParam = input$eParam
           , xParam = input$xParam
         )
-        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs"))
+        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs", finished_token = "Consensus were extended successfully!"))
         logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
@@ -258,7 +258,7 @@ curationServer <- function(
           , mchLog = fileNames$te80MchLog
           , modal = modal
         )
-        logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models"))
+        logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models", finished_token = "Consensus were extended successfully!"))
         fileNameTmp(fileNames$teNon80TmpLib)
       }
       if(id == "mchStandby") {
@@ -286,12 +286,12 @@ curationServer <- function(
           , mchLog = fileNames$teIncompleteNon80Log
           , modal = modal
         )
-        logState(logPanelServer("incomplete", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step"))
+        logState(logPanelServer("incomplete", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step", finished_token = "Consensus were extended successfully!"))
         fileNameTmp(fileNames$teIncompleteNon80Tmp)
       }
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
-        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step"))
+        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step", finished_token = "Consensus were extended successfully!"))
         fileNameTmp(fileNames$teFinalNR)
       }
       

@@ -8,6 +8,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     warning("Automatic curation log exist, skipping")
     return(invisible(FALSE))
   }
+  extLog <- file.path(dirname(fileNames$teAutoMiLog), "flank_extend.log")
   system2(
     "conda",
     args = c(
@@ -18,7 +19,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       "-a", "F",
       "--input_type", "fasta",
       "-l", fileNames$teCleanLib,
-      "-g", fileNames$teGenome 
+      "-g", fileNames$teGenome
       ,"-o", fileNames$teAutoDir,
       "-c", "1",
       "-t", cores,
@@ -39,7 +40,20 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       "-t", cores
       , "--db_file", mchDb
       , "-v", "Y > ", fileNames$teAutoMiLog
+      # Call extend_consensus via Rscript
+      , "&& Rscript -e"
+      , shQuote(paste0(
+        "source('R/extend_consensus.R');extend_consensus("
+        , "genome='", fileNames$teGenome, "',"
+        , "fasta_in='", fileNames$teAutoCuratedTmpLib, "',"
+        , "outdir='", fileNames$teAutoMsaDir, "',"
+        , "cores=", cores, ","
+        , "logFile='", fileNames$teAutoMiLog, "'"
+        , ")"
+      ))
     )
+    , stdout = extLog
+    , stderr = extLog
     , wait = FALSE
   )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
   dir.create(fileNames$teCompleteDir)

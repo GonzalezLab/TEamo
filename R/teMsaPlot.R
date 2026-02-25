@@ -8,6 +8,10 @@
 #'
 #' @param msa_path Character string specifying the path to the MAFFT alignment file
 #'   (FASTA format with aligned sequences).
+#' @param max_seqs Integer or NULL. When set, the output is limited to the consensus
+#'   (always the first sequence in the file) plus at most this many additional copies
+#'   selected by their per-sequence conservation score (fraction of non-gap positions
+#'   matching the column plurality base). Pass NULL (the default) to keep all sequences.
 #'
 #' @return A list containing:
 #' \itemize{
@@ -29,7 +33,7 @@
 #'   p <- teMsaPlot(msa_data)
 #' }
 #' }
-loadMsaData <- function(msa_path) {
+loadMsaData <- function(msa_path, max_seqs = NULL) {
   # Check if file exists
   if (!file.exists(msa_path)) {
     return(list(
@@ -152,6 +156,37 @@ loadMsaData <- function(msa_path) {
         ggplot2::labs(title = "Multiple Sequence Alignment (MAFFT)",
                      subtitle = "Invalid MSA data")
     ))
+  }
+  
+  # Subsample to the most conserved sequences when max_seqs is specified.
+  # The consensus is always the first sequence in the alignment file, so it is
+  # always kept; up to max_seqs additional copies are selected by conservation score.
+  if (!is.null(max_seqs) && n_seq > (max_seqs + 1L)) {
+    # Separate consensus (row 1) from the rest
+    mat_copies       <- mat[-1L, , drop = FALSE]
+    seq_names_copies <- seq_names[-1L]
+    n_copies         <- nrow(mat_copies)
+
+    # Vectorized conservation score on copies only:
+    # fraction of non-gap positions matching the column plurality base.
+    # Column plurality is computed from the full matrix (including consensus)
+    # so scores reflect conservation relative to the entire alignment.
+    all_bases <- unique(as.vector(mat))
+    all_bases <- all_bases[all_bases != "-"]
+    if (length(all_bases) > 0L) {
+      count_mat    <- vapply(all_bases, function(b) colSums(mat == b), numeric(n_pos))
+      col_plurality <- all_bases[apply(count_mat, 1L, which.max)]
+    } else {
+      col_plurality <- rep("-", n_pos)
+    }
+    non_gap_mat <- mat_copies != "-"
+    match_mat   <- sweep(mat_copies, 2L, col_plurality, "==") & non_gap_mat
+    scores      <- rowSums(match_mat) / pmax(rowSums(non_gap_mat), 1L)
+
+    top_idx      <- order(scores, decreasing = TRUE)[seq_len(min(max_seqs, n_copies))]
+    mat          <- rbind(mat[1L, , drop = FALSE], mat_copies[top_idx, , drop = FALSE])
+    seq_names    <- c(seq_names[1L], seq_names_copies[top_idx])
+    n_seq        <- nrow(mat)
   }
   
   # Create tidy long table for ggplot
@@ -366,7 +401,7 @@ teMsaPlot <- function(msa_data, leftTrim = NULL, rightTrim = NULL, show_text = T
 #' p <- teMsaPlotly(msa_data, leftTrim = 100, rightTrim = 500)
 #' p
 #' }
-teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
+teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "teMSA") {
   
   if (!is.null(msa_data$error_plot)) {
     # Convert ggplot error plot to plotly for consistency
@@ -430,18 +465,18 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     "#1f77b4",  # 1: A - blue
     "#ff7f0e",  # 2: C - orange
     "#2ca02c",  # 3: G - green
-    "#d62728"  # 4: T - red
-    # "#7f7f7f",  # 5: N - dark grey
-    # "#9467bd",  # 6: R - purple
-    # "#8c564b",  # 7: Y - brown
-    # "#e377c2",  # 8: W - pink
-    # "#bcbd22",  # 9: S - yellow-green
-    # "#17becf",  # 10: M - cyan
-    # "#aec7e8",  # 11: K - light blue
-    # "#ffbb78",  # 12: B - light orange
-    # "#98df8a",  # 13: D - light green
-    # "#ff9896",  # 14: H - light red
-    # "#c5b0d5"   # 15: V - light purple
+    "#d62728",  # 4: T - red
+    "#7f7f7f",  # 5: N - dark grey
+    "#9467bd",  # 6: R - purple
+    "#8c564b",  # 7: Y - brown
+    "#e377c2",  # 8: W - pink
+    "#bcbd22",  # 9: S - yellow-green
+    "#17becf",  # 10: M - cyan
+    "#aec7e8",  # 11: K - light blue
+    "#ffbb78",  # 12: B - light orange
+    "#98df8a",  # 13: D - light green
+    "#ff9896",  # 14: H - light red
+    "#c5b0d5"   # 15: V - light purple
   )
   
   # Create discrete colorscale (stepped, not interpolated)
@@ -466,6 +501,8 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
   
   # ---- plotly heatmap ----
   # Create basic heatmap without text annotations for performance
+  # zmin/zmax are pinned to 0/15 so the stepped colorscale always maps each
+  # base_level to the correct color regardless of which bases appear in the data.
   p <- plotly::plot_ly(
     z = mat_num,
     x = seq_len(n_pos),
@@ -473,15 +510,18 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL) {
     text = mat_hover,
     type = "heatmap",
     colorscale = colorscale,
+    zmin = 0,
+    zmax = 15,
     showscale = FALSE,
     hovertemplate = "%{text}<extra></extra>",  # Custom hover using text matrix
-    source = "teMSA"
+    source = source
   )
   
   # Add empty text trace initially - data will be populated dynamically on zoom
   # This avoids loading all text upfront which causes performance issues
   p <- p %>%
     plotly::add_trace(
+      inherit = FALSE,
       type = "scatter",
       mode = "text",
       x = numeric(0),  # Start empty

@@ -21,9 +21,12 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
     teSeq <- subseq(teSeq, start = leftTrim, end = rightTrim)
     if(file.exists(seqPath)){
       cat(seqPath, " already trimmed ----\n")
-      system(paste0("rm -rd ", seqPath, "*"))}
+      unlink(seqPath, recursive = TRUE, force = TRUE)
+    }
     Biostrings::writeXStringSet(teSeq, filepath = seqPath, append = FALSE)
     cat("Running MCHelper TE-aid for seq", seqPath, " ----\n")
+    miDir <- paste0(seqPath, "_MCH")
+    extDir <- file.path(miDir, "MSA_extended")
     system2(
       "conda"
       , args = c(
@@ -32,8 +35,19 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
         , "--input_type", "fasta",
         "-l", seqPath,
         "-g", teGenome
-        , "-o", paste0(seqPath, "_MCH"),
+        , "-o", miDir,
         "-t", 1
+        # Call extend consensus
+        , "&&", "Rscript", "-e"
+        , shQuote(paste0(
+          "source('R/extend_consensus.R');extend_consensus("
+          , "genome='", teGenome, "',"
+          , "fasta_in='", seqPath, "',"
+          , "outdir='", extDir, "',"
+          , "cores=", 1#, ","
+          # , "logFile='", logFile, "'"
+          , ")"
+        ))
       )
       , wait = wait
     )

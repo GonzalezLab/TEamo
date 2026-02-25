@@ -4,7 +4,8 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
     warning("MCHelper MI already executed, skipping")
     return(invisible(FALSE))
   }
-  
+  extDir <- file.path(outDir, "MSA_extended")
+  extLog <- file.path(outDir, "flank_extend.log")
   system2(
     "conda"
     , args = c(
@@ -18,10 +19,21 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
       , "-o", outDir
       , "-t", cores
       , "--db_file", dbFile
-      , "-v", "Y"
+      , "-v", "Y", ">", logFile
+      # Call extend consensus
+      , "&&", "Rscript", "-e"
+      , shQuote(paste0(
+        "source('R/extend_consensus.R');extend_consensus("
+        , "genome='", genome, "',"
+        , "fasta_in='", libPath, "',"
+        , "outdir='", extDir, "',"
+        , "cores=", cores, ","
+        , "logFile='", logFile, "'"
+        , ")"
+      ))
     )
-    , stdout = logFile
-    , stderr = logFile
+    , stdout = extLog
+    , stderr = extLog
     , wait = FALSE #FALSE avoidS frozen app while running MCHelper (send process to background)
   )
   message("MI module sent to background...\n")
