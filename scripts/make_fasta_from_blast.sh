@@ -64,7 +64,7 @@ if [ ! -f "$FILE" ]; then
     echo -e "\n\nFile with genome lengths not found. Making it now, this can take some time"
     samtools faidx "$genome"
     awk '{OFS="\t"; print $1,$2}' < "$genome.fai" > "$genome.length"
-	echo -e "\n\n"
+    echo -e "\n\n"
 fi
 
 
