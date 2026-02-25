@@ -9,7 +9,7 @@ short_name=`basename $0`
     echo -e "DESCRIPTION: This script takes a fasta sequence <fasta.in>, blasts it to the genome, recovers locations with alignment length > <min_length>, prints them as bed file, extends bed coordinates <flank> bases in each direction, and makes fasta from that BED.\n"
 
     echo -e "INPUT:     <genome>      location of genome in fasta format"
-    echo -e "           <fasta.in>    query sequence if fasta format"
+    echo -e "           <fasta.in>    query sequence in fasta format"
     echo -e "           <min_length>  min length of the blast hit. If set to 0, min length = (length of query)/2"
     echo -e "           <flank>       number of bases to extend the genome coordinates of the matched locus\n"
     echo -e "           <outdir>      output directory, set to working directory by default\n"
