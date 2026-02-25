@@ -66,14 +66,9 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
     )
     # add consensus sequence to multiple alignment
     tmpPath <- file.path(outdir, paste0(seqName, "_tmp.fa"))
-    system2(
-      "cat"
-      , args = c(
-        seqPath
-        , extPath
-        , ">", tmpPath
-      )
-    )
+    # Concatenate seqPath and extPath into tmpPath using base R
+    file.copy(seqPath, tmpPath, overwrite = TRUE)
+    file.append(tmpPath, extPath)
     # run MAFFT
     system2(
       "conda"
