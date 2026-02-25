@@ -83,11 +83,13 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
   }
   ,BPPARAM = BiocParallel::MulticoreParam(cores))
   
-  # Remove intermediate files created by the pipeline
-  # Only remove files with specific extensions to avoid deleting unrelated files
+  # Remove intermediate files created by this pipeline in the output directory.
+  # Note: BLAST database index files (.nin, .nhr, .nsq) are created next to the
+  # genome file (not in outdir) and are therefore not removed here.
+  # Only remove files with specific extensions to avoid deleting unrelated files.
   intermediate_extensions <- c(
-    ".fasta$", ".fasta.blast.bed$", ".fasta.blast.flank.bed$", 
-    ".fasta.blast.bed.fa$", ".fai$", ".nin$", ".nhr$", ".nsq$"
+    ".fasta$", ".fasta.blast.bed$", ".fasta.blast.flank.bed$",
+    ".fasta.blast.bed.fa$"
   )
   files2Remove <- list.files(outdir, recursive = TRUE, full.names = TRUE)
   files2Remove <- files2Remove[grepl(paste(intermediate_extensions, collapse = "|"), files2Remove)]
