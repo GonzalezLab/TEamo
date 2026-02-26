@@ -140,6 +140,7 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
       geom_vline(xintercept = leftTrim, lty = 2) +
       geom_vline(xintercept = rightTrim, lty = 2) +
       labs(x = "TE consensus (bp)", y = "Coverage (bp)", title = paste0("TE consensus genomic coverage", unique(coverage$pTitle)), subtitle = seqName) +
+      ggplot2::theme(plot.title = element_text(hjust = 0.5, face = "bold"), plot.subtitle = element_text(hjust = 0.5)) +
       scale_color_manual(name = "Seq type", values = c("Trimmed" = "black", "Not trimmed" = "lightgrey"))
   
   covPlot
