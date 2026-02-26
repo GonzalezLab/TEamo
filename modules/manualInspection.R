@@ -68,8 +68,8 @@ manualInspectionUI <- function(
           , column(2, checkboxInput(ns("showMsaExt"), "Show extended MSA", value = FALSE))
         )
         , fluidRow(
-          column(6, tableOutput(ns("teCoding")))
-          , column(6, tableOutput(ns("teStructure")))
+          column(5, tableOutput(ns("teCoding")))
+          , column(4, offset = 3, tableOutput(ns("teStructure")))
         )
         # , tableOutput(ns("teStats"))
         , if (showProgress) h3("Manual Inspection progress")
