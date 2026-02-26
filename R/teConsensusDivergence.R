@@ -80,7 +80,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
          , subtitle = paste0("consensus size: ", unique(blast$cons_len), "bp; "
                              # , "bp; fragments: ", nrow(blast)
                              , "FLF(>=", FL_thresh*unique(blast$cons_len), "bp): ", sum(blast$is_full_length), " / ", nrow(blast), " fragments"
-                             , paste0(" (FLF no trim: ", unique(blast$nFlcNoTrim), ")")
+                             , paste0("\n (FLF no trim: ", unique(blast$nFlcNoTrim), ")")
                              # , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
                              # , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))
          )) +

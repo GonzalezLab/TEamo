@@ -31,7 +31,7 @@ manualInspectionUI <- function(
     )
     , sidebarLayout(
       sidebarPanel = sidebarPanel(
-        width = 4
+        width = 5
         , h5("TE library under inspection")
         , verbatimTextOutput(ns("teLibReview"), placeholder = TRUE)
         , fluidRow(
@@ -76,7 +76,7 @@ manualInspectionUI <- function(
         , if (showProgress) uiOutput(ns("teStatus"))
       ) #end sidebarPanel for MCHelper_test
       , mainPanel = mainPanel(
-        width = 8
+        width = 7
           , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotlyOutput(ns("teConsSelf")))
@@ -255,7 +255,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
     
     ######-
-    ##### TE-Aid plots ----
+    #### TE-Aid plots ----
     ######-
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
     output$teConsDivergence <- renderPlotly({
@@ -277,6 +277,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             p1@labels$title, "\n"
             , p1@labels$subtitle
           ))
+          , margin = list(
+            t = 50
+          )
         ) %>%
         plotly::style(
           hoverinfo = "none"
