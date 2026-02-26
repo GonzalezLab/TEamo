@@ -273,10 +273,14 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             xanchor = "center",
             yanchor = "top"
           )
-          , title = list(text = paste0(
-            p1@labels$title, "\n"
-            , p1@labels$subtitle
-          ))
+          , title = list(
+            text = paste0(
+              "<b>", p1@labels$title, "</b><br><sup>", p1@labels$subtitle, "</sup>"
+            ),
+            font = list(color = "black"),
+            x = 0.5,
+            xanchor = "center"
+          )
           , margin = list(
             t = 50
           )
