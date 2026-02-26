@@ -119,7 +119,7 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
       )#location of each sequence in consensus sequence
     }) %>% do.call(rbind, .) %>% colSums() %>%
       data.frame(seqPosition = 1:length(.), Coverage = ., Trim = "Not trimmed") # coverage of the consensus
-    rbind(coverage, coverageTrim) %>% cbind(pTitle = "\nNot trimmed and Trimmed")
+    rbind(coverage, coverageTrim) %>% cbind(pTitle = " (not trimmed and trimmed)")
   }, error = function(e){
     blast = read.table(file = grep("trimming", blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore")) #https://www.metagenomics.wiki/tools/blast/blastn-output-format-6
@@ -139,7 +139,8 @@ teConsCoveragePlot <- function(seqName, blastFiles = NULL, leftTrim = 1, rightTr
       geom_line(aes(colour = Trim)) +
       geom_vline(xintercept = leftTrim, lty = 2) +
       geom_vline(xintercept = rightTrim, lty = 2) +
-      labs(x = "TE consensus (bp)", y = "Coverage (bp)", title = paste0("TE consensus genomic coverage", unique(coverage$pTitle)), subtitle = seqName) +
+      labs(x = "TE consensus (bp)", y = "Coverage (bp)", title = "TE consensus genomic coverage", subtitle = paste0(seqName, unique(coverage$pTitle))) +
+      ggplot2::theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
       scale_color_manual(name = "Seq type", values = c("Trimmed" = "black", "Not trimmed" = "lightgrey"))
   
   covPlot

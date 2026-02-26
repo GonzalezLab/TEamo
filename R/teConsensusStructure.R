@@ -386,6 +386,7 @@ teConsStructurePlotly <- function(
   
   seqName <- names(teSeq) %>% sub("#.*", "", .)
   orfFiles <- gsub(".fa.self.blastn.out", ".fa.orftetable", blastFiles)
+  trimSuffix <- if (any(grepl("trimming", blastFiles))) " (trimmed)" else ""
   
   inputs <- if (any(grepl("trimming", blastFiles))) {
     trimPos <- grep("trimming", blastFiles, value = TRUE) |>
@@ -503,8 +504,10 @@ teConsStructurePlotly <- function(
   p <- p |>
     layout(
       title = list(
-        text = "TE consensus structure and protein hits",
-        font = list(size = 14)
+        text = paste0("TE consensus structure and protein hits<br><sup>", seqName, trimSuffix, "</sup>"),
+        font = list(size = 14),
+        x = 0.5,
+        xanchor = "center"
       ),
       xaxis = list(
         title = paste0(seqName, " (bp)"),

@@ -100,7 +100,8 @@ teConsSelfPlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1
       x = paste(seqName, "(bp)"),
       y = paste(seqName, "(bp)"),
       color = "Orientation",
-      title = paste0("TE consensus self dotplot", unique(df$pTitle))
+      title = "TE consensus self dotplot",
+      subtitle = paste0(seqName, unique(df$pTitle))
     ) +
     theme_classic() +
     ggplot2::theme(plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5))
