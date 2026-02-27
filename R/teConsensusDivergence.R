@@ -83,7 +83,7 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
            , unique(blast$pSubtitle)
          )
          ) +
-    ggplot2::theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
+    ggplot2::theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5, face = "bold"), plot.subtitle = element_text(hjust = 0.5)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
   
   p1

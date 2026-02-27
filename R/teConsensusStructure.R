@@ -228,10 +228,10 @@ teConsStructurePlot <- function(
       axis.text.y  = element_blank(),
       axis.ticks.y = element_blank(),
       axis.title.y = element_blank(),
-      plot.title   = element_text(hjust = 0.5)
+      plot.title   = element_text(hjust = 0.5, face = "bold")
     ) +
     labs(
-      x = paste(selfBlast$qseqid[1], "(bp)"),
+      x = "TE consensus (bp)",
       title = "TE consensus structure and protein hits"
     ) +
     
@@ -503,11 +503,13 @@ teConsStructurePlotly <- function(
   p <- p |>
     layout(
       title = list(
-        text = "TE consensus structure and protein hits",
-        font = list(size = 14)
+        text = "<b>TE consensus structure and protein hits</b>",
+        font = list(size = 14, color = "black"),
+        x = 0.5,
+        xanchor = "center"
       ),
       xaxis = list(
-        title = paste0(seqName, " (bp)"),
+        title = "TE consensus (bp)",
         range = c(leftTrim, rightTrim),
         showgrid = FALSE
       ),
