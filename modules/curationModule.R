@@ -93,7 +93,7 @@ curationServer <- function(
           # Elemento interactivo para seleccionar archivo
           # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
           , selectInput(ns("teBuscoFile"), "Available libraries:", choices = buscoFiles),
-          # Buton to execute the download action
+          # Button to execute the download action
           actionButton(ns("teDownloadBusco"), "Download BUSCO library")
           , verbatimTextOutput(ns("teBuscoLog"))
           , footer = tagList(
