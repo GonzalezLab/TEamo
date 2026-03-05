@@ -14,8 +14,11 @@ loginUI <- function(id) {
 
   tagList(
     tags$script(HTML(sprintf("
-      $(document).on('keypress', '#%s, #%s', function(e) {
-        if (e.which === 13) { $('#%s').click(); }
+      $(document).on('keydown', '#%s, #%s', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('%s').click();
+        }
       });
     ", ns("username"), ns("password"), ns("login")))),
     tags$style(HTML("
