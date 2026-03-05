@@ -83,10 +83,8 @@ loginUI <- function(id) {
 #'
 #' @return A \code{reactiveVal} that is \code{TRUE} after a successful login,
 #'   \code{FALSE} otherwise.
-loginServer <- function(id, credentials_file = "credentials.tsv") {
+loginServer <- function(id, credentials_file = "credentials.tsv", authenticated) {
   moduleServer(id, function(input, output, session) {
-
-    authenticated <- reactiveVal(FALSE)
 
     observeEvent(input$login, {
       req(input$username, input$password)
@@ -115,6 +113,7 @@ loginServer <- function(id, credentials_file = "credentials.tsv") {
       )
 
       if (valid) {
+        showNotification("Wellcome to the best TE curation app", type = "warning", duration = 3)
         authenticated(TRUE)
       } else {
         output$loginError <- renderText("Invalid username or password.")

@@ -308,7 +308,10 @@ mchelper_server <- function(input, output, session) {
   #############-
   ## Login gate ----
   #############-
-  authenticated <- loginServer("auth")
+  
+  authenticated <- reactiveVal(FALSE) # init server as not authenticated
+  
+  authenticated <- loginServer("auth", authenticated = authenticated)
 
   observeEvent(authenticated(), {
     if (authenticated()) {
@@ -316,7 +319,7 @@ mchelper_server <- function(input, output, session) {
       showNotification("Login successful!", type = "message", duration = 3)
       initMainServer(input, output, session)
     }
-  }, once = TRUE)
+  })
 
 }
 
