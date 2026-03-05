@@ -121,7 +121,8 @@ loginServer <- function(id, credentials_file = "credentials.tsv", authenticated)
       )
 
       if (valid) {
-        showNotification("Wellcome to the best TE curation app", type = "warning", duration = 3)
+        showNotification("Welcome to the best TE curation app", type = "warning", duration = 3)
+        session$sendCustomMessage("setAuthCookie", list())
         authenticated(TRUE)
       } else {
         output$loginError <- renderText("Invalid username or password.")

@@ -138,6 +138,29 @@ mchelper_ui <- dashboardPage(
         Shiny.addCustomMessageHandler('changeFontSize', function(size) {
           document.documentElement.style.setProperty('--app-font-size', size);
         });
+
+        // Auth-cookie helpers (8-hour session persistence)
+        var AUTH_COOKIE_NAME = 'teammo_auth';
+        function setAuthCookie() {
+          var d = new Date();
+          d.setTime(d.getTime() + 8 * 60 * 60 * 1000);
+          document.cookie = AUTH_COOKIE_NAME + '=1;expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+        }
+        function getAuthCookie() {
+          var m = document.cookie.match('(^|;\\\\s*)' + AUTH_COOKIE_NAME + '=([^;]*)');
+          return m ? m[2] : '';
+        }
+        Shiny.addCustomMessageHandler('setAuthCookie', function(msg) {
+          setAuthCookie();
+        });
+        // On Shiny connection, auto-authenticate if a valid cookie is present
+        $(document).on('shiny:connected', function() {
+          if (getAuthCookie() === '1') {
+            var el = document.getElementById('loginOverlay');
+            if (el) el.style.display = 'none';
+            Shiny.setInputValue('auth_cookie_present', true, {priority: 'event'});
+          }
+        });
       ")),
       
       # CSS override AdminLTE
@@ -313,10 +336,20 @@ mchelper_server <- function(input, output, session) {
   
   authenticated <- loginServer("auth", authenticated = authenticated)
 
+  # Auto-authenticate when a valid 8-hour cookie is detected by the browser
+  observeEvent(input$auth_cookie_present, {
+    if (isTRUE(input$auth_cookie_present)) {
+      authenticated(TRUE)
+    }
+  })
+
   observeEvent(authenticated(), {
     if (authenticated()) {
       shinyjs::hide("loginOverlay")
-      showNotification("Login successful!", type = "message", duration = 3)
+      # Only show the notification on an explicit login (not on cookie auto-login)
+      if (!isTRUE(input$auth_cookie_present)) {
+        showNotification("Login successful!", type = "message", duration = 3)
+      }
       initMainServer(input, output, session)
     }
   })
