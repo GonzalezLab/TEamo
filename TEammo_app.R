@@ -202,7 +202,7 @@ mchelper_ui <- dashboardPage(
       tabItem(tabName = "teRepeatModelling"
               , h1("De novo TE library generation")
               , p("Generate transposable element libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment. Both tools run on the entire genome assembly with default parameters.")
-              , DTOutput("genomeData")
+              , column(12, DTOutput("genomeData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
               , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
       , tabItem(
@@ -214,7 +214,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Input data", value = "mchInput"
-            , column(12, DTOutput("teData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
+            , column(12, DTOutput("teData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , fileUploadUI("rawLib", showLib = TRUE)
           )
@@ -308,7 +308,7 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Select Data", value = "annInput"
-            , column(12, DTOutput("teAnnotationData"), style = "height: 50vh; overflow-y: scroll;overflow-x: scroll;")
+            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , p("Select an assembly with finished curation to proceed with annotation.")
           )
