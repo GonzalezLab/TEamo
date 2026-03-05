@@ -14,12 +14,12 @@ curationUI <- function(
       fluidRow(
         sidebarLayout(
           sidebarPanel = sidebarPanel(
-            width = 4
+            width = 5
             , fluidRow(
               column(3, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
-              , if(showBusco) column(6, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
+              , if(showBusco) column(5, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
               , br()
-              , if(showBusco) column(3, actionButton(ns("teBuscoAdd"), label = "Download BUSCO lib"))
+              , if(showBusco) column(3, actionButton(ns("teBuscoAdd"), label = "Add BUSCO library"))
               
               , if(showFinish) column(3, actionButton(ns("teFinish"), label = "Finish curation"))
             )
@@ -42,7 +42,7 @@ curationUI <- function(
               , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
             )
           )#end of sidebarPanel for automatic tabPanel
-          , mainPanel = mainPanel(width = 8,
+          , mainPanel = mainPanel(width = 7,
               column(12, plotlyOutput(ns("libPlot")))
           )#end of mainPanel for automatic tabPanle
         )#end of sidebarLayout for automatic tabpanel
@@ -87,14 +87,14 @@ curationServer <- function(
       buscoFiles <- teBuscoLibs()
       showModal(
         modalDialog(
-          title = "Download BUSCO lib",
+          title = "Download BUSCO library",
           textInput(inputId = ns("teBuscoUrl"), label = "BUSCO url", placeholder = "https://busco-data.ezlab.org/v5/data/lineages/")
           # req(input$teBuscoUrl)
           # Elemento interactivo para seleccionar archivo
           # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
-          , selectInput(ns("teBuscoFile"), "Archivos disponibles:", choices = buscoFiles),
-          # Botn para ejecutar accin
-          actionButton(ns("teDownloadBusco"), "Download BUSCO lib")
+          , selectInput(ns("teBuscoFile"), "Available libraries:", choices = buscoFiles),
+          # Button to execute the download action
+          actionButton(ns("teDownloadBusco"), "Download BUSCO library")
           , verbatimTextOutput(ns("teBuscoLog"))
           , footer = tagList(
             modalButton("Close") # Botn para cerrar el modal

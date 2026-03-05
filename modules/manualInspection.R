@@ -31,7 +31,7 @@ manualInspectionUI <- function(
     )
     , sidebarLayout(
       sidebarPanel = sidebarPanel(
-        width = 4
+        width = 5
         , h5("TE library under inspection")
         , verbatimTextOutput(ns("teLibReview"), placeholder = TRUE)
         , fluidRow(
@@ -68,15 +68,15 @@ manualInspectionUI <- function(
           , column(2, checkboxInput(ns("showMsaExt"), "Show extended MSA", value = FALSE))
         )
         , fluidRow(
-          column(6, tableOutput(ns("teCoding")))
-          , column(6, tableOutput(ns("teStructure")))
+          column(5, tableOutput(ns("teCoding")))
+          , column(4, offset = 3, tableOutput(ns("teStructure")))
         )
         # , tableOutput(ns("teStats"))
         , if (showProgress) h3("Manual Inspection progress")
         , if (showProgress) uiOutput(ns("teStatus"))
       ) #end sidebarPanel for MCHelper_test
       , mainPanel = mainPanel(
-        width = 8
+        width = 7
           , column(6, plotlyOutput(ns("teConsDivergence")))
           , column(6, plotlyOutput(ns("teConsCoverage")))
           , column(6, plotlyOutput(ns("teConsSelf")))
@@ -255,7 +255,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
     
     ######-
-    ##### TE-Aid plots ----
+    #### TE-Aid plots ----
     ######-
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
     output$teConsDivergence <- renderPlotly({
@@ -273,10 +273,17 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             xanchor = "center",
             yanchor = "top"
           )
-          , title = list(text = paste0(
-            p1@labels$title, "\n"
-            , p1@labels$subtitle
-          ))
+          , title = list(
+            text = paste0(
+              "<b>", p1@labels$title, "</b><br><sup>", p1@labels$subtitle, "</sup>"
+            ),
+            font = list(color = "black"),
+            x = 0.5,
+            xanchor = "center"
+          )
+          , margin = list(
+            t = 50
+          )
         ) %>%
         plotly::style(
           hoverinfo = "none"

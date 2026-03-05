@@ -41,7 +41,7 @@ fileUploadUI <- function(
              )
       )
     ),
-    actionButton(ns("submit"), "Upload genome"),
+    actionButton(ns("submit"), "Upload data"),
     verbatimTextOutput(ns("submitLog"), placeholder = TRUE)
   )
 }

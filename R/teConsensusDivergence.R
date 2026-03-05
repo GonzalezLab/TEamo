@@ -38,8 +38,9 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
     nFlcNoTrim <- sum(blast$is_full_length)
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
-    blast$pTitle <- paste(seqName, "(trimmed)")
-    blast$nFlcNoTrim <- nFlcNoTrim
+    blast$pTitle <- " (trimmed)"
+    
+    blast$pSubtitle <- paste0(" (FLF no trim: ", nFlcNoTrim, ")")
     blast$cons_len <- max(blast$qend)
     trimPos <- grep("trimming", blastFiles, value = TRUE) %>%
       strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
@@ -51,10 +52,9 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
   }, error = function(e){
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
-    blast$pTitle <- seqName
+    blast$pTitle <- NULL
+    blast$pSubtitle <- ""
     blast$cons_len <- max(blast$qend)
-    # When trimming data is unavailable, count full-length fragments from untrimmed data
-    blast$nFlcNoTrim <- sum(blast$length >= FL_thresh*unique(blast$cons_len))
     blast
   })
   
@@ -76,16 +76,15 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
     geom_vline(xintercept = leftTrim, lty = 2) +
     geom_vline(xintercept = rightTrim, lty = 2) +
     labs(x = "TE consensus (bp)", y = "divergence to consensus (%)"
-         , title = paste0("TE: ", unique(blast$pTitle))
-         , subtitle = paste0("consensus size: ", unique(blast$cons_len), "bp; "
-                             # , "bp; fragments: ", nrow(blast)
-                             , "FLF(>=", FL_thresh*unique(blast$cons_len), "bp): ", sum(blast$is_full_length), " / ", nrow(blast), " fragments"
-                             , paste0(" (FLF no trim: ", unique(blast$nFlcNoTrim), ")")
-                             # , "; full length: ", sum(blast$is_full_length), "(>=", FL_thresh*unique(blast$cons_len), "bp)"
-                             # , "\n", paste0("FLC no trim: ", unique(blast$nFlcNoTrim)))
-         )) +
-    ggplot2::theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5), plot.subtitle = element_text(hjust = 0.5)) +
+         , title = paste0("TE divergence plot", unique(blast$pTitle))
+         , subtitle = paste0(
+           sum(blast$is_full_length), " FLF",  " / ", nrow(blast), " fragments"
+           , unique(blast$pSubtitle)
+         )
+         ) +
+    ggplot2::theme(legend.position = "bottom", plot.title = element_text(hjust = 0.5, face = "bold"), plot.subtitle = element_text(hjust = 0.5)) +
     scale_color_manual(values = c("FLF" = "red", "No FLF" = "grey"), name = "Full length")
   
   p1
 }
+
