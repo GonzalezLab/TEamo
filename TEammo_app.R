@@ -102,7 +102,11 @@ if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
 
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length
-mchelper_ui <- dashboardPage(
+
+#############-
+## Login-gated UI ----
+#############-
+mchelper_main_ui <- dashboardPage(
   title = "TEammo", skin = "yellow"
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEammo")))
   , dashboardSidebar(
@@ -292,8 +296,35 @@ mchelper_ui <- dashboardPage(
     ) #end dashboardBody
 )#end of dashboardPage
 
+# Top-level UI: login gate wrapping the main dashboard
+mchelper_ui <- tagList(
+  shinyjs::useShinyjs()
+  , div(id = "loginPage", loginUI("auth"))
+  , shinyjs::hidden(div(id = "mainApp", mchelper_main_ui))
+)
+
 
 mchelper_server <- function(input, output, session) {
+
+  #############-
+  ## Login gate ----
+  #############-
+  authenticated <- loginServer("auth")
+
+  observeEvent(authenticated(), {
+    if (authenticated()) {
+      shinyjs::hide("loginPage")
+      shinyjs::show("mainApp")
+      initMainServer(input, output, session)
+    }
+  }, once = TRUE)
+
+}
+
+#############-
+## Main app server (runs only after login) ----
+#############-
+initMainServer <- function(input, output, session) {
   
   observe({
     session$sendCustomMessage("changeFontSize", input$fontSize)
