@@ -53,9 +53,8 @@ teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTr
     blast = read.table(file = grep("trimming", x = blastFiles, value = TRUE, invert = TRUE)
                        , col.names = c("qseqid", "sseqid", "pident", "length", "mismatch", "gapopen", "qstart", "qend", "sstart", "send", "evalue", "bitscore"))
     blast$pTitle <- NULL
+    blast$pSubtitle <- ""
     blast$cons_len <- max(blast$qend)
-    # When trimming data is unavailable, count full-length fragments from untrimmed data
-    blast$nFlcNoTrim <- sum(blast$length >= FL_thresh*unique(blast$cons_len))
     blast
   })
   
