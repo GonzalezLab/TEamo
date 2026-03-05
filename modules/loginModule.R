@@ -13,6 +13,11 @@ loginUI <- function(id) {
   ns <- NS(id)
 
   tagList(
+    tags$script(HTML(sprintf("
+      $(document).on('keypress', '#%s, #%s', function(e) {
+        if (e.which === 13) { $('#%s').click(); }
+      });
+    ", ns("username"), ns("password"), ns("login")))),
     tags$style(HTML("
       #loginOverlay {
         background-color: #f4f4f4;
