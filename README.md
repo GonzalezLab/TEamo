@@ -66,6 +66,50 @@ Once the app is running, the terminal will have a message: `Listening on http://
 which means that is being served through port 3001. You can open a browser and write the in the
 search bar the <server IP>:<3001> (e.g: http://localhost:3001 if it is a local installation).
 
+## Login Page
+
+TEammo includes a login page to facilitate secure demo sharing. Users must authenticate before accessing any functionality.
+
+Credentials are stored in a `credentials.tsv` file in the project root directory. A sample file with a demo account is included in the repository. **Replace or update this file with your own credentials before sharing a demo instance.**
+
+### credentials.tsv format
+
+The file is a tab-separated values (TSV) file with a header row and one row per user:
+
+```
+username	password
+demo	2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
+```
+
+| Column     | Description                                                            |
+|------------|------------------------------------------------------------------------|
+| `username` | Plain-text username                                                    |
+| `password` | SHA-256 hash of the password (hex string, lowercase)                   |
+
+### Generating a password hash
+
+To generate a SHA-256 hash for a new password, run the following in R:
+
+```r
+digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
+```
+
+Or with the shell:
+
+```bash
+echo -n "yourpassword" | sha256sum
+```
+
+### Default demo credentials
+
+The repository ships with a sample `credentials.tsv` containing one demo account:
+
+| Username | Password |
+|----------|----------|
+| `demo`   | `demo`   |
+
+**Change these credentials** before sharing a demo instance.
+
 ## Developer Mode
 
 TEammo includes a developer mode that enables additional destructive operations for advanced users and development purposes.

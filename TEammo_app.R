@@ -5,6 +5,11 @@
 # - Delete buttons in master table
 dev_mode <- Sys.getenv("DEV_MODE", "false") == "true"
 
+# Demo mode: when CREDENTIALS_FILE env var is set, show the login gate.
+# Pass --credentials /path/to/credentials.tsv to run_app.sh to enable.
+credentials_file <- Sys.getenv("CREDENTIALS_FILE", "")
+demo_mode <- nchar(credentials_file) > 0
+
 # if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
 pkgs.list <- readLines("r-requirements.txt")
 cat("Loading packages.....\n")
@@ -102,6 +107,10 @@ if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
 
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length
+
+#############-
+## App UI ----
+#############-
 mchelper_ui <- dashboardPage(
   title = "TEammo", skin = "yellow"
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEammo")))
@@ -121,12 +130,41 @@ mchelper_ui <- dashboardPage(
   , dashboardBody(
     # add_busy_spinner(spin = "fading-circle", position = "full-page")
     shinyjs::useShinyjs()
+    , # Login overlay — only shown in demo mode (CREDENTIALS_FILE env var set)
+    if (demo_mode) div(
+      id = "loginOverlay",
+      style = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;",
+      loginUI("auth")
+    )
     , tags$head(
       
       # JS handler
       tags$script(HTML("
         Shiny.addCustomMessageHandler('changeFontSize', function(size) {
           document.documentElement.style.setProperty('--app-font-size', size);
+        });
+
+        // Auth-cookie helpers (8-hour session persistence)
+        var AUTH_COOKIE_NAME = 'teammo_auth';
+        function setAuthCookie() {
+          var d = new Date();
+          d.setTime(d.getTime() + 8 * 60 * 60 * 1000);
+          document.cookie = AUTH_COOKIE_NAME + '=1;expires=' + d.toUTCString() + ';path=/;SameSite=Lax';
+        }
+        function getAuthCookie() {
+          var m = document.cookie.match('(^|;\\\\s*)' + AUTH_COOKIE_NAME + '=([^;]*)');
+          return m ? m[2] : '';
+        }
+        Shiny.addCustomMessageHandler('setAuthCookie', function(msg) {
+          setAuthCookie();
+        });
+        // On Shiny connection, auto-authenticate if a valid cookie is present
+        $(document).on('shiny:connected', function() {
+          if (getAuthCookie() === '1') {
+            var el = document.getElementById('loginOverlay');
+            if (el) el.style.display = 'none';
+            Shiny.setInputValue('auth_cookie_present', true, {priority: 'event'});
+          }
         });
       ")),
       
@@ -294,6 +332,44 @@ mchelper_ui <- dashboardPage(
 
 
 mchelper_server <- function(input, output, session) {
+
+  #############-
+  ## Login gate ----
+  #############-
+  
+  if (demo_mode) {
+    authenticated <- reactiveVal(FALSE) # init server as not authenticated
+    
+    authenticated <- loginServer("auth", credentials_file = credentials_file, authenticated = authenticated)
+
+    # Auto-authenticate when a valid 8-hour cookie is detected by the browser
+    observeEvent(input$auth_cookie_present, {
+      if (isTRUE(input$auth_cookie_present)) {
+        authenticated(TRUE)
+      }
+    })
+
+    observeEvent(authenticated(), {
+      if (authenticated()) {
+        shinyjs::hide("loginOverlay")
+        # Only show the notification on an explicit login (not on cookie auto-login)
+        if (!isTRUE(input$auth_cookie_present)) {
+          showNotification("Login successful!", type = "message", duration = 3)
+        }
+        initMainServer(input, output, session)
+      }
+    })
+  } else {
+    # No demo mode — go straight to the app
+    initMainServer(input, output, session)
+  }
+
+}
+
+#############-
+## Main app server (runs only after login) ----
+#############-
+initMainServer <- function(input, output, session) {
   
   observe({
     session$sendCustomMessage("changeFontSize", input$fontSize)
