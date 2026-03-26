@@ -16,6 +16,38 @@ set -e  # Exit on error
 
 export DEV_MODE=true
 
+# Parse optional --credentials / -c flag
+# Usage: ./run_app.sh --credentials /path/to/credentials.tsv
+#        ./run_app.sh -c credentials.tsv
+# When a credentials file is supplied the app starts in demo mode (login gate
+# is shown). When omitted, the app opens directly without any login prompt.
+CREDENTIALS_FILE=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --credentials|-c)
+      if [[ -z "${2:-}" ]]; then
+        echo "ERROR: --credentials requires a file path argument" >&2
+        exit 1
+      fi
+      CREDENTIALS_FILE="$2"
+      shift 2
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 1
+      ;;
+  esac
+done
+
+if [[ -n "$CREDENTIALS_FILE" ]]; then
+  if [[ ! -f "$CREDENTIALS_FILE" ]]; then
+    echo "ERROR: credentials file not found: $CREDENTIALS_FILE" >&2
+    exit 1
+  fi
+  export CREDENTIALS_FILE
+  echo "Demo mode enabled — credentials: $CREDENTIALS_FILE"
+fi
+
 echo "== Starting JBrowseR Shiny app =="
 
 cleanup() {
