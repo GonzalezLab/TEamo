@@ -19,8 +19,7 @@
 #'   \item{\code{4}}{Temporary curated library created (MI started).}
 #'   \item{\code{5}}{All automatic-curation sequences inspected (MI empty).}
 #'   \item{\code{6}}{Complete-models MI log exists.}
-#'   \item{\code{8}}{All complete non-808080 sequences inspected (MI empty).}
-#'   \item{\code{9}}{Standby BLAST 70-70-70 log exists.}
+#'   \item{\code{9}}{Complete-models MI empty or standby BLAST 70-70-70 log exists (ready for incomplete-models step).}
 #'   \item{\code{10}}{All incomplete non-808080 sequences inspected (MI empty).}
 #'   \item{\code{11}}{Finish-curation log exists (pipeline complete).}
 #' }

@@ -2,7 +2,7 @@
 #' Restart the automatic curation pipeline
 #'
 #' Removes the automatic curation directory and log, then resets the downstream
-#' manual inspection by calling \code{reset_manual_inspection()}.
+#' manual inspection by calling \code{reset_automatic_MC()}.
 #'
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
@@ -13,7 +13,7 @@
 #'
 #' @return \code{TRUE} invisibly on success.
 #'
-#' @seealso \code{\link{reset_manual_inspection}}
+#' @seealso \code{\link{reset_automatic_MC}}
 restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$teAutoDir

@@ -1,4 +1,4 @@
-#' Show a log file in a floating panel (dev mode) or a modal spinner (non-dev mode)
+#' Show a log file in a floating panel (dev mode) or a non-blocking spinner overlay (non-dev mode)
 #'
 #' Server-only Shiny module that monitors a running pipeline step.
 #'
@@ -7,10 +7,12 @@
 #' the page showing the live log content. The panel auto-scrolls and
 #' auto-closes when \code{finished_token} is detected.
 #'
-#' When \code{dev_mode} is \code{FALSE}, a non-blocking \code{modalSpinner}
-#' is shown instead. The spinner title is the \code{title} argument (i.e. the
-#' step currently being executed). Users can dismiss the spinner manually; it
-#' is also removed automatically when \code{finished_token} is detected in
+#' When \code{dev_mode} is \code{FALSE}, a small non-blocking spinner panel is
+#' inserted into the page via \code{insertUI}. The spinner title is the
+#' \code{title} argument (i.e. the step currently being executed). Because it
+#' uses \code{insertUI}/\code{removeUI} rather than a modal dialog, the
+#' underlying UI remains fully interactive while the spinner is visible. The
+#' spinner is removed automatically when \code{finished_token} is detected in
 #' the log file.
 #'
 #' In both modes, the module polls the log file and returns a reactive
@@ -37,7 +39,8 @@ logPanelServer <- function(id, log_path,
     
     ns <- session$ns
     
-    panel_id <- ns("log_panel")
+    panel_id  <- ns("log_panel")
+    spinner_id <- ns("spinner_panel")
     
     # --- Reactive log reader ---
     log_lines <- reactive({
@@ -128,14 +131,35 @@ logPanelServer <- function(id, log_path,
     } else {
       
       ######-
-      #### Non-dev mode: modal spinner ----
+      #### Non-dev mode: non-blocking spinner overlay ----
       ######-
       
-      # Show a non-blocking spinner whose title is the current pipeline step.
-      # Users can dismiss it manually; it is also removed automatically when
-      # finished_token is detected in the log file.
+      # Insert a small floating spinner panel via insertUI so the underlying
+      # UI remains interactive. Removed automatically once finished_token is
+      # detected; tracked by spinner_id so removal does not affect other modals.
       observeEvent(TRUE, {
-        modalSpinner(title = title, text = "Please wait...", close = TRUE)
+        insertUI(
+          selector = "body",
+          where = "beforeEnd",
+          ui = tags$div(
+            id = spinner_id,
+            role = "status",
+            `aria-live` = "polite",
+            `aria-label` = title,
+            style = paste(
+              "position: fixed; bottom: 20px; right: 20px;",
+              "z-index: 1050; background: white;",
+              "border: 1px solid #ddd; border-radius: 4px;",
+              "padding: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);",
+              "display: flex; align-items: center; gap: 12px; min-width: 220px;"
+            ),
+            icon("spinner", class = "fa-spin", style = "font-size: 24px; flex-shrink: 0;"),
+            tags$div(
+              tags$strong(title),
+              tags$p("Please wait...", style = "margin: 2px 0 0 0; font-size: 12px; color: #666;")
+            )
+          )
+        )
       }, once = TRUE)
       
     }
@@ -158,7 +182,7 @@ logPanelServer <- function(id, log_path,
             removeUI(selector = paste0("#", panel_id))
           })
         } else {
-          removeModal()
+          removeUI(selector = paste0("#", spinner_id))
         }
         showNotification(paste(title, "Process finished"), type = "message")
       }
