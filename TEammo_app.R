@@ -258,20 +258,6 @@ mchelper_ui <- dashboardPage(
           
           
           # #############-
-          # ## StandBy models UI----
-          # #############-
-          , tabPanel(
-            title = "StandBy models", value = "8"
-            , curationUI(
-              id = "mchStandby"
-              , showBusco = FALSE
-              , showFinish = FALSE
-              , showRestart = TRUE
-              , showReset = FALSE
-            )
-          )
-          
-          # #############-
           # ## MCHelper Incomplete UI----
           # #############-
           , tabPanel(
@@ -715,26 +701,6 @@ initMainServer <- function(input, output, session) {
   )
 
 
-  ## 3 Standby models  ----
-  curationServer(
-    id = "mchStandby",
-    fileNames = fileNames,
-    teLibs    = teLibs,
-    nCores = nCores()
-    , mchStatus = mchStatus
-    , selectedLibs = "Standby|70"
-    , showTrim = TRUE
-    , showNext = FALSE
-    , showPrev = FALSE
-    , showAnnotate = FALSE
-    , showSave = TRUE
-    , showDiscard = TRUE
-    , showStand = FALSE
-    , md_path = "docs/standbyCurationHelp.md"
-    , mchDb = fileNames$teMchDb
-    , currentAssembly = currentAssembly
-  )
-  
   ## 4 Incomplete models module ----
   curationServer(
     id = "mchIncomplete",

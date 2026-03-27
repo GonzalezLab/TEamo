@@ -112,7 +112,7 @@ getMchStatus <- function(fn){
   }
   if (file.exists(fn$teNon80TmpLib)){
     if(length(Biostrings::readDNAStringSet(fn$teNon80TmpLib)) == 0){
-      status <- 8
+      status <- 9
     }
   }
   

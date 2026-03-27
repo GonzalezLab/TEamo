@@ -270,7 +270,7 @@ curationServer <- function(
         logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models", finished_token = "Consensus were extended successfully!"))
         fileNameTmp(fileNames$teNon80TmpLib)
       }
-      if(id == "mchStandby") {
+      if(id == "mchIncomplete") {
         run_standby_pipeline(
           fileNames = fileNames
           , nCores = nCores
@@ -278,8 +278,6 @@ curationServer <- function(
           , dbFile = mchDb
         )
         mchStatus(getMchStatus(fileNames))
-      }
-      if(id == "mchIncomplete") {
         run_808080_pipeline(
           teLib = fileNames$teIncompleteModelsLib
           , fileNames = fileNames
