@@ -133,7 +133,7 @@ logPanelServer <- function(id, log_path,
       # Show a blocking spinner whose title is the current pipeline step.
       # The modal is dismissed automatically once finished_token is found.
       observeEvent(TRUE, {
-        modalSpinner(title = title, text = "Please wait...", close = FALSE)
+        modalSpinner(title = title, text = "Please wait...", close = TRUE)
       }, once = TRUE)
       
     }
