@@ -20,7 +20,7 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
     , fileNames$teAutoMchLog
   ) %>%
     unlink(recursive = TRUE)
-  reset_manual_inspection(fileNames, teLibs)
+  reset_automatic_MC(fileNames, teLibs)
   message("Automatic curation restarted")
   TRUE
 }
@@ -40,7 +40,7 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
 #'
 #' @seealso \code{\link{restart_automatic_curation}},
 #'   \code{\link{restart_complete_models}}
-reset_manual_inspection <- function(fileNames, teLibs) {
+reset_automatic_MC <- function(fileNames, teLibs) {
   message("Restarting manual inspection of automatic curated library")
   # Remove all downstream libraries
   c(
@@ -54,6 +54,7 @@ reset_manual_inspection <- function(fileNames, teLibs) {
   # Re-start downstream curation
   restart_complete_models(fileNames, teLibs)
   message("MI of auto curated restarted")
+  TRUE
 }
 
 #' Validate that the clean TE library file exists before running MCHelper

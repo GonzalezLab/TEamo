@@ -31,3 +31,14 @@ restart_incomplete_models <- function(fileNames, teLibs, modal, mchStatus) {
   message("Incomplete models restarted")
   TRUE
 }
+
+reset_incomplete_MC <- function(fileNames, teLibs) {
+  message("Restarting manual inspection of incomplete models")
+  # Remove all downstream libraries
+  restart_final_pipeline(fileNames, teLibs)
+  # Restart incomplete 808080 recovered file
+  file.copy(fileNames$teIncomplete80, fileNames$teIncompleteRecovLib, overwrite = TRUE)
+  # Re-set temporal library
+  file.copy(fileNames$teIncompleteNon80, fileNames$teIncompleteNon80Tmp, overwrite = TRUE)
+  TRUE
+}

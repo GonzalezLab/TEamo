@@ -177,28 +177,40 @@ curationServer <- function(
     # Restart Manual Inspection ----
     #############-
     
+    reset_fns <- list(
+      mchAuto = reset_automatic_MC
+      , mchComplete = reset_complete_MC
+      , mchIncomplete = reset_incomplete_MC
+    )
+    
     observeEvent(input$teReset, {
       # Show clear confirmation dialog for MI restart using confirmModal
-      if(id == "mchAuto") {
         showModal(confirmModal(type = "restart_mi", buttonId = "teReset2yes", ns = ns))
-      }
     })
     
     # Handle MI restart confirmation
     observeEvent(input$teReset2yes, {
       cat("Removing MI ----\n")
-      if(id == "mchAuto") {
-        reset_manual_inspection(fileNames, teLibs)
-        status <- "Automatic curation"
-        removeModal()  # Remove confirmation modal before showing success message
-        showModal(modalDialog(
-          title = "✓ Manual Inspection Restarted",
-          paste0("Manual inspection has been restarted for ", status),
-          footer = modalButton("Close"),
-          easyClose = TRUE
-        ))
-      }
+      fn <- reset_fns[[id]]
+      req(fn)
+      
+      ok <- fn(fileNames, teLibs)
+      if (!isTRUE(ok)) return(NULL)
+      removeModal()
+      
+      showModal(modalDialog(
+        title = "✓ Manual Inspection Restarted",
+        paste0("Manual inspection has been restarted for ", id),
+        footer = modalButton("Close"),
+        easyClose = TRUE
+      ))
       mchStatus(getMchStatus(fileNames))
+      cat("Module", id, ": Assembly changed, resetting pipeState\n")
+      
+      # Restart MI server
+      pipeState(FALSE) # hides the UI output
+      miServerInitialized(FALSE)  # Reset so MI server can be reinitialized for new assembly
+      loadLibs(fileNames, teLibs) #re-load libraries in the app
       # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     

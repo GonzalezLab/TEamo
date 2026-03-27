@@ -58,3 +58,14 @@ restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
   message("Complete models restarted")
   TRUE
 }
+
+reset_complete_MC <- function(fileNames, teLibs) {
+  message("Restarting manual inspection of complete models")
+  # Remove all downstream libraries
+  restart_standby_models(fileNames, teLibs)
+  # Restart complete 808080 recovered file
+  file.copy(fileNames$te80Lib, fileNames$te80RecovLib, overwrite = TRUE)
+  # Re-set temporal library
+  file.copy(fileNames$teNon80Lib, fileNames$teNon80TmpLib, overwrite = TRUE)
+  TRUE
+}
