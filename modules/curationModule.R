@@ -37,8 +37,8 @@ curationUI <- function(
                                     title = "Run pipeline: Starts automatic MCHelper and manual inspection"))
               , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline",
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
-              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MI",
-                                                  title = "Restarts only manual inspection (not automatic MCHelper)")) #this undoes the manual inspection
+              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
+                                                  title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
               , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
             )
           )#end of sidebarPanel for automatic tabPanel
@@ -73,7 +73,16 @@ curationServer <- function(
     ## ---- Outputs ----
     output$libPlot <- renderPlotly({
       teLibList <- reactiveValuesToList(teLibs)
-      tePlotLib(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)], libType = "Final TE libraries to join")
+      tePlotLib(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)], libType = "Final TE libraries to join") %>%
+        plotly::config(
+          modeBarButtonsToRemove = list(
+            "zoom", "zoomIn", "zoomOut"
+            , "select", "lasso2d"
+            , "pan", "autoScale"
+            , "hoverClosestCartesian", "hoverCompareCartesian"
+          )
+          , displaylogo = FALSE
+        )
     })
     
     output$teMchDb <- renderText(mchDb)

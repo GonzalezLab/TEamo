@@ -61,7 +61,7 @@ manualInspectionUI <- function(
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
-          , if (showStand) column(2, actionButton(ns("teStand"), "To standby"))
+          , if (showStand) column(2, actionButton(ns("teStand"), "To 70-70"))
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
           , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
@@ -287,6 +287,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         ) %>%
         plotly::style(
           hoverinfo = "none"
+        ) %>%
+        plotly::config(
+          modeBarButtonsToRemove = list(
+            "zoom"
+            , "zoomIn", "zoomOut"
+            , "pan", "autoScale"
+            , "hoverClosestCartesian", "hoverCompareCartesian"
+          )
+          , displaylogo = FALSE
         )
       
       
@@ -313,7 +322,16 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             xanchor = "center",   # Anchored to center
             yanchor = "top"       # Anchored to top
           )
-        ) 
+        ) %>%
+        plotly::config(
+          modeBarButtonsToRemove = list(
+            "zoom"
+            , "zoomIn", "zoomOut"
+            , "pan", "autoScale"
+            , "hoverClosestCartesian", "hoverCompareCartesian"
+          )
+          , displaylogo = FALSE
+        )
       # Register the relayout event for this plot
       event_register(p, "plotly_relayout")
       p
@@ -331,6 +349,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         ) %>%
         plotly::style(
           hoverinfo = "none"
+        ) %>%
+        plotly::config(
+          modeBarButtonsToRemove = list(
+            "zoom"
+            , "zoomIn", "zoomOut"
+            , "pan", "autoScale"
+            , "hoverClosestCartesian", "hoverCompareCartesian"
+          )
+          , displaylogo = FALSE
         )
       
       # Register relayout event for interactive zoom
@@ -359,7 +386,16 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       # plotly::event_register(p_plotly, "plotly_relayout")
       # 
       # p_plotly
-      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
+      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right) %>%
+        plotly::config(
+          modeBarButtonsToRemove = list(
+            "zoom"
+            , "zoomIn", "zoomOut"
+            , "pan", "autoScale"
+            , "hoverClosestCartesian", "hoverCompareCartesian"
+          )
+          , displaylogo = FALSE
+        )
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)

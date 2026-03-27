@@ -229,7 +229,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper curated UI----
           # #############-
           , tabPanel(
-            title = "Automatic curation", value = "01234"
+            title = "1st MC", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
             , curationUI(
               id = "mchAuto"
@@ -246,7 +246,7 @@ mchelper_ui <- dashboardPage(
           # ## Complete models UI----
           # #############-
           , tabPanel(
-            title = "Complete models", value = "567"
+            title = "2nd MC", value = "567"
             , curationUI(
               id = "mchComplete"
               , showBusco = FALSE
@@ -275,7 +275,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Incomplete UI----
           # #############-
           , tabPanel(
-            title = "Incomplete models", value = "9"
+            title = "3rd MC", value = "9"
             , curationUI(
               id = "mchIncomplete"
               , showBusco = FALSE
