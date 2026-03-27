@@ -194,7 +194,7 @@ curationServer <- function(
       fn <- reset_fns[[id]]
       req(fn)
       
-      ok <- fn(fileNames, teLibs)
+      ok <- fn(fileNames, teLibs, modal, mchStatus)
       if (!isTRUE(ok)) return(NULL)
       removeModal()
       

@@ -20,7 +20,7 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
     , fileNames$teAutoMchLog
   ) %>%
     unlink(recursive = TRUE)
-  reset_automatic_MC(fileNames, teLibs)
+  reset_automatic_MC(fileNames, teLibs, modal, mchStatus)
   message("Automatic curation restarted")
   TRUE
 }
@@ -35,12 +35,15 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
 #' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param modal Logical. Whether modal dialogs are used (passed through to
+#'   downstream helpers).
+#' @param mchStatus Reactive value holding the current MCHelper pipeline status.
 #'
 #' @return Called for its side effects. Invisibly \code{NULL}.
 #'
 #' @seealso \code{\link{restart_automatic_curation}},
 #'   \code{\link{restart_complete_models}}
-reset_automatic_MC <- function(fileNames, teLibs) {
+reset_automatic_MC <- function(fileNames, teLibs, modal, mchStatus) {
   message("Restarting manual inspection of automatic curated library")
   # Remove all downstream libraries
   c(
@@ -52,7 +55,7 @@ reset_automatic_MC <- function(fileNames, teLibs) {
   # Re-set temporal library
   file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib, overwrite = TRUE)
   # Re-start downstream curation
-  restart_complete_models(fileNames, teLibs)
+  restart_complete_models(fileNames, teLibs, modal, mchStatus)
   message("MI of auto curated restarted")
   TRUE
 }

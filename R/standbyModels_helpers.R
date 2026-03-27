@@ -26,7 +26,7 @@ restart_standby_models <- function(fileNames, teLibs, modal, mchStatus) {
   ) %>%
     unlink(recursive = TRUE)
   
-  restart_incomplete_models(fileNames, teLibs)
+  restart_incomplete_models(fileNames, teLibs, modal, mchStatus)
   message("Standby models restarted")
   TRUE
 }

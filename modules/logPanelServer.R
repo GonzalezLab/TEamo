@@ -7,10 +7,11 @@
 #' the page showing the live log content. The panel auto-scrolls and
 #' auto-closes when \code{finished_token} is detected.
 #'
-#' When \code{dev_mode} is \code{FALSE}, a blocking \code{modalSpinner} is
-#' shown instead. The spinner title is the \code{title} argument (i.e. the
-#' step currently being executed). The modal is removed automatically when
-#' \code{finished_token} is detected in the log file.
+#' When \code{dev_mode} is \code{FALSE}, a non-blocking \code{modalSpinner}
+#' is shown instead. The spinner title is the \code{title} argument (i.e. the
+#' step currently being executed). Users can dismiss the spinner manually; it
+#' is also removed automatically when \code{finished_token} is detected in
+#' the log file.
 #'
 #' In both modes, the module polls the log file and returns a reactive
 #' \code{finished} flag that becomes \code{TRUE} once the step completes.
@@ -130,8 +131,9 @@ logPanelServer <- function(id, log_path,
       #### Non-dev mode: modal spinner ----
       ######-
       
-      # Show a blocking spinner whose title is the current pipeline step.
-      # The modal is dismissed automatically once finished_token is found.
+      # Show a non-blocking spinner whose title is the current pipeline step.
+      # Users can dismiss it manually; it is also removed automatically when
+      # finished_token is detected in the log file.
       observeEvent(TRUE, {
         modalSpinner(title = title, text = "Please wait...", close = TRUE)
       }, once = TRUE)
