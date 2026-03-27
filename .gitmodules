@@ -7,3 +7,6 @@
 [submodule "heliano"]
 	path = heliano
 	url = https://github.com/Zhenlisme/heliano.git
+[submodule "batch_prepare"]
+	path = batch_prepare
+	url = https://github.com/dmckeow/TEammo_nf.git
