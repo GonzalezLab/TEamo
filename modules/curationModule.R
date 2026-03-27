@@ -38,7 +38,7 @@ curationUI <- function(
                                     title = "Run pipeline: Starts automatic MCHelper and manual inspection"))
               , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline",
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
-              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
+              , if (showReset) column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
                                                   title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
             )
           )#end of sidebarPanel for automatic tabPanel
