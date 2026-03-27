@@ -218,7 +218,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Input UI----
           # #############-
           , tabPanel(
-            title = "Input data", value = "mchInput"
+            title = "Select data", value = "mchInput"
             , column(12, DTOutput("teData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , fileUploadUI("rawLib", showLib = TRUE)
@@ -290,7 +290,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Final UI----
           # #############-
           , tabPanel(
-            title = "Final library", value = "1011"
+            title = "Finish curation", value = "1011"
             , curationUI(
               id = "mchFinal"
               , showBusco = FALSE
