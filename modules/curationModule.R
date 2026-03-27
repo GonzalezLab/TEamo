@@ -15,6 +15,7 @@ curationUI <- function(
         sidebarLayout(
           sidebarPanel = sidebarPanel(
             width = 5
+            , fluidRow(infoButtonUI(ns("mchInfo"), label = "Instructions"))
             , fluidRow(
               column(3, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
               , if(showBusco) column(5, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
@@ -37,9 +38,8 @@ curationUI <- function(
                                     title = "Run pipeline: Starts automatic MCHelper and manual inspection"))
               , column(3, offset = 0, actionButton(ns("teRestart"), label = "Restart pipeline",
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
-              , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MI",
-                                                  title = "Restarts only manual inspection (not automatic MCHelper)")) #this undoes the manual inspection
-              , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
+              , if (showReset) column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
+                                                  title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 7,
@@ -73,7 +73,16 @@ curationServer <- function(
     ## ---- Outputs ----
     output$libPlot <- renderPlotly({
       teLibList <- reactiveValuesToList(teLibs)
-      tePlotLib(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)], libType = "Final TE libraries to join")
+      tePlotLib(teLibList = teLibList[grepl(names(teLibList), pattern = selectedLibs)], libType = "Final TE libraries to join") %>%
+        plotly::config(
+          modeBarButtonsToRemove = list(
+            "zoom", "zoomIn", "zoomOut"
+            , "select", "lasso2d"
+            , "pan", "autoScale"
+            , "hoverClosestCartesian", "hoverCompareCartesian"
+          )
+          , displaylogo = FALSE
+        )
     })
     
     output$teMchDb <- renderText(mchDb)
@@ -168,28 +177,40 @@ curationServer <- function(
     # Restart Manual Inspection ----
     #############-
     
+    reset_fns <- list(
+      mchAuto = reset_automatic_MC
+      , mchComplete = reset_complete_MC
+      , mchIncomplete = reset_incomplete_MC
+    )
+    
     observeEvent(input$teReset, {
       # Show clear confirmation dialog for MI restart using confirmModal
-      if(id == "mchAuto") {
         showModal(confirmModal(type = "restart_mi", buttonId = "teReset2yes", ns = ns))
-      }
     })
     
     # Handle MI restart confirmation
     observeEvent(input$teReset2yes, {
       cat("Removing MI ----\n")
-      if(id == "mchAuto") {
-        reset_manual_inspection(fileNames, teLibs)
-        status <- "Automatic curation"
-        removeModal()  # Remove confirmation modal before showing success message
-        showModal(modalDialog(
-          title = "✓ Manual Inspection Restarted",
-          paste0("Manual inspection has been restarted for ", status),
-          footer = modalButton("Close"),
-          easyClose = TRUE
-        ))
-      }
+      fn <- reset_fns[[id]]
+      req(fn)
+      
+      ok <- fn(fileNames, teLibs, modal, mchStatus)
+      if (!isTRUE(ok)) return(NULL)
+      removeModal()
+      
+      showModal(modalDialog(
+        title = "✓ Manual Inspection Restarted",
+        paste0("Manual inspection has been restarted for ", id),
+        footer = modalButton("Close"),
+        easyClose = TRUE
+      ))
       mchStatus(getMchStatus(fileNames))
+      cat("Module", id, ": Assembly changed, resetting pipeState\n")
+      
+      # Restart MI server
+      pipeState(FALSE) # hides the UI output
+      miServerInitialized(FALSE)  # Reset so MI server can be reinitialized for new assembly
+      loadLibs(fileNames, teLibs) #re-load libraries in the app
       # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     
@@ -239,7 +260,7 @@ curationServer <- function(
           , xParam = input$xParam
         )
         logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs", finished_token = "Consensus were extended successfully!"))
-        logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
+        if (dev_mode) logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
       if(id == "mchComplete") {
@@ -261,7 +282,7 @@ curationServer <- function(
         logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models", finished_token = "Consensus were extended successfully!"))
         fileNameTmp(fileNames$teNon80TmpLib)
       }
-      if(id == "mchStandby") {
+      if(id == "mchIncomplete") {
         run_standby_pipeline(
           fileNames = fileNames
           , nCores = nCores
@@ -269,8 +290,6 @@ curationServer <- function(
           , dbFile = mchDb
         )
         mchStatus(getMchStatus(fileNames))
-      }
-      if(id == "mchIncomplete") {
         run_808080_pipeline(
           teLib = fileNames$teIncompleteModelsLib
           , fileNames = fileNames

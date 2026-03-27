@@ -53,8 +53,35 @@ restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
   ) %>%
   unlink(recursive = TRUE)
   
-  restart_standby_models(fileNames, teLibs)
+  restart_standby_models(fileNames, teLibs, modal, mchStatus)
   
   message("Complete models restarted")
+  TRUE
+}
+
+#' Reset only the manual inspection step of complete models
+#'
+#' Removes downstream standby/incomplete/final libraries and resets the
+#' temporary non-808080 library so manual inspection can be restarted without
+#' re-running the BLAST and family-assignment steps.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param modal Logical. Whether modal dialogs are used (passed through to
+#'   downstream helpers).
+#' @param mchStatus Reactive value holding the current MCHelper pipeline status.
+#'
+#' @return \code{TRUE} invisibly on success.
+#'
+#' @seealso \code{\link{restart_complete_models}}
+reset_complete_MC <- function(fileNames, teLibs, modal, mchStatus) {
+  message("Restarting manual inspection of complete models")
+  # Remove all downstream libraries
+  restart_standby_models(fileNames, teLibs, modal, mchStatus)
+  # Restart complete 808080 recovered file
+  file.copy(fileNames$te80Lib, fileNames$te80RecovLib, overwrite = TRUE)
+  # Re-set temporal library
+  file.copy(fileNames$teNon80Lib, fileNames$teNon80TmpLib, overwrite = TRUE)
   TRUE
 }

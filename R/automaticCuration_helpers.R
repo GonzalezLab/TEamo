@@ -2,7 +2,7 @@
 #' Restart the automatic curation pipeline
 #'
 #' Removes the automatic curation directory and log, then resets the downstream
-#' manual inspection by calling \code{reset_manual_inspection()}.
+#' manual inspection by calling \code{reset_automatic_MC()}.
 #'
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
@@ -13,14 +13,14 @@
 #'
 #' @return \code{TRUE} invisibly on success.
 #'
-#' @seealso \code{\link{reset_manual_inspection}}
+#' @seealso \code{\link{reset_automatic_MC}}
 restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$teAutoDir
     , fileNames$teAutoMchLog
   ) %>%
     unlink(recursive = TRUE)
-  reset_manual_inspection(fileNames, teLibs)
+  reset_automatic_MC(fileNames, teLibs, modal, mchStatus)
   message("Automatic curation restarted")
   TRUE
 }
@@ -35,12 +35,15 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
 #' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param modal Logical. Whether modal dialogs are used (passed through to
+#'   downstream helpers).
+#' @param mchStatus Reactive value holding the current MCHelper pipeline status.
 #'
 #' @return Called for its side effects. Invisibly \code{NULL}.
 #'
 #' @seealso \code{\link{restart_automatic_curation}},
 #'   \code{\link{restart_complete_models}}
-reset_manual_inspection <- function(fileNames, teLibs) {
+reset_automatic_MC <- function(fileNames, teLibs, modal, mchStatus) {
   message("Restarting manual inspection of automatic curated library")
   # Remove all downstream libraries
   c(
@@ -52,8 +55,9 @@ reset_manual_inspection <- function(fileNames, teLibs) {
   # Re-set temporal library
   file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib, overwrite = TRUE)
   # Re-start downstream curation
-  restart_complete_models(fileNames, teLibs)
+  restart_complete_models(fileNames, teLibs, modal, mchStatus)
   message("MI of auto curated restarted")
+  TRUE
 }
 
 #' Validate that the clean TE library file exists before running MCHelper

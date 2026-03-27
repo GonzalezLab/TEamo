@@ -84,6 +84,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te80OutDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
   fileNames$te80TrimDir <- file.path(fileNames$te80OutDir, "trimming")
   fileNames$te80RecovLib <- file.path(fileNames$teCompleteDir, "complete_808080_recovered.fa")
+  fileNames$teNon80Lib <- file.path(fileNames$teCompleteDir, "complete_non808080.fa")
   fileNames$teNon80TmpLib <- file.path(fileNames$teCompleteDir, "tmp_complete_non808080.fa")
   fileNames$te80Lib <- file.path(fileNames$teCompleteDir, "complete_808080.fa")
   
@@ -106,6 +107,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teIncompleteBlast <- file.path(fileNames$teIncompleteOutDir, "incomplete_models_vs_allDBs.blast")
   fileNames$teIncompleteBlastLog <- file.path(fileNames$teIncompleteOutDir, "blast808080_incomplete.log")
   fileNames$teIncompleteTrimDir <- file.path(fileNames$teIncompleteMiDir, "trimming")
+  fileNames$teIncomplete80 <- file.path(fileNames$teIncompleteOutDir, "incomplete_808080.fa")
   
   ## Final library folder ----
   fileNames$teFinalMchDir <- file.path(fileNames$teOutDir, "FinalLib")
@@ -135,8 +137,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teManualDiscardedLib <- file.path(fileNames$teAutoMiDir, "discarded_sequences.fa")
   
   
-  
-  fileNames$teNon80Lib <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_non808080.fa")
   
   
   fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")

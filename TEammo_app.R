@@ -218,7 +218,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Input UI----
           # #############-
           , tabPanel(
-            title = "Input data", value = "mchInput"
+            title = "Select data", value = "mchInput"
             , column(12, DTOutput("teData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
             , br()
             , fileUploadUI("rawLib", showLib = TRUE)
@@ -229,7 +229,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper curated UI----
           # #############-
           , tabPanel(
-            title = "Automatic curation", value = "01234"
+            title = "1st MC", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
             , curationUI(
               id = "mchAuto"
@@ -246,7 +246,7 @@ mchelper_ui <- dashboardPage(
           # ## Complete models UI----
           # #############-
           , tabPanel(
-            title = "Complete models", value = "567"
+            title = "2nd MC", value = "567"
             , curationUI(
               id = "mchComplete"
               , showBusco = FALSE
@@ -258,24 +258,10 @@ mchelper_ui <- dashboardPage(
           
           
           # #############-
-          # ## StandBy models UI----
-          # #############-
-          , tabPanel(
-            title = "StandBy models", value = "8"
-            , curationUI(
-              id = "mchStandby"
-              , showBusco = FALSE
-              , showFinish = FALSE
-              , showRestart = TRUE
-              , showReset = FALSE
-            )
-          )
-          
-          # #############-
           # ## MCHelper Incomplete UI----
           # #############-
           , tabPanel(
-            title = "Incomplete models", value = "9"
+            title = "3rd MC", value = "9"
             , curationUI(
               id = "mchIncomplete"
               , showBusco = FALSE
@@ -290,7 +276,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Final UI----
           # #############-
           , tabPanel(
-            title = "Final library", value = "1011"
+            title = "Finish curation", value = "1011"
             , curationUI(
               id = "mchFinal"
               , showBusco = FALSE
@@ -715,26 +701,6 @@ initMainServer <- function(input, output, session) {
   )
 
 
-  ## 3 Standby models  ----
-  curationServer(
-    id = "mchStandby",
-    fileNames = fileNames,
-    teLibs    = teLibs,
-    nCores = nCores()
-    , mchStatus = mchStatus
-    , selectedLibs = "Standby|70"
-    , showTrim = TRUE
-    , showNext = FALSE
-    , showPrev = FALSE
-    , showAnnotate = FALSE
-    , showSave = TRUE
-    , showDiscard = TRUE
-    , showStand = FALSE
-    , md_path = "docs/standbyCurationHelp.md"
-    , mchDb = fileNames$teMchDb
-    , currentAssembly = currentAssembly
-  )
-  
   ## 4 Incomplete models module ----
   curationServer(
     id = "mchIncomplete",

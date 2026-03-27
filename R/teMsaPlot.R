@@ -598,5 +598,12 @@ teMsaPlotly <- function(msa_data, leftTrim = NULL, rightTrim = NULL, source = "t
       )
     )
   
-  p
+  p %>%
+    plotly::config(
+      modeBarButtonsToRemove = list(
+        "select"
+        , "hoverClosestCartesian", "hoverCompareCartesian"
+      )
+      , displaylogo = FALSE
+    )
 }
