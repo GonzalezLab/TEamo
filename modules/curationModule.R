@@ -15,6 +15,7 @@ curationUI <- function(
         sidebarLayout(
           sidebarPanel = sidebarPanel(
             width = 5
+            , fluidRow(infoButtonUI(ns("mchInfo"), label = "Instructions"))
             , fluidRow(
               column(3, numericInput(ns("teCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = ceiling(min(parallel::detectCores()/2, 10)), width = "80%"))
               , if(showBusco) column(5, selectizeInput(ns("teBuscoLib"), label = "Busco library", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE)))
@@ -39,7 +40,6 @@ curationUI <- function(
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
               , column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
                                                   title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
-              , column(1, infoButtonUI(ns("mchInfo"), label = "Instructions"))
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 7,
