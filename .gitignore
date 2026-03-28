@@ -65,3 +65,6 @@ package-lock.json
 
 # Big fasta from curation toolkit
 Curation_toolkit/fastalib_Repbase_JS.fasta
+
+# Nextflow hidden files
+.nextflow*
