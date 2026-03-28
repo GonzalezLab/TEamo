@@ -2,7 +2,7 @@ process RM2_BuildDB {
     tag "$meta.id"
     label 'process_low'
 
-    container 'dfam/tetools:1.85'
+    conda "${projectDir}/TEammo.yml"
    
     publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
         pattern: "*.translation", 

@@ -2,7 +2,7 @@ process RM2_Clean {
     tag "$meta.id"
     label 'process_low'
 
-    conda "${projectDir}/envs/general.yaml"
+    conda "${projectDir}/TEammo.yml"
 
     // Publish
     publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 

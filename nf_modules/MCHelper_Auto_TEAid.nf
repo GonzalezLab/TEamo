@@ -2,7 +2,7 @@ process MCHelper_Auto_TEAid {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${params.teammo_dir}/mchelper-ats/MCHelper.yml"
+    conda "${projectDir}/TEammo.yml"
                 
     publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 
         pattern: "AutoCurated/**", 
@@ -53,7 +53,7 @@ process MCHelper_Auto_TEAid {
 
     # Run MCHelper auto steps
 
-    python3 ${params.teammo_dir}/mchelper-ats/MCHelper.py \
+    python3 ${projectDir}/mchelper-ats/MCHelper.py \
     -r A  \
     -a F \
     --input_type fasta \
@@ -67,7 +67,7 @@ process MCHelper_Auto_TEAid {
 
     cp AutoCurated/curated_sequences_NR.fa AutoCurated/tmp_curated_sequences_NR.fa
 
-    python3 ${params.teammo_dir}/mchelper-ats/MCHelper.py \
+    python3 ${projectDir}/mchelper-ats/MCHelper.py \
     -r T \
     --input_type fasta \
     -l AutoCurated/curated_sequences_NR.fa \
@@ -76,7 +76,7 @@ process MCHelper_Auto_TEAid {
     -t ${threads} \
     -v Y > AutoCurated/mchelper_manual.log
 
-    # Is jsut to publish the empty dirs
+    # Is just to publish the empty dirs
     touch CompleteModels/placeholder.txt
     touch IncompleteModels/placeholder.txt
     touch StandByModels/placeholder.txt
@@ -84,7 +84,7 @@ process MCHelper_Auto_TEAid {
     # Create versions file
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        MCHelper: \$(${params.teammo_dir}/mchelper-ats/MCHelper.py --version 2>&1 | sed 's/MCHelper version //')
+        MCHelper: \$(${projectDir}/mchelper-ats/MCHelper.py --version 2>&1 | sed 's/MCHelper version //')
     END_VERSIONS
     """
 }

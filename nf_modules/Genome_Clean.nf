@@ -2,7 +2,7 @@ process Genome_Clean {
     tag "$meta.id"
     label 'process_low'
 
-    conda "${projectDir}/envs/general.yaml"
+    conda "${projectDir}/TEammo.yml"
 
     // Publish
     publishDir path: { PublishUtils.getPublishDir(params, '0_raw', meta) }, 

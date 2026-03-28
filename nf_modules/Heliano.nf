@@ -2,8 +2,6 @@ process Heliano {
     tag "$meta.id"
     label 'process_medium'
 
-    conda "${projectDir}/envs/heliano.yaml"
-
     // Publish
     publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
         pattern: "heliano/*", 
@@ -41,6 +39,8 @@ process Heliano {
     def threads = task.ext.threads ?: task.cpus
     
     """
+    # Add local heliano binaries to PATH (priority over conda)
+    export PATH="${projectDir}/heliano/bin:\$PATH"
     # Model the helitrons
     heliano \\
     -g ${clean_genome} \\

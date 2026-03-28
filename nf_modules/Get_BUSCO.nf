@@ -2,7 +2,7 @@ process Get_BUSCO {
     tag "$meta.id"
     label 'process_low'
 
-    conda "${projectDir}/envs/general.yaml"
+    conda "${projectDir}/TEammo.yml"
 
     storeDir "${params.storedir}/BUSCO_libs"
 
