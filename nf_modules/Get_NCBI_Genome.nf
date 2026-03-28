@@ -4,7 +4,7 @@ process Get_NCBI_Genome {
 
     storeDir "${params.storedir}/genomes"
 
-    conda "${projectDir}/envs/general.yaml"
+    conda "${projectDir}/TEammo.yml"
  
     input:
     tuple val(meta), val(accession)

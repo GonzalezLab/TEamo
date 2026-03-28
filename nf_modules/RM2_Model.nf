@@ -2,7 +2,7 @@ process RM2_Model {
     tag "$meta.id"
     label 'process_high'
 
-    container 'dfam/tetools:1.85'
+    conda "${projectDir}/TEammo.yml"
 
     // Publish    
     publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
