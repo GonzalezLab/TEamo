@@ -1,0 +1,6 @@
+name: heliano
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - zhenlisme::HELIANO

@@ -1,0 +1,8 @@
+name: general
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bioconda/linux-64::seqkit
+  - ncbi-datasets-cli
+  - bioconda::busco
