@@ -15,16 +15,16 @@ nextflow.enable.dsl = 2
     IMPORT MODULES
 */
 
-include { Genome_Clean }            from './modules/Genome_Clean.nf'
-include { Get_NCBI_Genome }         from './modules/Get_NCBI_Genome.nf'
-include { RM2_BuildDB }             from './modules/RM2_BuildDB.nf'
-include { RM2_Model }               from './modules/RM2_Model.nf'
-include { RM2_Clean }               from './modules/RM2_Clean.nf'
-include { Get_BUSCO }               from './modules/Get_BUSCO.nf'
-include { Heliano }                 from './modules/Heliano.nf'
-include { MCHelper_Auto_TEAid }     from './modules/MCHelper_Auto_TEAid.nf'
-include { MCHelper_Auto_TEAid_dep }     from './modules/MCHelper_Auto_TEAid_dep.nf'
-include { HiTE }               from './modules/HiTE.nf'
+include { Genome_Clean }            from './nf_modules/Genome_Clean.nf'
+include { Get_NCBI_Genome }         from './nf_modules/Get_NCBI_Genome.nf'
+include { RM2_BuildDB }             from './nf_modules/RM2_BuildDB.nf'
+include { RM2_Model }               from './nf_modules/RM2_Model.nf'
+include { RM2_Clean }               from './nf_modules/RM2_Clean.nf'
+include { Get_BUSCO }               from './nf_modules/Get_BUSCO.nf'
+include { Heliano }                 from './nf_modules/Heliano.nf'
+include { MCHelper_Auto_TEAid }     from './nf_modules/MCHelper_Auto_TEAid.nf'
+include { MCHelper_Auto_TEAid_dep }     from './nf_modules/MCHelper_Auto_TEAid_dep.nf'
+include { HiTE }               from './nf_modules/HiTE.nf'
 
 // _dep is depreciated - it publishes the outputs for older version of TEammo (process/species/strain)
 
