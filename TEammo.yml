@@ -11,6 +11,10 @@ dependencies:
   - unzip
   - dialign2
   - nodejs
+  # --- From NF pipeline ---
+  - ncbi-datasets-cli 
+  - seqkit 
+  - bioconda::busco
 
   # --- Python scientific ---
   - numpy<=2
