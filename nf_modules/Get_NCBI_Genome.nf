@@ -2,7 +2,7 @@ process Get_NCBI_Genome {
     tag "${meta.id}"
     label 'process_low'
 
-    storeDir "${params.storedir}/genomes"
+    storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
     conda "${projectDir}/TEammo.yml"
  
