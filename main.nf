@@ -98,7 +98,7 @@ workflow {
 
     ch_input = channel
         .fromPath(params.input)
-        .splitCsv(header: true, sep: ',')
+        .splitCsv(header: true, sep: '\t')
         .map { row ->
             // Load the variables
             def meta = [
