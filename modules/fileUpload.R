@@ -111,7 +111,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
             outFile = dest
           )
           # simulate a log file for function getMchStatus
-          writeLines("Raw library is a user-uploaded file!", con = file.path(dirname(dest), "user-rmod.log"))
+          writeLines("Raw library is a user-uploaded file!", con = file.path(dirname(dest), paste0(strain, "-rmod.log")))
           "Raw library successfully uploaded.\n"
         }, error = function(e) {
           showModal(modalDialog(
