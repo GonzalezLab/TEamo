@@ -293,10 +293,25 @@ workflow {
 
     // if heliano true, use heliano and its output, if false just use ch_rm2clean
     // Determine input channel
+    def mch_input
     if (params.heliano) {
-        Heliano(ch_rm2clean)
+        // Check if heliano consensus already exists in data/ to skip Heliano
+        ch_rm2clean
+            .branch {
+                has_existing: file("${params.outdir}/${it[0].species}/${it[0].strain}/RM2_output/heliano/heliano_cons/RC.representative.cons.fa").exists()
+                needs_run: true
+            }
+            .set { ch_heliano_check }
+
+        Heliano(ch_heliano_check.needs_run)
+        mch_input = Heliano.out.processed.mix(
+            ch_heliano_check.has_existing.map { meta, fasta, families, hmm ->
+                tuple(meta, fasta, file("${params.outdir}/${meta.species}/${meta.strain}/RM2_output/RM2-Heliano-families.fa"), hmm)
+            }
+        )
+    } else {
+        mch_input = ch_rm2clean
     }
-    def mch_input = params.heliano ? Heliano.out.processed : ch_rm2clean
 
     // Run appropriate MCHelper variant
     if (params.publish_by_sample) {
