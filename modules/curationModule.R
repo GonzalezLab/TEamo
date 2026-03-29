@@ -104,6 +104,14 @@ curationServer <- function(
           , selectInput(ns("teBuscoFile"), "Available libraries:", choices = buscoFiles),
           # Button to execute the download action
           actionButton(ns("teDownloadBusco"), "Download BUSCO library")
+          , shinyjs::hidden(
+            tags$div(
+              id = ns("buscoDownloadSpinner"),
+              style = "text-align: center; padding: 10px;",
+              tags$i(class = "fa fa-spinner fa-spin", style = "font-size: 24px; color: #3c8dbc;"),
+              tags$p("Downloading BUSCO library, please wait...")
+            )
+          )
           , verbatimTextOutput(ns("teBuscoLog"))
           , footer = tagList(
             modalButton("Close") # Botn para cerrar el modal
@@ -117,6 +125,8 @@ curationServer <- function(
     
     
     observeEvent(input$teDownloadBusco, {
+      shinyjs::show("buscoDownloadSpinner")
+      on.exit(shinyjs::hide("buscoDownloadSpinner"))
       libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
       buscoLib <- paste0(libName, "_ALL.hmm")
       if(!file.exists(buscoLib)){
