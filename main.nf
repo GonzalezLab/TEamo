@@ -191,10 +191,20 @@ workflow {
     ch_rm2_branched.has_rm2.dump(tag: 'samples with precalculated RM2')
     ch_rm2_branched.needs_rm2.dump(tag: 'samples needing RM2 calculation')
 
-    // Run RM2 for samples that need it
-    RM2_BuildDB(ch_rm2_branched.needs_rm2)
+    // Check if RM2 families file already exists in data/ to skip RM2_BuildDB + RM2_Model
+    ch_rm2_branched.needs_rm2
+        .branch {
+            has_existing: file("${params.outdir}/${it[0].species}/${it[0].strain}/RM2_output/${it[0].id}-families.fa").exists()
+                return tuple(it[0], file("${params.outdir}/${it[0].species}/${it[0].strain}/RM2_output/${it[0].id}-families.fa"))
+            needs_run: true
+                return tuple(it[0], it[1])
+        }
+        .set { ch_rm2_file_check }
 
-    ch_rm2db = ch_rm2_branched.needs_rm2
+    // Run RM2 for samples that need it
+    RM2_BuildDB(ch_rm2_file_check.needs_run)
+
+    ch_rm2db = ch_rm2_file_check.needs_run
         .join(RM2_BuildDB.out.translation)
         .join(RM2_BuildDB.out.indices)
         .dump(tag: 'ch_rm2db')
@@ -220,6 +230,12 @@ workflow {
             ch_rm2_branched.has_rm2.map { meta, fasta, rm2_lib -> 
                 // Precalculated - no log file, use empty file
                 tuple(meta, rm2_lib, file("NO_FILE")) 
+            }
+        )
+        .mix(
+            ch_rm2_file_check.has_existing.map { meta, rm2_families ->
+                // Already computed in data/ - no log file, use empty file
+                tuple(meta, rm2_families, file("NO_FILE"))
             }
         )
         .unique { it[0].id }
