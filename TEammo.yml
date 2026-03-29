@@ -11,6 +11,7 @@ dependencies:
   - unzip
   - dialign2
   - nodejs
+  - bioconda::nextflow
   # --- From NF pipeline ---
   - ncbi-datasets-cli 
   - seqkit 
