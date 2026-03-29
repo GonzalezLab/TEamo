@@ -191,10 +191,20 @@ workflow {
     ch_rm2_branched.has_rm2.dump(tag: 'samples with precalculated RM2')
     ch_rm2_branched.needs_rm2.dump(tag: 'samples needing RM2 calculation')
 
-    // Run RM2 for samples that need it
-    RM2_BuildDB(ch_rm2_branched.needs_rm2)
+    // Check if RM2 families file already exists in data/ to skip RM2_BuildDB + RM2_Model
+    ch_rm2_branched.needs_rm2
+        .branch {
+            has_existing: file("${params.outdir}/${it[0].species}/${it[0].strain}/RM2_output/${it[0].id}-families.fa").exists()
+                return tuple(it[0], file("${params.outdir}/${it[0].species}/${it[0].strain}/RM2_output/${it[0].id}-families.fa"))
+            needs_run: true
+                return tuple(it[0], it[1])
+        }
+        .set { ch_rm2_file_check }
 
-    ch_rm2db = ch_rm2_branched.needs_rm2
+    // Run RM2 for samples that need it
+    RM2_BuildDB(ch_rm2_file_check.needs_run)
+
+    ch_rm2db = ch_rm2_file_check.needs_run
         .join(RM2_BuildDB.out.translation)
         .join(RM2_BuildDB.out.indices)
         .dump(tag: 'ch_rm2db')
@@ -220,6 +230,12 @@ workflow {
             ch_rm2_branched.has_rm2.map { meta, fasta, rm2_lib -> 
                 // Precalculated - no log file, use empty file
                 tuple(meta, rm2_lib, file("NO_FILE")) 
+            }
+        )
+        .mix(
+            ch_rm2_file_check.has_existing.map { meta, rm2_families ->
+                // Already computed in data/ - no log file, use empty file
+                tuple(meta, rm2_families, file("NO_FILE"))
             }
         )
         .unique { it[0].id }
@@ -277,16 +293,40 @@ workflow {
 
     // if heliano true, use heliano and its output, if false just use ch_rm2clean
     // Determine input channel
+    def mch_input
     if (params.heliano) {
-        Heliano(ch_rm2clean)
+        // Check if heliano consensus already exists in data/ to skip Heliano
+        ch_rm2clean
+            .branch {
+                has_existing: file("${params.outdir}/${it[0].species}/${it[0].strain}/RM2_output/heliano/heliano_cons/RC.representative.cons.fa").exists()
+                needs_run: true
+            }
+            .set { ch_heliano_check }
+
+        Heliano(ch_heliano_check.needs_run)
+        mch_input = Heliano.out.processed.mix(
+            ch_heliano_check.has_existing.map { meta, fasta, families, hmm ->
+                tuple(meta, fasta, file("${params.outdir}/${meta.species}/${meta.strain}/RM2_output/RM2-Heliano-families.fa"), hmm)
+            }
+        )
+    } else {
+        mch_input = ch_rm2clean
     }
-    def mch_input = params.heliano ? Heliano.out.processed : ch_rm2clean
+
+    // Check if MCHelper_Auto_TEAid has already been executed
+    mch_input
+        .branch {
+            is_done: file("${params.outdir}/${it[0].species}/${it[0].strain}/MCH_output/mchelper_automatic.log").exists() &&
+                     file("${params.outdir}/${it[0].species}/${it[0].strain}/MCH_output/AutoCurated/mchelper_manual.log").exists()
+            needs_run: true
+        }
+        .set { ch_mch_check }
 
     // Run appropriate MCHelper variant
     if (params.publish_by_sample) {
-        MCHelper_Auto_TEAid(mch_input)
+        MCHelper_Auto_TEAid(ch_mch_check.needs_run)
     } else {
-        MCHelper_Auto_TEAid_dep(mch_input)
+        MCHelper_Auto_TEAid_dep(ch_mch_check.needs_run)
     }
     
     //if (params.heliano) {
