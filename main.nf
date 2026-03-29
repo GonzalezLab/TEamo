@@ -313,11 +313,20 @@ workflow {
         mch_input = ch_rm2clean
     }
 
+    // Check if MCHelper_Auto_TEAid has already been executed
+    mch_input
+        .branch {
+            is_done: file("${params.outdir}/${it[0].species}/${it[0].strain}/MCH_output/mchelper_automatic.log").exists() &&
+                     file("${params.outdir}/${it[0].species}/${it[0].strain}/MCH_output/AutoCurated/mchelper_manual.log").exists()
+            needs_run: true
+        }
+        .set { ch_mch_check }
+
     // Run appropriate MCHelper variant
     if (params.publish_by_sample) {
-        MCHelper_Auto_TEAid(mch_input)
+        MCHelper_Auto_TEAid(ch_mch_check.needs_run)
     } else {
-        MCHelper_Auto_TEAid_dep(mch_input)
+        MCHelper_Auto_TEAid_dep(ch_mch_check.needs_run)
     }
     
     //if (params.heliano) {
