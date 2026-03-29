@@ -477,7 +477,7 @@ initMainServer <- function(input, output, session) {
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
           showModal(modalDialog(
-            title = "TE modeling finished",
+            title = "Repeat finder finished",
             footer = modalButton("Close"),
             easyClose = TRUE
           ))
@@ -501,7 +501,7 @@ initMainServer <- function(input, output, session) {
         } else if (status == -2) {
           # RM2 is still running - show log panel
           showModal(modalDialog(
-            title = "TE modeling in progress",
+            title = "Repeat finder in progress",
             "RepeatModeler2 is still running. Please wait for it to complete before starting curation.",
             footer = modalButton("Ok")
           ))
@@ -517,7 +517,7 @@ initMainServer <- function(input, output, session) {
           }
         } else {
           showModal(modalDialog(
-            title = "Please run TE modeling first",
+            title = "Please run Repeat finder first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")

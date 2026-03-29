@@ -7,7 +7,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
   moduleServer(id, function(input, output, session){
     ns <- NS(id)
     showModal(modalDialog(
-      title = "Select the tools for TE modeling"
+      title = "Select the tools for repeat finding"
       , tagList(
         numericInput(ns("nCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = min(10, ceiling(parallel::detectCores()/2)))
         , tags$div(
@@ -21,7 +21,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           , tags$a("RepeatModeler2 from Dfam consortium. Mandatory for a broad repetitive elements library", href = "https://www.pnas.org/doi/10.1073/pnas.1921046117", target = "_blank")
         )
         , checkboxGroupInput(
-          inputId = ns("repeatTools"), label = "Optional TE modeling tools"
+          inputId = ns("repeatTools"), label = "Optional repeat finding tools"
           , choiceValues = list(
             "Heliano"
           )
@@ -38,7 +38,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
     ))
     
     observeEvent(input$repRun, {
-      message("Executing TE modeling")
+      message("Executing Repeat finding tools")
       #Remove the modal
       removeModal()
       dir.create(fileNames$rm2Dir, recursive = TRUE)
