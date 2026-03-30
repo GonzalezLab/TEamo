@@ -68,7 +68,12 @@ manualInspectionUI <- function(
           , if (showTrim) column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
         )
         , fluidRow(
-          column(4, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
+          column(4
+                 , selectizeInput(ns("teDecision")
+                                  , label = "TE classification"
+                                  , choices = teClassification$AppName
+                 )
+          )
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
