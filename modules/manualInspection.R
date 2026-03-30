@@ -40,14 +40,25 @@ manualInspectionUI <- function(
           , column(1, infoButtonUI(ns("miInfo"), label = "Instructions"))
           ) 
         , fluidRow(
-          if (showTrim) 
-            column(6, 
-                   sliderInput(
-                     inputId = ns("trimSlider"),
-                     label = "Trim range",
+          if (showTrim)
+            column(3,
+                   numericInput(
+                     inputId = ns("trimLeft"),
+                     label = "Trim left",
                      min = 1,
                      max = 10,
-                     value = c(1, 10),
+                     value = 1,
+                     step = 1
+                   )
+            )
+          , if (showTrim)
+            column(3,
+                   numericInput(
+                     inputId = ns("trimRight"),
+                     label = "Trim right",
+                     min = 1,
+                     max = 10,
+                     value = 10,
                      step = 1
                    )
             )
@@ -161,9 +172,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       trimRange$right <- Biostrings::width(seqData$teSeq)
       trimRange$seqWidth <- Biostrings::width(seqData$teSeq)
       
-      updateSliderInput(
-        inputId = "trimSlider"
-        , value = c(trimRange$left, trimRange$right)
+      updateNumericInput(
+        inputId = "trimLeft"
+        , value = trimRange$left
+        , min = 1
+        , max = Biostrings::width(seqData$teSeq)
+      )
+      updateNumericInput(
+        inputId = "trimRight"
+        , value = trimRange$right
         , min = 1
         , max = Biostrings::width(seqData$teSeq)
       )
@@ -225,10 +242,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         trimRange$left  <- left
         trimRange$right <- right
       #
-        updateSliderInput(
+        updateNumericInput(
           session,
-          "trimSlider",
-          value = c(left, right)
+          "trimLeft",
+          value = left
+        )
+        updateNumericInput(
+          session,
+          "trimRight",
+          value = right
         )
       }
       
@@ -239,19 +261,33 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         trimRange$left  <- 1
         trimRange$right <- trimRange$seqWidth
         
-        updateSliderInput(
+        updateNumericInput(
           session,
-          "trimSlider",
-          value = c(1, trimRange$seqWidth)
+          "trimLeft",
+          value = 1
+        )
+        updateNumericInput(
+          session,
+          "trimRight",
+          value = trimRange$seqWidth
         )
       }
     })
     
     
-    # Slider updates the plot
-    observeEvent(input$trimSlider, {
-      trimRange$left  <- input$trimSlider[1]
-      trimRange$right <- input$trimSlider[2]
+    # Numeric inputs update the trim range
+    observeEvent(input$trimLeft, {
+      req(input$trimLeft)
+      trimRange$left  <- input$trimLeft
+      # Ensure right boundary is not less than left
+      updateNumericInput(session, "trimRight", min = input$trimLeft)
+    })
+    
+    observeEvent(input$trimRight, {
+      req(input$trimRight)
+      trimRange$right <- input$trimRight
+      # Ensure left boundary is not greater than right
+      updateNumericInput(session, "trimLeft", max = input$trimRight)
     })
     
     ######-
