@@ -180,6 +180,7 @@ curationServer <- function(
       ))
       
       mchStatus(getMchStatus(fileNames))
+      logState(FALSE)
       pipeState(FALSE)
     })
     
@@ -218,6 +219,7 @@ curationServer <- function(
       cat("Module", id, ": Assembly changed, resetting pipeState\n")
       
       # Restart MI server
+      logState(FALSE)
       pipeState(FALSE) # hides the UI output
       miServerInitialized(FALSE)  # Reset so MI server can be reinitialized for new assembly
       loadLibs(fileNames, teLibs) #re-load libraries in the app
