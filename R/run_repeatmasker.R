@@ -16,6 +16,14 @@
 run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL, 
                              engine = "ncbi", species = NULL) {
   
+  # Log the command
+  log_file <- file.path(outdir, "repeatmasker.log")
+  
+  if(file.exists(log_file)) {
+    message("RM log already existing, skipping")
+    return()
+  }
+  
   if (is.null(outdir)) {
     stop("Output directory must be specified")
   }
@@ -63,12 +71,20 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   
   cmd <- paste(cmd, genome)
   
-  # Log the command
-  log_file <- file.path(outdir, "repeatmasker.log")
+  
   writeLines(c(
     paste("RepeatMasker started at:", Sys.time()),
     paste("Command:", cmd)
   ), con = log_file)
+  
+  cmd <- paste(
+    cmd
+    , ">", log_file
+    # Append completion message to log
+    , "&&"
+    , "echo", "'RepeatMasker completed at:'", Sys.time(), ">>", log_file
+  )
+  
   
   # Execute RepeatMasker
   result <- system2(
@@ -77,17 +93,12 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
       "run -n TEammo --no-capture-output",
       cmd
     )
-    , stdout = log_file
-    , stderr = log_file
+    , wait = FALSE
   )
   
   if (result != 0) {
     stop("RepeatMasker failed with exit code: ", result)
   }
-  
-  # Append completion message to log
-  write(paste("RepeatMasker completed at:", Sys.time()), 
-        file = log_file, append = TRUE)
   
   cat("RepeatMasker completed successfully\n\n")
   
