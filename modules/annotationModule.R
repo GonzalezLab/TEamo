@@ -47,8 +47,7 @@ annotationUI <- function(id) {
         )# end of sidebarPanel
         , mainPanel = mainPanel(
           width = 10
-          # , uiOutput(ns("JBrowse2"))
-          , jbrowseUi(ns("jbrowse"))
+          , uiOutput(ns("JBrowse2"))
         )# end of mainPanel
       )# end of sidebarLayout
     )
@@ -285,29 +284,27 @@ annotationServer <- function(
     ## JBrowse2 UI ----
     output$JBrowse2 <- renderUI({
       req(octftaState())
-      
       annotationId <- if(is.null(currentAssembly) && !is.null(currentAssembly())) {
         paste0("jbrowse2", gsub("/", "-", currentAssembly()))
       } else {
         "annotation"
       }
       jbrowseUi(
-        id = "jbrowse"
+        id = session$ns(annotationId)
       )
     })
     
     ## Jbrowse2 Server ----
     observe({
       req(octftaState())
-    #   
-    #   annotationId <- if(is.null(currentAssembly) && !is.null(currentAssembly())) {
-    #     paste0("jbrowse2", gsub("/", "-", currentAssembly()))
-    #   } else {
-    #     "annotation"
-    #   }
-    #   
+      annotationId <- if(is.null(currentAssembly) && !is.null(currentAssembly())) {
+        paste0("jbrowse2", gsub("/", "-", currentAssembly()))
+      } else {
+        "annotation"
+      }
+
       jbrowseServer(
-        id = "jbrowse"
+        id = annotationId
         , fileNames = fileNames
       )
     })
