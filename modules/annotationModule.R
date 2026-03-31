@@ -186,7 +186,7 @@ annotationServer <- function(
     })
     
     ## Run OneCode main pipeline ----
-    observe({
+    observeEvent(octftaDictState(), {
       req(octftaDictState())
       message("OCTFTA dictionary created")
       tryCatch({
