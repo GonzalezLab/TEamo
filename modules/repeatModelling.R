@@ -101,10 +101,13 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
             , libraryFile = libraryFile
           )
         }
-        logPanelServer(id = "RM2_running", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")
-        logPanelServer(id = "heliano_run", log_path = helLog, title = "Heliano information", finished_token = "Consensus sequences got constructed!.") #heliano on top
+        logPanelServer(
+          id = "RM2_running", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:"
+        )
+        logPanelServer(
+          id = "heliano_run", log_path = helLog, title = "Heliano information", finished_token = "Consensus sequences got constructed!."
+        ) #heliano on top
       }
-      
     })
   })#end of moduleServer
 } #end of server function
