@@ -269,8 +269,18 @@ curationServer <- function(
           , eParam = input$eParam
           , xParam = input$xParam
         )
-        logState(logPanelServer("mchAutoMi", log_path = fileNames$teAutoMiLog, title = "Log of MI for Automatic curated seqs", finished_token = "Consensus were extended successfully!"))
-        if (dev_mode) logPanelServer("mchAuto", log_path = fileNames$teAutoMchLog, title = "MCH automatic curation log", finished_token = "MCHelper finished")
+        dummyState <- reactiveVal(FALSE)
+        logPanelServer(
+          "mchAutoMi", log_path = fileNames$teAutoMiLog
+          , title = "Log of MI for Automatic curated seqs"
+          , finished_token = "Consensus were extended successfully!"
+          , trigger = logState
+        )
+        if (dev_mode) logPanelServer(
+          "mchAuto", log_path = fileNames$teAutoMchLog
+          , title = "MCH automatic curation log", finished_token = "MCHelper finished"
+          , trigger = dummyState
+        )
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
       if(id == "mchComplete") {
@@ -289,7 +299,12 @@ curationServer <- function(
           , mchLog = fileNames$te80MchLog
           , modal = modal
         )
-        logState(logPanelServer("complete", log_path = fileNames$te80MchLog, title = "Log of MI for Complete non 80 80 80 models", finished_token = "Consensus were extended successfully!"))
+        logPanelServer(
+          "complete", log_path = fileNames$te80MchLog
+          , title = "Log of MI for Complete non 80 80 80 models"
+          , finished_token = "Consensus were extended successfully!"
+          , trigger = logState
+        )
         fileNameTmp(fileNames$teNon80TmpLib)
       }
       if(id == "mchIncomplete") {
@@ -315,12 +330,22 @@ curationServer <- function(
           , mchLog = fileNames$teIncompleteNon80Log
           , modal = modal
         )
-        logState(logPanelServer("incomplete", log_path = fileNames$teIncompleteNon80Log, title = "Log of MI for Incomplete step", finished_token = "Consensus were extended successfully!"))
+        logPanelServer(
+          "incomplete", log_path = fileNames$teIncompleteNon80Log
+          , title = "Log of MI for Incomplete step"
+          , finished_token = "Consensus were extended successfully!"
+          , trigger = logState
+        )
         fileNameTmp(fileNames$teIncompleteNon80Tmp)
       }
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
-        logState(logPanelServer("final", log_path = fileNames$teFinalMchLog, title = "Log of MI for Final step", finished_token = "Consensus were extended successfully!"))
+        logPanelServer(
+          "final", log_path = fileNames$teFinalMchLog
+          , title = "Log of MI for Final step"
+          , finished_token = "Consensus were extended successfully!"
+          , trigger = logState
+        )
         fileNameTmp(fileNames$teFinalNR)
       }
       
@@ -330,23 +355,17 @@ curationServer <- function(
     
     observeEvent(logState(), {
       req(logState())
-      
-      observeEvent(logState()$finished(), {
-        req(logState()$finished())
-        
-        # Check if assembly has changed since pipeline started
-        if (!is.null(currentAssembly) && !is.null(pipelineAssembly())) {
-          if (is.null(currentAssembly()) || currentAssembly() != pipelineAssembly()) {
-            cat("Pipeline finished for assembly (", pipelineAssembly(), 
-                ") but current assembly is (", currentAssembly(), "). Ignoring.\n")
-            return()
-          }
+      # Check if assembly has changed since pipeline started
+      if (!is.null(currentAssembly) && !is.null(pipelineAssembly())) {
+        if (is.null(currentAssembly()) || currentAssembly() != pipelineAssembly()) {
+          cat("Pipeline finished for assembly (", pipelineAssembly(), 
+              ") but current assembly is (", currentAssembly(), "). Ignoring.\n")
+          return()
         }
-        
-        loadLibs(fileNames, teLibs) #load libraries when MI is ready
-        pipeState(TRUE)
-      }, once = FALSE)
+      }
       
+      loadLibs(fileNames, teLibs) #load libraries when MI is ready
+      pipeState(TRUE)
     }, once = FALSE)
     
     #############-
