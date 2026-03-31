@@ -47,6 +47,8 @@ annotationUI <- function(id) {
         )# end of sidebarPanel
         , mainPanel = mainPanel(
           width = 10
+          , uiOutput(ns("rmPanel"))
+          , uiOutput(ns("octftaPanel"))
           , jbrowseUi(ns("JBrowse2"))
         )# end of mainPanel
       )# end of sidebarLayout
@@ -129,9 +131,9 @@ annotationServer <- function(
     # Display annotation status
     output$annotationStatus <- renderText({
       if (annotationState$running) {
-        "Annotation in progress..."
+        "Annotation under execution"
       } else if (annotationState$completed) {
-        "Annotation completed successfully"
+        "Annotation finished"
       } else {
         "Ready to run annotation"
       }
@@ -187,19 +189,6 @@ annotationServer <- function(
       annotationState$running <- TRUE
       annotationState$completed <- FALSE
       
-      # Create log file paths
-      rm_log <- file.path(fileNames$teAnnotationDir, "repeatmasker.log")
-      
-      # Show log panel for RepeatMasker
-      logPanelServer(
-        id = "rm_log_panel",
-        log_path = rm_log,
-        title = "RepeatMasker Progress",
-        nLines = 50,
-        refresh_ms = 500,
-        finished_token = "RepeatMasker completed at:"
-      )
-      
       # Run RepeatMasker
       tryCatch({
         # Get species parameter (NULL if empty string or not selected)
@@ -224,16 +213,6 @@ annotationServer <- function(
         return()
       })
       
-      # Show log panel for OneCode dictionary building
-      logPanelServer(
-        id = "onecode_dict_log_panel",
-        log_path = fileNames$octftaBuildLog,
-        title = "Building Dictionary",
-        nLines = 50,
-        refresh_ms = 500,
-        finished_token = "Dictionary building completed"
-      )
-      
       # Run OneCodeToFindThemAll dictionary building
       tryCatch({
         run_onecode_dictionary(
@@ -246,16 +225,6 @@ annotationServer <- function(
         annotationState$running <- FALSE
         return()
       })
-      
-      # Show log panel for OneCode main pipeline
-      logPanelServer(
-        id = "onecode_log_panel",
-        log_path = fileNames$octftaLog,
-        title = "OneCodeToFindThemAll Progress",
-        nLines = 50,
-        refresh_ms = 500,
-        finished_token = "OneCodeToFindThemAll pipeline completed successfully"
-      )
       
       # Run OneCode main pipeline
       tryCatch({
@@ -336,6 +305,109 @@ annotationServer <- function(
       return(list(ready = TRUE, message = "Ready to display genome browser"))
     })
     
+    ######-
+    #### Inline log panels / spinners for the main panel ----
+    ######-
+
+    # Reactive log readers (poll every second while annotation is running;
+    # tail to last 50 lines to keep reads efficient for large log files)
+    rm_log_lines <- reactive({
+      invalidateLater(1000, session)
+      rm_log <- file.path(fileNames$teAnnotationDir, "repeatmasker.log")
+      if (!annotationState$running || is.null(rm_log) || !file.exists(rm_log)) return(character())
+      tail(readLines(rm_log, warn = FALSE), 50)
+    })
+
+    octfta_log_lines <- reactive({
+      invalidateLater(1000, session)
+      path <- fileNames$octftaLog
+      if (!annotationState$running || is.null(path) || !file.exists(path)) return(character())
+      tail(readLines(path, warn = FALSE), 50)
+    })
+
+    # Render log text (dev mode)
+    output$rmLogContent <- renderText({
+      paste(rm_log_lines(), collapse = "\n")
+    })
+
+    output$octftaLogContent <- renderText({
+      paste(octfta_log_lines(), collapse = "\n")
+    })
+
+    # RepeatMasker panel
+    output$rmPanel <- renderUI({
+      if (!annotationState$running) return(NULL)
+
+      if (dev_mode) {
+        tagList(
+          h4("RepeatMasker Log"),
+          tags$pre(
+            id = ns("rmLogContainer"),
+            textOutput(ns("rmLogContent")),
+            style = "max-height: 40vh; overflow-y: auto; background-color: #f8f8f8;
+                     padding: 10px; border: 1px solid #ddd; font-size: 12px;
+                     white-space: pre-wrap;"
+          ),
+          tags$script(HTML(sprintf(
+            "setInterval(function() {
+               var el = document.getElementById('%s');
+               if (el) { el.scrollTop = el.scrollHeight; }
+             }, 500);",
+            ns("rmLogContainer")
+          )))
+        )
+      } else {
+        tags$div(
+          role = "status",
+          style = "display: flex; align-items: center; gap: 12px; padding: 12px;
+                   border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px;
+                   background: white;",
+          icon("spinner", class = "fa-spin", style = "font-size: 24px; flex-shrink: 0;"),
+          tags$div(
+            tags$strong("RepeatMasker"),
+            tags$p("Please wait...", style = "margin: 2px 0 0 0; font-size: 12px; color: #666;")
+          )
+        )
+      }
+    })
+
+    # OCTFTA panel
+    output$octftaPanel <- renderUI({
+      if (!annotationState$running) return(NULL)
+
+      if (dev_mode) {
+        tagList(
+          h4("OneCodeToFindThemAll Log"),
+          tags$pre(
+            id = ns("octftaLogContainer"),
+            textOutput(ns("octftaLogContent")),
+            style = "max-height: 40vh; overflow-y: auto; background-color: #f8f8f8;
+                     padding: 10px; border: 1px solid #ddd; font-size: 12px;
+                     white-space: pre-wrap;"
+          ),
+          tags$script(HTML(sprintf(
+            "setInterval(function() {
+               var el = document.getElementById('%s');
+               if (el) { el.scrollTop = el.scrollHeight; }
+             }, 500);",
+            ns("octftaLogContainer")
+          )))
+        )
+      } else {
+        tags$div(
+          role = "status",
+          style = "display: flex; align-items: center; gap: 12px; padding: 12px;
+                   border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px;
+                   background: white;",
+          icon("spinner", class = "fa-spin", style = "font-size: 24px; flex-shrink: 0;"),
+          tags$div(
+            tags$strong("OneCodeToFindThemAll"),
+            tags$p("Please wait...", style = "margin: 2px 0 0 0; font-size: 12px; color: #666;")
+          )
+        )
+      }
+    })
+
     jbrowseServer(
       id = "JBrowse2"
       , fileNames = fileNames
