@@ -79,7 +79,7 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   
   cmd <- paste(
     cmd
-    , ">", log_file
+    , ">>", log_file
     # Append completion message to log
     , "&&"
     , "echo", "'RepeatMasker completed at:'", Sys.time(), ">>", log_file

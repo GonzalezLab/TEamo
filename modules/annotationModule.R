@@ -68,16 +68,10 @@ annotationServer <- function(
     )
     
     # Reactive values to store annotation state ----
-    pipeState <- reactiveVal(FALSE)
     rmState <- reactiveVal(FALSE)
     octftaDictState <- reactiveVal(FALSE)
     octftaState <- reactiveVal(FALSE)
-    annotationState <- reactiveValues(
-      running = FALSE,
-      completed = FALSE,
-      repeatmasker = NULL,
-      onecodeLog = NULL
-    )
+    annotationState <- reactiveVal("Ready to run annotation")
     
     # Outputs ----
     
@@ -93,13 +87,7 @@ annotationServer <- function(
     
     # Display annotation status
     output$annotationStatus <- renderText({
-      if (annotationState$running) {
-        "Annotation in progress..."
-      } else if (annotationState$completed) {
-        "Annotation completed successfully"
-      } else {
-        "Ready to run annotation"
-      }
+      annotationState()
     })
     
     # Run annotation ----
@@ -135,23 +123,8 @@ annotationServer <- function(
         return()
       }
       
-      # # Check if annotation has already been run to prevent double execution
-      # if (!is.null(fileNames$octftaDir) && dir.exists(fileNames$octftaDir)) {
-      #   gff_file <- file.path(fileNames$octftaDir, "element_sorted.gff")
-      #   if (file.exists(gff_file)) {
-      #     showModal(modalDialog(
-      #       title = "Annotation Already Exists",
-      #       "Annotation has already been run for this sample. Reset the annotation if you want to run it again.",
-      #       footer = modalButton("Close")
-      #     ))
-      #     annotationState$completed <- TRUE
-      #     return()
-      #   }
-      # }
-      
       # Start annotation process
-      annotationState$running <- TRUE
-      annotationState$completed <- FALSE
+      annotationState("Annotation in progress...")
       
       
       ## Run RepeatMasker ----
@@ -181,10 +154,8 @@ annotationServer <- function(
           finished_token = "RepeatMasker completed at:"
           , trigger = rmState
         )
-        # annotationState$repeatMasker <- "RepeatMasker completed"
       }, error = function(e) {
         showNotification(paste("RepeatMasker error:", e$message), type = "error")
-        annotationState$running <- FALSE
         return()
         })
     })
@@ -210,7 +181,6 @@ annotationServer <- function(
         )
       }, error = function(e) {
         showNotification(paste("OneCode dictionary error:", e$message), type = "error")
-        annotationState$running <- FALSE
         return()
       })
     })
@@ -230,7 +200,6 @@ annotationServer <- function(
           , logFile = fileNames$octftaLog
           , curator = input$teCurator
         )
-        # annotationState$onecodeLog <- "OneCodeToFindThemAll completed"
         # Show log panel for OneCode main pipeline
         logPanelServer(
           id = "onecode_log_panel",
@@ -243,7 +212,6 @@ annotationServer <- function(
         )
       }, error = function(e) {
         showNotification(paste("OneCodeToFindThemAll error:", e$message), type = "error")
-        annotationState$running <- FALSE
         return()
       })
     })
@@ -263,13 +231,10 @@ annotationServer <- function(
     
     observeEvent(input$confirmReset, {
       # Reset annotation state
-      annotationState$running <- FALSE
-      annotationState$completed <- FALSE
-      annotationState$repeatmaskerLog <- NULL
-      annotationState$onecodeLog <- NULL
+      annotationState("Ready to run annotation")
       
       # Remove entire Annotation folder (both RM and OCTFTA subdirectories)
-      annotation_parent <- file.path(fileNames$teBase, "Annotation")
+      annotation_parent <- file.path(fileNames$teAnnotationDir)
       if (dir.exists(annotation_parent)) {
         unlink(annotation_parent, recursive = TRUE)
         cat("Removed annotation folder:", annotation_parent, "\n")
@@ -277,6 +242,7 @@ annotationServer <- function(
       
       removeModal()
       showNotification("Annotation reset successfully", type = "message")
+      octftaState(FALSE)
     })
     
     
@@ -297,6 +263,7 @@ annotationServer <- function(
     ## Jbrowse2 Server ----
     observe({
       req(octftaState())
+      annotationState("Annotation finished")
       annotationId <- if(is.null(currentAssembly) && !is.null(currentAssembly())) {
         paste0("jbrowse2", gsub("/", "-", currentAssembly()))
       } else {
