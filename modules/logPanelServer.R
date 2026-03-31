@@ -34,7 +34,7 @@ logPanelServer <- function(id, log_path,
                            nLines = NULL,
                            refresh_ms = 500,
                            finished_token = "MCHelper with TE-Aid successfully run"
-                           , trigger = function(){}) {
+                           , trigger = function(...) NULL) {
   
   moduleServer(id, function(input, output, session) {
     
