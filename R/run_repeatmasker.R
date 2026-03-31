@@ -102,7 +102,7 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
     stop("RepeatMasker failed with exit code: ", result)
   }
   
-  cat("RepeatMasker completed successfully\n\n")
+  cat("RepeatMasker launched successfully; completion will be recorded in the log file\n\n")
   
   invisible(NULL)
 }
