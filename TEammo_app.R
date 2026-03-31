@@ -508,10 +508,14 @@ initMainServer <- function(input, output, session) {
           # Show RM2 log panel
           strain <- fileNames$teGenome %>% parsePath(position = 4)
           tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(fileNames$rm2Dir, recursive = FALSE), value = TRUE)
+          dummyState <- reactiveVal(FALSE)
           if(length(tmpRm2) > 0) {
             rm2TmpLog <- list.files(tmpRm2, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)[1]
             if(!is.na(rm2TmpLog) && file.exists(rm2TmpLog)) {
-              logPanelServer(id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")
+              logPanelServer(
+                id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:"
+                , trigger = dummyState
+              )
             }
           }
         } else {
