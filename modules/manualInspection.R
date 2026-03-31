@@ -15,7 +15,7 @@ manualInspectionUI <- function(
   ns <- NS(id)
   
   tagList(
-    h1("TE Aid plots for manual curation")
+    h1("Manual Inspection panel")
     , conditionalPanel(
       condition = "input.showMsaExt == true",
       ns = ns,

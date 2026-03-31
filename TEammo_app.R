@@ -123,8 +123,8 @@ mchelper_ui <- dashboardPage(
       , menuItem("TE annotation", tabName = "teAnnotation", selected = FALSE, badgeColor = "orange", badgeLabel = "dev")
       , selectInput("fontSize", "Text size:",
                     choices = c("Normal" = "16px",
-                                "Large" = "18px",
-                                "Extra Large" = "20px"))
+                                "Large" = "20px",
+                                "Extra Large" = "24px"))
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -299,9 +299,8 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Select Data", value = "annInput"
-            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
-            , br()
             , p("Select an assembly with finished curation to proceed with annotation.")
+            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
           )
           # #############-
           # ## Annotation Pipeline UI----
@@ -749,7 +748,7 @@ initMainServer <- function(input, output, session) {
   #############-
 
   #############-
-  ## Annotation module ----
+  # Annotation module ----
   #############-
   annotationServer(
     id = "annotation",

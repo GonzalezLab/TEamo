@@ -5,56 +5,51 @@ annotationUI <- function(id) {
   
   tagList(
     fluidRow(
-      sidebarLayout(
+      h2("Run RepeatMasker and OneCodeToFindThemAll on your curated TE library.")
+      , sidebarLayout(
         sidebarPanel = sidebarPanel(
-          width = 4
+          width = 2
           , fluidRow(
-            column(12, 
-              h2("Annotation Pipeline"),
-              p("Run RepeatMasker and OneCodeToFindThemAll on your curated library."),
-            )
+              column(8, h3("RepeatMasker Configuration"))
+              , column(2, infoButtonUI(ns("annInfo"), label = "Help"))
           )
           , fluidRow(
-            column(12, 
-              h5("RepeatMasker Configuration"),
-              tags$label("RepeatMasker Library Path"),
-              verbatimTextOutput(ns("rmLibraryPath"), placeholder = TRUE)
-            )
-          )
+                tags$label("TE Library"),
+                verbatimTextOutput(ns("rmLibraryPath"), placeholder = TRUE)
+              )
           , fluidRow(
-            column(4, 
               selectizeInput(ns("rmEngine"), label = "Search Engine", 
                            choices = c("ncbi", "rmblast"), 
                            selected = "rmblast",
                            width = "100%")
-            )
-            , column(4, 
+          )
+        , fluidRow(
+              column(6, 
               numericInput(ns("annCores"), label = "Number of cores", 
                          min = 1, max = parallel::detectCores(), 
                          value = ceiling(min(parallel::detectCores()/2, 10)), 
                          width = "100%")
             )
-            , column(4, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
-          )
+            , column(6, textInput(ns("teCurator"), label = "Curator ID", placeholder = "ATS"))
+            )
           , fluidRow(
-            column(4, actionButton(ns("runAnnotation"), label = "Run Annotation", 
+            column(6, actionButton(ns("runAnnotation"), label = "Run Annotation", 
                                   title = "Run RepeatMasker and OneCodeToFindThemAll"))
-            , column(4, actionButton(ns("resetAnnotation"), label = "Reset", 
+            , column(6, actionButton(ns("resetAnnotation"), label = "Reset", 
                                     title = "Reset annotation results"))
-            , column(2, infoButtonUI(ns("annInfo"), label = "Help"))
           )
+        , fluidRow(
+          column(12,
+                 h4("Annotation Status"),
+                 verbatimTextOutput(ns("annotationStatus"), placeholder = TRUE)
+          )
+        )
         )# end of sidebarPanel
         , mainPanel = mainPanel(
-          width = 8,
-          fluidRow(
-            column(12,
-              h4("Annotation Status"),
-              verbatimTextOutput(ns("annotationStatus"), placeholder = TRUE)
-            )
-          )
+          width = 10
+          , jbrowseUi(ns("JBrowse2"))
         )# end of mainPanel
       )# end of sidebarLayout
-      , jbrowseUi(ns("JBrowse2"))
     )
   )
 }
