@@ -79,28 +79,19 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
     paste("Command:", cmd)
   ), con = log_file)
   
-  cmd <- paste(
-    cmd
-    , ">>", log_file
-    # Append completion message to log
-    , "&&"
-    , "echo", "'RepeatMasker completed at:'", Sys.time(), ">>", log_file
+  # Build full shell command with log redirection and completion token.
+  # Use $(date) so the timestamp reflects actual completion, not launch time.
+  full_cmd <- paste0(
+    "conda run -n TEammo --no-capture-output ",
+    cmd,
+    " >> ", shQuote(log_file),
+    " && echo \"RepeatMasker completed at: $(date)\" >> ", shQuote(log_file)
   )
-  
-  
-  # Execute RepeatMasker
-  result <- system2(
-    "conda"
-    , args = c(
-      "run -n TEammo --no-capture-output",
-      cmd
-    )
-    , wait = FALSE
-  )
-  
-  if (result != 0) {
-    stop("RepeatMasker failed with exit code: ", result)
-  }
+
+  # Execute via bash so that shell operators (>>, &&) are interpreted correctly.
+  # wait = FALSE launches the process in the background; completion is tracked
+  # via the log file rather than an exit code.
+  system2("bash", args = c("-lc", full_cmd), wait = FALSE)
   
   cat("RepeatMasker launched successfully; completion will be recorded in the log file\n\n")
   

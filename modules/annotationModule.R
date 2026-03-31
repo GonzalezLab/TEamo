@@ -262,6 +262,10 @@ annotationServer <- function(
     })
     
     ## Jbrowse2 Server ----
+    # Track which IDs have already had jbrowseServer registered to avoid
+    # duplicate module registrations when the user revisits an assembly.
+    initializedJbrowseIds <- reactiveVal(character(0))
+
     observe({
       req(octftaState())
       annotationState("Annotation finished")
@@ -271,10 +275,13 @@ annotationServer <- function(
         "annotation"
       }
 
-      jbrowseServer(
-        id = annotationId
-        , fileNames = fileNames
-      )
+      if (!annotationId %in% initializedJbrowseIds()) {
+        initializedJbrowseIds(c(initializedJbrowseIds(), annotationId))
+        jbrowseServer(
+          id = annotationId
+          , fileNames = fileNames
+        )
+      }
     })
     
     

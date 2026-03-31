@@ -283,16 +283,46 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     # Numeric inputs update the trim range
     observeEvent(input$trimLeft, {
       req(input$trimLeft)
-      trimRange$left  <- input$trimLeft
-      # Ensure right boundary is not less than left
-      updateNumericInput(session, "trimRight", min = input$trimLeft)
+      newLeft <- input$trimLeft
+      trimRange$left <- newLeft
+      # Ensure right boundary is not less than left; clamp if necessary
+      if (!is.null(trimRange$right) && trimRange$right < newLeft) {
+        trimRange$right <- newLeft
+        updateNumericInput(
+          session,
+          "trimRight",
+          value = newLeft,
+          min   = newLeft
+        )
+      } else {
+        updateNumericInput(
+          session,
+          "trimRight",
+          min = newLeft
+        )
+      }
     })
     
     observeEvent(input$trimRight, {
       req(input$trimRight)
-      trimRange$right <- input$trimRight
-      # Ensure left boundary is not greater than right
-      updateNumericInput(session, "trimLeft", max = input$trimRight)
+      newRight <- input$trimRight
+      trimRange$right <- newRight
+      # Ensure left boundary is not greater than right; clamp if necessary
+      if (!is.null(trimRange$left) && trimRange$left > newRight) {
+        trimRange$left <- newRight
+        updateNumericInput(
+          session,
+          "trimLeft",
+          value = newRight,
+          max   = newRight
+        )
+      } else {
+        updateNumericInput(
+          session,
+          "trimLeft",
+          max = newRight
+        )
+      }
     })
     
     ######-
