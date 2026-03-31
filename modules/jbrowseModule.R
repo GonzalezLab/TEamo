@@ -20,7 +20,6 @@ jbrowseServer <- function(
     ns <- session$ns
     
     # Crear el viewer
-    message("This executes")
     output$jbrowse <- renderJBrowseR({
       
       # Check that required files exist before rendering
