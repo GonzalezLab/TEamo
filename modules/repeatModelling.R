@@ -101,15 +101,11 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
             , libraryFile = libraryFile
           )
         }
-        rm2State <- reactiveVal(FALSE)
-        helState <- reactiveVal(FALSE)
         logPanelServer(
           id = "RM2_running", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:"
-          , trigger = rm2State
         )
         logPanelServer(
           id = "heliano_run", log_path = helLog, title = "Heliano information", finished_token = "Consensus sequences got constructed!."
-          , trigger = helState
         ) #heliano on top
       }
     })
