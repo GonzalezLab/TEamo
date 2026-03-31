@@ -73,6 +73,14 @@ annotationServer <- function(
     octftaState <- reactiveVal(FALSE)
     annotationState <- reactiveVal("Ready to run annotation")
     
+    # Helper: reset all annotation reactive states to their initial values
+    resetAnnotationStates <- function() {
+      rmState(FALSE)
+      octftaDictState(FALSE)
+      octftaState(FALSE)
+      annotationState("Ready to run annotation")
+    }
+    
     # Outputs ----
     
     # Display RepeatMasker library path
@@ -230,8 +238,6 @@ annotationServer <- function(
     })
     
     observeEvent(input$confirmReset, {
-      # Reset annotation state
-      annotationState("Ready to run annotation")
       # Remove entire Annotation folder (both RM and OCTFTA subdirectories)
       annotation_parent <- file.path(fileNames$teAnnotationDir)
       if (dir.exists(annotation_parent)) {
@@ -241,10 +247,15 @@ annotationServer <- function(
       
       removeModal()
       showNotification("Annotation reset successfully", type = "message")
-      rmState(FALSE)
-      octftaDictState(FALSE)
-      octftaState(FALSE)
+      resetAnnotationStates()
     })
+    
+    # Reset all annotation states when the assembly changes so that stale
+    # states from a previous assembly don't bleed into the new one and don't
+    # cause the app to freeze by re-registering JBrowse modules.
+    observeEvent(currentAssembly(), {
+      resetAnnotationStates()
+    }, ignoreNULL = TRUE, ignoreInit = TRUE)
     
     
     # Show JBrowse2 ----
@@ -266,7 +277,10 @@ annotationServer <- function(
     # duplicate module registrations when the user revisits an assembly.
     initializedJbrowseIds <- reactiveVal(character(0))
 
-    observe({
+    # observeEvent isolates the body so that changes to currentAssembly() do
+    # not re-trigger this handler — only an explicit TRUE transition of
+    # octftaState will call jbrowseServer().
+    observeEvent(octftaState(), {
       req(octftaState())
       annotationState("Annotation finished")
       annotationId <- if(!is.null(currentAssembly) && !is.null(currentAssembly())) {
@@ -282,7 +296,7 @@ annotationServer <- function(
           , fileNames = fileNames
         )
       }
-    })
+    }, ignoreInit = TRUE)
     
     
   })

@@ -80,18 +80,20 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   ), con = log_file)
   
   # Build full shell command with log redirection and completion token.
-  # Use $(date) so the timestamp reflects actual completion, not launch time.
+  # $(date) is expanded by the shell at completion time (double-quoted so the
+  # expansion is clearly part of the message string).
   full_cmd <- paste0(
     "conda run -n TEammo --no-capture-output ",
     cmd,
     " >> ", shQuote(log_file),
+    " 2>&1",
     " && echo \"RepeatMasker completed at: $(date)\" >> ", shQuote(log_file)
   )
 
-  # Execute via bash so that shell operators (>>, &&) are interpreted correctly.
-  # wait = FALSE launches the process in the background; completion is tracked
-  # via the log file rather than an exit code.
-  system2("bash", args = c("-lc", full_cmd), wait = FALSE)
+  # system() invokes /bin/sh -c on Unix, so shell operators (>>, &&, $(date))
+  # are correctly interpreted. wait = FALSE launches the process in the
+  # background; completion is tracked via the log file rather than an exit code.
+  system(full_cmd, wait = FALSE, ignore.stdout = TRUE, ignore.stderr = TRUE)
   
   cat("RepeatMasker launched successfully; completion will be recorded in the log file\n\n")
   
