@@ -216,7 +216,7 @@ annotationServer <- function(
       })
     })
 
-    
+    # Annotation Reset ----
     # Reset annotation button handler
     observeEvent(input$resetAnnotation, {
       showModal(modalDialog(
@@ -232,7 +232,6 @@ annotationServer <- function(
     observeEvent(input$confirmReset, {
       # Reset annotation state
       annotationState("Ready to run annotation")
-      
       # Remove entire Annotation folder (both RM and OCTFTA subdirectories)
       annotation_parent <- file.path(fileNames$teAnnotationDir)
       if (dir.exists(annotation_parent)) {
@@ -242,6 +241,8 @@ annotationServer <- function(
       
       removeModal()
       showNotification("Annotation reset successfully", type = "message")
+      rmState(FALSE)
+      octftaDictState(FALSE)
       octftaState(FALSE)
     })
     
