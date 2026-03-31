@@ -4,6 +4,8 @@ This document tracks all significant changes made to the TEammo application.
 
 ---
 
+test
+
 ## MSA Plot Integration - ggplot2-based Multiple Sequence Alignment Visualization
 
 ### Overview
