@@ -16,6 +16,11 @@
 run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL, 
                              engine = "ncbi", species = NULL) {
   
+
+  if (is.null(outdir)) {
+    stop("Output directory must be specified")
+  }
+  
   # Log the command
   log_file <- file.path(outdir, "repeatmasker.log")
   
@@ -24,9 +29,6 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
     return()
   }
   
-  if (is.null(outdir)) {
-    stop("Output directory must be specified")
-  }
   
   if (!file.exists(genome)) {
     stop("Genome file does not exist: ", genome)
