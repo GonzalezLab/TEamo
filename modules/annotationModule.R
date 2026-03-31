@@ -250,7 +250,7 @@ annotationServer <- function(
     ## JBrowse2 UI ----
     output$JBrowse2 <- renderUI({
       req(octftaState())
-      annotationId <- if(is.null(currentAssembly) && !is.null(currentAssembly())) {
+      annotationId <- if(!is.null(currentAssembly) && !is.null(currentAssembly())) {
         paste0("jbrowse2", gsub("/", "-", currentAssembly()))
       } else {
         "annotation"
@@ -264,7 +264,7 @@ annotationServer <- function(
     observe({
       req(octftaState())
       annotationState("Annotation finished")
-      annotationId <- if(is.null(currentAssembly) && !is.null(currentAssembly())) {
+      annotationId <- if(!is.null(currentAssembly) && !is.null(currentAssembly())) {
         paste0("jbrowse2", gsub("/", "-", currentAssembly()))
       } else {
         "annotation"
