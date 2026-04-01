@@ -79,7 +79,7 @@ process MCHelper_Auto_TEAid {
     Rscript -e "source('${projectDir}/R/extend_consensus.R'); \
         extend_consensus(genome='${clean_genome}', \
         fasta_in='AutoCurated/tmp_curated_sequences_NR.fa', \
-        outdir='AutoCurated/MSA', cores=${threads}, \
+        outdir='AutoCurated/MI_MCH/MSA_extended', cores=${threads}, \
         logFile='AutoCurated/mchelper_manual.log' \
     )"
 
