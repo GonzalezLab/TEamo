@@ -29,7 +29,8 @@ addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE, mchStatus) {
       title = "Choose IDs",
       textInput(session$ns("id1"), "Lib ID 1", placeholder = species),
       textInput(session$ns("id2"), "Lib ID 2", placeholder = strain),
-      footer = tagList(modalButton("Cancel"), actionButton(session$ns("confirm"), "Merge"))
+      footer = tagList(modalButton("Close"), actionButton(session$ns("confirm"),
+      "Finish", class = "btn btn-success"))
     ))
     
     observeEvent(input$confirm, {

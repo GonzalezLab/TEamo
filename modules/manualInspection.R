@@ -79,7 +79,7 @@ manualInspectionUI <- function(
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
           , if (showStand) column(2, actionButton(ns("teStand"), "To 70-70"))
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
-          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Save changes"))
+          , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Re-classify"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
           , column(2, checkboxInput(ns("showMsaExt"), "Show extended MSA", value = FALSE))
         )
