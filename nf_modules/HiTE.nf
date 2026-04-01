@@ -2,27 +2,15 @@ process HiTE {
     tag "$meta.id"
     label 'process_high'
 
-    // HiTE, version 3.3.3
     container 'kanghu/hite:3.3.3'
 
-    // Publish    
-    publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
-        pattern: "RM2-Heliano-families.fa", 
-        mode: "copy"
-    
-    publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
-        pattern: "${meta.id}-rmod.log", 
-        mode: "copy"
-    
+    storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
+
     input:
-    tuple val(meta), path(clean_genome), path(translation), path(indices)
+    tuple val(meta), path(clean_genome)
 
     output:
-    tuple val(meta), path("RM2-Heliano-families.fa"), emit: families
-    tuple val(meta), path("${meta.id}-rmod.log"), emit: log
-
-    when:
-    task.ext.when == null || task.ext.when
+    tuple val(meta), path("HiTE-families.fa"), emit: families
 
     script:
     def prefix = task.ext.prefix ?: "${meta.id}"
@@ -39,10 +27,8 @@ process HiTE {
 
     # we use this file name so TEammo accepts it
     # if has no classification (low confidence models), add one
-    sed '/>/ {/#/! s/\$/#Unknown/g}' HiTE_output/all_TE.fa > RM2-Heliano-families.fa
-    cat <<-LOG_PLACEHOLDER > ${prefix}-rmod.log
-        
-    
+    sed '/>/ {/#/! s/\$/#Unknown/g}' HiTE_output/all_TE.fa > HiTE-families.fa
+
     """
 
 }

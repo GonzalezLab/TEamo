@@ -3,29 +3,27 @@ process MCHelper_Auto_TEAid {
     label 'process_high'
 
     conda "${projectDir}/TEammo.yml"
-                
-    publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 
+
+    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "AutoCurated/**", 
         mode: "copy"
         
-    publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 
+    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "mchelper_automatic.log", 
         mode: "copy"
     
-    publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 
+    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "CompleteModels/**", 
         mode: "copy"
     
-    publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 
+    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "IncompleteModels/**", 
         mode: "copy"
     
-    publishDir path: { PublishUtils.getPublishDir(params, 'MCH_output', meta) }, 
+    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "StandByModels/**", 
         mode: "copy"
-
-
-
+                
     input:
     tuple val(meta), path(clean_genome), path(clean_families), path(busco_hmms)
 
@@ -41,9 +39,9 @@ process MCHelper_Auto_TEAid {
     tuple val(meta), path("StandByModels/*"), emit: standbymodels
 
     path "versions.yml", emit: versions
-
+    
     when:
-    task.ext.when == null || task.ext.when
+    !file("${params.outdir}/${meta.species}/${meta.strain}/MCH_output/AutoCurated/curated_sequences_NR.fa").exists()
 
     script:
     def threads = task.ext.pa_threads ?: task.cpus
@@ -67,6 +65,7 @@ process MCHelper_Auto_TEAid {
 
     cp AutoCurated/curated_sequences_NR.fa AutoCurated/tmp_curated_sequences_NR.fa
 
+
     python3 ${projectDir}/mchelper-ats/MCHelper.py \
     -r T \
     --input_type fasta \
@@ -75,6 +74,14 @@ process MCHelper_Auto_TEAid {
     -o AutoCurated/MI_MCH \
     -t ${threads} \
     -v Y > AutoCurated/mchelper_manual.log
+
+    # extend consensus
+    Rscript -e "source('${projectDir}/R/extend_consensus.R'); \
+        extend_consensus(genome='${clean_genome}', \
+        fasta_in='AutoCurated/tmp_curated_sequences_NR.fa', \
+        outdir='AutoCurated/MSA', cores=${threads}, \
+        logFile='AutoCurated/mchelper_manual.log' \
+    )"
 
     # Is just to publish the empty dirs
     touch CompleteModels/placeholder.txt

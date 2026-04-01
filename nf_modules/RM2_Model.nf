@@ -4,44 +4,79 @@ process RM2_Model {
 
     conda "${projectDir}/TEammo.yml"
 
-    // Publish    
-    publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
-        pattern: "${meta.id}-families.fa", 
-        mode: "copy"
-        // enabled: params.publish_by_sample == false
-    
-    publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
-        pattern: "${meta.id}-families.stk", 
-        mode: "copy"
-    
-    publishDir path: { PublishUtils.getPublishDir(params, 'RM2_output', meta) }, 
-        pattern: "${meta.id}-rmod.log", 
-        mode: "copy"
-    
+    storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
+
     input:
-    tuple val(meta), path(clean_genome), path(translation), path(indices)
+    tuple val(meta), path(clean_genome)
 
     output:
-    tuple val(meta), path("${meta.id}-families.fa"), emit: families
+    tuple val(meta), path("RM2-families.fa"), emit: families
     tuple val(meta), path("${meta.id}-families.stk"), emit: stockholm
     tuple val(meta), path("${meta.id}-rmod.log"), emit: log
-    tuple val(meta), path("RM_*/"), emit: rundirs, optional: true
     path "versions.yml", emit: versions
-
-    when:
-    task.ext.when == null || task.ext.when
 
     script:
     def args = task.ext.args ?: ''
     def prefix = task.ext.prefix ?: "${meta.id}"
     def threads = task.ext.threads ?: task.cpus
+
+    // check if a precalc RM2 lib was provided
+    def use_precalc = meta.rm2_lib && meta.rm2_lib != '' && meta.rm2_lib != null
     
+    if (use_precalc) {
+        """
+        #!/usr/bin/env bash
+        set -euo pipefail
+        
+        echo "Using pre-calculated RM2 library: ${meta.rm2_lib}" > ${meta.id}-rmod.log
+        echo "Skipping RepeatModeler run" >> ${meta.id}-rmod.log
+        echo "Processing library at \$(date)" >> ${meta.id}-rmod.log
+        echo "" >> ${meta.id}-rmod.log
+        
+        # Filter the pre-calculated library (same filtering as normal run)
+        echo "Filtering pre-calculated library..." >> ${meta.id}-rmod.log
+        
+        awk '/^>/' ${meta.rm2_lib} | \\
+        awk '!/Satellite|Simple_repeat|tRNA|rRNA|Retroposon|snRNA|scRNA/' | \\
+        sed 's/^>//g' > temp_ids.txt
+        
+        sort -V temp_ids.txt | uniq -d > duplicated_ids.txt
+        
+        seqkit grep --threads ${threads} -n -f temp_ids.txt ${meta.rm2_lib} > RM2-families.fa
+        
+        seq_count=\$(grep -c "^>" RM2-families.fa || true)
+        echo "Filtered sequences: \${seq_count}" >> ${meta.id}-rmod.log
+        echo "Pre-calculated library processing completed at \$(date)" >> ${meta.id}-rmod.log
+        
+        # Create versions file
+        cat <<-END_VERSIONS > versions.yml
+        "${task.process}":
+            note: "Used pre-calculated RM2 library"
+            seqkit: \$(seqkit version | sed 's/seqkit v//')
+        END_VERSIONS
+        """
+    } else {
     """
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    BuildDatabase \\
+    -name "${prefix}" \\
+    "${clean_genome}"
+
     # Model Repeats
     RepeatModeler \\
          -threads ${threads} \\
          -database ${prefix} \\
          ${args}
+
+    awk '/^>/' ${prefix}-families.fa | \
+    awk '!/Satellite|Simple_repeat|tRNA|rRNA|Retroposon|snRNA|scRNA/' | \
+    sed 's/^>//g' > temp_ids.txt
+
+    sort -V temp_ids.txt | uniq -d > duplicated_ids.txt
+
+    seqkit grep --threads ${threads} -n -f temp_ids.txt ${prefix}-families.fa > RM2-families.fa
         
     # Create versions file
     cat <<-END_VERSIONS > versions.yml
@@ -49,23 +84,5 @@ process RM2_Model {
         repeatmodeler: \$(RepeatModeler --version 2>&1 | sed 's/RepeatModeler version //')
     END_VERSIONS
     """
-
-    stub:
-    def prefix = task.ext.prefix ?: "${meta.id}"
-    def threads = task.ext.threads ?: task.cpus
-    
-    """
-    # Model Repeats
-    RepeatModeler \\
-         -threads ${threads} \\
-         -database ${prefix} \\
-         -quick
-
-    # Create versions file
-    cat <<-END_VERSIONS > versions.yml
-    "${task.process}":
-        repeatmodeler: \$(RepeatModeler --version 2>&1 | sed 's/RepeatModeler version //')
-    END_VERSIONS
-    """
-
+    }
 }

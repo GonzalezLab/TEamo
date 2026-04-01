@@ -4,12 +4,8 @@ process Get_BUSCO {
 
     conda "${projectDir}/TEammo.yml"
 
-    storeDir "${params.storedir}/BUSCO_libs"
+    storeDir "${params.outdir}/BUSCO_libs"
 
-    publishDir "${params.outdir}/BUSCO_libs", 
-        mode: "symlink"
-    
-    
     input:
     tuple val(meta), path(fasta)
 

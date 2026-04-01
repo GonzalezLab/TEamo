@@ -4,10 +4,7 @@ process Genome_Clean {
 
     conda "${projectDir}/TEammo.yml"
 
-    // Publish
-    publishDir path: { PublishUtils.getPublishDir(params, '0_raw', meta) }, 
-        pattern: "assembly_for_TEammo.fasta", 
-        mode: "copy"
+    storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
     input:
     tuple val(meta), path(fasta)
@@ -23,26 +20,26 @@ process Genome_Clean {
     
     """
 
-
     # Remove any softmasking
-    seqkit seq -j ${threads} -u ${fasta} > ${meta.id}.fa.tmp && mv ${meta.id}.fa.tmp assembly_for_TEammo.fasta
+    # Truncate seq names to max 20 characters
+    seqkit seq -j ${threads} -u ${fasta} | \
+    seqkit replace -p '^(.{20}).*' -r '\$1' > genome_clean_tmp.fa
+    mv genome_clean_tmp.fa assembly_for_TEammo.fasta
     
     """
-
     stub:
     def threads = task.ext.pa_threads ?: task.cpus
 
     """
 
-    # Step 1: Get X longest sequences
+    # Step 1: Get 7 longest sequences
     seqkit seq -j ${threads} -u ${fasta} | \
     seqkit sort -l -r > sorted.fa
-    seqkit head -n 3 sorted.fa > subset.fa
+    seqkit head -n 7 sorted.fa > subset.fa
 
-    # Step 2: Cap at X Mb each
-    seqkit subseq -j ${threads} -r 1:1000000 subset.fa > assembly_for_TEammo.fasta
+    # Step 2: Cap at 150 kb each
+    seqkit subseq -j ${threads} -r 1:150000 subset.fa > assembly_for_TEammo.fasta
 
     """
-
 
 }
