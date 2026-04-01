@@ -62,11 +62,6 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
         return(invisible(TRUE))
       }
     }
-    # modalSpinner(
-    #   title = "Running Manual inspection of non 80 80 80 models"
-    #   , text = "You can close this message and press button again to check."
-    #   , close = TRUE
-    # )
   }
   run_MCH_MI(
     libPath = non80Lib
@@ -76,7 +71,9 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
     , logFile = mchLog
     , dbFile = dbFile
   )
-  file.copy(non80Lib, tmpLib)
+  # Create a dummy temporal file when there is non80 lib
+  file.create(tmpLib)
+  file.copy(non80Lib, tmpLib, overwrite = TRUE)
   ## 4. Reload libs
   loadLibs(fileNames, teLibs)
   
@@ -102,6 +99,16 @@ run_808080_blast <- function(query, db, cores, logFile, blastFile, modal) {
     warning("Blast already executed, skipping")
     return(invisible(FALSE))
   }
+  
+  if (!file.exists(query)) {
+    warning("Missing non 808080 library, skipping")
+    write(
+      file = logFile
+      , x = paste("The library", query, "does not exist, skipping BLAST execution")
+    )
+    return(invisible(FALSE))
+  }
+  
   if(modal){
     modalSpinner(
       title = paste("Running Blast 80 80 80 for ", query)
@@ -148,6 +155,16 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
     warning("Families already assign, skipping")
     return(invisible(FALSE))
   }
+  
+  if (!file.exists(libPath)) {
+    warning("Missing non 808080 library, skipping")
+    write(
+      file = logFile
+      , x = paste("The library", libPath, "does not exist, skipping assign families execution")
+    )
+    return(invisible(FALSE))
+  }
+  
   if(modal){
     modalSpinner(
       title = paste("Assigning families to", libPath)
