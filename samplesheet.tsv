@@ -1,6 +1,2 @@
 fasta	accession	species	strain	busco_db	rm2_library
-batch_prepare/test/GCF_034140825.1.fa		O.sativa	AGIS1.0	viridiplantae_odb10	nf_results/teammo_data/O.sativa/AGIS1.0/RM2_output/O.sativa_AGIS1.0-families.fa
-	GCF_000001215.4	D.melanogaster	ANU-1	diptera_odb10	nf_results/teammo_data/D.melanogaster/ANU-1/RM2_output/D.melanogaster_ANU-1-families.fa
-	GCF_000001215.4	D.melanogaster	ANU-1_precalc	diptera_odb10	batch_prepare/test/D.melanogaster_ANU-1-families.fa
-data/dev/dev/0_raw/assembly_for_TEammo.fasta		dev	dev	nematoda_odb10	
-data/dev/toy/0_raw/Dmel_genome.fna		dev	toy	diptera_odb12	data/dev/toy/RM2_output/RM2-Heliano-rawLib.fa
+N2_subset3.fna.gz		dev	N2	nematoda_odb10	

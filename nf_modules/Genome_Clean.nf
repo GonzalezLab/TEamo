@@ -4,7 +4,7 @@ process Genome_Clean {
 
     conda "${projectDir}/TEammo.yml"
 
-    storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
+    publishDir path: "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
     input:
     tuple val(meta), path(fasta)
