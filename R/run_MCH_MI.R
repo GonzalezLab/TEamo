@@ -24,6 +24,16 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
     warning("MCHelper MI already executed, skipping")
     return(invisible(FALSE))
   }
+  
+  if (!file.exists(libPath)) {
+    warning("Missing non 808080 library, skipping")
+    write(
+      file = logFile
+      , x = paste("The library", libPath, "does not exist, skipping MCH MI execution")
+    )
+    return(invisible(FALSE))
+  }
+  
   extDir <- file.path(outDir, "MSA_extended")
   extLog <- file.path(outDir, "flank_extend.log")
   system2(

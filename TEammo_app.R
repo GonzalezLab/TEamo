@@ -123,8 +123,8 @@ mchelper_ui <- dashboardPage(
       , menuItem("TE annotation", tabName = "teAnnotation", selected = FALSE, badgeColor = "orange", badgeLabel = "dev")
       , selectInput("fontSize", "Text size:",
                     choices = c("Normal" = "16px",
-                                "Large" = "18px",
-                                "Extra Large" = "20px"))
+                                "Large" = "20px",
+                                "Extra Large" = "24px"))
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -299,9 +299,8 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Select Data", value = "annInput"
-            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
-            , br()
             , p("Select an assembly with finished curation to proceed with annotation.")
+            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
           )
           # #############-
           # ## Annotation Pipeline UI----
@@ -477,7 +476,7 @@ initMainServer <- function(input, output, session) {
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
           showModal(modalDialog(
-            title = "TE modeling finished",
+            title = "Repeat finder finished",
             footer = modalButton("Close"),
             easyClose = TRUE
           ))
@@ -501,7 +500,7 @@ initMainServer <- function(input, output, session) {
         } else if (status == -2) {
           # RM2 is still running - show log panel
           showModal(modalDialog(
-            title = "TE modeling in progress",
+            title = "Repeat finder in progress",
             "RepeatModeler2 is still running. Please wait for it to complete before starting curation.",
             footer = modalButton("Ok")
           ))
@@ -509,15 +508,19 @@ initMainServer <- function(input, output, session) {
           # Show RM2 log panel
           strain <- fileNames$teGenome %>% parsePath(position = 4)
           tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(fileNames$rm2Dir, recursive = FALSE), value = TRUE)
+          dummyState <- reactiveVal(FALSE)
           if(length(tmpRm2) > 0) {
             rm2TmpLog <- list.files(tmpRm2, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)[1]
             if(!is.na(rm2TmpLog) && file.exists(rm2TmpLog)) {
-              logPanelServer(id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")
+              logPanelServer(
+                id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:"
+                , trigger = dummyState
+              )
             }
           }
         } else {
           showModal(modalDialog(
-            title = "Please run TE modeling first",
+            title = "Please run Repeat finder first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")
@@ -749,7 +752,7 @@ initMainServer <- function(input, output, session) {
   #############-
 
   #############-
-  ## Annotation module ----
+  # Annotation module ----
   #############-
   annotationServer(
     id = "annotation",

@@ -15,7 +15,7 @@ manualInspectionUI <- function(
   ns <- NS(id)
   
   tagList(
-    h1("TE Aid plots for manual curation")
+    h1("Manual Inspection panel")
     , conditionalPanel(
       condition = "input.showMsaExt == true",
       ns = ns,
@@ -40,14 +40,25 @@ manualInspectionUI <- function(
           , column(1, infoButtonUI(ns("miInfo"), label = "Instructions"))
           ) 
         , fluidRow(
-          if (showTrim) 
-            column(6, 
-                   sliderInput(
-                     inputId = ns("trimSlider"),
-                     label = "Trim range",
+          if (showTrim)
+            column(3,
+                   numericInput(
+                     inputId = ns("trimLeft"),
+                     label = "Trim left",
                      min = 1,
                      max = 10,
-                     value = c(1, 10),
+                     value = 1,
+                     step = 1
+                   )
+            )
+          , if (showTrim)
+            column(3,
+                   numericInput(
+                     inputId = ns("trimRight"),
+                     label = "Trim right",
+                     min = 1,
+                     max = 10,
+                     value = 10,
                      step = 1
                    )
             )
@@ -57,7 +68,12 @@ manualInspectionUI <- function(
           , if (showTrim) column(2, actionButton(ns("teTrimDiscard"), label = "Undo trimming"))
         )
         , fluidRow(
-          column(4, selectizeInput(ns("teDecision"), label = "TE annotation", choices = teClassification$AppName))
+          column(4
+                 , selectizeInput(ns("teDecision")
+                                  , label = "TE classification"
+                                  , choices = teClassification$AppName
+                 )
+          )
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
@@ -161,9 +177,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       trimRange$right <- Biostrings::width(seqData$teSeq)
       trimRange$seqWidth <- Biostrings::width(seqData$teSeq)
       
-      updateSliderInput(
-        inputId = "trimSlider"
-        , value = c(trimRange$left, trimRange$right)
+      updateNumericInput(
+        inputId = "trimLeft"
+        , value = trimRange$left
+        , min = 1
+        , max = Biostrings::width(seqData$teSeq)
+      )
+      updateNumericInput(
+        inputId = "trimRight"
+        , value = trimRange$right
         , min = 1
         , max = Biostrings::width(seqData$teSeq)
       )
@@ -225,10 +247,15 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         trimRange$left  <- left
         trimRange$right <- right
       #
-        updateSliderInput(
+        updateNumericInput(
           session,
-          "trimSlider",
-          value = c(left, right)
+          "trimLeft",
+          value = left
+        )
+        updateNumericInput(
+          session,
+          "trimRight",
+          value = right
         )
       }
       
@@ -239,19 +266,63 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         trimRange$left  <- 1
         trimRange$right <- trimRange$seqWidth
         
-        updateSliderInput(
+        updateNumericInput(
           session,
-          "trimSlider",
-          value = c(1, trimRange$seqWidth)
+          "trimLeft",
+          value = 1
+        )
+        updateNumericInput(
+          session,
+          "trimRight",
+          value = trimRange$seqWidth
         )
       }
     })
     
     
-    # Slider updates the plot
-    observeEvent(input$trimSlider, {
-      trimRange$left  <- input$trimSlider[1]
-      trimRange$right <- input$trimSlider[2]
+    # Numeric inputs update the trim range
+    observeEvent(input$trimLeft, {
+      req(input$trimLeft)
+      newLeft <- input$trimLeft
+      trimRange$left <- newLeft
+      # Ensure right boundary is not less than left; clamp if necessary
+      if (!is.null(trimRange$right) && trimRange$right < newLeft) {
+        trimRange$right <- newLeft
+        updateNumericInput(
+          session,
+          "trimRight",
+          value = newLeft,
+          min   = newLeft
+        )
+      } else {
+        updateNumericInput(
+          session,
+          "trimRight",
+          min = newLeft
+        )
+      }
+    })
+    
+    observeEvent(input$trimRight, {
+      req(input$trimRight)
+      newRight <- input$trimRight
+      trimRange$right <- newRight
+      # Ensure left boundary is not greater than right; clamp if necessary
+      if (!is.null(trimRange$left) && trimRange$left > newRight) {
+        trimRange$left <- newRight
+        updateNumericInput(
+          session,
+          "trimLeft",
+          value = newRight,
+          max   = newRight
+        )
+      } else {
+        updateNumericInput(
+          session,
+          "trimLeft",
+          max = newRight
+        )
+      }
     })
     
     ######-
