@@ -471,7 +471,7 @@ initMainServer <- function(input, output, session) {
       
       if (context == "genome") {
         
-        if (status >= 0) {
+        if (status >= 2) {
           updateTabItems(session, "appSidebar", "teMchelper")
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
@@ -493,15 +493,15 @@ initMainServer <- function(input, output, session) {
         
       } else if (context == "te") {
         
-        if (status >= 0) {
+        if (status >= 2) {
           mchStatus(status)
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teMchelper")
-        } else if (status == -2) {
-          # RM2 is still running - show log panel
+        } else if (status == 1) {
+          # Repeat finder is still running - show log panel
           showModal(modalDialog(
             title = "Repeat finder in progress",
-            "RepeatModeler2 is still running. Please wait for it to complete before starting curation.",
+            "Repeat finder is still running. Please wait for it to complete before starting curation.",
             footer = modalButton("Ok")
           ))
           
@@ -527,8 +527,8 @@ initMainServer <- function(input, output, session) {
         }
       } else if (context == "annotation") {
         
-        # For annotation context, only allow status = 11 (finished curation)
-        if (status == 11) {
+        # Allow annotation when curation is finished (status >= 9)
+        if (status >= 9) {
           # Load libraries and update file paths
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teAnnotation")
@@ -561,16 +561,16 @@ initMainServer <- function(input, output, session) {
     c("Species", "Strain", "Genome", "Raw_lib", "Progress", "Action")
   )
   
-  # Render annotation table - only show finished curations (status = 11)
+  # Render annotation table - only show finished curations (status >= 9)
   output$teAnnotationData <- renderDT({
     tbl <- masterTable()
     
     if ("Message" %in% colnames(tbl)) {
       tbl <- tbl %>% dplyr::select(Message)
     } else {
-      # Filter to only show finished curations (status = 11)
+      # Filter to only show finished curations (status >= 9)
       tbl <- tbl %>% 
-        dplyr::filter(Status == 11) %>%
+        dplyr::filter(Status >= 9) %>%
         dplyr::select(Species, Strain, Genome, Raw_lib, Progress, Action)
       
       if (nrow(tbl) == 0) {
@@ -600,11 +600,21 @@ initMainServer <- function(input, output, session) {
   
   observe({
     status <- mchStatus()
-    updateTabsetPanel(session, inputId = "mchTabs"
-                      , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
-                                          , no = ifelse(grepl(as.character(status), x = "567"), yes = "567"
-                                                        , no = ifelse(grepl(status, x = "1011"), yes = "1011", no = as.character(status))))
-    )
+    # Tab panel values defined in the UI: "mchInput", "01234", "567", "9" (3rd MC), "1011"
+    selected_tab <- if (!is.numeric(status)) {
+      as.character(status)
+    } else if (status %in% 3:4) {
+      "01234"
+    } else if (status == 5) {
+      "567"
+    } else if (status == 6) {
+      "9"   # the 3rd MC tab has value = "9" in the UI
+    } else if (status %in% 7:9) {
+      "1011"
+    } else {
+      as.character(status)
+    }
+    updateTabsetPanel(session, inputId = "mchTabs", selected = selected_tab)
   })
   
   # Helper function to clear teLibs reactive values

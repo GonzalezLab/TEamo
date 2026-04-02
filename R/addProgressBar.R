@@ -7,11 +7,17 @@
 #'
 #' Pipeline status codes:
 #' \itemize{
-#'   \item \code{-2} — RM2 running
-#'   \item \code{-1} — No repeat library yet
-#'   \item \code{0}  — Curation to start
-#'   \item \code{1--10} — Various automatic and manual curation stages
-#'   \item \code{11} — Completed
+#'   \item \code{0}  — No repeat library yet
+#'   \item \code{1}  — Repeat finder running
+#'   \item \code{2}  — Repeat finder done; ready to curate
+#'   \item \code{3}  — Automatic curation running
+#'   \item \code{4}  — 1st manual curation (1st MC)
+#'   \item \code{5}  — 2nd manual curation (2nd MC)
+#'   \item \code{6}  — 3rd manual curation (3rd MC)
+#'   \item \code{7}  — Final library assembly (Finish MC)
+#'   \item \code{8}  — Manual inspection of final library (Finish MC)
+#'   \item \code{9}  — Curation complete
+#'   \item \code{10} — Annotation done
 #' }
 #'
 #' @param tbl Data frame representing the master table (one row per sample)
@@ -27,15 +33,24 @@
 #' master <- addProgressBar(master)
 #' }
 addProgressBar <- function(tbl) {
-  steps <- c("RM2 running", "No repeat lib", "Curation to start", "Automatic curation running", "Automatic curation running", "MI automatic curation", "MI automatic curation", 
-             "Complete models", "MI complete models", "Complete models finished", "Standby models", "Incomplete models", "Final MI", "Completed")
+  steps <- c(
+    "No repeat library yet",       # status 0
+    "Repeat finder running",        # status 1
+    "Repeat finder done",           # status 2
+    "Automatic curation running",   # status 3
+    "1st manual curation",          # status 4
+    "2nd manual curation",          # status 5
+    "3rd manual curation",          # status 6
+    "Final library assembly",       # status 7
+    "Final library review",         # status 8
+    "Curation complete",            # status 9
+    "Annotation done"               # status 10
+  )
   
   tbl$Progress <- vapply(seq_len(nrow(tbl)), function(i) {
     status <- tbl[i, "Status"]
-    # Status -2 = RM2 running (index 1)
-    # Status -1 = No repeat lib (index 2)
-    # Status 0+ = normal pipeline (index 3+)
-    current_step <- steps[status + 3]
+    # Status 0 = no library (index 1), status 1 = running (index 2), etc.
+    current_step <- steps[status + 1]
     
     # Crear un elemento HTML para la barra de progreso
     sprintf(
@@ -45,8 +60,8 @@ addProgressBar <- function(tbl) {
    </div>',
       current_step,                        # para title y data-step
       current_step,
-      (status / length(steps)) * 100,      # ancho de la barra en %
-      current_step                          # texto a mostrar encima
+      (status / (length(steps) - 1)) * 100,  # ancho de la barra en %
+      current_step                         # texto a mostrar encima
     )
     
     
