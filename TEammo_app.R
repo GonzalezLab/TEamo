@@ -603,7 +603,7 @@ initMainServer <- function(input, output, session) {
     # Tab panel values defined in the UI: "mchInput", "01234", "567", "9" (3rd MC), "1011"
     selected_tab <- if (!is.numeric(status)) {
       as.character(status)
-    } else if (status %in% 3:4) {
+    } else if (status %in% 2:4) {
       "01234"
     } else if (status == 5) {
       "567"

@@ -93,7 +93,9 @@ getMchStatus <- function(fn){
   if (file.exists(fn$teAutoCuratedTmpLib)) {
     #manual review started or ongoing (1st MC tab)
     status <- 4
+    if (length(Biostrings::readDNAStringSet(fn$teAutoCuratedTmpLib)) == 0) status <- 5
   }
+  
   
   non80MiLog <- fn$te80MchLog
   if(file.exists(non80MiLog)) {
