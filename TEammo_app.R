@@ -570,7 +570,6 @@ initMainServer <- function(input, output, session) {
     } else {
       # Filter to only show finished curations (status >= 9)
       tbl <- tbl %>% 
-        dplyr::filter(Status >= 9) %>%
         dplyr::select(Species, Strain, Genome, Raw_lib, Progress, Action)
       
       if (nrow(tbl) == 0) {
