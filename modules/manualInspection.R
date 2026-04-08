@@ -958,7 +958,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         teSeq
       }, error = function(e) teSeq)
       
-      if(getMchStatus(fileNames) %in% 3:4) {
+      if(getMchStatus(fileNames) == 4) {
         if(grepl(pattern = "_inc|_unconfirmed", x = names(teSeq))) {
           #it is an incomplete or unconfirmed model
           cat("Writting incomplete model curated library----\n")
@@ -968,11 +968,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
           cat("Writting complete model curated library----\n")
           Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteModelsLib, append = TRUE)
         }
-      } else if(getMchStatus(fileNames) == 7) {
+      } else if(getMchStatus(fileNames) == 5) {
         # We are analyzing complete models
         cat("Writting a new family curated library----\n")
         Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
-      } else if(getMchStatus(fileNames) == 9) {
+      } else if(getMchStatus(fileNames) == 6) {
         # We are analyzing incomplete models
         cat("Writting a new family curated library----\n")
         Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteRecovLib, append = TRUE)

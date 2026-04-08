@@ -112,9 +112,9 @@ annotationServer <- function(
         return()
       }
       
-      # Check that curation is finished (status = 11)
+      # Check that curation is finished (status >= 9)
       currentStatus <- getMchStatus(fileNames)
-      if (currentStatus != 11) {
+      if (currentStatus < 9) {
         showModal(modalDialog(
           title = "Curation Not Finished",
           "Please finish the curation process in MCHelper before running annotation.",
