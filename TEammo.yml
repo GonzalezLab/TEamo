@@ -4,6 +4,7 @@ channels:
   - bioconda
 dependencies:
   # --- Core ---
+  - mamba
   - python=3.10
   - pip
   - setuptools

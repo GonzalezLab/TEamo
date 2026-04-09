@@ -2,7 +2,7 @@ process HiTE {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${projectDir}/TEammo.yml"
+    conda "${projectDir}/HiTE/environment.yml"
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 
