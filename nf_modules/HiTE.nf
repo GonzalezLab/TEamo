@@ -32,7 +32,7 @@ process HiTE {
     # if has no classification (low confidence models), add one
     cat HiTE_output/all_TE.fa | \\
     sed '/^>/ {/#/! s/\$/#Unknown/g}' | \\
-    sed '/^>/ {s/[^A-Za-z0-9#>\/-]/-/g}' > HiTE-families.fa
+    sed '/^>/ {s@[^A-Za-z0-9#>/_-]@-@g}' > HiTE-families.fa
     """
 
 }
