@@ -10,3 +10,6 @@
 [submodule "batch_prepare"]
 	path = batch_prepare
 	url = git@github.com:dmckeow/TEammo_nf.git
+[submodule "HiTE"]
+	path = HiTE
+	url = https://github.com/CSU-KangHu/HiTE.git

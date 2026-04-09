@@ -2,7 +2,7 @@ process HiTE {
     tag "$meta.id"
     label 'process_high'
 
-    container 'kanghu/hite:3.3.3'
+    conda "${projectDir}/TEammo.yml"
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 
@@ -17,18 +17,22 @@ process HiTE {
     def threads = task.ext.threads ?: task.cpus
     
     """
+    # Configure executables
+    python ${projectDir}/HiTE/configure.py
+    source ~/.bashrc
     # Model Repeats with HiTE
     mkdir ./HiTE_tmp
 
-    python /HiTE/main.py \\
+    python ${projectDir}/HiTE/main.py \\
     --genome ${clean_genome} \\
     --thread ${threads} \\
     --out_dir HiTE_output
 
     # we use this file name so TEammo accepts it
     # if has no classification (low confidence models), add one
-    sed '/>/ {/#/! s/\$/#Unknown/g}' HiTE_output/all_TE.fa > HiTE-families.fa
-
+    cat HiTE_output/all_TE.fa | \\
+    sed '/^>/ {/#/! s/\$/#Unknown/g}' | \\
+    sed '/^>/ {s/[^A-Za-z0-9#>-]/-/g}' > HiTE-families.fa
     """
 
 }
