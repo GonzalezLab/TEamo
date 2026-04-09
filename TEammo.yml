@@ -85,6 +85,7 @@ dependencies:
   - r-reticulate
   - r-plotly
   - r-dplyr
+  - r-vctrs>=0.7.1
   - r-ggplot2
   - r-tidyr
   - r-dt
@@ -102,13 +103,6 @@ dependencies:
   - bioconductor-biostrings
   - bioconductor-rsamtools
   
-  # --- HiTE ---
-  - filelock
-  - fuzzysearch
-  - levenshtein
-  - seaborn
-  - pypdf2
-
   # --- Pip-only (minimal) ---
   - pip:
       - gprofiler-official
