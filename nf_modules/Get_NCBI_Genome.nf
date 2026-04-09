@@ -7,10 +7,10 @@ process Get_NCBI_Genome {
     conda "${projectDir}/TEammo.yml"
  
     input:
-    tuple val(meta), val(accession)
+    tuple val(meta), val(accession), path(rm2_lib_file)
     
     output:
-    tuple val(meta), path("${meta.id}.fa"), emit: fasta
+    tuple val(meta), path("${meta.id}.fa"), path(rm2_lib_file), emit: fasta
     
     script:
     def threads = task.ext.pa_threads ?: task.cpus

@@ -1,4 +1,4 @@
 fasta	accession	species	strain	busco_db	rm2_library
-data/dev/dev/0_raw/assembly_for_TEammo.fasta		dev	dev	nematoda_odb10	
-data/dev/dev/0_raw/assembly_for_TEammo.fasta		dev	dev_precalc	nematoda_odb10	work/RM2-families.fa
+./N2_subset3.fna.gz		dev	dev	nematoda_odb10	
+./N2_subset3.fna.gz		dev	dev_precalc	nematoda_odb10	work/RM2-families.fa
 	GCF_000001215.4	dev	dev_acc	diptera_odb10	
