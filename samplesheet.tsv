@@ -1,0 +1,5 @@
+fasta	accession	species	strain	busco_db	rm2_library	Notes
+N2_subset3.fna.gz		dev	N2	nematoda_odb10		N2 genome subsample for development, very fast at running tools
+mchelper-ats/Test_dir/fasta_input/Dmel_genome.fna.gz		dev	Dmel	diptera_odb12	mchelper-ats/Test_dir/fasta_input/Dmel-families.fa	Dmel genome with selected TE models, good for training and get the App feelings
+	GCF_000001215.4	dev	Dmel_acc	diptera_odb12		Dmel genome accessed via accession, run with -stub-run
+	GCF_000001215.4	dev	Dmel_acc_precalc	diptera_odb12	mchelper-ats/Test_dir/fasta_input/Dmel-families.fa	Dmel genome accessed via accession with precalc rm2 lib, run with -stub-run

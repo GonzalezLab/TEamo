@@ -92,12 +92,15 @@ workflow {
                 id: "${row.species}_${row.strain}",
                 species: row.species,
                 strain: row.strain,
-                busco_db: row.busco_db,
-                rm2_lib: row.rm2_lib
+                busco_db: row.busco_db
             ]
             // Check if FASTA or accession given
             def has_fasta = row.fasta != null && row.fasta != '' && row.fasta != 'NA'
             def has_accession = row.accession != null && row.accession != '' && row.accession != 'NA'
+
+            // check if external lib provided
+            def has_rm2_library = row.rm2_library != null && row.rm2_library != '' && row.rm2_library != 'NA'
+            def rm2_library = has_rm2_library ? file(row.rm2_library, checkIfExists: true) : []
 
             if (!has_fasta && !has_accession) {
                 error "Sample ${meta.id}: Provide either a fasta or accession for genome"
@@ -117,16 +120,16 @@ workflow {
                 input_type = 'accession'
             }
 
-            return tuple(meta, genome_input, input_type)
+            return tuple(meta, genome_input, input_type, rm2_library)
         }.dump(tag: 'inital input')
     
     // Split channel whether has fasta or accession
     ch_input
-        .branch { meta, genome_input, input_type ->
+        .branch { meta, genome_input, input_type, rm2_library ->
             fasta: input_type == 'fasta'
-                return tuple(meta, genome_input)
+                return tuple(meta, genome_input, rm2_library)
             accession: input_type == 'accession'
-                return tuple(meta, genome_input)
+                return tuple(meta, genome_input, rm2_library)
         }
         .set { ch_branched }
 
@@ -172,12 +175,12 @@ workflow {
     ch_grouped = ch_all_libs
         .groupTuple(by: 0)
         .map { id, metas, fams, tools ->
-            tuple(metas[0], fams)  // meta is same for all, collect all fams
+            tuple(metas[0], fams.unique { it.name })  // meta is same for all, collect all fams, unique and it.name to avoid duplicates staged due to storedir
         }
     
     // Join with genome and RM2 log
     ch_for_merge = Genome_Clean.out.fasta
-        .map { meta, fasta -> tuple(meta.id, meta, fasta) }
+        .map { meta, fasta, rm2_library -> tuple(meta.id, meta, fasta) }
         .join(
             ch_grouped.map { meta, fams -> tuple(meta.id, fams) },
             by: 0
@@ -199,7 +202,7 @@ workflow {
     // Extract unique BUSCO databases
     // Nematoda is here because app always wants it
     unique_busco_dbs = Genome_Clean.out.fasta
-        .map { meta, fasta -> meta.busco_db }
+        .map { meta, fasta, rm2_library -> meta.busco_db }
         .unique()
         .concat(channel.of('nematoda_odb10'))
         .unique()
@@ -220,7 +223,7 @@ workflow {
     // Join everything together
     mch_input = Genome_Clean.out.fasta
         .join(Merge_Raw_Libs.out.clean_families)
-        .map { meta, fasta, families ->
+        .map { meta, fasta, rm2_library, families ->
             tuple(meta.busco_db, meta, fasta, families)  // Key by busco_db
         }
         .combine(

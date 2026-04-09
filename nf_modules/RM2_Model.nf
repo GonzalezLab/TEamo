@@ -7,7 +7,7 @@ process RM2_Model {
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 
     input:
-    tuple val(meta), path(clean_genome)
+    tuple val(meta), path(clean_genome), path(rm2_lib_file)
 
     output:
     tuple val(meta), path("RM2-families.fa"), emit: families
@@ -20,15 +20,15 @@ process RM2_Model {
     def prefix = task.ext.prefix ?: "${meta.id}"
     def threads = task.ext.threads ?: task.cpus
 
-    // check if a precalc RM2 lib was provided
-    def use_precalc = meta.rm2_lib && meta.rm2_lib != '' && meta.rm2_lib != null
+    // check if a precalc RM2 lib was provided, [] empty list staged as NO_FILE
+    def use_precalc = !(rm2_lib_file instanceof List)
     
     if (use_precalc) {
         """
         #!/usr/bin/env bash
         set -euo pipefail
         
-        echo "Using pre-calculated RM2 library: ${meta.rm2_lib}" > ${meta.id}-rmod.log
+        echo "Using pre-calculated RM2 library: ${rm2_lib_file}" > ${meta.id}-rmod.log
         echo "Skipping RepeatModeler run" >> ${meta.id}-rmod.log
         echo "Processing library at \$(date)" >> ${meta.id}-rmod.log
         echo "" >> ${meta.id}-rmod.log
@@ -36,17 +36,19 @@ process RM2_Model {
         # Filter the pre-calculated library (same filtering as normal run)
         echo "Filtering pre-calculated library..." >> ${meta.id}-rmod.log
         
-        awk '/^>/' ${meta.rm2_lib} | \\
+        awk '/^>/' ${rm2_lib_file} | \\
         awk '!/Satellite|Simple_repeat|tRNA|rRNA|Retroposon|snRNA|scRNA/' | \\
         sed 's/^>//g' > temp_ids.txt
         
         sort -V temp_ids.txt | uniq -d > duplicated_ids.txt
         
-        seqkit grep --threads ${threads} -n -f temp_ids.txt ${meta.rm2_lib} > RM2-families.fa
+        seqkit grep --threads ${threads} -n -f temp_ids.txt ${rm2_lib_file} > RM2-families.fa
         
         seq_count=\$(grep -c "^>" RM2-families.fa || true)
         echo "Filtered sequences: \${seq_count}" >> ${meta.id}-rmod.log
         echo "Pre-calculated library processing completed at \$(date)" >> ${meta.id}-rmod.log
+
+        touch ${meta.id}-families.stk
         
         # Create versions file
         cat <<-END_VERSIONS > versions.yml
