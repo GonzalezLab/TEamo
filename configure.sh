@@ -56,7 +56,7 @@ cd heliano && $SOLVER run -n TEammo bash configure.sh && cd ..
 
 # Setup HiTE
 
-$SOLVER run -n HiTE --no-capture-output python HiTE/configure.py
+$SOLVER run -n HiTE python HiTE/configure.py
 ### This exports the executables from HiTE to the user PATH, needs to source it
 source ~/.bashrc
 
@@ -68,7 +68,7 @@ if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     
     unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
 
-    $SOLVER run -n TEammo --no-capture-output \
+    $SOLVER run -n TEammo \
         makeblastdb \
         -in mchelper-ats/db/allDatabases.clustered_rename.fa \
         -dbtype nucl
