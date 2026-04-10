@@ -17,9 +17,7 @@ process HiTE {
     def threads = task.ext.threads ?: task.cpus
     
     """
-    # Configure executables
-    python ${projectDir}/HiTE/configure.py
-    # Model Repeats with HiTE
+    # Model Repeats with HiTE. Is the temporal dir really needed?
     mkdir ./HiTE_tmp
 
     python ${projectDir}/HiTE/main.py \\
