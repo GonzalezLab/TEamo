@@ -7,10 +7,10 @@ process Genome_Clean {
     publishDir path: "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
     input:
-    tuple val(meta), path(fasta), path(rm2_lib_file)
+    tuple val(meta), path(fasta), path(rawLib)
 
     output:
-    tuple val(meta), path("assembly_for_TEammo.fasta"), path(rm2_lib_file), emit: fasta
+    tuple val(meta), path("assembly_for_TEammo.fasta"), path(rawLib), emit: fasta
 
     when:
     task.ext.when == null || task.ext.when
