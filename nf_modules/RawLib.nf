@@ -7,7 +7,7 @@ process RawLib {
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 
     input:
-    tuple val(meta), path(clean_genome), path(rawLib)
+    tuple val(meta), path(rawLib)
 
     output:
     tuple val(meta), path("User-rawLib.fa"), emit: families
@@ -28,7 +28,7 @@ process RawLib {
     # Copy the raw library as output
     cp ${rawLib} User-rawLib.fa
 
-    seq_count=\$(grep -c "^>" rawLib-families.fa || true)
+    seq_count=\$(grep -c "^>" User-rawLib.fa || true)
     echo "Sequences in raw library: \${seq_count}" >> ${prefix}-rmod.log
     echo "Completed at \$(date)" >> ${prefix}-rmod.log
     """

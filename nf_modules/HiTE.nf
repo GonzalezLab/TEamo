@@ -19,7 +19,6 @@ process HiTE {
     """
     # Configure executables
     python ${projectDir}/HiTE/configure.py
-    source ~/.bashrc
     # Model Repeats with HiTE
     mkdir ./HiTE_tmp
 

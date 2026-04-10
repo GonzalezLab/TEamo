@@ -43,8 +43,8 @@ process RM2_Model {
     seqkit grep --threads ${threads} -n -f temp_ids.txt ${prefix}-families.fa > RM2-families.fa
 
     # Create log and stockholm placeholder
-    echo "RepeatModeler2 run completed at \$(date)" > ${prefix}-rmod.log
-    touch ${prefix}-families.stk
+    echo "RepeatModeler2 run completed at \$(date)" > ${meta.id}-rmod.log
+    touch ${meta.id}-families.stk
 
     # Create versions file
     cat <<-END_VERSIONS > versions.yml

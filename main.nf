@@ -166,7 +166,7 @@ workflow {
     if (params.hite) { HiTE(ch_by_rawlib.no_rawLib) }
 
     // Samples WITH rawLib: skip all repeat finders, create dummy log
-    RawLib(ch_by_rawlib.has_rawLib)
+    RawLib(ch_by_rawlib.has_rawLib.map { meta, fasta, rawLib -> tuple(meta, rawLib) })
 
     // Make channel for all tools run to merge (only for no_rawLib samples)
     // Collect all libraries using mix + groupTuple
