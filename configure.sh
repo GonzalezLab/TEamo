@@ -66,7 +66,7 @@ source ~/.bashrc
 if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
     
-    unzip -o -d mchelper-ats/db/ mchelper-ats/db/*.zip
+    unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
 
     $SOLVER run -n TEammo --no-capture-output \
         makeblastdb \
