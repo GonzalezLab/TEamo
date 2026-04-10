@@ -17,6 +17,8 @@ process HiTE {
     def threads = task.ext.threads ?: task.cpus
     
     """
+    python ${projectDir}/HiTE/configure.py
+    # source ~/.bashrc #uncomment if it throws an error 
     # Model Repeats with HiTE. Is the temporal dir really needed?
     mkdir ./HiTE_tmp
 
