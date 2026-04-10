@@ -30,6 +30,8 @@ process RunApp {
 
     executor 'local'
 
+    conda "${projectDir}/TEammo.yml"
+
     script:
     def creds_arg = params.credentials ? "--credentials '${params.credentials}'" : ""
 
