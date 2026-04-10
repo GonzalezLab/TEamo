@@ -22,7 +22,8 @@ include { Merge_Raw_Libs }          from './nf_modules/Merge_Raw_Libs.nf'
 include { Get_BUSCO }               from './nf_modules/Get_BUSCO.nf'
 include { Heliano }                 from './nf_modules/Heliano.nf'
 include { MCHelper_Auto_TEAid }     from './nf_modules/MCHelper_Auto_TEAid.nf'
-include { HiTE }               from './nf_modules/HiTE.nf'
+include { HiTE }                    from './nf_modules/HiTE.nf'
+include { RawLib }                  from './nf_modules/RawLib.nf'
 
 
 /*
@@ -55,22 +56,23 @@ workflow {
     nextflow run main.nf --input <path to input data samplesheet > --outdir <path to output directory>
 
     Mandatory arguments:
-    --input                   Path to input data samplesheet (must be a csv with 6 columns)
-                              Columns: fasta,accession,species,strain,busco_db,rm2_library
+    --input                   Path to input data samplesheet (must be a tsv with 6 columns)
+                              Columns: fasta,accession,species,strain,busco_db,rawLib
                                 Each line in the samplesheet is a distinct genome/sample to be independently prepared for manual TE library curation.
                                 fasta: A path to genome fasta file. You only need to enter a fasta or accession. fasta will be used if both are provided.
                                 accession: An NCBI accession code. Used to download using NCBI datasets if provided. Use --storedir (see below) to avoid downloading the same genome multiple times.
                                 species: Sample name by which to identify it. All outputs will use this name, so keep it to letters,numbers,underscore,dash. Multiple strains for same species can be used.
                                 strain: Secondary identifier for sample. All outputs will use this name, so keep it to letters,numbers,underscore,dash. Multiple strains for same species can be used, BUT strains must be unique across all samples.
                                 busco_db: BUSCO lineage to use for MCHelper. Select one here appropriate for your genome as listed here: https://busco.ezlab.org/list_of_lineages.html. Provide only the first part before the . e.g. diptera_odb10
-                                rm2_library: Optional, if you already have a RepeatModeler2 library, you can provide a path to the families fasta file output, and the pipeline will skip running RM2.
+                                rawLib: Optional. If you already have a raw TE library, provide a path to the FASTA file. When supplied, all repeat finder modules (RM2, Heliano, HiTE) are skipped and this library is used directly.
     --outdir                  Path to directory in which to output all final outputs
 
     Optional arguments:
     --workdir                 Path to directory in which to store intermediate outputs (default: ./work).
     --threads                 Number of threads to use (default: 4).
     --mem_per_cpu             Amount of memory assigned per thread (default: 2.GB)
-    --heliano                 If true, heliano will be run and the final RM2_output lib for TEammo inspection will include heliano sequences, renamed to match the RM2 convention (default: true).
+    --heliano                 If true, heliano will be run and the raw TE for TEammo inspection will include heliano sequences, renamed to match the RM2 convention (default: true).
+    --hite                    If true, HiTE will be run and the final raw TE library for TEammo inspection will include these sequences, renamed to match the RM2 convention (default: true)
 
 
     """
@@ -98,9 +100,9 @@ workflow {
             def has_fasta = row.fasta != null && row.fasta != '' && row.fasta != 'NA'
             def has_accession = row.accession != null && row.accession != '' && row.accession != 'NA'
 
-            // check if external lib provided
-            def has_rm2_library = row.rm2_library != null && row.rm2_library != '' && row.rm2_library != 'NA'
-            def rm2_library = has_rm2_library ? file(row.rm2_library, checkIfExists: true) : []
+            // check if a user-supplied raw library is provided
+            def has_rawLib = row.rawLib != null && row.rawLib != '' && row.rawLib != 'NA'
+            def rawLib = has_rawLib ? file(row.rawLib, checkIfExists: true) : []
 
             if (!has_fasta && !has_accession) {
                 error "Sample ${meta.id}: Provide either a fasta or accession for genome"
@@ -120,16 +122,16 @@ workflow {
                 input_type = 'accession'
             }
 
-            return tuple(meta, genome_input, input_type, rm2_library)
+            return tuple(meta, genome_input, input_type, rawLib)
         }.dump(tag: 'inital input')
     
     // Split channel whether has fasta or accession
     ch_input
-        .branch { meta, genome_input, input_type, rm2_library ->
+        .branch { meta, genome_input, input_type, rawLib ->
             fasta: input_type == 'fasta'
-                return tuple(meta, genome_input, rm2_library)
+                return tuple(meta, genome_input, rawLib)
             accession: input_type == 'accession'
-                return tuple(meta, genome_input, rm2_library)
+                return tuple(meta, genome_input, rawLib)
         }
         .set { ch_branched }
 
@@ -142,19 +144,31 @@ workflow {
 
     Genome_Clean(ch_all_genomes)
 
-    // bring fasta and accesion branches back together
+    // bring fasta and accession branches back together
     ch_clean_genome = Genome_Clean.out.fasta
         .dump(tag: 'ch_clean_genome')
 
+    // Branch based on whether a user-supplied rawLib was provided
+    ch_clean_genome
+        .branch { meta, fasta, rawLib ->
+            has_rawLib: !(rawLib instanceof List)
+                return tuple(meta, fasta, rawLib)
+            no_rawLib: rawLib instanceof List
+                return tuple(meta, fasta)
+        }
+        .set { ch_by_rawlib }
 
-    RM2_Model(ch_clean_genome)
+    // Samples WITHOUT rawLib: run repeat finders
+    RM2_Model(ch_by_rawlib.no_rawLib)
 
-    if (params.heliano) {Heliano(ch_clean_genome)}
+    if (params.heliano) { Heliano(ch_by_rawlib.no_rawLib) }
 
-    if (params.hite) {HiTE(ch_clean_genome)} 
-      
+    if (params.hite) { HiTE(ch_by_rawlib.no_rawLib) }
 
-    // Make channel for all tools run to merge
+    // Samples WITH rawLib: skip all repeat finders, create dummy log
+    RawLib(ch_by_rawlib.has_rawLib.map { meta, fasta, rawLib -> tuple(meta, rawLib) })
+
+    // Make channel for all tools run to merge (only for no_rawLib samples)
     // Collect all libraries using mix + groupTuple
     ch_all_libs = RM2_Model.out.families
         .map { meta, fam -> tuple(meta.id, meta, fam, 'rm2') }
@@ -171,16 +185,16 @@ workflow {
         )
     }
     
-    // Group by sample ID and collect all libraries
+    // Group by sample ID and collect all libraries (no_rawLib samples only)
     ch_grouped = ch_all_libs
         .groupTuple(by: 0)
         .map { id, metas, fams, tools ->
             tuple(metas[0], fams.unique { it.name })  // meta is same for all, collect all fams, unique and it.name to avoid duplicates staged due to storedir
         }
     
-    // Join with genome and RM2 log
+    // Join with genome for no_rawLib samples
     ch_for_merge = Genome_Clean.out.fasta
-        .map { meta, fasta, rm2_library -> tuple(meta.id, meta, fasta) }
+        .map { meta, fasta, rawLib -> tuple(meta.id, meta, fasta) }
         .join(
             ch_grouped.map { meta, fams -> tuple(meta.id, fams) },
             by: 0
@@ -191,7 +205,9 @@ workflow {
     ch_for_merge.dump(tag: "ch_for_merge")
     Merge_Raw_Libs(ch_for_merge)
 
-
+    // Merge families from both paths (repeat finders or user rawLib)
+    ch_all_families = Merge_Raw_Libs.out.clean_families
+        .mix(RawLib.out.families)
 
     // Explicitly collect all RM2_Clean outputs
     Merge_Raw_Libs.out.clean_families
@@ -202,7 +218,7 @@ workflow {
     // Extract unique BUSCO databases
     // Nematoda is here because app always wants it
     unique_busco_dbs = Genome_Clean.out.fasta
-        .map { meta, fasta, rm2_library -> meta.busco_db }
+        .map { meta, fasta, rawLib -> meta.busco_db }
         .unique()
         .concat(channel.of('nematoda_odb10'))
         .unique()
@@ -222,8 +238,8 @@ workflow {
 
     // Join everything together
     mch_input = Genome_Clean.out.fasta
-        .join(Merge_Raw_Libs.out.clean_families)
-        .map { meta, fasta, rm2_library, families ->
+        .join(ch_all_families)
+        .map { meta, fasta, rawLib, families ->
             tuple(meta.busco_db, meta, fasta, families)  // Key by busco_db
         }
         .combine(
@@ -239,4 +255,4 @@ workflow {
     // Run appropriate MCHelper variant
     MCHelper_Auto_TEAid(mch_input)
   
-} 
+}

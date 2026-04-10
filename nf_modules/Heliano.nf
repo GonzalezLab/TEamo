@@ -5,7 +5,7 @@ process Heliano {
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 
     input:
-    tuple val(meta), path(clean_genome), path(rm2_lib_file)
+    tuple val(meta), path(clean_genome)
 
     output:
     tuple val(meta), path("Heliano-families.fa"), emit: families
