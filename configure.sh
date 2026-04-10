@@ -2,46 +2,61 @@
 
 # Setup conda and conda environment
 
-## Check/Istall conda/mamba
+## Check/Install conda/mamba and define solver
 
 if command -v mamba >/dev/null 2>&1; then
     echo "mamba is available"
+    SOLVER="mamba"
+
 elif command -v conda >/dev/null 2>&1; then
     echo "conda is available"
-    ## Install mamba solver from conda forge
+    echo "Attempting to install mamba from conda-forge..."
+
+    conda install -y -n base -c conda-forge mamba >/dev/null 2>&1
+
+    if command -v mamba >/dev/null 2>&1; then
+        echo "mamba installed successfully"
+        SOLVER="mamba"
+    else
+        echo "mamba installation failed, falling back to conda"
+        SOLVER="conda"
+    fi
+
 else
     echo "Neither conda nor mamba is installed"
-    exit 1 # or ask the user to install conda-forge
+    exit 1
 fi
+
+echo "Using solver: $SOLVER"
 
 ## temporary setting
 CONDA_VERBOSITY=1
 
 ## Check for TEammo env
 
-if conda list --name TEammo >/dev/null 2>&1; then
+if $SOLVER list --name TEammo >/dev/null 2>&1; then
     echo "TEammo environment exists"
 else
-    echo "TEammo environment does not exist, creating it with mamba..."
-    mamba env create -f TEammo.yml -y
+    echo "TEammo environment does not exist, creating it with $SOLVER..."
+    $SOLVER env create -f TEammo.yml -y
 fi
 
 ## Check for HiTE env
 
-if conda list --name HiTE >/dev/null 2>&1; then
+if $SOLVER list --name HiTE >/dev/null 2>&1; then
     echo "HiTE environment exists"
 else
-    echo "HiTE environment does not exist, creating it with mamba..."
-    mamba env create -f HiTE/environment.yml -y
+    echo "HiTE environment does not exist, creating it with $SOLVER..."
+    $SOLVER env create -f HiTE/environment.yml -y
 fi
 
 # Setup Heliano
 echo "Configuring Heliano"
-cd heliano && conda run -n TEammo bash configure.sh && cd ..
+cd heliano && $SOLVER run -n TEammo bash configure.sh && cd ..
 
 # Setup HiTE
 
-conda run -n HiTE --no-capture-output python HiTE/configure.py
+$SOLVER run -n HiTE --no-capture-output python HiTE/configure.py
 ### This exports the executables from HiTE to the user PATH, needs to source it
 source ~/.bashrc
 
@@ -53,7 +68,7 @@ if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     
     unzip -o -d mchelper-ats/db/ mchelper-ats/db/*.zip
 
-    conda run -n TEammo --no-capture-output \
+    $SOLVER run -n TEammo --no-capture-output \
         makeblastdb \
         -in mchelper-ats/db/allDatabases.clustered_rename.fa \
         -dbtype nucl
