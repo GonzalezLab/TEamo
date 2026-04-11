@@ -49,7 +49,7 @@ workflow {
 
     log.info """
     ============================================================
-    TEammo_nf  ~  version ${params.version}
+    TEammo_nf  ~  version ${workflow.manifest.version}
     ============================================================
     Usage:
     The typical command for running the pipeline is as follows:
