@@ -142,17 +142,15 @@ sbatch sbatch.sh nextflow run main.nf -profile standard,slurm
 
 ### Changing how the pipeline runs
 
-- You can run HiTE instead of Repeatmodeler2 with `--hite true`.
-
 - **Changing parameters**. All parameters are controlled by setting them in `nextflow.config` or via the commandline as arguments.
 
     - To change parameters of specific tools, provide them via `ext.args` in the
     process section of `nextflow.config` e.g. under Heliano `ext.args = ''`.
     Generally speaking, you probably don't have any reason to change any tools parameters.
 
-- **Other libraries**. You can provide any TE library via the rm2_library column
+- **Other libraries**. You can provide any TE library via the rawLib column
 in the samplesheet. It must be a fasta file, and follow the sequence naming convention
-of repeatmodeler, e.g. te_family#order/superfamily. Unclassified TEs should be named
+of RepeatModeler2, e.g. te_family#order/superfamily. Unclassified TEs should be named
 any_name#Unknown. The family name before the # should have no characters other than letters, digits, and underscores or dashes.
  
 
