@@ -110,8 +110,8 @@ Example samplesheet file for nextflow pipeline:
 
 ```
 fasta	accession	species	strain	busco_db	rawLib
-N2_subset3.fna.gz   dev N2  nematoda_odb10
-mchelper-ats/Test_dir/fasta_input/Dmel_genome.fna.gz    dev toy diptera_odb12 mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa
+N2_subset3.fna.gz	NA	dev	N2	nematoda_odb10	NA
+mchelper-ats/Test_dir/fasta_input/Dmel_genome.fna.gz	NA	dev	toy	diptera_odb12	mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa
 ```
 
 
