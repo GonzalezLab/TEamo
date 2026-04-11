@@ -106,7 +106,7 @@ tab-separated file with headers and, at least, 6 columns:
 | `busco_db` | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html) or execute `busco --list-datasets` for a more updated list.            |
 | `rawLib` | *(Optional)* Path to existing raw TE library in FASTA. If provided, Repeat finders (RM2, Heliano, HiTE) are skipped.                   |
 
-: Example samplesheet file for nextflow pipeline {.stripped .hover}
+Example samplesheet file for nextflow pipeline:
 
 ```
 fasta	accession	species	strain	busco_db	rawLib
