@@ -4,6 +4,7 @@ channels:
   - bioconda
 dependencies:
   # --- Core ---
+  - mamba
   - python=3.10
   - pip
   - setuptools
@@ -84,6 +85,7 @@ dependencies:
   - r-reticulate
   - r-plotly
   - r-dplyr
+  - r-vctrs>=0.7.1
   - r-ggplot2
   - r-tidyr
   - r-dt
@@ -100,7 +102,7 @@ dependencies:
   - bioconductor-biocparallel
   - bioconductor-biostrings
   - bioconductor-rsamtools
-
+  
   # --- Pip-only (minimal) ---
   - pip:
       - gprofiler-official
