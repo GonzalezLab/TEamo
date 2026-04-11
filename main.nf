@@ -60,7 +60,7 @@ workflow {
                               Columns: fasta,accession,species,strain,busco_db,rawLib
                                 Each line in the samplesheet is a distinct genome/sample to be independently prepared for manual TE library curation.
                                 fasta: A path to genome fasta file. You only need to enter a fasta or accession. fasta will be used if both are provided.
-                                accession: An NCBI accession code. Used to download using NCBI datasets if provided. Use --storedir (see below) to avoid downloading the same genome multiple times.
+                                accession: An NCBI accession code. Used to download using NCBI datasets if provided.
                                 species: Sample name by which to identify it. All outputs will use this name, so keep it to letters,numbers,underscore,dash. Multiple strains for same species can be used.
                                 strain: Secondary identifier for sample. All outputs will use this name, so keep it to letters,numbers,underscore,dash. Multiple strains for same species can be used, BUT strains must be unique across all samples.
                                 busco_db: BUSCO lineage to use for MCHelper. Select one here appropriate for your genome as listed here: https://busco.ezlab.org/list_of_lineages.html. Provide only the first part before the . e.g. diptera_odb10
@@ -102,7 +102,7 @@ workflow {
 
             // check if a user-supplied raw library is provided
             def has_rawLib = row.rawLib != null && row.rawLib != '' && row.rawLib != 'NA'
-            def rawLib = has_rawLib ? file(row.rawLib, checkIfExists: true) : []
+            def rawLib = has_rawLib ? file(row.rawLib, checkIfExists: true) : null
 
             if (!has_fasta && !has_accession) {
                 error "Sample ${meta.id}: Provide either a fasta or accession for genome"
@@ -151,9 +151,9 @@ workflow {
     // Branch based on whether a user-supplied rawLib was provided
     ch_clean_genome
         .branch { meta, fasta, rawLib ->
-            has_rawLib: !(rawLib instanceof List)
+            has_rawLib: rawLib != null
                 return tuple(meta, fasta, rawLib)
-            no_rawLib: rawLib instanceof List
+            no_rawLib: rawLib == null
                 return tuple(meta, fasta)
         }
         .set { ch_by_rawlib }
@@ -220,11 +220,11 @@ workflow {
     unique_busco_dbs = Genome_Clean.out.fasta
         .map { meta, fasta, rawLib -> meta.busco_db }
         .unique()
-        .concat(channel.of('nematoda_odb10'))
+        .concat(Channel.of('nematoda_odb10'))
         .unique()
         .map { busco_db ->
             // Create minimal meta with just busco_db
-            [[busco_db: busco_db], []]
+            [busco_db: busco_db]
         }
 
     // Run Get_BUSCO once per unique database

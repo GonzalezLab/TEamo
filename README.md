@@ -100,7 +100,7 @@ tab-separated file with headers and, at least, 6 columns:
 | Column     | Description                                                            |
 |------------|------------------------------------------------------------------------|
 | `fasta` | Path to genome FASTA file.                                                    |
-| `accession` | NCBI accession code. Used to download via NCBI datasets. Use `--storedir` to avoid repeated downloads.                   |
+| `accession` | NCBI accession code. Used to download via NCBI datasets.                   |
 | `species` | Sample name used in outputs. Allowed characters: letters, numbers, `_`, `.`.                 |
 | `strain` | Secondary identifier. Must be **unique across all samples**.                   |
 | `busco_db` | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html) or execute `busco --list-datasets` for a more updated list.            |
@@ -121,7 +121,6 @@ with conda/mamba profiles as they need to be created by nextflow.
 | Flag | Description |
 |:---:|:----------------------------------------------:|
 | `--input` | Path to input samplesheet file (default: samplesheet.tsv)  |
-| `--storedir` | Path to directory in which to store persistent outputs. Useful to prevent downloading the same genome or BUSCO database mutliple times (default: ./data).  |
 | `--workdir` | Path to directory in which to store intermediate outputs (default: ./work). |
 | `--threads` | Number of threads to use (default: 4).  |
 | `--mem_per_cpu` | Amount of memory assigned per thread (default: 2.GB)  |

@@ -14,14 +14,12 @@ process Merge_Raw_Libs {
     !file("${params.outdir}/${meta.species}/${meta.strain}/MCH_output/AutoCurated/curated_sequences_NR.fa").exists()
     
     script:
-    // Determine which libraries to include based on params
-    def tools_used = ['RM2']
-    if (params.heliano) {
-        tools_used.add('Heliano')
-    }
-    if (params.hite) {
-        tools_used.add('HiTE')
-    }
+    // Determine tool names from the actual library filenames provided
+    def libs_list = (libraries instanceof List ? libraries : [libraries]).findAll { it != null }
+    def tools_used = libs_list
+        .collect { f -> f.name.split('-')[0] }
+        .unique()
+        .sort()
     
     // Create dynamic output name
     lib_name = tools_used.join('-') + '-rawLib.fa'
