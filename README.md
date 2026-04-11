@@ -127,7 +127,7 @@ with conda/mamba profiles as they need to be created by nextflow.
 | `--mem_per_cpu` | Amount of memory assigned per thread (default: 2.GB)  |
 | `--heliano` | If true, Heliano will also be run (default: true) |
 | `--hite` | If true, HiTE will be run (default: true) |
-| `-stub` | For dev purposes. It subsets the genome for quicker test runs |
+| `-stub-run` | Nextflow built-in option for development/testing; executes `stub:` blocks for quicker test runs |
 
 : Accepted arguments in nextflow pipeline {.stripped .hover}
 
