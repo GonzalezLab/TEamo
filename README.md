@@ -109,14 +109,14 @@ tab-separated file with headers and, at least, 6 columns:
 : Example samplesheet file for nextflow pipeline {.stripped .hover}
 
 ```
-fasta	accession	species	strain	busco_db	rm2_library
-data/dev/dev/0_raw/assembly_for_TEammo.fasta		dev	dev	nematoda_odb10	
-data/dev/dev/0_raw/assembly_for_TEammo.fasta		dev	dev_precalc	nematoda_odb10	work/RM2-families.fa
-	GCF_000001215.4	dev	dev_acc	diptera_odb10	
+fasta	accession	species	strain	busco_db	rawLib
+N2_subset3.fna.gz   dev N2  nematoda_odb10
+mchelper-ats/Test_dir/fasta_input/Dmel_genome.fna.gz    dev toy diptera_odb12 mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa
 ```
 
 
-3. Execute `nextflow run main.nf`
+3. Execute `nextflow run main.nf`. Note that the first run might take a while, specially
+with conda/mamba profiles as they need to be created by nextflow.
 
 | Flag | Description |
 |:---:|:----------------------------------------------:|
