@@ -104,7 +104,7 @@ tab-separated file with headers and, at least, 6 columns:
 | `species` | Sample name used in outputs. Allowed characters: letters, numbers, `_`, `.`.                 |
 | `strain` | Secondary identifier. Must be **unique across all samples**.                   |
 | `busco_db` | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html) or execute `busco --list-datasets` for a more updated list.            |
-| `rm2_library` | *(Optional)* Path to existing RepeatModeler2 families FASTA. If provided, RM2 step is skipped.                   |
+| `rawLib` | *(Optional)* Path to existing raw TE library in FASTA. If provided, Repeat finders (RM2, Heliano, HiTE) are skipped.                   |
 
 : Example samplesheet file for nextflow pipeline {.stripped .hover}
 
@@ -126,6 +126,7 @@ data/dev/dev/0_raw/assembly_for_TEammo.fasta		dev	dev_precalc	nematoda_odb10	wor
 | `--threads` | Number of threads to use (default: 4).  |
 | `--mem_per_cpu` | Amount of memory assigned per thread (default: 2.GB)  |
 | `--heliano` | If true, Heliano will also be run (default: true) |
+| `--hite` | If true, HiTE will be run (default: true) |
 | `-stub` | For dev purposes. It subsets the genome for quicker test runs |
 
 : Accepted arguments in nextflow pipeline {.stripped .hover}
