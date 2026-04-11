@@ -13,7 +13,7 @@ process Genome_Clean {
     tuple val(meta), path("assembly_for_TEammo.fasta"), path(rawLib), emit: fasta
 
     when:
-    task.ext.when == null || task.ext.when
+    !file("${params.outdir}/${meta.species}/${meta.strain}/0_raw/assembly_for_TEammo.fasta").exists()
 
     script:
     def threads = task.ext.pa_threads ?: task.cpus
