@@ -4,16 +4,13 @@ process Genome_Clean {
 
     conda "${projectDir}/TEammo.yml"
 
-    publishDir path: "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
+    storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
     input:
     tuple val(meta), path(fasta), path(rawLib)
 
     output:
     tuple val(meta), path("assembly_for_TEammo.fasta"), path(rawLib), emit: fasta
-
-    when:
-    !file("${params.outdir}/${meta.species}/${meta.strain}/0_raw/assembly_for_TEammo.fasta").exists()
 
     script:
     def threads = task.ext.pa_threads ?: task.cpus
