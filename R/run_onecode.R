@@ -17,6 +17,12 @@ run_onecode_dictionary <- function(
     , cores = 1
     , logFile
 ) {
+  
+  if(file.exists(logFile)) {
+    message("OCTFTA dictionary build, skipping----")
+    return()
+  }
+  
   if (is.null(outdir)) {
     stop("Output directory must be specified")
   }
@@ -48,7 +54,7 @@ run_onecode_dictionary <- function(
   clean_out <- file.path(outdir, "RM-clean.out")
   dict_file <- file.path(outdir, "octfta_dict.txt")
   
-  cat("\n=== Running OneCodeToFindThemAll Pipeline ===\n")
+  message("\n=== Executing OCTFTA dictionary build ===\n")
   cat("RepeatMasker output:", repeatmasker_out, "\n")
   cat("Output directory:", outdir, "\n")
   cat("Cores:", cores, "\n\n")
@@ -113,6 +119,11 @@ run_onecode_dictionary <- function(
 run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
                         , use_unknown = TRUE, strict = TRUE
                         , logFile, curator = NULL) {
+  
+  if(file.exists(logFile)) {
+    message("OCTFTA log already executed, skipping")
+    return()
+  }
   
   if (is.null(outdir)) {
     stop("Output directory must be specified")

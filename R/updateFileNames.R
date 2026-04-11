@@ -123,10 +123,12 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teFinishLog <- file.path(fileNames$teFinalMchDir, "finish_curation.log")
   
   ## Annotation folder ----
-  fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation", "RM")
+  fileNames$teAnnotationDir <- file.path(fileNames$teBase, "Annotation")
+  fileNames$teRmDir <- file.path(fileNames$teAnnotationDir, "RM")
+  fileNames$teRmLog <- file.path(fileNames$teRmDir, "repeatmasker.log")
   
   ## OCTFTA (OneCodeToFindThemAll) folder ----
-  fileNames$octftaDir <- file.path(fileNames$teBase, "Annotation", "OCTFTA")
+  fileNames$octftaDir <- file.path(fileNames$teAnnotationDir, "OCTFTA")
   fileNames$octftaBuildLog <- file.path(fileNames$octftaDir, "build_dictionary.log")
   fileNames$octftaClean <- file.path(fileNames$octftaDir, "RM-clean.out")
   fileNames$octftaDict <- file.path(fileNames$octftaDir, "octfta_dict.txt")

@@ -123,8 +123,8 @@ mchelper_ui <- dashboardPage(
       , menuItem("TE annotation", tabName = "teAnnotation", selected = FALSE, badgeColor = "orange", badgeLabel = "dev")
       , selectInput("fontSize", "Text size:",
                     choices = c("Normal" = "16px",
-                                "Large" = "18px",
-                                "Extra Large" = "20px"))
+                                "Large" = "20px",
+                                "Extra Large" = "24px"))
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -299,9 +299,8 @@ mchelper_ui <- dashboardPage(
           # #############-
           , tabPanel(
             title = "Select Data", value = "annInput"
-            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
-            , br()
             , p("Select an assembly with finished curation to proceed with annotation.")
+            , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
           )
           # #############-
           # ## Annotation Pipeline UI----
@@ -472,12 +471,12 @@ initMainServer <- function(input, output, session) {
       
       if (context == "genome") {
         
-        if (status >= 0) {
+        if (status >= 2) {
           updateTabItems(session, "appSidebar", "teMchelper")
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
           showModal(modalDialog(
-            title = "TE modeling finished",
+            title = "Repeat finder finished",
             footer = modalButton("Close"),
             easyClose = TRUE
           ))
@@ -494,38 +493,42 @@ initMainServer <- function(input, output, session) {
         
       } else if (context == "te") {
         
-        if (status >= 0) {
+        if (status >= 2) {
           mchStatus(status)
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teMchelper")
-        } else if (status == -2) {
-          # RM2 is still running - show log panel
+        } else if (status == 1) {
+          # Repeat finder is still running - show log panel
           showModal(modalDialog(
-            title = "TE modeling in progress",
-            "RepeatModeler2 is still running. Please wait for it to complete before starting curation.",
+            title = "Repeat finder in progress",
+            "Repeat finder is still running. Please wait for it to complete before starting curation.",
             footer = modalButton("Ok")
           ))
           
           # Show RM2 log panel
           strain <- fileNames$teGenome %>% parsePath(position = 4)
           tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(fileNames$rm2Dir, recursive = FALSE), value = TRUE)
+          dummyState <- reactiveVal(FALSE)
           if(length(tmpRm2) > 0) {
             rm2TmpLog <- list.files(tmpRm2, pattern = "rmod.log$", recursive = TRUE, full.names = TRUE)[1]
             if(!is.na(rm2TmpLog) && file.exists(rm2TmpLog)) {
-              logPanelServer(id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:")
+              logPanelServer(
+                id = "RM2_status", log_path = rm2TmpLog, title = "RM2 is running!", finished_token = "Program Time:"
+                , trigger = dummyState
+              )
             }
           }
         } else {
           showModal(modalDialog(
-            title = "Please run TE modeling first",
+            title = "Please run Repeat finder first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")
         }
       } else if (context == "annotation") {
         
-        # For annotation context, only allow status = 11 (finished curation)
-        if (status == 11) {
+        # Allow annotation when curation is finished (status >= 9)
+        if (status >= 9) {
           # Load libraries and update file paths
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teAnnotation")
@@ -558,16 +561,15 @@ initMainServer <- function(input, output, session) {
     c("Species", "Strain", "Genome", "Raw_lib", "Progress", "Action")
   )
   
-  # Render annotation table - only show finished curations (status = 11)
+  # Render annotation table - only show finished curations (status >= 9)
   output$teAnnotationData <- renderDT({
     tbl <- masterTable()
     
     if ("Message" %in% colnames(tbl)) {
       tbl <- tbl %>% dplyr::select(Message)
     } else {
-      # Filter to only show finished curations (status = 11)
+      # Filter to only show finished curations (status >= 9)
       tbl <- tbl %>% 
-        dplyr::filter(Status == 11) %>%
         dplyr::select(Species, Strain, Genome, Raw_lib, Progress, Action)
       
       if (nrow(tbl) == 0) {
@@ -597,11 +599,21 @@ initMainServer <- function(input, output, session) {
   
   observe({
     status <- mchStatus()
-    updateTabsetPanel(session, inputId = "mchTabs"
-                      , selected = ifelse(grepl(as.character(status), x = "01234"), yes = "01234"
-                                          , no = ifelse(grepl(as.character(status), x = "567"), yes = "567"
-                                                        , no = ifelse(grepl(status, x = "1011"), yes = "1011", no = as.character(status))))
-    )
+    # Tab panel values defined in the UI: "mchInput", "01234", "567", "9" (3rd MC), "1011"
+    selected_tab <- if (!is.numeric(status)) {
+      as.character(status)
+    } else if (status %in% 2:4) {
+      "01234"
+    } else if (status == 5) {
+      "567"
+    } else if (status == 6) {
+      "9"   # the 3rd MC tab has value = "9" in the UI
+    } else if (status %in% 7:10) {
+      "1011"
+    } else {
+      as.character(status)
+    }
+    updateTabsetPanel(session, inputId = "mchTabs", selected = selected_tab)
   })
   
   # Helper function to clear teLibs reactive values
@@ -749,7 +761,7 @@ initMainServer <- function(input, output, session) {
   #############-
 
   #############-
-  ## Annotation module ----
+  # Annotation module ----
   #############-
   annotationServer(
     id = "annotation",

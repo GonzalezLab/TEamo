@@ -33,7 +33,8 @@ logPanelServer <- function(id, log_path,
                            title = "Log file",
                            nLines = NULL,
                            refresh_ms = 500,
-                           finished_token = "MCHelper with TE-Aid successfully run") {
+                           finished_token = "MCHelper with TE-Aid successfully run"
+                           , trigger = function(...) NULL) {
   
   moduleServer(id, function(input, output, session) {
     
@@ -177,6 +178,7 @@ logPanelServer <- function(id, log_path,
       
       if (any(grepl(pattern = finished_token, x = last_line))) {
         finished_once(TRUE)
+        trigger(TRUE)
         if (dev_mode) {
           shinyjs::delay(5000, {# time to read the log and then auto-close
             removeUI(selector = paste0("#", panel_id))

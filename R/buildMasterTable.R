@@ -107,7 +107,7 @@ parseTePaths <- function(paths) {
 #'   - If no genomes are supplied, a one-row tibble with a Message and Status=0
 #'     is returned.
 #'   - If genomes exist but no TE libraries, the genomes are returned with
-#'     Raw_lib = NA and Status = -1.
+#'     Raw_lib = NA and Status = 0.
 #'   - When both are present, the function left-joins genomes to TE files and
 #'     computes a Status for each row using updateFileNames() and getMchStatus().
 #'   - Original genome filenames are displayed when available.
@@ -135,7 +135,7 @@ buildMasterTable <- function(fileNames) {
   # --- No genomes → message table
   if (length(genomeFiles) == 0) {
     return(tibble(
-      Message = "No genomes available. Please upload them from the TE modeling section."
+      Message = "No genomes available. Please upload them from the Repeat finder section."
       , Status = 0
     ))
   }
@@ -146,7 +146,7 @@ buildMasterTable <- function(fileNames) {
   # --- No TE libraries yet (valid state)
   if (length(teFiles) == 0) {
     genome_tbl$Raw_lib <- NA_character_
-    genome_tbl$Status  <- -1
+    genome_tbl$Status  <- 0
     return(genome_tbl)
   }
   
@@ -164,8 +164,8 @@ buildMasterTable <- function(fileNames) {
     getMchStatus(fn) 
   }) %>% unlist()
   
-  # Hide library name when RM2 is still running (Status = -2)
-  master$Raw_lib[master$Status == -2] <- NA_character_
+  # Hide library name when repeat finder is still running (Status = 1)
+  master$Raw_lib[master$Status == 1] <- NA_character_
   
   master
 }
