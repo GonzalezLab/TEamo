@@ -82,10 +82,10 @@ workflow {
 
     // Create channel from sample sheet
     if (params.input == null) {
-        error "Please provide a samplesheet CSV file with --samplesheet (csv)"
+        error "Please provide an input TSV file with --input"
     }
 
-    ch_input = channel
+    ch_input = Channel
         .fromPath(params.input)
         .splitCsv(header: true, sep: '\t')
         .map { row ->
