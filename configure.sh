@@ -48,8 +48,8 @@ fi
 nextflow run nf_modules/install.nf
 echo "Created conda environments using nextflow"
 
-HiTE_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
-TEammo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 2 | tail -n 1)
+TEammo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
+HiTE_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 2 | tail -n 1)
 
 ## temporary setting
 CONDA_VERBOSITY=1
