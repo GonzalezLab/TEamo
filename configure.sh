@@ -27,7 +27,12 @@ else
     curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
     bash Miniforge3-$(uname)-$(uname -m).sh
     source ~/.bashrc
-    exit 1
+    # exit 1
+    # Load conda manually (important!)
+    CONDA_PATH="$HOME/miniforge3"
+    source "$CONDA_PATH/etc/profile.d/conda.sh"
+
+    echo "Miniforge installed successfully"
 fi
 
 echo "Using solver: $SOLVER"
