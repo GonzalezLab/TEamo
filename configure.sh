@@ -2,7 +2,7 @@
 
 # Setup conda and conda environment
 
-## Check/Install conda/mamba and define solver
+## Define solver
 
 if command -v mamba >/dev/null 2>&1; then
     echo "mamba is available"
@@ -24,10 +24,32 @@ elif command -v conda >/dev/null 2>&1; then
 
 else
     echo "Neither conda nor mamba is installed"
-    exit 1
+    curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+    bash Miniforge3-$(uname)-$(uname -m).sh -b -c
+    source ~/.bashrc
+    # exit 1
+    # Load conda manually (important!)
+    CONDA_PATH="$HOME/miniforge3"
+    source "$CONDA_PATH/etc/profile.d/conda.sh"
+    SOLVER="mamba"
+    echo "Miniforge installed successfully"
 fi
 
 echo "Using solver: $SOLVER"
+
+## Check nextflow installation
+if command -v nextflow >/dev/null 2>&1; then
+  echo "Nextflow is present in the path"
+else
+  echo "Nextflow is not present in the path, installing it in base conda environment"
+  $SOLVER install -y bioconda::nextflow
+fi
+# This is just to create the conda environments, heliano fails as has not been configured yet
+nextflow run main.nf -stub-run --input samplesheet_test.tsv
+echo "Created conda environments using nextflow"
+
+HiTE_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
+TEammo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 2 | tail -n 1)
 
 ## temporary setting
 CONDA_VERBOSITY=1
@@ -38,7 +60,7 @@ if $SOLVER list --name TEammo >/dev/null 2>&1; then
     echo "TEammo environment exists"
 else
     echo "TEammo environment does not exist, creating it with $SOLVER..."
-    $SOLVER env create -f TEammo.yml -y
+    ln -s $TEammo_env_path $CONDA_PREFIX/envs/TEammo
 fi
 
 ## Check for HiTE env
@@ -46,13 +68,14 @@ fi
 if $SOLVER list --name HiTE >/dev/null 2>&1; then
     echo "HiTE environment exists"
 else
-    echo "HiTE environment does not exist, creating it with $SOLVER..."
-    $SOLVER env create -f HiTE/environment.yml -y
+    echo "HiTE environment does not exist, symlink it to nextflow conda environment"
+    ln -s $HiTE_env_path $CONDA_PREFIX/envs/HiTE
 fi
 
 # Setup Heliano
 echo "Configuring Heliano"
-cd heliano && $SOLVER run -n TEammo bash configure.sh && cd ..
+cd heliano && $SOLVER run -n TEammo bash configure.sh
+cd ..
 
 # Setup HiTE
 
@@ -66,7 +89,7 @@ source ~/.bashrc
 if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
     
-    unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
+    conda run -n TEammo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
 
     $SOLVER run -n TEammo \
         makeblastdb \
