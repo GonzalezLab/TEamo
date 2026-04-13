@@ -18,7 +18,7 @@ process HiTE {
     
     """
     python ${projectDir}/HiTE/configure.py
-    # source ~/.bashrc #uncomment if it throws an error 
+    source ~/.bashrc #uncomment if it throws an error 
     # Model Repeats with HiTE. Is the temporal dir really needed?
     mkdir ./HiTE_tmp
 

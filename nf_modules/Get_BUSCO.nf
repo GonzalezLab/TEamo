@@ -1,5 +1,5 @@
 process Get_BUSCO {
-    tag "$meta.id"
+    tag "$meta.busco_db"
     label 'process_low'
 
     conda "${projectDir}/TEammo.yml"
@@ -7,7 +7,7 @@ process Get_BUSCO {
     storeDir "${params.outdir}/BUSCO_libs"
 
     input:
-    tuple val(meta), path(fasta)
+    val(meta)
 
     output:
     tuple val(meta), path("${meta.busco_db}_ALL.hmm"), emit: busco_hmms

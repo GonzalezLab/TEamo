@@ -7,10 +7,10 @@ process Genome_Clean {
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
     input:
-    tuple val(meta), path(fasta), path(rawLib)
+    tuple val(meta), path(fasta), val(rawLib)
 
     output:
-    tuple val(meta), path("assembly_for_TEammo.fasta"), path(rawLib), emit: fasta
+    tuple val(meta), path("assembly_for_TEammo.fasta"), val(rawLib), emit: fasta
 
     script:
     def threads = task.ext.pa_threads ?: task.cpus
