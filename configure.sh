@@ -24,6 +24,8 @@ elif command -v conda >/dev/null 2>&1; then
 
 else
     echo "Neither conda nor mamba is installed"
+    curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
+    bash Miniforge3-$(uname)-$(uname -m).sh
     exit 1
 fi
 
