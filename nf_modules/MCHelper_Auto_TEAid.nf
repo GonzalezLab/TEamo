@@ -49,7 +49,7 @@ process MCHelper_Auto_TEAid {
     """
     mkdir -p AutoCurated AutoCurated/MI_MCH CompleteModels IncompleteModels StandByModels
 
-    # copy the make_fasta scirpt to workdir
+    # copy the make_fasta script to workdir
     mkdir -p scripts
     cp ${projectDir}/scripts/make_fasta_from_blast.sh scripts/
     chmod +x scripts/make_fasta_from_blast.sh
