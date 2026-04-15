@@ -10,39 +10,6 @@ import subprocess
 from numpy import dtype
 
 
-def extract_seq_nor(seq_list_file, fasta_file, already_there_file, outfile):
-    seq_list = [x.replace('\n', '').split("#")[0] for x in
-                open(seq_list_file).readlines()]  # list file (one id per line)
-    kept_seqs = []
-    remove_seqs = []
-    already_kept = [str(te.id).split("#")[0] for te in SeqIO.parse(already_there_file, "fasta")]
-
-    for seq in SeqIO.parse(fasta_file, "fasta"):
-        real_TE_name = str(seq.id).split("#")[0].replace("\n", "")
-        if real_TE_name not in seq_list and real_TE_name not in already_kept:
-            kept_seqs.append(seq)
-        else:
-            remove_seqs.append(seq)
-
-    print("Number of kept sequences: " + str(len(kept_seqs)))
-    SeqIO.write(kept_seqs, outfile, "fasta")
-
-
-def extract_seqs(seq_list_file, fasta_file, outfile):
-    seq_list = [x.replace('\n', '').split("#")[0] for x in open(seq_list_file).readlines()]
-    kept_seqs = []
-    remove_seqs = []
-
-    for seq in SeqIO.parse(fasta_file, "fasta"):
-        if str(seq.id).split("#")[0].replace("\n", "") in seq_list:
-            kept_seqs.append(seq)
-        else:
-            remove_seqs.append(seq)
-
-    print("Number of kept sequences: " + str(len(kept_seqs)))
-    SeqIO.write(kept_seqs, outfile, "fasta")
-
-
 def extract_seqs_from_list(seq_list_input, fasta_file, outfile):
     seq_list = [x.replace('\n', '').split("#")[0] for x in seq_list_input]
     kept_seqs = []
@@ -322,25 +289,6 @@ if __name__ == '__main__':
 
     option = sys.argv[1]
 
-    if option == "extractseq_nor":
-        if len(sys.argv) == 6:
-            seq_list_file = sys.argv[2]  # sequences to not include
-            fasta_file = sys.argv[3]  # fasta file with all the sequences
-            already_there_file = sys.argv[4]  # fasta file with already included sequences
-            outfile = sys.argv[5]  # Path/name of the output file
-            extract_seq_nor(seq_list_file, fasta_file, already_there_file, outfile)
-        else:
-            print("ERROR in parameters, usage: python3 "+sys.argv[0]+" extractseq_nor seq_list_to_exclude.txt file_with_all_sequences.fasta file_with_already_included_seqs.fasta path/to/output.fasta")
-            sys.exit(0)
-    elif option == "extractseq":
-        if len(sys.argv) == 5:
-            seq_list_file = sys.argv[2]  # List of sequences to extract (without ">")
-            fasta_file = sys.argv[3]  # Fasta file containing the sequences to extract
-            outfile = sys.argv[4]  # Path/name of the output file
-            extract_seqs(seq_list_file, fasta_file, outfile)
-        else:
-            print("ERROR in parameters, usage: python3 "+sys.argv[0]+" extractseq seq_list_to_extract.txt file_with_all_sequences.fasta path/to/output.fasta")
-            sys.exit(0)
     elif option == "rename":
         if len(sys.argv) == 5:
             library = sys.argv[2]  # Fasta file containing the sequences to rename
