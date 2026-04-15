@@ -36,7 +36,7 @@ else
 fi
 
 echo "Using solver: $SOLVER"
-CONDA_PREFIX=$($SOLVER info --base)
+CONDA_PREFIX=$(conda info --base)
 ## Check nextflow installation
 if command -v nextflow >/dev/null 2>&1; then
   echo "Nextflow is present in the path"
@@ -45,7 +45,7 @@ else
   $SOLVER install -y bioconda::nextflow
 fi
 # This is just to create the conda environments, heliano fails as has not been configured yet
-nextflow run nf_modules/install.nf
+$SOLVER run -n base nextflow run nf_modules/install.nf
 echo "Created conda environments using nextflow"
 
 TEammo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
@@ -59,7 +59,7 @@ CONDA_VERBOSITY=1
 if $SOLVER list --name TEammo >/dev/null 2>&1; then
     echo "TEammo environment exists"
 else
-    echo "TEammo environment does not exist, creating it with $SOLVER..."
+    echo "TEammo environment does not exist, symlink it to nextflow conda environment"
     ln -s $TEammo_env_path $CONDA_PREFIX/envs/TEammo
 fi
 
