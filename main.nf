@@ -56,7 +56,7 @@ workflow {
     nextflow run main.nf --input <path to input data samplesheet > --outdir <path to output directory>
 
     Mandatory arguments:
-    --input                   Path to input data samplesheet (must be a tsv with 6 columns)
+    --input                   Path to input data samplesheet (must be a tsv with at least 6 columns)
                               Columns: fasta,accession,species,strain,busco_db,rawLib
                                 Each line in the samplesheet is a distinct genome/sample to be independently prepared for manual TE library curation.
                                 fasta: A path to genome fasta file. You only need to enter a fasta or accession. fasta will be used if both are provided.
