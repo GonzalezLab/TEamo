@@ -104,6 +104,6 @@ if (dev_mode){
     dir.create("data/dev/toy/RM2_output", recursive = TRUE)
     # Toy library uses "RM2-Heliano" prefix with -rawLib.fa suffix
     file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dev/toy/RM2_output/RM2-Heliano-rawLib.fa")
-    writeLines("Toy library included in MCHelper", con = "data/dev/toy/RM2_output/toy-rmod.log")
+    writeLines("Toy library included in MCHelper", con = "data/dev/toy/RM2_output/dev_toy-rmod.log")
   }
 }

@@ -6,41 +6,9 @@ import io
 import os
 import pandas as pd
 import subprocess
+import shutil
 
 from numpy import dtype
-
-
-def extract_seq_nor(seq_list_file, fasta_file, already_there_file, outfile):
-    seq_list = [x.replace('\n', '').split("#")[0] for x in
-                open(seq_list_file).readlines()]  # list file (one id per line)
-    kept_seqs = []
-    remove_seqs = []
-    already_kept = [str(te.id).split("#")[0] for te in SeqIO.parse(already_there_file, "fasta")]
-
-    for seq in SeqIO.parse(fasta_file, "fasta"):
-        real_TE_name = str(seq.id).split("#")[0].replace("\n", "")
-        if real_TE_name not in seq_list and real_TE_name not in already_kept:
-            kept_seqs.append(seq)
-        else:
-            remove_seqs.append(seq)
-
-    print("Number of kept sequences: " + str(len(kept_seqs)))
-    SeqIO.write(kept_seqs, outfile, "fasta")
-
-
-def extract_seqs(seq_list_file, fasta_file, outfile):
-    seq_list = [x.replace('\n', '').split("#")[0] for x in open(seq_list_file).readlines()]
-    kept_seqs = []
-    remove_seqs = []
-
-    for seq in SeqIO.parse(fasta_file, "fasta"):
-        if str(seq.id).split("#")[0].replace("\n", "") in seq_list:
-            kept_seqs.append(seq)
-        else:
-            remove_seqs.append(seq)
-
-    print("Number of kept sequences: " + str(len(kept_seqs)))
-    SeqIO.write(kept_seqs, outfile, "fasta")
 
 
 def extract_seqs_from_list(seq_list_input, fasta_file, outfile):
@@ -211,7 +179,7 @@ def count_domains_by_order(profiles, order):
     return right_doms, other_doms
 
 
-def stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolkit_path):
+def stand_by_filtering(fasta_file, features_table_path, flf_path, species, te_aid_path):
     features_table = pd.read_csv(features_table_path, sep='\t')
     flf = pd.read_csv(flf_path, sep='\t')
     to_keep = []
@@ -267,7 +235,7 @@ def stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolk
                         stdout=subprocess.PIPE, text=True)
 
                     # Step2 blastp the ORF against the TE+Aid dataset
-                    command = f"blastp -query TE.orfs -db "+toolkit_path+"/TE-Aid-master/db/RepeatPeps.lib -outfmt 6 | sort -k1,1 -k12,12nr | sort -u -k1,1 | sed 's/#/--/g'"
+                    command = f"blastp -query TE.orfs -db "+te_aid_path+"/db/RepeatPeps.lib -outfmt 6 | sort -k1,1 -k12,12nr | sort -u -k1,1 | sed 's/#/--/g'"
                     output = subprocess.check_output(command, shell=True).decode()
                     if len(output) > 0:
                         blastresult = pd.read_csv(io.StringIO(output), sep='\t', header=None)
@@ -283,42 +251,6 @@ def stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolk
 
     SeqIO.write(to_keep, species + "_standBy_kept.fa", "fasta")
     SeqIO.write(to_remove, species + "_standBy_v3.fa", "fasta")
-
-
-def cut_pipeline(fasta_file, seqname, pos_start, pos_end, genome, te_aid_path):
-    extract_seqs_from_list([seqname], fasta_file, "extracted_seq.fa")
-    cut_seq = [te for te in SeqIO.parse("extracted_seq.fa", "fasta")]
-    cut_seq = cut_seq[0]
-    cut_seq.seq = cut_seq.seq[pos_start:pos_end]
-    cut_seq.description = ""
-    SeqIO.write([cut_seq], seqname.split("#")[0] + ".fa", "fasta")
-    os.remove("extracted_seq.fa")
-    output = subprocess.run(
-        [te_aid_path + '/TE-Aid', '-q', seqname.split("#")[0] + ".fa", '-g', genome, '-o', seqname.split("#")[0] + ".fa_teAid"],
-        stdout=subprocess.PIPE, text=True)
-
-    # Create a file with the coverage:
-    # run blastn command and read output into pandas dataframe
-    command = f"blastn -query {seqname.split('#')[0] + '.fa'} -db {genome} -evalue 10e-8 -num_threads 1 -outfmt '6 qstart qend'"
-    output = subprocess.check_output(command, shell=True).decode()
-
-    if len(output) > 0:
-        blast = pd.read_csv(io.StringIO(output), sep='\t', header=None)
-        # create matrix of zeros with dimensions based on length of blast dataframe and cons_len variable
-        coverage = np.zeros((len(blast), len(cut_seq.seq)), dtype=np.bool_)
-
-        # iterate over rows of blast dataframe and set corresponding values in coverage matrix
-        for i, row in blast.iterrows():
-            start = int(row[0]) - 1
-            end = int(row[1]) - 1
-            if start <= end:
-                coverage[i][start:end + 1] = 1
-            else:
-                coverage[i][end:start + 1] = 1
-
-        # calculate column sums of coverage matrix and write to file
-        coverage_sum = np.sum(coverage, axis=0, dtype=np.int32).T
-        np.savetxt("TE_coverage.tab", coverage_sum, delimiter=",", fmt='%s')
 
 
 def rename_duplicates(input_fasta, output_fasta):
@@ -352,32 +284,12 @@ if __name__ == '__main__':
     matrix = toolkit_path + "/25p41g.matrix"
     lib_path = toolkit_path + "/fastalib_Repbase_JS.fasta"
     cross_match_path = toolkit_path + "/Cross_match/"
-    te_aid_path = toolkit_path + "/TE-Aid-master/"
     tolerance = 0.10
     score = 300
 
     option = sys.argv[1]
 
-    if option == "extractseq_nor":
-        if len(sys.argv) == 6:
-            seq_list_file = sys.argv[2]  # sequences to not include
-            fasta_file = sys.argv[3]  # fasta file with all the sequences
-            already_there_file = sys.argv[4]  # fasta file with already included sequences
-            outfile = sys.argv[5]  # Path/name of the output file
-            extract_seq_nor(seq_list_file, fasta_file, already_there_file, outfile)
-        else:
-            print("ERROR in parameters, usage: python3 "+sys.argv[0]+" extractseq_nor seq_list_to_exclude.txt file_with_all_sequences.fasta file_with_already_included_seqs.fasta path/to/output.fasta")
-            sys.exit(0)
-    elif option == "extractseq":
-        if len(sys.argv) == 5:
-            seq_list_file = sys.argv[2]  # List of sequences to extract (without ">")
-            fasta_file = sys.argv[3]  # Fasta file containing the sequences to extract
-            outfile = sys.argv[4]  # Path/name of the output file
-            extract_seqs(seq_list_file, fasta_file, outfile)
-        else:
-            print("ERROR in parameters, usage: python3 "+sys.argv[0]+" extractseq seq_list_to_extract.txt file_with_all_sequences.fasta path/to/output.fasta")
-            sys.exit(0)
-    elif option == "rename":
+    if option == "rename":
         if len(sys.argv) == 5:
             library = sys.argv[2]  # Fasta file containing the sequences to rename
             short_name = sys.argv[3]  # Short name of the species (i.e. Dmel for D. melanogaster)
@@ -420,24 +332,14 @@ if __name__ == '__main__':
             features_table_path = sys.argv[3]  # Tabular file containing structural features from MCHelper (denovoLibTEs_PC.classif)
             flf_path = sys.argv[4]  # Tabular file containing number of full-length copies from MCHelper (fullLengthFrag.txt)
             species = sys.argv[5]  # Short name of the species (i.e. Dmel for D. melanogaster)
-            toolkit_path = os.path.dirname(os.path.realpath(__file__))
-            stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolkit_path)
+            te_aid_bin = shutil.which("TE-Aid")
+            if te_aid_bin is None:
+                print("Installation error: TE-Aid not found in PATH. Please install TE-Aid and add it to your PATH.")
+                sys.exit(1)
+            te_aid_path = os.path.dirname(te_aid_bin)
+            stand_by_filtering(fasta_file, features_table_path, flf_path, species, te_aid_path)
         else:
             print("ERROR in parameters, usage: python3 "+sys.argv[0]+" stand_by_filtering file_with_sequences_tobe_filtered.fasta /path/to/MCHelper_output/denovoLibTEs_PC.classif /path/to/MCHelper_output/fullLengthFrag.txt short_species_name path/to/output.fasta")
-            sys.exit(0)
-    elif option == "cut_pipeline":
-        if len(sys.argv) == 7:
-            if not os.path.exists(te_aid_path):
-                print("Installation error: Please set up the variable 'te_aid_path' correctly")
-                sys.exit(0)
-            fasta_file = sys.argv[2]  # Fasta file containing the sequences to filter
-            seqname = sys.argv[3]  # Tabular file containing structural features from MCHelper (denovoLibTEs_PC.classif)
-            pos_start = int(sys.argv[4])  # Tabular file containing number of full-length copies from MCHelper (fullLengthFrag.txt)
-            pos_end = int(sys.argv[5])  # Short name of the species (i.e. Dmel for D. melanogaster)
-            genome = sys.argv[6]
-            cut_pipeline(fasta_file, seqname, pos_start, pos_end, genome, te_aid_path)
-        else:
-            print("ERROR in parameters, usage: python3 "+sys.argv[0]+" cut_pipeline file_with_the_sequence_tobe_cut.fasta seq_id pos_start pos_end genome")
             sys.exit(0)
 
     elif option == "rename_duplicates":
@@ -451,6 +353,6 @@ if __name__ == '__main__':
                 0] + " rename_duplicates TE_library.fasta TE_library_without_duplicates.fasta")
             sys.exit(0)
     else:
-        print("The option "+option+" is not valid. Options: extractseq, extractseq_nor, assign_families, 707070_filtering, and stand_by_filtering")
+        print("The option "+option+" is not valid. Options: rename, assign_families, 707070_filtering, stand_by_filtering, rename_duplicates")
         sys.exit(0)
         

@@ -72,6 +72,20 @@ else
     ln -s $HiTE_env_path $CONDA_PREFIX/envs/HiTE
 fi
 
+# Setup TE+Aid
+
+if command -v TE-Aid >/dev/null 2>&1; then
+    echo "TE-Aid is available"
+else
+    TE_AID_PATH="$(pwd -P)/TE-Aid"
+    BASHRC_PATH_LINE="export PATH=\"\$PATH:$TE_AID_PATH\""
+    if grep -Fqx "$BASHRC_PATH_LINE" ~/.bashrc 2>/dev/null; then
+        echo "TE-Aid path already present in ~/.bashrc"
+    else
+        printf '%s\n' "$BASHRC_PATH_LINE" >> ~/.bashrc
+        echo "TE-Aid added to the path"
+    fi
+fi
 # Setup Heliano
 echo "Configuring Heliano"
 cd heliano && $SOLVER run -n TEammo bash configure.sh
