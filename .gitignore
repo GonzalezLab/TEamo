@@ -8,6 +8,7 @@ BUSCO_libs/*
 HELIANO/*
 mchelper-ats/db/*
 data/*
+work/*
 
 # History files
 .Rhistory
@@ -65,3 +66,10 @@ package-lock.json
 
 # Big fasta from curation toolkit
 Curation_toolkit/fastalib_Repbase_JS.fasta
+
+# Nextflow hidden files
+.nextflow*
+
+blastn.txt
+teammo.log
+toy_data/*

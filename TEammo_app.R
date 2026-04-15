@@ -57,17 +57,6 @@ teClassification <- rbind(
   , c("", "Unclassified", "", "Unclassified")
 )
 
-#check nematoda BUSCO libs
-if(!file.exists("data/BUSCO_libs/diptera_odb12_ALL.hmm")){
-  dir.create("data/BUSCO_libs")
-  cat("BUSCO library for diptera not found, downloading version 12 ----\n")
-  system("wget https://busco-data.ezlab.org/v5/data/lineages/diptera_odb12.2025-07-01.tar.gz -O - > data/BUSCO_libs/diptera_odb12.2025-07-01.tar.gz && cd data/BUSCO_libs && tar xzf diptera_odb12.2025-07-01.tar.gz")
-  cat("Concatenating hmm files into one species file.....\n")
-  system("cat data/BUSCO_libs/diptera_odb12/hmms/*.hmm > data/BUSCO_libs/diptera_odb12_ALL.hmm")
-  cat("Cleanning intermediate files ----\n")
-  system("rm -rd data/BUSCO_libs/*.tar.gz data/BUSCO_libs/diptera_odb12")
-}else{cat("Diptera busco lib already existing\n\n")}
-
 #check for MCHelper databases ----
 if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
   cat("\nAdding MCHelper databases ----\n")

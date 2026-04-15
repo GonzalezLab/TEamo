@@ -37,10 +37,11 @@ getMchStatus <- function(fn){
   # Extract strain from the path (stored in teBase)
   # teBase format: "./data/species/strain"
   strain <- basename(fn$teBase)
+  species <- basename(dirname(fn$teBase))
   
   # Check for the FINAL RM2 log file (not in RM_ temp directory)
-  # When RM2 finishes, it creates strain-rmod.log in the root of rm2Dir
-  finalRm2Log <- file.path(fn$rm2Dir, paste0(strain, "-rmod.log"))
+  # When RM2 finishes, it creates species_strain-rmod.log in the root of rm2Dir
+  finalRm2Log <- file.path(fn$rm2Dir, paste0(species, "_", strain, "-rmod.log"))
   
   if(!file.exists(finalRm2Log)) {
     # Final log doesn't exist - check if repeat finder is running

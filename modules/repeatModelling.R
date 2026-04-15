@@ -77,7 +77,9 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
       
       if("RM2" %in% selectedTools) {
         strain <- fileNames$teGenome %>% parsePath(position = 4)
-        rm2Log <- paste0(fileNames$rm2Dir, "/", strain, "-rmod.log")
+        species <- fileNames$teGenome %>% parsePath(position = 3)
+        sample_id <- paste0(species, "_", strain)
+        rm2Log <- file.path(fileNames$rm2Dir, paste0(sample_id, "-rmod.log"))
         
 
         
@@ -89,13 +91,13 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           create_db(
             teGenome = fileNames$teGenome
             , outDir = fileNames$rm2Dir
-            , strain = strain
+            , strain = sample_id
             , modal = modal
           )
           
           rm2TmpLog <- run_RM2(
             outDir = fileNames$rm2Dir
-            , strain = strain
+            , strain = sample_id
             , nCores = input$nCores
             , modal = modal
             , libraryFile = libraryFile
