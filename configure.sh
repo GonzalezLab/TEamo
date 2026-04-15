@@ -36,7 +36,7 @@ else
 fi
 
 echo "Using solver: $SOLVER"
-
+CONDA_PREFIX=$($SOLVER info --base)
 ## Check nextflow installation
 if command -v nextflow >/dev/null 2>&1; then
   echo "Nextflow is present in the path"
