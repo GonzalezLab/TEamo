@@ -179,7 +179,7 @@ def count_domains_by_order(profiles, order):
     return right_doms, other_doms
 
 
-def stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolkit_path):
+def stand_by_filtering(fasta_file, features_table_path, flf_path, species, te_aid_path):
     features_table = pd.read_csv(features_table_path, sep='\t')
     flf = pd.read_csv(flf_path, sep='\t')
     to_keep = []
@@ -235,7 +235,7 @@ def stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolk
                         stdout=subprocess.PIPE, text=True)
 
                     # Step2 blastp the ORF against the TE+Aid dataset
-                    command = f"blastp -query TE.orfs -db "+toolkit_path+"/TE-Aid-master/db/RepeatPeps.lib -outfmt 6 | sort -k1,1 -k12,12nr | sort -u -k1,1 | sed 's/#/--/g'"
+                    command = f"blastp -query TE.orfs -db "+te_aid_path+"/db/RepeatPeps.lib -outfmt 6 | sort -k1,1 -k12,12nr | sort -u -k1,1 | sed 's/#/--/g'"
                     output = subprocess.check_output(command, shell=True).decode()
                     if len(output) > 0:
                         blastresult = pd.read_csv(io.StringIO(output), sep='\t', header=None)
@@ -284,8 +284,6 @@ if __name__ == '__main__':
     matrix = toolkit_path + "/25p41g.matrix"
     lib_path = toolkit_path + "/fastalib_Repbase_JS.fasta"
     cross_match_path = toolkit_path + "/Cross_match/"
-    te_aid = shutil.which("TE-Aid")
-    te_aid_path = os.path.dirname(te_aid)
     tolerance = 0.10
     score = 300
 
@@ -334,8 +332,12 @@ if __name__ == '__main__':
             features_table_path = sys.argv[3]  # Tabular file containing structural features from MCHelper (denovoLibTEs_PC.classif)
             flf_path = sys.argv[4]  # Tabular file containing number of full-length copies from MCHelper (fullLengthFrag.txt)
             species = sys.argv[5]  # Short name of the species (i.e. Dmel for D. melanogaster)
-            toolkit_path = os.path.dirname(os.path.realpath(__file__))
-            stand_by_filtering(fasta_file, features_table_path, flf_path, species, toolkit_path)
+            te_aid_bin = shutil.which("TE-Aid")
+            if te_aid_bin is None:
+                print("Installation error: TE-Aid not found in PATH. Please install TE-Aid and add it to your PATH.")
+                sys.exit(1)
+            te_aid_path = os.path.dirname(te_aid_bin)
+            stand_by_filtering(fasta_file, features_table_path, flf_path, species, te_aid_path)
         else:
             print("ERROR in parameters, usage: python3 "+sys.argv[0]+" stand_by_filtering file_with_sequences_tobe_filtered.fasta /path/to/MCHelper_output/denovoLibTEs_PC.classif /path/to/MCHelper_output/fullLengthFrag.txt short_species_name path/to/output.fasta")
             sys.exit(0)
@@ -351,6 +353,6 @@ if __name__ == '__main__':
                 0] + " rename_duplicates TE_library.fasta TE_library_without_duplicates.fasta")
             sys.exit(0)
     else:
-        print("The option "+option+" is not valid. Options: extractseq, extractseq_nor, assign_families, 707070_filtering, and stand_by_filtering")
+        print("The option "+option+" is not valid. Options: rename, assign_families, 707070_filtering, stand_by_filtering, rename_duplicates")
         sys.exit(0)
         
