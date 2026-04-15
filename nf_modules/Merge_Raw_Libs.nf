@@ -16,10 +16,15 @@ process Merge_Raw_Libs {
     script:
     // Determine tool names from the actual library filenames provided
     def libs_list = (libraries instanceof List ? libraries : [libraries]).findAll { it != null }
-    def tools_used = libs_list
+    def detected_tools = libs_list
         .collect { f -> f.name.split('-')[0] }
         .unique()
-        .sort()
+    
+    // Keep library naming consistent with the app convention:
+    // RM2 first, then Heliano, then HiTE. Preserve any other tools afterward.
+    def preferred_tool_order = ['RM2', 'Heliano', 'HiTE']
+    def tools_used = preferred_tool_order.findAll { it in detected_tools } +
+        detected_tools.findAll { !(it in preferred_tool_order) }
     
     // Create dynamic output name
     lib_name = tools_used.join('-') + '-rawLib.fa'
