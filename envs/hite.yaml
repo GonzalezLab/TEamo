@@ -1,8 +1,0 @@
-# This file is intentionally inactive.
-# The previous HiTE Conda environment definition was not referenced by any
-# Nextflow module or configuration in this PR, so it has been removed to
-# avoid confusion and dependency drift.
-#
-# If HiTE requires a Conda environment in the future, add the environment
-# definition back only when it is wired to the corresponding Nextflow
-# module/config.
