@@ -89,7 +89,7 @@ source ~/.bashrc
 if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
     
-    conda run -n TEammo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
+    $SOLVER run -n TEammo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
 
     $SOLVER run -n TEammo \
         makeblastdb \
