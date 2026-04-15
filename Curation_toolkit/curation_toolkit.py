@@ -6,6 +6,7 @@ import io
 import os
 import pandas as pd
 import subprocess
+import shutil
 
 from numpy import dtype
 
@@ -283,13 +284,14 @@ if __name__ == '__main__':
     matrix = toolkit_path + "/25p41g.matrix"
     lib_path = toolkit_path + "/fastalib_Repbase_JS.fasta"
     cross_match_path = toolkit_path + "/Cross_match/"
-    te_aid_path = toolkit_path + "/TE-Aid-master/"
+    te_aid = shutil.which("TE-Aid")
+    te_aid_path = os.path.dirname(te_aid)
     tolerance = 0.10
     score = 300
 
     option = sys.argv[1]
 
-    elif option == "rename":
+    if option == "rename":
         if len(sys.argv) == 5:
             library = sys.argv[2]  # Fasta file containing the sequences to rename
             short_name = sys.argv[3]  # Short name of the species (i.e. Dmel for D. melanogaster)
