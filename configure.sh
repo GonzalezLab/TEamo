@@ -76,9 +76,15 @@ fi
 
 if command -v TE-Aid >/dev/null 2>&1; then
     echo "TE-Aid is available"
-else 
-    echo 'export PATH="$PATH:$(pwd)/TE-Aid' >> ~/.bashrc
-    echo "TE-Aid added to the path"
+else
+    TE_AID_PATH="$(pwd -P)/TE-Aid"
+    BASHRC_PATH_LINE="export PATH=\"\$PATH:$TE_AID_PATH\""
+    if grep -Fqx "$BASHRC_PATH_LINE" ~/.bashrc 2>/dev/null; then
+        echo "TE-Aid path already present in ~/.bashrc"
+    else
+        printf '%s\n' "$BASHRC_PATH_LINE" >> ~/.bashrc
+        echo "TE-Aid added to the path"
+    fi
 fi
 # Setup Heliano
 echo "Configuring Heliano"
