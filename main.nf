@@ -152,18 +152,16 @@ workflow {
     ch_clean_genome
         .branch { meta, fasta, rawLib ->
             has_rawLib: rawLib != null
-                return tuple(meta, fasta, rawLib)
             no_rawLib: rawLib == null
-                return tuple(meta, fasta)
         }
         .set { ch_by_rawlib }
 
     // Samples WITHOUT rawLib: run repeat finders
-    RM2_Model(ch_by_rawlib.no_rawLib)
+    RM2_Model(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) })
 
-    if (params.heliano) { Heliano(ch_by_rawlib.no_rawLib) }
+    if (params.heliano) { Heliano(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
 
-    if (params.hite) { HiTE(ch_by_rawlib.no_rawLib) }
+    if (params.hite) { HiTE(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
 
     // Samples WITH rawLib: skip all repeat finders, create dummy log
     RawLib(ch_by_rawlib.has_rawLib.map { meta, fasta, rawLib -> tuple(meta, rawLib) })
