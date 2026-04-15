@@ -129,17 +129,18 @@ workflow {
     ch_input
         .branch { meta, genome_input, input_type, rawLib ->
             fasta: input_type == 'fasta'
-                return tuple(meta, genome_input, rawLib)
             accession: input_type == 'accession'
-                return tuple(meta, genome_input, rawLib)
         }
         .set { ch_branched }
 
 
     // Do get genome on the accession branch of input channel
-    Get_NCBI_Genome(ch_branched.accession)
+    ch_accession = ch_branched.accession
+        .map { meta, genome_input, input_type, rawLib -> tuple(meta, genome_input, rawLib) }
+    Get_NCBI_Genome(ch_accession)
 
     ch_all_genomes = ch_branched.fasta
+        .map { meta, genome_input, input_type, rawLib -> tuple(meta, genome_input, rawLib) }
         .mix(Get_NCBI_Genome.out.fasta)
 
     Genome_Clean(ch_all_genomes)
