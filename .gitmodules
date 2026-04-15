@@ -10,3 +10,6 @@
 [submodule "HiTE"]
 	path = HiTE
 	url = https://github.com/CSU-KangHu/HiTE.git
+[submodule "TE-Aid"]
+	path = TE-Aid
+	url = https://github.com/clemgoub/TE-Aid
