@@ -4,6 +4,22 @@ This document tracks all significant changes made to the TEammo application.
 
 ---
 
+## Nextflow integration
+- Removed defunct modules (deprecated MCHelper, RM2_clean)
+- error strategy is now ignore, so all samples finish running. Mainly to handle when a sample produces no models from any tool.
+- Merged modules (RM2_builddb and RM2_model)
+- Moved all library cleaning steps into modules, i.e. RM2_Model now cleans the output
+- Made Merge_Raw_Libs module that brings together all repeat modelling outputs and names the output according to the libs contained e.g. RM2-Heliano-rawLib.fa, RM2-Heliano-HiTE-rawLib.fa
+- Heliano no longer waits for RM2
+- Genome_Clean truncates seq names to max of 20 characters
+- The MCHelper_Auto_TEAid performs the consensus_extension
+  - MSA loaded correctly in app
+- Each modelling process has its own output names e.g. RM2-families.fa, Heliano-families.fa, HiTE-families.fa
+- Added output storing behaviour to all modules:
+  - All modules except Merge_Raw_Libs and MCHelper_Auto_TEAid use storeDir, so process will not be rerun unless key outputs are deleted by user
+  - Merge_Raw_Libs and MCHelper_Auto_TEAid will only run if no MCH_output/AutoCurated/curated_sequences_NR.fa exists. This is because of the variable name of the rawLib, to prevent the rawLib being regenerated after curation has begun
+- stub added to Clean_Genome to shrink downloaded genomes very small for fast tests
+
 ## MSA Plot Integration - ggplot2-based Multiple Sequence Alignment Visualization
 
 ### Overview
