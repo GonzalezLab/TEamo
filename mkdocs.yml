@@ -1,0 +1,53 @@
+site_name: TEammo
+site_description: TEammo – Transposable Element Annotation and Curation Toolkit
+site_url: https://AdriTara.github.io/TEammo/
+repo_name: AdriTara/TEammo
+repo_url: https://github.com/AdriTara/TEammo
+
+docs_dir: docs
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: green
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: green
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - App Guide:
+      - Automatic Curation: autoCurationHelp.md
+      - Manual Inspection: manualInspectionHelp.md
+      - Complete Models: completeCurationHelp.md
+      - Incomplete Models: incompleteCurationHelp.md
+      - Standby Library: standbyCurationHelp.md
+      - Final Library: finalCurationHelp.md
+      - Annotation: annotationHelp.md
+  - Technical Notes:
+      - MSA Curation Evaluation: technical_notes/msa_curation_vs_goubert.md
