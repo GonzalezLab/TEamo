@@ -81,7 +81,7 @@ bash run_app.sh --credentials credentials.tsv
 Credentials are stored in a tab-separated file. The `password` column must contain a SHA-256 hash:
 
 ```
-usernamepassword
+username	password
 demo2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
 ```
 
