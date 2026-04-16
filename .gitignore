@@ -54,6 +54,9 @@ vignettes/*.pdf
 # pkgdown site
 # docs/
 
+# MkDocs build output
+site/
+
 # translation temp files
 po/*~
 
