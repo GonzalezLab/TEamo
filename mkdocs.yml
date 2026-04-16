@@ -50,4 +50,4 @@ nav:
       - Final Library: finalCurationHelp.md
       - Annotation: annotationHelp.md
   - Technical Notes:
-      - MSA Curation Evaluation: technical_notes/msa_curation_vs_goubert.md
+      - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md

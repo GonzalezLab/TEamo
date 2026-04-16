@@ -11,8 +11,6 @@ TEammo: the final toolkit for genome-wide transposable element annotation
 - **Manual inspection**: Fine-grained control over TE classification and curation
 - **Extensible naming**: Clear, standardized naming for raw TE libraries reflecting tool combinations
 
-For details on TE library naming conventions and tool execution, see [Library Naming Guide](docs/libraryNamingGuide.md).
-
 # Installation instructions
 
 ## Windows
@@ -24,9 +22,9 @@ some dependencies like bedtools do not work on windows, so it will fail.
 
 Nevertheless, it can be executed within the Windows Subsystem for Linux (WSL). You might want
 to install it following [official instructions](https://learn.microsoft.com/en-us/windows/wsl/install).
-We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with windows installation. <!--The video could be uploaded to zenodo together with the source code of TEammo in a fixed version-->
+We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with windows installation.
 
-Once in the WSL, you migh proceed with the [Linux instructions](#Linux-inst)
+Once in the WSL, you might proceed with the [Linux instructions](#Linux-inst)
 
 ## Linux
 
@@ -34,14 +32,11 @@ TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and
 
 0. Pre-requistes: install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour. We encourage to install miniforge3, but any conda or miniconda should work, and also mamba flavours could work (not tested).
 
-<!-- docker pull condaforge/miniforge3 -->
-
 1. Clone the repository with the submodules
 
 ```
 git clone --recurse-submodules git@github.com:AdriTara/TEammo.git 
 ```
-<!-- docker run -it -v `pwd`/TEammo:/teammo -p 3002:3001 condaforge/miniforge3 bash -->
 
 2. Create conda environment for TEammo.
 
@@ -57,16 +52,42 @@ conda activate TEammo
 cd heliano && bash configure.sh
 ```
 
-4. Run the app for the first time
+## Running the App
 
+The recommended way to start TEammo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
+
+```bash
+cd TEammo
+conda activate TEammo
+bash run_app.sh
 ```
-cd ..
+
+Once the app is running, open a browser and navigate to `http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
+
+To run directly with R (without the Node proxy):
+
+```bash
 Rscript TEammo_app.R
 ```
 
-Once the app is running, the terminal will have a message: `Listening on http://0.0.0.0:3001`,
-which means that is being served through port 3001. You can open a browser and write the in the
-search bar the <server IP>:<3001> (e.g: http://localhost:3001 if it is a local installation).
+### Running with credentials (demo mode)
+
+To enable the login gate, pass a credentials file:
+
+```bash
+bash run_app.sh --credentials credentials.tsv
+```
+
+Credentials are stored in a tab-separated file. The `password` column must contain a SHA-256 hash:
+
+```
+usernamepassword
+demo2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
+```
+
+Generate a hash with `echo -n "yourpassword" | sha256sum` or in R with `digest::digest("yourpassword", algo = "sha256", serialize = FALSE)`.
+
+> **Warning:** Replace the default credentials before sharing a demo instance. The repository ships with a default `demo`/`demo` account.
 
 ## Nextflow module usage
 
@@ -108,15 +129,6 @@ tab-separated file with headers and, at least, 6 columns:
 | `busco_db` | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html) or execute `busco --list-datasets` for a more updated list.            |
 | `rawLib` | *(Optional)* Path to existing raw TE library in FASTA. If provided, Repeat finders (RM2, Heliano, HiTE) are skipped.                   |
 
-Example samplesheet file for nextflow pipeline:
-
-```
-fasta	accession	species	strain	busco_db	rawLib
-N2_subset3.fna.gz	NA	dev	N2	nematoda_odb10	NA
-mchelper-ats/Test_dir/fasta_input/Dmel_genome.fna.gz	NA	dev	toy	diptera_odb12	mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa
-```
-
-
 3. Execute `nextflow run main.nf`. Note that the first run might take a while, specially
 with conda/mamba profiles as they need to be created by nextflow.
 
@@ -130,8 +142,27 @@ with conda/mamba profiles as they need to be created by nextflow.
 | `--hite` | If true, HiTE will be run (default: true) |
 | `-stub-run` | Nextflow built-in option for development/testing; executes `stub:` blocks for quicker test runs |
 
-: Accepted arguments in nextflow pipeline {.stripped .hover}
+### Running the example test pipeline
 
+The repository ships with a ready-to-use test samplesheet (`samplesheet_test.tsv`) containing two entries:
+
+| Entry | Description |
+|-------|-------------|
+| `dev / N2` | *C. elegans* N2 genome subsample — very fast, good for verifying the installation |
+| `dev / toy` | *D. melanogaster* genome with a pre-provided TE library — skips repeat finders, good for exploring the curation app |
+
+Run the test pipeline with:
+
+```bash
+conda activate TEammo
+nextflow run main.nf --input samplesheet_test.tsv --threads 4
+```
+
+For a quick smoke test without running actual tools:
+
+```bash
+nextflow run main.nf --input samplesheet_test.tsv -stub-run
+```
 
 #### On HPC with SLURM
 
@@ -141,63 +172,57 @@ with conda/mamba profiles as they need to be created by nextflow.
 sbatch sbatch.sh nextflow run main.nf -profile standard,slurm
 ```
 
-### Changing how the pipeline runs
+## Using RepeatFinder Tools from the App
 
-- **Changing parameters**. All parameters are controlled by setting them in `nextflow.config` or via the commandline as arguments.
+If you prefer to run repeat finding interactively (without Nextflow):
 
-    - To change parameters of specific tools, provide them via `ext.args` in the
-    process section of `nextflow.config` e.g. under Heliano `ext.args = ''`.
-    Generally speaking, you probably don't have any reason to change any tools parameters.
+1. In the sidebar, navigate to the **Repeat Finder** section.
+2. Upload a genome FASTA file, enter a species name and strain identifier.
+   Optionally upload a pre-existing raw TE library to skip repeat finding.
+3. A dialog will appear to select tools:
+   - **RepeatModeler2** (always run, mandatory)
+   - **Heliano** for helitron enrichment (selected by default, optional)
+   - Set the number of CPU cores.
+4. Click **Run**. Live log panels show progress for both tools.
+5. Once finished, the raw TE library appears in the master table and the row becomes available for curation.
 
-- **Other libraries**. You can provide any TE library via the rawLib column
-in the samplesheet. It must be a fasta file, and follow the sequence naming convention
-of RepeatModeler2, e.g. te_family#order/superfamily. Unclassified TEs should be named
-any_name#Unknown. The family name before the # should have no characters other than letters, digits, and underscores or dashes.
- 
+Output files are stored under `data/<species>/<strain>/RM2_output/` following the naming convention:
+
+| Tools selected        | Output filename           |
+|-----------------------|---------------------------|
+| RM2 only              | `RM2-rawLib.fa`           |
+| RM2 + Heliano         | `RM2-Heliano-rawLib.fa`   |
+| User-uploaded library | `User-rawLib.fa`          |
+
+## Manual Curation Workflow
+
+Once RepeatFinder tools have run and MCHelper automatic curation is complete, the app guides you through a structured manual curation pipeline:
+
+1. **Automatic Curation** — MCHelper automated mode + first manual inspection (trim and validate TE models).
+2. **Complete Models** — Assign complete TE models to families (80-80-80 rule); inspect borderline sequences.
+3. **Standby Library** — Automated recovery using a permissive 70-70-70 BLASTn and cross_match validation.
+4. **Incomplete Models** — Recover solo LTRs, MITEs, Mavericks, and other atypical TEs.
+5. **Final Library** — Unify, remove redundancy with CD-HIT, final manual check, and name new families.
+
+See the [online documentation](https://adriTara.github.io/TEammo/) for detailed guidance on each step.
+
+## Running Annotation
+
+After completing curation and generating a final curated TE library:
+
+1. In the MCHelper section, click **Run** on the row with status *finished*.
+2. Open the **Annotation** tab in the sidebar.
+3. Verify the selected assembly and curated library.
+4. Click **Run Annotation**. RepeatMasker and OneCodeToFindThemAll will run in sequence.
+5. View results in the embedded JBrowse2 genome browser.
+
+Outputs are stored in `data/<species>/<strain>/Annotation/`.
 
 ## Login Page
 
 TEammo includes a login page to facilitate secure demo sharing. Users must authenticate before accessing any functionality.
 
 Credentials are stored in a `credentials.tsv` file in the project root directory. A sample file with a demo account is included in the repository. **Replace or update this file with your own credentials before sharing a demo instance.**
-
-### credentials.tsv format
-
-The file is a tab-separated values (TSV) file with a header row and one row per user:
-
-```
-username	password
-demo	2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
-```
-
-| Column     | Description                                                            |
-|------------|------------------------------------------------------------------------|
-| `username` | Plain-text username                                                    |
-| `password` | SHA-256 hash of the password (hex string, lowercase)                   |
-
-### Generating a password hash
-
-To generate a SHA-256 hash for a new password, run the following in R:
-
-```r
-digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
-```
-
-Or with the shell:
-
-```bash
-echo -n "yourpassword" | sha256sum
-```
-
-### Default demo credentials
-
-The repository ships with a sample `credentials.tsv` containing one demo account:
-
-| Username | Password |
-|----------|----------|
-| `demo`   | `demo`   |
-
-**Change these credentials** before sharing a demo instance.
 
 ## Developer Mode
 
@@ -209,13 +234,11 @@ TEammo includes a developer mode that enables additional destructive operations 
 - Genomes  
 - Automatic and manual curation data
 
-This is a destructive operation that cannot be undone and should only be used by experienced users.
-
 To enable developer mode, you can either:
 
-1. Use the provided startup script:
+1. Use the provided startup script (DEV_MODE is set to true inside `run_app.sh`):
 ```bash
-./start_dev.sh
+bash run_app.sh
 ```
 
 2. Or manually set the environment variable before starting the app:
@@ -224,11 +247,11 @@ export DEV_MODE=true
 Rscript TEammo_app.R
 ```
 
-By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true'), which hides the delete button for end-user safety.
+By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true').
 
-### Documentación técnica
+### Technical Notes
 
-- [Evaluación del MSA para curación manual de TEs](docs/technical_notes/msa_curation_vs_goubert.md)
+- [MSA Curation Evaluation: MCHelper vs Goubert et al.](docs/technical_notes/msa_curation_vs_goubert.md)
 
 # Known bugs
 
