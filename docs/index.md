@@ -47,21 +47,63 @@ conda activate TEammo
 cd heliano && bash configure.sh
 ```
 
-**4. Run the app for the first time**
+---
+
+## Running the App
+
+The recommended way to start TEammo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
 
 ```bash
-cd ..
+cd TEammo
+conda activate TEammo
+bash run_app.sh
+```
+
+Once running, open a browser and navigate to `http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
+
+To run directly with R (without the Node proxy):
+
+```bash
 Rscript TEammo_app.R
 ```
 
-Once the app is running, the terminal will display: `Listening on http://0.0.0.0:3001`.  
-Open a browser and navigate to `<server IP>:3001` (e.g. `http://localhost:3001` for a local installation).
+This serves the app on `http://0.0.0.0:3001`.
+
+### Running with credentials (demo mode)
+
+To enable the login gate, pass a credentials file:
+
+```bash
+bash run_app.sh --credentials credentials.tsv
+```
+
+Credentials are stored in a TSV file:
+
+```
+username	password
+demo2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
+```
+
+The `password` column stores a SHA-256 hash of the plain-text password. Generate one with:
+
+```bash
+echo -n "yourpassword" | sha256sum
+```
+
+or in R:
+
+```r
+digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
+```
+
+!!! warning
+    Replace the default credentials before sharing a demo instance. The repository ships with a default `demo`/`demo` account.
 
 ---
 
 ## Nextflow Pipeline
 
-We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch** the automatic steps (RepeatModeler2, Heliano, MCHelper automatic) needed for manual curation using the app.
+We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch** the automatic steps (RepeatModeler2, Heliano, HiTE, MCHelper automatic) needed for manual curation using the app. Nextflow is already included in the TEammo environment (see [`TEammo.yml`](https://github.com/AdriTara/TEammo/blob/main/TEammo.yml)).
 
 The pipeline can:
 
@@ -88,17 +130,10 @@ conda activate TEammo
 | `busco_db`  | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html). |
 | `rawLib`    | *(Optional)* Path to existing raw TE library in FASTA. Skips repeat finders when provided.           |
 
-Example:
-
-```
-fasta	accession	species	strain	busco_db	rawLib
-N2_subset3.fna.gz	NA	dev	N2	nematoda_odb10	NA
-```
-
 **3. Execute the pipeline**
 
 ```bash
-nextflow run main.nf
+nextflow run main.nf --input samplesheet.tsv
 ```
 
 | Flag            | Description                                                       |
@@ -111,37 +146,105 @@ nextflow run main.nf
 | `--hite`        | Run HiTE (default: `true`)                                        |
 | `-stub-run`     | Nextflow built-in option for development/testing                  |
 
+### Running the example test pipeline
+
+The repository ships with a ready-to-use test samplesheet ([`samplesheet_test.tsv`](https://github.com/AdriTara/TEammo/blob/main/samplesheet_test.tsv)) containing two entries:
+
+| Entry | Description |
+|-------|-------------|
+| `dev / N2` | *C. elegans* N2 genome subsample — very fast, good for verifying the installation |
+| `dev / toy` | *D. melanogaster* genome with a pre-provided TE library — good for exploring the curation app without waiting for RepeatModeler2 |
+
+To run the test pipeline:
+
+```bash
+conda activate TEammo
+nextflow run main.nf --input samplesheet_test.tsv --threads 4
+```
+
+Once the pipeline finishes, the processed data will be available in the `data/` directory, and you can open the app to start curation.
+
+!!! tip
+    For a quick smoke test, add `-stub-run` to execute stub blocks instead of the actual tools:
+    ```bash
+    nextflow run main.nf --input samplesheet_test.tsv -stub-run
+    ```
+
 #### On HPC with SLURM
 
 ```bash
-sbatch sbatch.sh nextflow run main.nf -profile standard,slurm
+sbatch sbatch.sh nextflow run main.nf -profile standard,slurm --input samplesheet.tsv
 ```
+
+### Providing your own TE library
+
+If you already have a raw TE library, add its path to the `rawLib` column in your samplesheet. All repeat finder modules (RM2, Heliano, HiTE) will be skipped and the supplied library will be used directly. The library must be in FASTA format and follow the RepeatModeler2 naming convention, e.g. `te_family#order/superfamily`. Unclassified TEs should be named `any_name#Unknown`.
 
 ---
 
-## Login & Credentials
+## Using RepeatFinder Tools from the App
 
-TEammo includes a login page. Credentials are stored in `credentials.tsv` in the project root.
+If you prefer to run repeat finding interactively from the TEammo app (without Nextflow), follow these steps after starting the app:
 
-```
-username	password
-demo	2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
-```
+1. **Upload a genome**: In the sidebar, navigate to the **Repeat Finder** section. Use the upload form to provide:
+   - A genome FASTA file (`.fna`, `.fa`, `.fasta`, or gzip-compressed).
+   - A species name and a strain identifier (letters, numbers, `_`, `-` only).
+   - *(Optional)* A pre-existing raw TE library to skip repeat finding entirely.
 
-Generate a SHA-256 password hash in R:
+2. **Select tools**: A dialog will appear to configure the run:
+   - **RepeatModeler2** is always run (mandatory).
+   - **Heliano** (for helitron enrichment) is selected by default but can be deselected.
+   - Set the number of CPU cores to use.
 
-```r
-digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
-```
+3. **Run**: Click **Run** to start. The app will show live log panels for both RepeatModeler2 and Heliano while they run in the background.
 
-Or with the shell:
+4. **Monitor progress**: The master table in the main panel updates automatically. Once the raw TE library (`*-rawLib.fa`) is ready, the status column will reflect the new state and the row will become available for curation.
 
-```bash
-echo -n "yourpassword" | sha256sum
-```
+The raw library files are stored under `data/<species>/<strain>/RM2_output/` and follow the naming convention:
 
-!!! warning
-    Replace the default credentials before sharing a demo instance.
+| Tools selected        | Output filename           |
+|-----------------------|---------------------------|
+| RM2 only              | `RM2-rawLib.fa`           |
+| RM2 + Heliano         | `RM2-Heliano-rawLib.fa`   |
+| User-uploaded library | `User-rawLib.fa`          |
+
+---
+
+## Manual Curation Workflow
+
+Once the Nextflow pipeline (or the in-app repeat finder) has produced a raw TE library and MCHelper automatic curation has been run, the TEammo app guides you through a structured manual curation workflow. Each step is documented in detail in the App Guide section.
+
+The curation pipeline consists of the following steps in order:
+
+| Step | Description | Guide |
+|------|-------------|-------|
+| **1. Automatic Curation** | Run MCHelper in fully automated mode; first round of manual inspection to trim sequences and discard obvious non-TEs. | [Automatic Curation](autoCurationHelp.md) |
+| **2. Complete Models** | Assign complete TE models to families using the 80-80-80 rule; manual inspection of sequences without a confident hit. | [Complete Models](completeCurationHelp.md) |
+| **3. Standby Library** | Automated recovery of TE candidates from the standby set using a permissive 70-70-70 BLASTn and cross_match validation. | [Standby Library](standbyCurationHelp.md) |
+| **4. Incomplete Models** | Recover bona fide TEs from sequences lacking full canonical structure (solo LTRs, MITEs, Mavericks, etc.). | [Incomplete Models](incompleteCurationHelp.md) |
+| **5. Final Library** | Unify all curated models, remove redundancy with CD-HIT, final manual validation, and assign names to new families. | [Final Library](finalCurationHelp.md) |
+
+The [Manual Inspection](manualInspectionHelp.md) module is shared across steps 1, 2, and 4. It displays interactive TE-Aid plots, MCHelper structural tables, and an optional extended MSA panel.
+
+---
+
+## Running Annotation
+
+After completing the full curation workflow and generating a final curated TE library, you can annotate the genome assembly directly from the app.
+
+1. **Select a finished curation**: In the MCHelper section, click the **Run** button on the row whose curation status is *finished*.
+
+2. **Open the Annotation tab**: Click **Annotation** in the sidebar.
+
+3. **Verify the selection**: Check that the correct assembly and curated library are shown in the sidebar panel.
+
+4. **Configure and run**: Adjust the number of CPU cores if needed, then click **Run Annotation**.
+   - RepeatMasker will screen the genome for repeats using the curated library.
+   - OneCodeToFindThemAll will post-process the results to identify complete TE structures.
+
+5. **View results**: Once complete, an embedded JBrowse2 genome browser will display the annotated TEs.
+
+For detailed information on outputs, troubleshooting, and the genome browser, see the [Annotation Guide](annotationHelp.md).
 
 ---
 
@@ -153,6 +256,21 @@ Set the environment variable `DEV_MODE=true` to enable destructive operations (e
 export DEV_MODE=true
 Rscript TEammo_app.R
 ```
+
+Or using the startup script:
+
+```bash
+bash run_app.sh  # DEV_MODE is set to true inside run_app.sh by default
+```
+
+!!! warning
+    Developer mode enables a **Delete** button (red trash icon) that permanently removes all data for a sample and cannot be undone. Use only in trusted environments.
+
+---
+
+## Technical Notes
+
+- [MSA Curation Evaluation: MCHelper vs Goubert et al.](technical_notes/msa_curation_vs_goubert.md)
 
 ---
 
