@@ -92,7 +92,7 @@ run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL,
   result <- system2(
     "conda"
     , args = c(
-      "run -n TEammo --no-capture-output",
+      "run -n TEamo --no-capture-output",
       cmd
     )
     , wait = FALSE

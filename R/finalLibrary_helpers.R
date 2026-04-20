@@ -158,7 +158,7 @@ rename_lib <- function(libFile, renameFile, logFile, modal){
   system2(
     "conda"
     , args = c(
-      "run -n TEammo --no-capture-output python3"
+      "run -n TEamo --no-capture-output python3"
       , "Curation_toolkit/curation_toolkit.py"
       , "rename_duplicates"
       , libFile
@@ -173,7 +173,7 @@ rename_lib <- function(libFile, renameFile, logFile, modal){
 
 #' Cluster a TE library with CD-HIT-EST
 #'
-#' Runs \code{cd-hit-est} with standard TEammo parameters
+#' Runs \code{cd-hit-est} with standard TEamo parameters
 #' (\code{-c 0.95 -aS 0.98}) to produce a non-redundant TE library.
 #' Skips execution if the log file already exists (idempotent).
 #'
@@ -200,7 +200,7 @@ run_cd_hit <- function(libFile, nrFile, nCores, logFile, modal) {
   system2(
     "conda"
     , args = c(
-      "run -n TEammo --no-capture-output cd-hit-est"
+      "run -n TEamo --no-capture-output cd-hit-est"
       ,"-i", libFile
       , "-o", nrFile
       , "-c 0.95 -aS 0.98 -G 0 -g 1 -b 500 -M 0 -d 0"

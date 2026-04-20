@@ -3,7 +3,7 @@
 #' Server-only Shiny module that monitors a running pipeline step.
 #'
 #' When \code{dev_mode} is \code{TRUE} (global variable set in
-#' \code{TEammo_app.R}), a floating \code{absolutePanel} is inserted into
+#' \code{TEamo_app.R}), a floating \code{absolutePanel} is inserted into
 #' the page showing the live log content. The panel auto-scrolls and
 #' auto-closes when \code{finished_token} is detected.
 #'

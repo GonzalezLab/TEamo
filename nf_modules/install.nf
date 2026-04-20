@@ -1,26 +1,32 @@
 nextflow.enable.dsl=2
 
-process INSTALL_TEAMMO {
-
-    conda "TEammo.yml"
-
-    tag "TEammo"
-
-    script:
-    """
-    echo "Installing TEammo environment"
-    """
-}
-
 process INSTALL_HiTE {
 
     conda "HiTE/environment.yml"
 
     tag "HiTE"
 
+    output:
+    val true
+
     script:
     """
     echo "Installing HiTE environment"
+    """
+}
+
+process INSTALL_TEAMMO {
+
+    conda "TEamo.yml"
+
+    tag "TEamo"
+
+    input:
+    val hite_done
+
+    script:
+    """
+    echo "Installing TEamo environment"
     """
 }
 
@@ -30,7 +36,7 @@ workflow {
     take:
 
     main:
-    INSTALL_TEAMMO()
-    INSTALL_HiTE()
+    hite_done = INSTALL_HiTE()
+    INSTALL_TEAMMO(hite_done)
 
 }

@@ -36,7 +36,7 @@ else
 fi
 
 echo "Using solver: $SOLVER"
-CONDA_PREFIX=$($SOLVER info --base)
+CONDA_PREFIX=$(conda info --base)
 ## Check nextflow installation
 if command -v nextflow >/dev/null 2>&1; then
   echo "Nextflow is present in the path"
@@ -45,22 +45,22 @@ else
   $SOLVER install -y bioconda::nextflow
 fi
 # This is just to create the conda environments, heliano fails as has not been configured yet
-nextflow run nf_modules/install.nf
+$SOLVER run -n base nextflow run nf_modules/install.nf
 echo "Created conda environments using nextflow"
 
-TEammo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
+TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
 HiTE_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 2 | tail -n 1)
 
 ## temporary setting
 CONDA_VERBOSITY=1
 
-## Check for TEammo env
+## Check for TEamo env
 
-if $SOLVER list --name TEammo >/dev/null 2>&1; then
-    echo "TEammo environment exists"
+if $SOLVER list --name TEamo >/dev/null 2>&1; then
+    echo "TEamo environment exists"
 else
-    echo "TEammo environment does not exist, creating it with $SOLVER..."
-    ln -s $TEammo_env_path $CONDA_PREFIX/envs/TEammo
+    echo "TEamo environment does not exist, symlink it to nextflow conda environment"
+    ln -s $TEamo_env_path $CONDA_PREFIX/envs/TEamo
 fi
 
 ## Check for HiTE env
@@ -72,9 +72,23 @@ else
     ln -s $HiTE_env_path $CONDA_PREFIX/envs/HiTE
 fi
 
+# Setup TE+Aid
+
+if command -v TE-Aid >/dev/null 2>&1; then
+    echo "TE-Aid is available"
+else
+    TE_AID_PATH="$(pwd -P)/TE-Aid"
+    BASHRC_PATH_LINE="export PATH=\"\$PATH:$TE_AID_PATH\""
+    if grep -Fqx "$BASHRC_PATH_LINE" ~/.bashrc 2>/dev/null; then
+        echo "TE-Aid path already present in ~/.bashrc"
+    else
+        printf '%s\n' "$BASHRC_PATH_LINE" >> ~/.bashrc
+        echo "TE-Aid added to the path"
+    fi
+fi
 # Setup Heliano
 echo "Configuring Heliano"
-cd heliano && $SOLVER run -n TEammo bash configure.sh
+cd heliano && $SOLVER run -n TEamo bash configure.sh
 cd ..
 
 # Setup HiTE
@@ -89,9 +103,9 @@ source ~/.bashrc
 if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
     
-    $SOLVER run -n TEammo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
+    $SOLVER run -n TEamo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
 
-    $SOLVER run -n TEammo \
+    $SOLVER run -n TEamo \
         makeblastdb \
         -in mchelper-ats/db/allDatabases.clustered_rename.fa \
         -dbtype nucl
@@ -126,7 +140,7 @@ if [ ! -f "Curation_toolkit/fastalib_Repbase_JS.fasta" ]; then
         gunzip -k Curation_toolkit/fastalib_Repbase_JS.fasta.gz
         echo "fastalib for curation toolkit cross_match created...."
     else
-        echo "Please check TEammo installation, Curation_toolkit not found." >&2
+        echo "Please check TEamo installation, Curation_toolkit not found." >&2
         exit 1
     fi
 fi

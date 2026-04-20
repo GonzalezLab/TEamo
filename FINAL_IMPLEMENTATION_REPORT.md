@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-Successfully implemented all requirements for **Milestone v2.2: Standardize TE modeling pipeline naming and raw library identification** in the TEammo application.
+Successfully implemented all requirements for **Milestone v2.2: Standardize TE modeling pipeline naming and raw library identification** in the TEamo application.
 
 **Status:** ✅ COMPLETE - Ready for Review & Merge
 
@@ -54,11 +54,11 @@ Successfully implemented all requirements for **Milestone v2.2: Standardize TE m
 - Future-proof for new tools
 
 ### 4. User-Facing Names (Sub-issue 4)
-**Problem:** Users saw "assembly_for_TEammo.fasta" instead of their original filename
+**Problem:** Users saw "assembly_for_TEamo.fasta" instead of their original filename
 **Solution:**
-- Enhanced file discovery to track both TEammo and original files
+- Enhanced file discovery to track both TEamo and original files
 - Display original filename in tables
-- Internal pipeline still uses standardized TEammo file
+- Internal pipeline still uses standardized TEamo file
 - Both files preserved in filesystem
 
 ### 5. Comprehensive Documentation (Sub-issue 5)
@@ -110,7 +110,7 @@ All feedback addressed:
 
 ### Files Modified (9 files)
 ```
-TEammo_app.R                  - UI terminology updates
+TEamo_app.R                  - UI terminology updates
 modules/repeatModelling.R     - Dynamic library naming
 modules/fileUpload.R          - User uploads + file refresh
 R/repeat_modeling.R           - Core modeling functions + docstrings
@@ -186,7 +186,7 @@ Before merging, verify:
 - [ ] User upload creates `User-families.fa`
 - [ ] All library types detected in table
 - [ ] Original genome filename shown in table
-- [ ] Internal pipeline uses `assembly_for_TEammo.fasta`
+- [ ] Internal pipeline uses `assembly_for_TEamo.fasta`
 - [ ] Library naming guide accessible via link
 - [ ] No console errors in R
 - [ ] Backwards compatible with existing data

@@ -1,6 +1,6 @@
 # Changes Summary
 
-This document tracks all significant changes made to the TEammo application.
+This document tracks all significant changes made to the TEamo application.
 
 ---
 
@@ -323,7 +323,7 @@ observeEvent(input$teRestart2yes, {
 - Uses `set -e` for error handling
 - Simple one-command startup with DEV_MODE enabled
 
-### 5. Updated Application Entry Point (`TEammo_app.R`)
+### 5. Updated Application Entry Point (`TEamo_app.R`)
 
 **Changes:**
 - Updated delete button confirmations to use `confirmModal(type = "delete")`
@@ -348,7 +348,7 @@ observeEvent(input$teRestart2yes, {
 | R/addActionButton.R | +18/-9 | Hide delete button by default |
 | R/confirmModal.R | +54/-10 | Enhanced confirmation system |
 | README.md | +26/0 | Documentation for DEV_MODE |
-| TEammo_app.R | +2/-2 | Use new confirmation types |
+| TEamo_app.R | +2/-2 | Use new confirmation types |
 | modules/curationModule.R | +30/-17 | Improved restart logic |
 | start_dev.sh | +12/0 | Developer mode helper script |
 
@@ -359,7 +359,7 @@ observeEvent(input$teRestart2yes, {
 ### For End Users (Default - Safe Mode)
 ```bash
 # Delete button is hidden
-Rscript TEammo_app.R
+Rscript TEamo_app.R
 ```
 
 ### For Developers (Dev Mode)
@@ -369,7 +369,7 @@ Rscript TEammo_app.R
 
 # Method 2: Manual environment variable
 export DEV_MODE=true
-Rscript TEammo_app.R
+Rscript TEamo_app.R
 ```
 
 ## Testing Checklist

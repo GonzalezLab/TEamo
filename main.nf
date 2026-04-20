@@ -49,7 +49,7 @@ workflow {
 
     log.info """
     ============================================================
-    TEammo_nf  ~  version ${workflow.manifest.version}
+    TEamo_nf  ~  version ${workflow.manifest.version}
     ============================================================
     Usage:
     The typical command for running the pipeline is as follows:
@@ -71,8 +71,8 @@ workflow {
     --workdir                 Path to directory in which to store intermediate outputs (default: ./work).
     --threads                 Number of threads to use (default: 4).
     --mem_per_cpu             Amount of memory assigned per thread (default: 2.GB)
-    --heliano                 If true, heliano will be run and the raw TE for TEammo inspection will include heliano sequences, renamed to match the RM2 convention (default: true).
-    --hite                    If true, HiTE will be run and the final raw TE library for TEammo inspection will include these sequences, renamed to match the RM2 convention (default: true)
+    --heliano                 If true, heliano will be run and the raw TE for TEamo inspection will include heliano sequences, renamed to match the RM2 convention (default: true).
+    --hite                    If true, HiTE will be run and the final raw TE library for TEamo inspection will include these sequences, renamed to match the RM2 convention (default: true)
 
 
     """

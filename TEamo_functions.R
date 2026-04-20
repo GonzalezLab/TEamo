@@ -2,11 +2,11 @@
 #' Read and normalise a TE library from a FASTA file
 #'
 #' Reads a FASTA file containing transposable element (TE) consensus sequences,
-#' standardises classification names to the TEammo nomenclature, and attaches
+#' standardises classification names to the TEamo nomenclature, and attaches
 #' metadata (species, strain, library identifier) to the returned object.
 #'
 #' @param libPath Character string. Path to the FASTA library file, expected to
-#'   follow the TEammo directory convention
+#'   follow the TEamo directory convention
 #'   `"./data/<species>/<strain>/<filename>.fa"`.
 #' @param libIdentifier Optional character string used to label the library
 #'   (e.g. `"Raw lib"`, `"Curated sequences"`). Stored in
@@ -296,13 +296,13 @@ nullifyOutput <- function(outIds, output) {
 # lib3[adriMalSeqs] %>% 
 #   Biostrings::writeXStringSet(filepath = "../D.monieri/Drosophila/monieri/adriNotIncluded.fa")
 # # conda run -n MCHelper python3 mchelper-ats/MCHelper.py 
-# " conda run -n MCHelper --no-capture-output python3 ../../../TEammo_app-dev/mchelper-ats/MCHelper.py -r T --input_type fasta -l adriNotIncluded.fa -g ../../../TEammo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded_MCH -t 5"
+# " conda run -n MCHelper --no-capture-output python3 ../../../TEamo_app-dev/mchelper-ats/MCHelper.py -r T --input_type fasta -l adriNotIncluded.fa -g ../../../TEamo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded_MCH -t 5"
 # adriMalSeqs2 <- martaBlast %>% subset(V2 %in% adriMalSeqs)
 # adriMalSeqs2$V1 %in% names(lib1) #el gypsy yo también lo tengo pero no me ha hecho homología 80 con el de Simon
 # lib2[adriMalSeqs2$V1] %>%
 #   Biostrings::writeXStringSet(filepath = "../D.monieri/Drosophila/monieri/adriNotIncluded2.fa")
 # 
-# "conda run -n MCHelper --no-capture-output python3 ../../../TEammo_app-dev/mchelper-ats/MCHelper.py -r T --input_type fasta -l adriNotIncluded2.fa -g ../../../TEammo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded2_MCH -t 5"
+# "conda run -n MCHelper --no-capture-output python3 ../../../TEamo_app-dev/mchelper-ats/MCHelper.py -r T --input_type fasta -l adriNotIncluded2.fa -g ../../../TEamo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded2_MCH -t 5"
 # martaMalSeqs <- setdiff(adriBlast$V2, martaBlast$V2) #secuencias de Simon que Adri recupera y Marta no
 # martaMalSeqs2 <- adriBlast %>% subset(V2 %in% martaMalSeqs)
 # 

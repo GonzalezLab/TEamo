@@ -83,7 +83,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
         dna <- readDNAStringSet(dest)
         validateFasta(dna)
         
-        final <- file.path(genome_dir, "assembly_for_TEammo.fasta")
+        final <- file.path(genome_dir, "assembly_for_TEamo.fasta")
         info  <- cleanFasta(dest, final)
         
         log_text <- "Genome successfully uploaded.\n"
@@ -111,7 +111,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
             outFile = dest
           )
           # simulate a log file for function getMchStatus
-          writeLines("Raw library is a user-uploaded file!", con = file.path(dirname(dest), paste0(strain, "-rmod.log")))
+          writeLines("Raw library is a user-uploaded file!", con = file.path(dirname(dest), paste0(species, "_", strain, "-rmod.log")))
           "Raw library successfully uploaded.\n"
         }, error = function(e) {
           showModal(modalDialog(

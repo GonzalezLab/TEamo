@@ -15,7 +15,7 @@ This document summarizes all changes made to standardize TE modeling pipeline na
 - Updated comments in code
 
 ### Files Modified
-- `TEammo_app.R` - Menu items, titles, modals
+- `TEamo_app.R` - Menu items, titles, modals
 - `modules/repeatModelling.R` - Modal titles and messages
 - `R/buildMasterTable.R` - Error messages
 - `R/updateFileNames.R` - Comments
@@ -73,14 +73,14 @@ This document summarizes all changes made to standardize TE modeling pipeline na
 ## Sub-issue 4: Assembly Name Preservation ✅
 
 ### Changes Made
-- Enhanced `initFiles()` to discover both TEammo and original genome files
+- Enhanced `initFiles()` to discover both TEamo and original genome files
 - Added `teOriginalGenomes` tracking
 - Updated `parseGenomePaths()` to accept and use original filenames
 - Modified `buildMasterTable()` to display original names
 - Updated file refresh in upload module
 
 ### Behavior
-- **Internal**: Uses `assembly_for_TEammo.fasta` for pipeline
+- **Internal**: Uses `assembly_for_TEamo.fasta` for pipeline
 - **Display**: Shows original uploaded filename to user
 - **Storage**: Keeps both files in 0_raw directory
 
@@ -134,7 +134,7 @@ This document summarizes all changes made to standardize TE modeling pipeline na
 
 | File | Lines Changed | Purpose |
 |------|---------------|---------|
-| TEammo_app.R | ~10 | Updated terminology |
+| TEamo_app.R | ~10 | Updated terminology |
 | modules/repeatModelling.R | ~10 | Dynamic library naming |
 | modules/fileUpload.R | ~15 | User upload + refresh |
 | R/repeat_modeling.R | +49 | Docstrings + helper function |
@@ -160,7 +160,7 @@ When testing this implementation:
 - [ ] User upload creates "User-families.fa"
 - [ ] All library types detected and displayed in table
 - [ ] Original genome filenames shown in Genome_file column
-- [ ] Internal pipeline uses assembly_for_TEammo.fasta
+- [ ] Internal pipeline uses assembly_for_TEamo.fasta
 - [ ] Library naming guide accessible and comprehensive
 - [ ] README displays updated key features
 
@@ -191,4 +191,4 @@ Based on this foundation, future work could include:
 
 - Parent Issue: Milestone v2.2 - Standardize TE modeling pipeline naming
 - Implementation Date: January 2026
-- TEammo Version: v2.2+
+- TEamo Version: v2.2+

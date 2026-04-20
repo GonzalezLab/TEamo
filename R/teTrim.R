@@ -61,7 +61,7 @@ teTrimModule <- function(inputId = "teSeq", seqId = NULL, trimDir = NULL, teLib 
     system2(
       "conda"
       , args = c(
-        "run -n TEammo --no-capture-output python3 mchelper-ats/MCHelper.py"
+        "run -n TEamo --no-capture-output python3 mchelper-ats/MCHelper.py"
         ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
         , "--input_type", "fasta",
         "-l", seqPath,

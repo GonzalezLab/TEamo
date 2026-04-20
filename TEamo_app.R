@@ -1,4 +1,4 @@
-# setwd("~/6_TransposableElements/TEammo/")
+# setwd("~/6_TransposableElements/TEamo/")
 
 # Check if dev mode is enabled (show delete button)
 # Set DEV_MODE environment variable to "true" to enable developer options:
@@ -41,7 +41,7 @@ invisible(
     source
   )
 )
-source("TEammo_functions.R")
+source("TEamo_functions.R")
 
 fileSizeLimit <- 100 #file upload size limit in MB
 options(shiny.maxRequestSize = fileSizeLimit*1024^2) 
@@ -63,7 +63,7 @@ if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
   system("unzip -o -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
   system2("conda"
     , args = c(
-      "run -n TEammo --no-capture-output makeblastdb"
+      "run -n TEamo --no-capture-output makeblastdb"
       , "-in mchelper-ats/db/allDatabases.clustered_rename.fa"
       , "-dbtype nucl"
       )
@@ -89,7 +89,7 @@ if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
     system("gunzip -k Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
     cat("fastalib for curation toolkit cross_match created....\n")
   } else{
-    stop("Please check TEammo installation, Curation_toolkit not found.")
+    stop("Please check TEamo installation, Curation_toolkit not found.")
   }
 }
 
@@ -101,8 +101,8 @@ os <- 400 #min ORF length
 ## App UI ----
 #############-
 mchelper_ui <- dashboardPage(
-  title = "TEammo", skin = "yellow"
-  , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEammo")))
+  title = "TEamo", skin = "yellow"
+  , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEamo")))
   , dashboardSidebar(
     sidebarMenu(
       id = "appSidebar"

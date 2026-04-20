@@ -16,7 +16,7 @@
 #' server-side observer pattern in \code{buildMasterTable.R}.
 #'
 #' The \code{dev_mode} variable is expected to be present in the global
-#' environment (set in \code{TEammo_app.R} via the \code{DEV_MODE}
+#' environment (set in \code{TEamo_app.R} via the \code{DEV_MODE}
 #' environment variable).
 #'
 #' @seealso \code{\link{addProgressBar}}
@@ -38,7 +38,7 @@ addActionButton <- function(tbl) {
     )
     
     # Only show delete button in dev mode
-    # dev_mode is defined in the global environment (TEammo_app.R)
+    # dev_mode is defined in the global environment (TEamo_app.R)
     delete_button <- if (dev_mode) {
       as.character(
         actionButton(
