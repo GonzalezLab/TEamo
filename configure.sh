@@ -45,7 +45,7 @@ else
   $SOLVER install -y bioconda::nextflow
 fi
 # This is just to create the conda environments, heliano fails as has not been configured yet
-$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf
+$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config
 echo "Created conda environments using nextflow"
 
 TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
