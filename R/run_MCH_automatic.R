@@ -42,7 +42,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     args = c(
       "run -n TEamo --no-capture-output",
       "python3",
-      "mchelper-ats/MCHelper.py",
+      "MCHelper/MCHelper.py",
       "-r", "A",
       "-a", "F",
       "--input_type", "fasta",
@@ -59,7 +59,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
       , "&& cp", fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib
       , "&& conda run -n TEamo --no-capture-output python3",
-      "mchelper-ats/MCHelper.py"
+      "MCHelper/MCHelper.py"
       ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
       , "--input_type", "fasta",
       "-l", fileNames$teAutoCuratedLib,

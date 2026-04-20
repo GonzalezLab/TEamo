@@ -295,14 +295,14 @@ nullifyOutput <- function(outIds, output) {
 # adriMalSeqs <- setdiff(martaBlast$V2,adriBlast$V2) #secuencias de Simon que marta recupera y yo no
 # lib3[adriMalSeqs] %>% 
 #   Biostrings::writeXStringSet(filepath = "../D.monieri/Drosophila/monieri/adriNotIncluded.fa")
-# # conda run -n MCHelper python3 mchelper-ats/MCHelper.py 
-# " conda run -n MCHelper --no-capture-output python3 ../../../TEamo_app-dev/mchelper-ats/MCHelper.py -r T --input_type fasta -l adriNotIncluded.fa -g ../../../TEamo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded_MCH -t 5"
+# # conda run -n MCHelper python3 MCHelper/MCHelper.py 
+# " conda run -n MCHelper --no-capture-output python3 ../../../TEamo_app-dev/MCHelper/MCHelper.py -r T --input_type fasta -l adriNotIncluded.fa -g ../../../TEamo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded_MCH -t 5"
 # adriMalSeqs2 <- martaBlast %>% subset(V2 %in% adriMalSeqs)
 # adriMalSeqs2$V1 %in% names(lib1) #el gypsy yo también lo tengo pero no me ha hecho homología 80 con el de Simon
 # lib2[adriMalSeqs2$V1] %>%
 #   Biostrings::writeXStringSet(filepath = "../D.monieri/Drosophila/monieri/adriNotIncluded2.fa")
 # 
-# "conda run -n MCHelper --no-capture-output python3 ../../../TEamo_app-dev/mchelper-ats/MCHelper.py -r T --input_type fasta -l adriNotIncluded2.fa -g ../../../TEamo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded2_MCH -t 5"
+# "conda run -n MCHelper --no-capture-output python3 ../../../TEamo_app-dev/MCHelper/MCHelper.py -r T --input_type fasta -l adriNotIncluded2.fa -g ../../../TEamo_app_v2.1/0_raw/Drosophila/monieri/GCA_035047585.1.fna -o adriNotIncluded2_MCH -t 5"
 # martaMalSeqs <- setdiff(adriBlast$V2, martaBlast$V2) #secuencias de Simon que Adri recupera y Marta no
 # martaMalSeqs2 <- adriBlast %>% subset(V2 %in% martaMalSeqs)
 # 

@@ -56,7 +56,7 @@ process MCHelper_Auto_TEAid {
 
     # Run MCHelper auto steps
 
-    python3 ${launchDir}/mchelper-ats/MCHelper.py \
+    python3 ${launchDir}/MCHelper/MCHelper.py \
     -r A  \
     -a F \
     --input_type fasta \
@@ -71,7 +71,7 @@ process MCHelper_Auto_TEAid {
     cp AutoCurated/curated_sequences_NR.fa AutoCurated/tmp_curated_sequences_NR.fa
 
 
-    python3 ${launchDir}/mchelper-ats/MCHelper.py \
+    python3 ${launchDir}/MCHelper/MCHelper.py \
     -r T \
     --input_type fasta \
     -l AutoCurated/curated_sequences_NR.fa \
@@ -96,7 +96,7 @@ process MCHelper_Auto_TEAid {
     # Create versions file
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        MCHelper: \$(${launchDir}/mchelper-ats/MCHelper.py --version 2>&1 | sed 's/MCHelper version //')
+        MCHelper: \$(${launchDir}/MCHelper/MCHelper.py --version 2>&1 | sed 's/MCHelper version //')
     END_VERSIONS
     """
 }
