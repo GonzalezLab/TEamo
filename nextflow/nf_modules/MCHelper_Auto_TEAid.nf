@@ -2,7 +2,7 @@ process MCHelper_Auto_TEAid {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${projectDir}/TEamo.yml"
+    conda "${launchDir}/TEamo.yml"
 
     publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "AutoCurated/**", 
@@ -51,12 +51,12 @@ process MCHelper_Auto_TEAid {
 
     # copy the make_fasta script to workdir
     mkdir -p scripts
-    cp ${projectDir}/scripts/make_fasta_from_blast.sh scripts/
+    cp ${launchDir}/scripts/make_fasta_from_blast.sh scripts/
     chmod +x scripts/make_fasta_from_blast.sh
 
     # Run MCHelper auto steps
 
-    python3 ${projectDir}/mchelper-ats/MCHelper.py \
+    python3 ${launchDir}/mchelper-ats/MCHelper.py \
     -r A  \
     -a F \
     --input_type fasta \
@@ -71,7 +71,7 @@ process MCHelper_Auto_TEAid {
     cp AutoCurated/curated_sequences_NR.fa AutoCurated/tmp_curated_sequences_NR.fa
 
 
-    python3 ${projectDir}/mchelper-ats/MCHelper.py \
+    python3 ${launchDir}/mchelper-ats/MCHelper.py \
     -r T \
     --input_type fasta \
     -l AutoCurated/curated_sequences_NR.fa \
@@ -81,7 +81,7 @@ process MCHelper_Auto_TEAid {
     -v Y > AutoCurated/mchelper_manual.log
 
     # extend consensus
-    Rscript -e "source('${projectDir}/R/extend_consensus.R'); \
+    Rscript -e "source('${launchDir}/R/extend_consensus.R'); \
         extend_consensus(genome='${clean_genome}', \
         fasta_in='AutoCurated/tmp_curated_sequences_NR.fa', \
         outdir='AutoCurated/MI_MCH/MSA_extended', cores=${threads}, \
@@ -96,7 +96,7 @@ process MCHelper_Auto_TEAid {
     # Create versions file
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
-        MCHelper: \$(${projectDir}/mchelper-ats/MCHelper.py --version 2>&1 | sed 's/MCHelper version //')
+        MCHelper: \$(${launchDir}/mchelper-ats/MCHelper.py --version 2>&1 | sed 's/MCHelper version //')
     END_VERSIONS
     """
 }
