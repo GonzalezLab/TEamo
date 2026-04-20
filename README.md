@@ -1,7 +1,5 @@
 # TEamo
 
-Test for gh-pages
-
 TEamo: the final toolkit for genome-wide transposable element annotation
 
 ## Key Features
@@ -9,9 +7,21 @@ TEamo: the final toolkit for genome-wide transposable element annotation
 - **De novo TE library generation**: Generate TE libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment
 - **Automated curation**: MCHelper-based curation pipeline for high-quality TE libraries
 - **Manual inspection**: Fine-grained control over TE classification and curation
-- **Extensible naming**: Clear, standardized naming for raw TE libraries reflecting tool combinations
+- **Annotation**: curated TE libraries are annotated using RepeatMasker and fragmentation is reduced
+using OneCodeToFindThemAll.
 
 # Installation instructions
+
+
+## Linux and MacOS
+
+We provide a bash script that checks and installs all the requirements. As a toolkit,
+it runs different software programs and dependencies are installed under confined
+conda environments.
+
+```
+bash configure.sh
+```
 
 ## Windows
 
@@ -26,33 +36,7 @@ We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to hel
 
 Once in the WSL, you might proceed with the [Linux instructions](#Linux-inst)
 
-## Linux
-
-TEamo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
-
-0. Pre-requistes: install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour. We encourage to install miniforge3, but any conda or miniconda should work, and also mamba flavours could work (not tested).
-
-1. Clone the repository with the submodules
-
-```
-git clone --recurse-submodules git@github.com:AdriTara/TEamo.git 
-```
-
-2. Create conda environment for TEamo.
-
-```
-cd TEamo
-conda env create -f TEamo.yml
-conda activate TEamo
-```
-
-3. Install Heliano.
-
-```
-cd heliano && bash configure.sh
-```
-
-## Running the App
+# Running the App
 
 The recommended way to start TEamo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
 
@@ -64,13 +48,7 @@ bash run_app.sh
 
 Once the app is running, open a browser and navigate to `http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
 
-To run directly with R (without the Node proxy):
-
-```bash
-Rscript TEamo_app.R
-```
-
-### Running with credentials (demo mode)
+## Running with credentials (demo mode)
 
 To enable the login gate, pass a credentials file:
 
@@ -183,7 +161,7 @@ If you prefer to run repeat finding interactively (without Nextflow):
    - **RepeatModeler2** (always run, mandatory)
    - **Heliano** for helitron enrichment (selected by default, optional)
    - Set the number of CPU cores.
-4. Click **Run**. Live log panels show progress for both tools.
+4. Click **Run**. 
 5. Once finished, the raw TE library appears in the master table and the row becomes available for curation.
 
 Output files are stored under `data/<species>/<strain>/RM2_output/` following the naming convention:
