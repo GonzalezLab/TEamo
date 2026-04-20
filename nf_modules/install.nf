@@ -17,16 +17,16 @@ process INSTALL_HiTE {
 
 process INSTALL_TEAMMO {
 
-    conda "TEammo.yml"
+    conda "TEamo.yml"
 
-    tag "TEammo"
+    tag "TEamo"
 
     input:
     val hite_done
 
     script:
     """
-    echo "Installing TEammo environment"
+    echo "Installing TEamo environment"
     """
 }
 

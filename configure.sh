@@ -48,19 +48,19 @@ fi
 $SOLVER run -n base nextflow run nf_modules/install.nf
 echo "Created conda environments using nextflow"
 
-TEammo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
+TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
 HiTE_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 2 | tail -n 1)
 
 ## temporary setting
 CONDA_VERBOSITY=1
 
-## Check for TEammo env
+## Check for TEamo env
 
-if $SOLVER list --name TEammo >/dev/null 2>&1; then
-    echo "TEammo environment exists"
+if $SOLVER list --name TEamo >/dev/null 2>&1; then
+    echo "TEamo environment exists"
 else
-    echo "TEammo environment does not exist, symlink it to nextflow conda environment"
-    ln -s $TEammo_env_path $CONDA_PREFIX/envs/TEammo
+    echo "TEamo environment does not exist, symlink it to nextflow conda environment"
+    ln -s $TEamo_env_path $CONDA_PREFIX/envs/TEamo
 fi
 
 ## Check for HiTE env
@@ -88,7 +88,7 @@ else
 fi
 # Setup Heliano
 echo "Configuring Heliano"
-cd heliano && $SOLVER run -n TEammo bash configure.sh
+cd heliano && $SOLVER run -n TEamo bash configure.sh
 cd ..
 
 # Setup HiTE
@@ -103,9 +103,9 @@ source ~/.bashrc
 if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
     
-    $SOLVER run -n TEammo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
+    $SOLVER run -n TEamo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
 
-    $SOLVER run -n TEammo \
+    $SOLVER run -n TEamo \
         makeblastdb \
         -in mchelper-ats/db/allDatabases.clustered_rename.fa \
         -dbtype nucl
@@ -140,7 +140,7 @@ if [ ! -f "Curation_toolkit/fastalib_Repbase_JS.fasta" ]; then
         gunzip -k Curation_toolkit/fastalib_Repbase_JS.fasta.gz
         echo "fastalib for curation toolkit cross_match created...."
     else
-        echo "Please check TEammo installation, Curation_toolkit not found." >&2
+        echo "Please check TEamo installation, Curation_toolkit not found." >&2
         exit 1
     fi
 fi

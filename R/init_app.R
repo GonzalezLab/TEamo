@@ -1,14 +1,14 @@
 
 #' Discover genome assemblies, raw TE libraries, and the active BLAST database
 #'
-#' Scans the \code{./data} directory for TEammo-standardised genome files and
+#' Scans the \code{./data} directory for TEamo-standardised genome files and
 #' raw TE libraries, and selects the appropriate BLAST reference database for
 #' MCHelper.
 #'
 #' @return A named list with:
 #' \describe{
 #'   \item{\code{teGenomes}}{Character vector of paths to
-#'     \code{assembly_for_TEammo.fasta} files.}
+#'     \code{assembly_for_TEamo.fasta} files.}
 #'   \item{\code{teOriginalGenomes}}{Character vector of paths to the
 #'     corresponding original genome files (for display).}
 #'   \item{\code{teRm2Files}}{Character vector of paths to raw TE library
@@ -23,19 +23,19 @@
 #' files <- initFiles()
 #' }
 initFiles <- function() {
-  # Find TEammo-standardized genome files (used internally)
-  teammo_genomes <- list.files(path = "./data", pattern = "assembly_for_TEammo.fasta$", recursive = TRUE, full.names = TRUE)
+  # Find TEamo-standardized genome files (used internally)
+  teammo_genomes <- list.files(path = "./data", pattern = "assembly_for_TEamo.fasta$", recursive = TRUE, full.names = TRUE)
   
-  # Find original genome files (for display) - any fasta file that's not the TEammo version
+  # Find original genome files (for display) - any fasta file that's not the TEamo version
   # Look in the same 0_raw directories
   original_genomes <- character(0)
   if (length(teammo_genomes) > 0) {
     genome_dirs <- dirname(teammo_genomes)
     original_genomes <- unlist(lapply(genome_dirs, function(dir) {
       files <- list.files(dir, pattern = "\\.(fna|fa|fasta)(\\.gz)?$", full.names = TRUE)
-      # Exclude the TEammo file itself
-      files <- files[!grepl("assembly_for_TEammo", files)]
-      # Return the first non-TEammo file found, or empty string
+      # Exclude the TEamo file itself
+      files <- files[!grepl("assembly_for_TEamo", files)]
+      # Return the first non-TEamo file found, or empty string
       if (length(files) > 0) files[1] else ""
     }))
   }
@@ -53,11 +53,11 @@ initFiles <- function() {
   )
 }
 
-#' Clean a genome assembly FASTA for TEammo compatibility
+#' Clean a genome assembly FASTA for TEamo compatibility
 #'
 #' Runs a \code{sed} command to replace any non-standard characters in
 #' sequence header lines with underscores, writing the cleaned assembly to
-#' \code{<dirDest>/assembly_for_TEammo.fasta}. This ensures compatibility with
+#' \code{<dirDest>/assembly_for_TEamo.fasta}. This ensures compatibility with
 #' downstream tools such as RepeatMasker (which restricts identifier
 #' characters).
 #'
@@ -72,7 +72,7 @@ clean_genome_for_teammo <- function(
     genomeFile
     , dirDest
 ){
-  system(paste0("sed -E '/^>/ s/([^>A-Za-z0-9_-])/_/g' ", genomeFile, " > ", dirDest, "/assembly_for_TEammo.fasta"))
+  system(paste0("sed -E '/^>/ s/([^>A-Za-z0-9_-])/_/g' ", genomeFile, " > ", dirDest, "/assembly_for_TEamo.fasta"))
   message("Genome assembly cleaned")
 }
 
@@ -87,7 +87,7 @@ if(dir.exists("./data")) {
 if (dev_mode){
   cat("\n\n ⚠️ dev mode enabled ⚠️\n\n")
   # Prepare a dummy genome for app testing/developing
-  dev_genome <- "data/dev/dev/0_raw/assembly_for_TEammo.fasta"
+  dev_genome <- "data/dev/dev/0_raw/assembly_for_TEamo.fasta"
   if(!file.exists(dev_genome)) {
     cat("Preparing dummy genome....\n")
     dir.create("data/dev/dev/0_raw", recursive = TRUE)
@@ -95,11 +95,11 @@ if (dev_mode){
   }
   
   # Prepare a Toy library from MCHelper
-  dev_genome <- "data/dev/toy/0_raw/assembly_for_TEammo.fasta"
+  dev_genome <- "data/dev/toy/0_raw/assembly_for_TEamo.fasta"
   if(!file.exists(dev_genome)) {
     cat("Preparing toy library....\n\n")
     unzip("mchelper-ats/Test_dir/fasta_input/Dmel_genome.zip", exdir = "data/dev/toy/0_raw")
-    cleanFasta("data/dev/toy/0_raw/Dmel_genome.fna", outfile = "data/dev/toy/0_raw/assembly_for_TEammo.fasta")
+    cleanFasta("data/dev/toy/0_raw/Dmel_genome.fna", outfile = "data/dev/toy/0_raw/assembly_for_TEamo.fasta")
     
     dir.create("data/dev/toy/RM2_output", recursive = TRUE)
     # Toy library uses "RM2-Heliano" prefix with -rawLib.fa suffix

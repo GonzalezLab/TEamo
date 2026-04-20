@@ -1,6 +1,6 @@
 # Manual Inspection Module
 
-Manual inspection is a core component of TEammo and appears in multiple steps of the app. 
+Manual inspection is a core component of TEamo and appears in multiple steps of the app. 
 Its purpose is to allow the user to **visually and structurally validate each TE consensus sequence** 
 combining outputs from **TE-Aid** and **MCHelper**.
 

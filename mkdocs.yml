@@ -1,8 +1,8 @@
-site_name: TEammo
-site_description: TEammo – Transposable Element Annotation and Curation Toolkit
-site_url: https://AdriTara.github.io/TEammo/
-repo_name: AdriTara/TEammo
-repo_url: https://github.com/AdriTara/TEammo
+site_name: TEamo
+site_description: TEamo – Transposable Element Annotation and Curation Toolkit
+site_url: https://AdriTara.github.io/TEamo/
+repo_name: AdriTara/TEamo
+repo_url: https://github.com/AdriTara/TEamo
 
 docs_dir: docs
 

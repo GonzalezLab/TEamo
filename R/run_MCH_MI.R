@@ -39,7 +39,7 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
   system2(
     "conda"
     , args = c(
-      "run -n TEammo --no-capture-output",
+      "run -n TEamo --no-capture-output",
       "python3",
       "mchelper-ats/MCHelper.py"
       ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part

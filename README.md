@@ -1,8 +1,8 @@
-# TEammo
+# TEamo
 
 Test for gh-pages
 
-TEammo: the final toolkit for genome-wide transposable element annotation
+TEamo: the final toolkit for genome-wide transposable element annotation
 
 ## Key Features
 
@@ -15,7 +15,7 @@ TEammo: the final toolkit for genome-wide transposable element annotation
 
 ## Windows
 
-TEammo was originally developed in a linux system, as it is thought to be executed 
+TEamo was originally developed in a linux system, as it is thought to be executed 
 in servers or workstations with relatively high capacities. The app is a shiny app written in R,
 so potentially it can be executed from an R installation in Windows with conda. However,
 some dependencies like bedtools do not work on windows, so it will fail.
@@ -28,22 +28,22 @@ Once in the WSL, you might proceed with the [Linux instructions](#Linux-inst)
 
 ## Linux
 
-TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
+TEamo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
 
 0. Pre-requistes: install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour. We encourage to install miniforge3, but any conda or miniconda should work, and also mamba flavours could work (not tested).
 
 1. Clone the repository with the submodules
 
 ```
-git clone --recurse-submodules git@github.com:AdriTara/TEammo.git 
+git clone --recurse-submodules git@github.com:AdriTara/TEamo.git 
 ```
 
-2. Create conda environment for TEammo.
+2. Create conda environment for TEamo.
 
 ```
-cd TEammo
-conda env create -f TEammo.yml
-conda activate TEammo
+cd TEamo
+conda env create -f TEamo.yml
+conda activate TEamo
 ```
 
 3. Install Heliano.
@@ -54,11 +54,11 @@ cd heliano && bash configure.sh
 
 ## Running the App
 
-The recommended way to start TEammo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
+The recommended way to start TEamo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
 
 ```bash
-cd TEammo
-conda activate TEammo
+cd TEamo
+conda activate TEamo
 bash run_app.sh
 ```
 
@@ -67,7 +67,7 @@ Once the app is running, open a browser and navigate to `http://localhost:3001` 
 To run directly with R (without the Node proxy):
 
 ```bash
-Rscript TEammo_app.R
+Rscript TEamo_app.R
 ```
 
 ### Running with credentials (demo mode)
@@ -94,8 +94,8 @@ Generate a hash with `echo -n "yourpassword" | sha256sum` or in R with `digest::
 We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch**
 the automatic steps (RepeatModeler2, Heliano, MCHelper automatic) needed for manual
 curation using the app. The only requirement is to have a conda flavour as Nextflow
-is already included in the TEammo environment (see [`TEammo.yml`](TEammo.yml)).
-It is a vendorized version of the project [TEammo_nf](https://github.com/dmckeow/TEammo_nf) started by @dmckeow.
+is already included in the TEamo environment (see [`TEamo.yml`](TEamo.yml)).
+It is a vendorized version of the project [TEamo_nf](https://github.com/dmckeow/TEamo_nf) started by @dmckeow.
 
 At the moment, the nextflow pipeline is able to:
 
@@ -111,7 +111,7 @@ it can be configured for any other systems (we thank a lot PR!).
 1. Activate conda environment
 
 ```
-conda activate TEammo
+conda activate TEamo
 ```
 
 2. Create a `samplesheet.tsv` file as input. We provide a test file
@@ -154,7 +154,7 @@ The repository ships with a ready-to-use test samplesheet (`samplesheet_test.tsv
 Run the test pipeline with:
 
 ```bash
-conda activate TEammo
+conda activate TEamo
 nextflow run main.nf --input samplesheet_test.tsv --threads 4
 ```
 
@@ -204,7 +204,7 @@ Once RepeatFinder tools have run and MCHelper automatic curation is complete, th
 4. **Incomplete Models** — Recover solo LTRs, MITEs, Mavericks, and other atypical TEs.
 5. **Final Library** — Unify, remove redundancy with CD-HIT, final manual check, and name new families.
 
-See the [online documentation](https://adriTara.github.io/TEammo/) for detailed guidance on each step.
+See the [online documentation](https://adriTara.github.io/TEamo/) for detailed guidance on each step.
 
 ## Running Annotation
 
@@ -220,13 +220,13 @@ Outputs are stored in `data/<species>/<strain>/Annotation/`.
 
 ## Login Page
 
-TEammo includes a login page to facilitate secure demo sharing. Users must authenticate before accessing any functionality.
+TEamo includes a login page to facilitate secure demo sharing. Users must authenticate before accessing any functionality.
 
 Credentials are stored in a `credentials.tsv` file in the project root directory. A sample file with a demo account is included in the repository. **Replace or update this file with your own credentials before sharing a demo instance.**
 
 ## Developer Mode
 
-TEammo includes a developer mode that enables additional destructive operations for advanced users and development purposes.
+TEamo includes a developer mode that enables additional destructive operations for advanced users and development purposes.
 
 **⚠️ Warning:** Developer mode enables the "Delete" button (red trash icon) that can permanently delete all data for a sample, including:
 
@@ -244,7 +244,7 @@ bash run_app.sh
 2. Or manually set the environment variable before starting the app:
 ```bash
 export DEV_MODE=true
-Rscript TEammo_app.R
+Rscript TEamo_app.R
 ```
 
 By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true').

@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Start TEammo in developer mode
+# Start TEamo in developer mode
 # This enables the delete button (red trash icon) for advanced users
 #
 # ⚠️ WARNING: Developer mode enables destructive operations that can
@@ -71,7 +71,7 @@ fi
 
 # 3. Launch Shiny app
 echo "Starting Shiny..."
-Rscript TEammo_app.R &
+Rscript TEamo_app.R &
 SHINY_PID=$!
 
 # 4. Esperar a Shiny (with timeout)

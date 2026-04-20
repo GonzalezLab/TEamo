@@ -52,7 +52,7 @@ validateFasta <- function(fasta) {
   invisible(TRUE)
 }
 
-#' Clean a genome FASTA for use with TEammo
+#' Clean a genome FASTA for use with TEamo
 #'
 #' Reads a genome assembly FASTA, replaces non-alphanumeric characters in
 #' sequence IDs with underscores, and truncates IDs to 20 characters
@@ -93,7 +93,7 @@ cleanFasta <- function(infile, outfile) {
 #' Validate a TE library FASTA file
 #'
 #' Checks that all sequence IDs in a TE library follow the required
-#' TEammo/RepeatMasker format \code{<name>#<classification>} and that there
+#' TEamo/RepeatMasker format \code{<name>#<classification>} and that there
 #' are no duplicate IDs.
 #'
 #' @param fasta A \code{DNAStringSet} containing TE consensus sequences.

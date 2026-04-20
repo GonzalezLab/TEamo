@@ -27,8 +27,8 @@ parsePath <- function(path, position = NULL) {
 #' located relative to the end of the path (see implementation).
 #'
 #' @param paths Character vector of file paths.
-#' @param original_paths Optional character vector of original genome file paths (before TEammo processing).
-#'   If provided, these filenames will be shown in the Genome column instead of the TEammo standardized names.
+#' @param original_paths Optional character vector of original genome file paths (before TEamo processing).
+#'   If provided, these filenames will be shown in the Genome column instead of the TEamo standardized names.
 #'
 #' @return A tibble with columns:
 #'   - Genome_file: original path (for internal use)
@@ -99,7 +99,7 @@ parseTePaths <- function(paths) {
 #' Construct a master table by matching genome files and TE library files on
 #' Species and Strain. The input is expected to be a list-like object with
 #' elements:
-#'   - teGenomes: character vector of genome file paths (TEammo standardized)
+#'   - teGenomes: character vector of genome file paths (TEamo standardized)
 #'   - teOriginalGenomes: character vector of original genome file paths (for display)
 #'   - teRm2Files: character vector of TE library file paths
 #'
@@ -121,7 +121,7 @@ parseTePaths <- function(paths) {
 #'   with a Status column (integer) indicating processing state.
 #'
 #' @examples
-#' fileNames <- list(teGenomes = c("/data/speciesA/strain1/assembly_for_TEammo.fasta"),
+#' fileNames <- list(teGenomes = c("/data/speciesA/strain1/assembly_for_TEamo.fasta"),
 #'                   teOriginalGenomes = c("/data/speciesA/strain1/genome.fa"),
 #'                   teRm2Files = c("/data/speciesA/strain1/te.lib"))
 #' buildMasterTable(fileNames)

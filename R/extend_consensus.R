@@ -65,7 +65,7 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
     system2(
       "conda"
       , args = c(
-        "run -n TEammo --no-capture-output"
+        "run -n TEamo --no-capture-output"
         , "bash"
         , "scripts/make_fasta_from_blast.sh", genome, seqPath
         , min_length
@@ -82,7 +82,7 @@ extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
     system2(
       "conda"
       , args = c(
-        "run -n TEammo --no-capture-output"
+        "run -n TEamo --no-capture-output"
         , "mafft"
         , tmpPath
       )

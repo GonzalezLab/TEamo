@@ -3,7 +3,7 @@
 #'
 #' Populates a \code{fileNames} list with all paths needed by the curation
 #' pipeline for the species/strain combination identified by
-#' \code{selectedRow} in the master table. All paths follow the TEammo
+#' \code{selectedRow} in the master table. All paths follow the TEamo
 #' directory convention:
 #' \code{./data/<species>/<strain>/<module>/<file>}.
 #'
