@@ -65,8 +65,8 @@ trap cleanup INT TERM
 # conda activate jbrowse_env
 
 # 2. Node deps (using pinned versions from package.json)
-if [ ! -d node_modules ]; then
-  npm install
+if [ ! -d node/node_modules ]; then
+  npm install --prefix node
 fi
 
 # 3. Launch Shiny app
@@ -98,7 +98,7 @@ echo "Shiny started successfully"
 
 # 5. Lanzar Node
 echo "Starting Node proxy..."
-node server.js &
+node node/server.js &
 NODE_PID=$!
 
 echo
