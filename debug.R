@@ -4,9 +4,9 @@
 # Debug----
 # #####-
 dev_mode <- TRUE
-setwd("~/6_TransposableElements/TEammo")
-source("TEammo_functions.R")
-use_condaenv("TEammo")
+setwd("~/6_TransposableElements/TEamo")
+source("TEamo_functions.R")
+use_condaenv("TEamo")
 invisible(
   lapply(
     list.files("R", pattern = "\\.R$", full.names = TRUE),

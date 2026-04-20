@@ -1,6 +1,6 @@
-# TEammo
+# TEamo
 
-**TEammo** is the final toolkit for genome-wide transposable element (TE) annotation.
+**TEamo** is the final toolkit for genome-wide transposable element (TE) annotation.
 
 ## Key Features
 
@@ -15,7 +15,7 @@
 
 ### Windows
 
-TEammo was originally developed on Linux, as it is intended to be executed on servers or workstations with relatively high capacities. The app is a Shiny app written in R, so potentially it can be executed from an R installation on Windows with conda. However, some dependencies like bedtools do not work on Windows, so it will fail.
+TEamo was originally developed on Linux, as it is intended to be executed on servers or workstations with relatively high capacities. The app is a Shiny app written in R, so potentially it can be executed from an R installation on Windows with conda. However, some dependencies like bedtools do not work on Windows, so it will fail.
 
 Nevertheless, it can be executed within the Windows Subsystem for Linux (WSL). You might want to install it following [official instructions](https://learn.microsoft.com/en-us/windows/wsl/install). We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with Windows installation.
 
@@ -23,22 +23,22 @@ Once in the WSL, proceed with the [Linux instructions](#linux).
 
 ### Linux
 
-TEammo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
+TEamo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
 
 **0. Prerequisites:** Install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour. We encourage installing miniforge3, but any conda or miniconda should work.
 
 **1. Clone the repository with the submodules**
 
 ```bash
-git clone --recurse-submodules git@github.com:AdriTara/TEammo.git
+git clone --recurse-submodules git@github.com:AdriTara/TEamo.git
 ```
 
-**2. Create conda environment for TEammo**
+**2. Create conda environment for TEamo**
 
 ```bash
-cd TEammo
-conda env create -f TEammo.yml
-conda activate TEammo
+cd TEamo
+conda env create -f TEamo.yml
+conda activate TEamo
 ```
 
 **3. Install Heliano**
@@ -51,11 +51,11 @@ cd heliano && bash configure.sh
 
 ## Running the App
 
-The recommended way to start TEammo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
+The recommended way to start TEamo is with the provided startup script, which launches both the Shiny backend and the Node proxy server:
 
 ```bash
-cd TEammo
-conda activate TEammo
+cd TEamo
+conda activate TEamo
 bash run_app.sh
 ```
 
@@ -64,7 +64,7 @@ Once running, open a browser and navigate to `http://localhost:3001` (or `http:/
 To run directly with R (without the Node proxy):
 
 ```bash
-Rscript TEammo_app.R
+Rscript TEamo_app.R
 ```
 
 This serves the app on `http://0.0.0.0:3001`.
@@ -103,7 +103,7 @@ digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
 
 ## Nextflow Pipeline
 
-We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch** the automatic steps (RepeatModeler2, Heliano, HiTE, MCHelper automatic) needed for manual curation using the app. Nextflow is already included in the TEammo environment (see [`TEammo.yml`](https://github.com/AdriTara/TEammo/blob/main/TEammo.yml)).
+We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch** the automatic steps (RepeatModeler2, Heliano, HiTE, MCHelper automatic) needed for manual curation using the app. Nextflow is already included in the TEamo environment (see [`TEamo.yml`](https://github.com/AdriTara/TEamo/blob/main/TEamo.yml)).
 
 The pipeline can:
 
@@ -116,7 +116,7 @@ The pipeline can:
 **1. Activate conda environment**
 
 ```bash
-conda activate TEammo
+conda activate TEamo
 ```
 
 **2. Create a `samplesheet.tsv` input file**
@@ -148,7 +148,7 @@ nextflow run main.nf --input samplesheet.tsv
 
 ### Running the example test pipeline
 
-The repository ships with a ready-to-use test samplesheet ([`samplesheet_test.tsv`](https://github.com/AdriTara/TEammo/blob/main/samplesheet_test.tsv)) containing two entries:
+The repository ships with a ready-to-use test samplesheet ([`samplesheet_test.tsv`](https://github.com/AdriTara/TEamo/blob/main/samplesheet_test.tsv)) containing two entries:
 
 | Entry | Description |
 |-------|-------------|
@@ -158,7 +158,7 @@ The repository ships with a ready-to-use test samplesheet ([`samplesheet_test.ts
 To run the test pipeline:
 
 ```bash
-conda activate TEammo
+conda activate TEamo
 nextflow run main.nf --input samplesheet_test.tsv --threads 4
 ```
 
@@ -184,7 +184,7 @@ If you already have a raw TE library, add its path to the `rawLib` column in you
 
 ## Using RepeatFinder Tools from the App
 
-If you prefer to run repeat finding interactively from the TEammo app (without Nextflow), follow these steps after starting the app:
+If you prefer to run repeat finding interactively from the TEamo app (without Nextflow), follow these steps after starting the app:
 
 1. **Upload a genome**: In the sidebar, navigate to the **Repeat Finder** section. Use the upload form to provide:
    - A genome FASTA file (`.fna`, `.fa`, `.fasta`, or gzip-compressed).
@@ -212,7 +212,7 @@ The raw library files are stored under `data/<species>/<strain>/RM2_output/` and
 
 ## Manual Curation Workflow
 
-Once the Nextflow pipeline (or the in-app repeat finder) has produced a raw TE library and MCHelper automatic curation has been run, the TEammo app guides you through a structured manual curation workflow. Each step is documented in detail in the App Guide section.
+Once the Nextflow pipeline (or the in-app repeat finder) has produced a raw TE library and MCHelper automatic curation has been run, the TEamo app guides you through a structured manual curation workflow. Each step is documented in detail in the App Guide section.
 
 The curation pipeline consists of the following steps in order:
 
@@ -254,7 +254,7 @@ Set the environment variable `DEV_MODE=true` to enable destructive operations (e
 
 ```bash
 export DEV_MODE=true
-Rscript TEammo_app.R
+Rscript TEamo_app.R
 ```
 
 Or using the startup script:

@@ -36,7 +36,7 @@ The current term "Repeat modelling" is not sufficiently accurate or descriptive 
 ✅ Documented that RM2 and Heliano run on entire genome with default parameters
 
 ## Files Changed
-- TEammo_app.R
+- TEamo_app.R
 - modules/repeatModelling.R
 - R/buildMasterTable.R
 - R/updateFileNames.R
@@ -134,18 +134,18 @@ See commit in branch `copilot/standardize-te-modeling-naming`
 Part of Milestone v2.2
 
 ## Problem
-User uploads "GCF_000001234.5_Species_v1.fna" but sees "assembly_for_TEammo.fasta" in the table.
+User uploads "GCF_000001234.5_Species_v1.fna" but sees "assembly_for_TEamo.fasta" in the table.
 
 ## Solution Implemented
-✅ Enhanced initFiles() to discover both TEammo and original genome files
+✅ Enhanced initFiles() to discover both TEamo and original genome files
 ✅ Added teOriginalGenomes tracking
 ✅ Updated parseGenomePaths() to use original filenames for display
 ✅ Modified buildMasterTable() to show original names
-✅ Internal pipeline still uses assembly_for_TEammo.fasta
+✅ Internal pipeline still uses assembly_for_TEamo.fasta
 
 ## Behavior
 - **Display:** Original uploaded filename
-- **Internal:** assembly_for_TEammo.fasta
+- **Internal:** assembly_for_TEamo.fasta
 - **Storage:** Both files kept in 0_raw directory
 
 ## Files Changed
@@ -226,7 +226,7 @@ Create these labels if they don't exist:
 Implements all requirements for Milestone v2.2
 
 ## Summary
-This PR standardizes TE modeling pipeline naming and raw library identification across TEammo.
+This PR standardizes TE modeling pipeline naming and raw library identification across TEamo.
 
 ## Changes
 ✅ Updated pipeline terminology to "TE modeling"

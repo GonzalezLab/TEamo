@@ -63,7 +63,7 @@ loginUI <- function(id) {
     div(
       class = "login-box",
       div(class = "login-logo", icon("yammer", lib = "font-awesome")),
-      h2("TEammo"),
+      h2("TEamo"),
       textInput(ns("username"), "Username", placeholder = "Enter username"),
       passwordInput(ns("password"), "Password", placeholder = "Enter password"),
       actionButton(

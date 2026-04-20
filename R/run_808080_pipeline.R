@@ -119,7 +119,7 @@ run_808080_blast <- function(query, db, cores, logFile, blastFile, modal) {
   system2(
     "conda",
     args = c(
-      "run -n TEammo --no-capture-output",
+      "run -n TEamo --no-capture-output",
       "blastn",
       "-query", query,
       "-db", db,
@@ -176,7 +176,7 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
     "conda"
     , args = c(
       "run"
-      , "-n", "TEammo"
+      , "-n", "TEamo"
       , "--no-capture-output"
       , "python3"
       , "Curation_toolkit/curation_toolkit.py"

@@ -27,7 +27,7 @@ process HiTE {
     --thread ${threads} \\
     --out_dir HiTE_output
 
-    # we use this file name so TEammo accepts it
+    # we use this file name so TEamo accepts it
     # if has no classification (low confidence models), add one
     cat HiTE_output/all_TE.fa | \\
     sed '/^>/ {/#/! s/\$/#Unknown/g}' | \\

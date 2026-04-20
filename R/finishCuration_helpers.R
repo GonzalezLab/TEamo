@@ -165,7 +165,7 @@ mergeLibraryIntoDb <- function(
   ))
   
   system2("conda", c(
-    "run -n TEammo python3",
+    "run -n TEamo python3",
     "Curation_toolkit/curation_toolkit.py",
     "rename_duplicates",
     extendedDbPath,
@@ -173,7 +173,7 @@ mergeLibraryIntoDb <- function(
   ))
   
   system2("conda", c(
-    "run -n TEammo makeblastdb -in",
+    "run -n TEamo makeblastdb -in",
     extendedDbPath,
     "-dbtype nucl"
   ))

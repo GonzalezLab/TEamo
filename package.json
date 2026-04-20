@@ -1,7 +1,7 @@
 {
   "name": "teammo-proxy-server",
   "version": "1.0.0",
-  "description": "Node.js proxy server for TEammo JBrowse2 integration",
+  "description": "Node.js proxy server for TEamo JBrowse2 integration",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -83,7 +83,7 @@ fileUploadServer <- function(id, fileNames = NULL) {
         dna <- readDNAStringSet(dest)
         validateFasta(dna)
         
-        final <- file.path(genome_dir, "assembly_for_TEammo.fasta")
+        final <- file.path(genome_dir, "assembly_for_TEamo.fasta")
         info  <- cleanFasta(dest, final)
         
         log_text <- "Genome successfully uploaded.\n"

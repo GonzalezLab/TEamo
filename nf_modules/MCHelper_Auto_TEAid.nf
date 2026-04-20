@@ -2,7 +2,7 @@ process MCHelper_Auto_TEAid {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${projectDir}/TEammo.yml"
+    conda "${projectDir}/TEamo.yml"
 
     publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
         pattern: "AutoCurated/**", 

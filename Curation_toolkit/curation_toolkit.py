@@ -60,7 +60,7 @@ def assign_families(spe_name, TE_lib, blast_80_80, outfile):
             final_tes.append(TE)
 
     SeqIO.write(final_tes, outfile + "_808080.fa", "fasta")
-    SeqIO.write(final_tes, outfile + "_808080_recovered.fa", "fasta")#added by atsanchez for TEammo
+    SeqIO.write(final_tes, outfile + "_808080_recovered.fa", "fasta")#added by atsanchez for TEamo
     SeqIO.write(tes_to_MI, outfile + "_non808080.fa", "fasta")
 
 

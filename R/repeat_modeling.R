@@ -125,7 +125,7 @@ create_db <- function(teGenome, outDir, strain, modal) {
   system2(
     "conda"
     , args = c(
-      "run -n TEammo --no-capture-output BuildDatabase -name"
+      "run -n TEamo --no-capture-output BuildDatabase -name"
       , paste0(outDir, "/", strain)
       , teGenome
     )
@@ -169,7 +169,7 @@ run_RM2 <- function(outDir, strain, nCores, modal, libraryFile = "RM2-Heliano-ra
     "cd"
     , args = c(
       outDir
-      , "&& conda run -n TEammo --no-capture-output RepeatModeler -database"
+      , "&& conda run -n TEamo --no-capture-output RepeatModeler -database"
       , strain
       , " -threads ", parallel::detectCores()/2, " -LTRStruct" #-genomeSampleSizeMax 110MB"
       , "&& cat", paste0(strain, "-families.fa") , ">>", libraryFile
