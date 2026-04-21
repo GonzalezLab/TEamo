@@ -2,7 +2,7 @@ process RawLib {
     tag "$meta.id"
     label 'process_low'
 
-    conda "${projectDir}/TEamo.yml"
+    conda "${launchDir}/TEamo.yml"
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 

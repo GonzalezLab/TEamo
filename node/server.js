@@ -7,7 +7,7 @@ const app = express();
 
 const NODE_PORT = 3001;
 const SHINY_PORT = 38421;
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = path.join(__dirname, '..', 'data');
 
 // ---- /jbrowse_data ----
 app.use(

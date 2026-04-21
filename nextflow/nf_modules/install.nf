@@ -2,7 +2,7 @@ nextflow.enable.dsl=2
 
 process INSTALL_HiTE {
 
-    conda "HiTE/environment.yml"
+    conda "${launchDir}/HiTE/environment.yml"
 
     tag "HiTE"
 
@@ -15,9 +15,9 @@ process INSTALL_HiTE {
     """
 }
 
-process INSTALL_TEAMMO {
+process INSTALL_TEAMO {
 
-    conda "TEamo.yml"
+    conda "${launchDir}/TEamo.yml"
 
     tag "TEamo"
 
@@ -37,6 +37,6 @@ workflow {
 
     main:
     hite_done = INSTALL_HiTE()
-    INSTALL_TEAMMO(hite_done)
+    INSTALL_TEAMO(hite_done)
 
 }

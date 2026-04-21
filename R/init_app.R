@@ -49,7 +49,7 @@ initFiles <- function() {
     teRm2Files = list.files("./data", pattern = "-rawLib\\.fa$", recursive = TRUE, full.names = TRUE),
     teMchDb = ifelse(file.exists("./data/db/allDatabases.clustered_rename.fa"),
                      yes = "./data/db/allDatabases.clustered_rename.fa",
-                     no = "mchelper-ats/db/allDatabases.clustered_rename.fa")
+                     no = "MCHelper/db/allDatabases.clustered_rename.fa")
   )
 }
 
@@ -98,12 +98,12 @@ if (dev_mode){
   dev_genome <- "data/dev/toy/0_raw/assembly_for_TEamo.fasta"
   if(!file.exists(dev_genome)) {
     cat("Preparing toy library....\n\n")
-    unzip("mchelper-ats/Test_dir/fasta_input/Dmel_genome.zip", exdir = "data/dev/toy/0_raw")
+    unzip("MCHelper/Test_dir/fasta_input/Dmel_genome.zip", exdir = "data/dev/toy/0_raw")
     cleanFasta("data/dev/toy/0_raw/Dmel_genome.fna", outfile = "data/dev/toy/0_raw/assembly_for_TEamo.fasta")
     
     dir.create("data/dev/toy/RM2_output", recursive = TRUE)
     # Toy library uses "RM2-Heliano" prefix with -rawLib.fa suffix
-    file.copy("mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa", "data/dev/toy/RM2_output/RM2-Heliano-rawLib.fa")
+    file.copy("MCHelper/Test_dir/fasta_input/TE_lib_toy.fa", "data/dev/toy/RM2_output/RM2-Heliano-rawLib.fa")
     writeLines("Toy library included in MCHelper", con = "data/dev/toy/RM2_output/dev_toy-rmod.log")
   }
 }

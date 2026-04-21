@@ -41,7 +41,11 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - App Guide:
+  - App Manual:
+      - Repeat finder: repeatFinder.md
+      - TE curation: teCuration.md
+      - TE annotation: teAnnotation.md
+  - Curation Guide:
       - Automatic Curation: autoCurationHelp.md
       - Manual Inspection: manualInspectionHelp.md
       - Complete Models: completeCurationHelp.md

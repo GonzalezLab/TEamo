@@ -19,7 +19,7 @@ process Heliano {
     
     """
     # Add local heliano binaries to PATH (priority over conda)
-    export PATH="${projectDir}/heliano/bin:\$PATH"
+    export PATH="${launchDir}/heliano/bin:\$PATH"
     # Model the helitrons
     heliano \\
     -g ${clean_genome} \\

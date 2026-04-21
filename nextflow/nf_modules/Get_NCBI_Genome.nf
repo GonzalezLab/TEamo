@@ -4,7 +4,7 @@ process Get_NCBI_Genome {
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 
-    conda "${projectDir}/TEamo.yml"
+    conda "${launchDir}/TEamo.yml"
  
     input:
     tuple val(meta), val(accession), val(rawLib)

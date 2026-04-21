@@ -58,13 +58,13 @@ teClassification <- rbind(
 )
 
 #check for MCHelper databases ----
-if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
+if(!file.exists("MCHelper/db/allDatabases.clustered_rename.fa")){
   cat("\nAdding MCHelper databases ----\n")
-  system("unzip -o -d mchelper-ats/db/ 'mchelper-ats/db/*.zip'")
+  system("unzip -o -d MCHelper/db/ 'MCHelper/db/*.zip'")
   system2("conda"
     , args = c(
       "run -n TEamo --no-capture-output makeblastdb"
-      , "-in mchelper-ats/db/allDatabases.clustered_rename.fa"
+      , "-in MCHelper/db/allDatabases.clustered_rename.fa"
       , "-dbtype nucl"
       )
     , stdout = ""
@@ -74,11 +74,11 @@ if(!file.exists("mchelper-ats/db/allDatabases.clustered_rename.fa")){
 }else{cat("MCHelper databases already exist ----\n")}
 
 #adding Repet databases
-if(!file.exists("mchelper-ats/db/Pfam35.0.hmm")){
+if(!file.exists("MCHelper/db/Pfam35.0.hmm")){
   cat("Downloading protein database from Dfam (Pfam35.0)....\n")
   system("wget https://urgi.versailles.inrae.fr/download/repet/profiles/ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
   system("tar xvf ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
-  system("mv ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm mchelper-ats/db/Pfam35.0.hmm")
+  system("mv ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm MCHelper/db/Pfam35.0.hmm")
   system("rm ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
 }else{cat("Pfam database already existing ----\n")}
 
