@@ -177,56 +177,6 @@ nextflow run nextflow/main.nf --input samplesheet_test.tsv -stub-run
 sbatch sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm
 ```
 
-## Using RepeatFinder Tools from the App
-
-If you prefer to run repeat finding interactively (without Nextflow):
-
-1. In the sidebar, navigate to the **Repeat Finder** section.
-2. Upload a genome FASTA file, enter a species name and strain identifier.
-   Optionally upload a pre-existing raw TE library to skip repeat finding.
-3. A dialog will appear to select tools:
-   - **RepeatModeler2** (always run, mandatory)
-   - **Heliano** for helitron enrichment (selected by default, optional)
-   - Set the number of CPU cores.
-4. Click **Run**. 
-5. Once finished, the raw TE library appears in the master table and the row becomes available for curation.
-
-Output files are stored under `data/<species>/<strain>/RM2_output/` following the naming convention:
-
-| Tools selected        | Output filename           |
-|-----------------------|---------------------------|
-| RM2 only              | `RM2-rawLib.fa`           |
-| RM2 + Heliano         | `RM2-Heliano-rawLib.fa`   |
-| User-uploaded library | `User-rawLib.fa`          |
-
-## Manual Curation Workflow
-
-Once RepeatFinder tools have run and MCHelper automatic curation is complete, the app guides you through a structured manual curation pipeline:
-
-1. **Automatic Curation** — MCHelper automated mode + first manual inspection (trim and validate TE models).
-2. **Complete Models** — Assign complete TE models to families (80-80-80 rule); inspect borderline sequences.
-3. **Standby Library** — Automated recovery using a permissive 70-70-70 BLASTn and cross_match validation.
-4. **Incomplete Models** — Recover solo LTRs, MITEs, Mavericks, and other atypical TEs.
-5. **Final Library** — Unify, remove redundancy with CD-HIT, final manual check, and name new families.
-
-See the [online documentation](https://adriTara.github.io/TEamo/) for detailed guidance on each step.
-
-## Running Annotation
-
-After completing curation and generating a final curated TE library:
-
-1. In the MCHelper section, click **Run** on the row with status *finished*.
-2. Open the **Annotation** tab in the sidebar.
-3. Verify the selected assembly and curated library.
-4. Click **Run Annotation**. RepeatMasker and OneCodeToFindThemAll will run in sequence.
-5. View results in the embedded JBrowse2 genome browser.
-
-Outputs are stored in `data/<species>/<strain>/Annotation/`.
-
-### Technical Notes
-
-- [MSA Curation Evaluation: MCHelper vs Goubert et al.](docs/technical_notes/msa_curation_vs_goubert.md)
-
 # Known bugs
 
 
