@@ -25,7 +25,7 @@ When clicking on "Run pipeline" button, the app will follow this workflow:
 
 All complete consensus sequences are aligned (**BLASTn**) against:
 
-a) reference library distributed with MCHelper (`MCHelper/db/allDatabases.clustered_rename.fa`.)
+a) reference library distributed with MCHelper (`MCHelper/db/allDatabases.clustered_rename.fa`).
 
 b) the extended database -in case that you already curated a library with this app installation- (`data/db/allDatabases.clustered_rename.fa`).
 
