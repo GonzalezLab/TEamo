@@ -60,7 +60,7 @@ Credentials are stored in a tab-separated file. The `password` column must conta
 
 ```
 username	password
-demo2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
+demo	2a97516c354b68848cdbd8f54a226a0a55b21ed138e207ad6c5cbb9c00aa5aea
 ```
 
 Generate a hash with `echo -n "yourpassword" | sha256sum` or in R with `digest::digest("yourpassword", algo = "sha256", serialize = FALSE)`.
