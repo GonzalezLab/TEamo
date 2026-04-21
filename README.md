@@ -2,6 +2,22 @@
 
 TEamo: the final toolkit for genome-wide transposable element annotation
 
+## Table of Contents
+
+- [Key Features](#key-features)
+- [Installation instructions](#installation-instructions)
+  - [Linux and MacOS](#linux-and-macos)
+  - [Windows](#windows)
+- [Running the App](#running-the-app)
+  - [Running with credentials](#running-with-credentials)
+  - [Developer Mode](#developer-mode)
+- [Nextflow module](#nextflow-module)
+  - [Usage](#usage)
+    - [Running the example test pipeline](#running-the-example-test-pipeline)
+  - [On HPC with SLURM](#on-hpc-with-slurm)
+- [Known bugs](#known-bugs)
+- [Citation](#citation)
+
 ## Key Features
 
 - **De novo TE library generation**: Generate TE libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment
