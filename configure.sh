@@ -36,6 +36,18 @@ else
 fi
 
 echo "Using solver: $SOLVER"
+
+# Sync nextflow.config useMamba setting with the available solver
+# Use perl -i for portable in-place editing (works on macOS and Linux)
+NF_CONFIG="nextflow/nextflow.config"
+if [ "$SOLVER" = "mamba" ]; then
+    perl -i -pe 's/useMamba\s*=\s*false/useMamba = true/' "$NF_CONFIG"
+    echo "nextflow.config: useMamba set to true"
+else
+    perl -i -pe 's/useMamba\s*=\s*true/useMamba = false/' "$NF_CONFIG"
+    echo "nextflow.config: useMamba set to false (mamba not available)"
+fi
+
 CONDA_PREFIX=$(conda info --base)
 ## Check nextflow installation
 if command -v nextflow >/dev/null 2>&1; then
