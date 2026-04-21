@@ -48,7 +48,7 @@ bash run_app.sh
 
 Once the app is running, open a browser and navigate to `http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
 
-## Running with credentials (demo mode)
+## Running with credentials
 
 To enable the login gate, pass a credentials file:
 
@@ -67,7 +67,34 @@ Generate a hash with `echo -n "yourpassword" | sha256sum` or in R with `digest::
 
 > **Warning:** Replace the default credentials before sharing a demo instance. The repository ships with a default `demo`/`demo` account.
 
-## Nextflow module usage
+
+## Developer Mode
+
+TEamo includes a developer mode that enables additional destructive operations for advanced users and development purposes.
+
+**⚠️ Warning:** Developer mode enables the "Delete" button (red trash icon) that can permanently delete all data for a sample, including:
+
+- Raw families
+- Genomes  
+- Automatic and manual curation data
+
+To enable developer mode, you can either:
+
+1. Use the provided startup script (DEV_MODE is set to true inside `run_app.sh`):
+```bash
+bash run_app.sh
+```
+
+2. Or manually set the environment variable before starting the app:
+```bash
+export DEV_MODE=true
+Rscript TEamo_app.R
+```
+
+By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true').
+
+
+# Nextflow module
 
 We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch**
 the automatic steps (RepeatModeler2, Heliano, MCHelper automatic) needed for manual
@@ -84,7 +111,7 @@ At the moment, the nextflow pipeline is able to:
 - Compatible with local system and SLURM HPC systems. With some knowledge of Nextflow
 it can be configured for any other systems (we thank a lot PR!).
 
-### Usage
+## Usage
 
 1. Activate conda environment
 
@@ -142,7 +169,7 @@ For a quick smoke test without running actual tools:
 nextflow run nextflow/main.nf --input samplesheet_test.tsv -stub-run
 ```
 
-#### On HPC with SLURM
+## On HPC with SLURM
 
 **Warning:** this needs to be tested, I have not tried
 
@@ -195,37 +222,6 @@ After completing curation and generating a final curated TE library:
 5. View results in the embedded JBrowse2 genome browser.
 
 Outputs are stored in `data/<species>/<strain>/Annotation/`.
-
-## Login Page
-
-TEamo includes a login page to facilitate secure demo sharing. Users must authenticate before accessing any functionality.
-
-Credentials are stored in a `credentials.tsv` file in the project root directory. A sample file with a demo account is included in the repository. **Replace or update this file with your own credentials before sharing a demo instance.**
-
-## Developer Mode
-
-TEamo includes a developer mode that enables additional destructive operations for advanced users and development purposes.
-
-**⚠️ Warning:** Developer mode enables the "Delete" button (red trash icon) that can permanently delete all data for a sample, including:
-
-- Raw families
-- Genomes  
-- Automatic and manual curation data
-
-To enable developer mode, you can either:
-
-1. Use the provided startup script (DEV_MODE is set to true inside `run_app.sh`):
-```bash
-bash run_app.sh
-```
-
-2. Or manually set the environment variable before starting the app:
-```bash
-export DEV_MODE=true
-Rscript TEamo_app.R
-```
-
-By default, developer mode is disabled (DEV_MODE is unset or not equal to 'true').
 
 ### Technical Notes
 
