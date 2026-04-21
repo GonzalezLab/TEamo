@@ -2,7 +2,7 @@ process RM2_Model {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${projectDir}/TEamo.yml"
+    conda "${launchDir}/TEamo.yml"
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 

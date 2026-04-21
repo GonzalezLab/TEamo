@@ -107,7 +107,7 @@ tab-separated file with headers and, at least, 6 columns:
 | `busco_db` | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html) or execute `busco --list-datasets` for a more updated list.            |
 | `rawLib` | *(Optional)* Path to existing raw TE library in FASTA. If provided, Repeat finders (RM2, Heliano, HiTE) are skipped.                   |
 
-3. Execute `nextflow run main.nf`. Note that the first run might take a while, specially
+3. Execute `nextflow run nextflow/main.nf`. Note that the first run might take a while, specially
 with conda/mamba profiles as they need to be created by nextflow.
 
 | Flag | Description |
@@ -133,13 +133,13 @@ Run the test pipeline with:
 
 ```bash
 conda activate TEamo
-nextflow run main.nf --input samplesheet_test.tsv --threads 4
+nextflow run nextflow/main.nf --input samplesheet_test.tsv --threads 4
 ```
 
 For a quick smoke test without running actual tools:
 
 ```bash
-nextflow run main.nf --input samplesheet_test.tsv -stub-run
+nextflow run nextflow/main.nf --input samplesheet_test.tsv -stub-run
 ```
 
 #### On HPC with SLURM
@@ -147,7 +147,7 @@ nextflow run main.nf --input samplesheet_test.tsv -stub-run
 **Warning:** this needs to be tested, I have not tried
 
 ```
-sbatch sbatch.sh nextflow run main.nf -profile standard,slurm
+sbatch sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm
 ```
 
 ## Using RepeatFinder Tools from the App

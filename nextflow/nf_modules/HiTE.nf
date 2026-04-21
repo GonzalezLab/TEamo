@@ -2,7 +2,7 @@ process HiTE {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${projectDir}/HiTE/environment.yml"
+    conda "${launchDir}/HiTE/environment.yml"
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 
@@ -17,12 +17,12 @@ process HiTE {
     def threads = task.ext.threads ?: task.cpus
     
     """
-    python ${projectDir}/HiTE/configure.py
+    python ${launchDir}/HiTE/configure.py
     source ~/.bashrc #uncomment if it throws an error 
     # Model Repeats with HiTE. Is the temporal dir really needed?
     mkdir ./HiTE_tmp
 
-    python ${projectDir}/HiTE/main.py \\
+    python ${launchDir}/HiTE/main.py \\
     --genome ${clean_genome} \\
     --thread ${threads} \\
     --out_dir HiTE_output

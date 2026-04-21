@@ -45,7 +45,7 @@ else
   $SOLVER install -y bioconda::nextflow
 fi
 # This is just to create the conda environments, heliano fails as has not been configured yet
-$SOLVER run -n base nextflow run nf_modules/install.nf
+$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config
 echo "Created conda environments using nextflow"
 
 TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
@@ -100,14 +100,14 @@ source ~/.bashrc
 # Setup MCHelper databases
 
 # --- Check for MCHelper databases ---
-if [ ! -f "mchelper-ats/db/allDatabases.clustered_rename.fa" ]; then
+if [ ! -f "MCHelper/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
     
-    $SOLVER run -n TEamo unzip -o -d mchelper-ats/db/ "mchelper-ats/db/*.zip"
+    $SOLVER run -n TEamo unzip -o -d MCHelper/db/ "MCHelper/db/*.zip"
 
     $SOLVER run -n TEamo \
         makeblastdb \
-        -in mchelper-ats/db/allDatabases.clustered_rename.fa \
+        -in MCHelper/db/allDatabases.clustered_rename.fa \
         -dbtype nucl
 
     echo "MCHelper databases created (only shown first time executed) ----"
@@ -117,14 +117,14 @@ fi
 
 
 # --- Adding Repet databases ---
-if [ ! -f "mchelper-ats/db/Pfam35.0.hmm" ]; then
+if [ ! -f "MCHelper/db/Pfam35.0.hmm" ]; then
     echo "Downloading protein database from Dfam (Pfam35.0)...."
 
     wget https://urgi.versailles.inrae.fr/download/repet/profiles/ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz
 
     tar xvf ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz
 
-    mv ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm mchelper-ats/db/Pfam35.0.hmm
+    mv ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm MCHelper/db/Pfam35.0.hmm
 
     rm ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz
 else

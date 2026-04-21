@@ -41,7 +41,7 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
     , args = c(
       "run -n TEamo --no-capture-output",
       "python3",
-      "mchelper-ats/MCHelper.py"
+      "MCHelper/MCHelper.py"
       ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
       , "--input_type", "fasta",
       "-l", libPath

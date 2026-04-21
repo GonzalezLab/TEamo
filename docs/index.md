@@ -133,7 +133,7 @@ conda activate TEamo
 **3. Execute the pipeline**
 
 ```bash
-nextflow run main.nf --input samplesheet.tsv
+nextflow run nextflow/main.nf --input samplesheet.tsv
 ```
 
 | Flag            | Description                                                       |
@@ -159,7 +159,7 @@ To run the test pipeline:
 
 ```bash
 conda activate TEamo
-nextflow run main.nf --input samplesheet_test.tsv --threads 4
+nextflow run nextflow/main.nf --input samplesheet_test.tsv --threads 4
 ```
 
 Once the pipeline finishes, the processed data will be available in the `data/` directory, and you can open the app to start curation.
@@ -167,13 +167,13 @@ Once the pipeline finishes, the processed data will be available in the `data/` 
 !!! tip
     For a quick smoke test, add `-stub-run` to execute stub blocks instead of the actual tools:
     ```bash
-    nextflow run main.nf --input samplesheet_test.tsv -stub-run
+    nextflow run nextflow/main.nf --input samplesheet_test.tsv -stub-run
     ```
 
 #### On HPC with SLURM
 
 ```bash
-sbatch sbatch.sh nextflow run main.nf -profile standard,slurm --input samplesheet.tsv
+sbatch sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm --input samplesheet.tsv
 ```
 
 ### Providing your own TE library

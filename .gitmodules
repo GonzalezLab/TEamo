@@ -1,5 +1,5 @@
 [submodule "MCHelper"]
-	path = mchelper-ats
+	path = MCHelper
 	url = git@github.com:AdriTara/MCHelper.git
 [submodule "OneCodeToFindThemAll"]
 	path = OneCodeToFindThemAll

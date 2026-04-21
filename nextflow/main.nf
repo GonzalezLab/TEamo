@@ -53,7 +53,7 @@ workflow {
     ============================================================
     Usage:
     The typical command for running the pipeline is as follows:
-    nextflow run main.nf --input <path to input data samplesheet > --outdir <path to output directory>
+    nextflow run nextflow/main.nf --input <path to input data samplesheet > --outdir <path to output directory>
 
     Mandatory arguments:
     --input                   Path to input data samplesheet (must be a tsv with at least 6 columns)
