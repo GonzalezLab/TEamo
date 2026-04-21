@@ -265,7 +265,7 @@ mchelper_ui <- dashboardPage(
           # ## MCHelper Final UI----
           # #############-
           , tabPanel(
-            title = "Finish curation", value = "1011"
+            title = "Finalize curation", value = "1011"
             , curationUI(
               id = "mchFinal"
               , showBusco = FALSE

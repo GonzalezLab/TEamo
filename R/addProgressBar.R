@@ -34,15 +34,15 @@
 #' }
 addProgressBar <- function(tbl) {
   steps <- c(
-    "No repeat library yet",       # status 0
-    "Repeat finder running",        # status 1
-    "Repeat finder done",           # status 2
-    "Automatic curation running",   # status 3
+    "No raw library",       # status 0
+    "Running repeat finder",        # status 1
+    "To curate",           # status 2
+    "Running automatic curation",   # status 3
     "1st manual curation",          # status 4
     "2nd manual curation",          # status 5
     "3rd manual curation",          # status 6
-    "Final library assembly",       # status 7
-    "Final library review",         # status 8
+    "To create final library",       # status 7
+    "To review final library",         # status 8
     "Curation complete",            # status 9
     "Annotation done"               # status 10
   )
