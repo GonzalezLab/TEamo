@@ -143,16 +143,3 @@ else
     echo "Pfam database already existing ----"
 fi
 
-
-# --- Unzipping library for cross_match ---
-if [ ! -f "Curation_toolkit/fastalib_Repbase_JS.fasta" ]; then
-    echo "fastalib_Repbase_JS.fasta library not found, checking if gzipped file is present...."
-    
-    if [ -f "Curation_toolkit/fastalib_Repbase_JS.fasta.gz" ]; then
-        gunzip -k Curation_toolkit/fastalib_Repbase_JS.fasta.gz
-        echo "fastalib for curation toolkit cross_match created...."
-    else
-        echo "Please check TEamo installation, Curation_toolkit not found." >&2
-        exit 1
-    fi
-fi

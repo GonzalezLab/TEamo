@@ -82,18 +82,6 @@ if(!file.exists("MCHelper/db/Pfam35.0.hmm")){
   system("rm ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz")
 }else{cat("Pfam database already existing ----\n")}
 
-#unzipping library for cross_match
-if(!file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta")){
-  cat("fastalib_Repbase_JS.fasta library not found, checking if gzipped file is present....\n")
-  if(file.exists("Curation_toolkit/fastalib_Repbase_JS.fasta.gz")) {
-    system("gunzip -k Curation_toolkit/fastalib_Repbase_JS.fasta.gz")
-    cat("fastalib for curation toolkit cross_match created....\n")
-  } else{
-    stop("Please check TEamo installation, Curation_toolkit not found.")
-  }
-}
-
-
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length
 
