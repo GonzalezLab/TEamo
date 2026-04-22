@@ -237,7 +237,7 @@ mchelper_ui <- dashboardPage(
           , tabPanel(
             title = "2nd MC", value = "567"
             , curationUI(
-              id = "mchComplete"
+              id = "mchManual"
               , showBusco = FALSE
               , showFinish = FALSE
               , showRestart = TRUE
@@ -246,19 +246,6 @@ mchelper_ui <- dashboardPage(
           )# end of tabPanel for 80-80-80
           
           
-          # #############-
-          # ## MCHelper Incomplete UI----
-          # #############-
-          , tabPanel(
-            title = "3rd MC", value = "9"
-            , curationUI(
-              id = "mchIncomplete"
-              , showBusco = FALSE
-              , showFinish = FALSE
-              , showRestart = TRUE
-              , showReset = TRUE
-            )
-          )# end of tabPanel for Incomplete
           
           
           # #############-
@@ -683,7 +670,7 @@ initMainServer <- function(input, output, session) {
   
   ## 2 Complete models module ----
   curationServer(
-    id = "mchComplete",
+    id = "mchManual",
     fileNames = fileNames,
     teLibs    = teLibs,
     nCores = nCores()
@@ -696,31 +683,12 @@ initMainServer <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , showStand = TRUE
-    , md_path = "docs/completeCurationHelp.md"
+    , md_path = "docs/manualCurationHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
 
 
-  ## 4 Incomplete models module ----
-  curationServer(
-    id = "mchIncomplete",
-    fileNames = fileNames,
-    teLibs    = teLibs,
-    nCores = nCores()
-    , mchStatus = mchStatus
-    , selectedLibs = "CuratedLib|Incomplete"
-    , showTrim = TRUE
-    , showNext = FALSE
-    , showPrev = FALSE
-    , showAnnotate = FALSE
-    , showSave = TRUE
-    , showDiscard = TRUE
-    , showStand = FALSE
-    , md_path = "docs/incompleteCurationHelp.md"
-    , mchDb = fileNames$te70InputDb
-    , currentAssembly = currentAssembly
-  )
   
   #############-
   ## 5 Final MCHelper module----
