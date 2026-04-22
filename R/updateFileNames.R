@@ -92,13 +92,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te80RecovLib <- file.path(fileNames$teKeptDir, "curated_kept_808080_recovered.fa")
   fileNames$te80Lib <- file.path(fileNames$teKeptDir, "curated_kept_808080.fa")
   
-  ## StandBy Models folder ----
-  fileNames$teStandbyDir <- file.path(fileNames$teOutDir, "StandByModels")
-  fileNames$teStandbyLib <- file.path(fileNames$teStandbyDir, "standby_sequences.fa")
-  fileNames$teStandBlastLog <- file.path(fileNames$teStandbyDir, "standby_blast707070.log")
-  fileNames$teStandBlast <- file.path(fileNames$teStandbyDir, "standby_vs_allDBs.blast")
-  
-  
   ## Incomplete Models folder ----
   fileNames$teIncompleteOutDir <- file.path(fileNames$teOutDir, "IncompleteModels")
   fileNames$teIncompleteModelsLib <- file.path(fileNames$teIncompleteOutDir, "incomplete_models.fa")

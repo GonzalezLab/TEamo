@@ -109,10 +109,6 @@ getMchStatus <- function(fn){
     }
   }
   
-  if (file.exists(fn$teStandBlastLog)){
-    status <- 6
-  }
-  
   if (file.exists(fn$teIncompleteNon80Tmp)){
     if(length(Biostrings::readDNAStringSet(fn$teIncompleteNon80Tmp)) == 0){
       status <- 7
