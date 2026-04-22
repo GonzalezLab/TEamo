@@ -50,7 +50,7 @@ validateIdInput <- function(id, field_name) {
 #'
 #' @seealso \code{\link{mergeLibraryIntoDb}}
 canAddLibToDb <- function(fileNames) {
-  libLog <- paste0(fileNames$teFinalNR, ".log")
+  libLog <- fileNames$teFinishLog
   !file.exists(libLog)
 }
 

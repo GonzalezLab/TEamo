@@ -61,17 +61,8 @@ run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
   
   dir.create(fileNames$teFinalMchDir)
   
-  join_curated_libraries(
-    completeRecovered = fileNames$te80RecovLib
-    , standbyLib = fileNames$te70FiltLib
-    , incompleteRecovered = fileNames$teIncompleteRecovLib
-    , finalLib = fileNames$teFinalJoin
-    , logFile = fileNames$teFinalJoinLog
-    , modal = modal
-  )
-  
   rename_lib(
-    libFile = fileNames$teFinalJoin
+    libFile = fileNames$te80RecovLib
     , renameFile = fileNames$teFinalJoinRename
     , logFile = fileNames$teFinalRenameLog
     , modal = modal
@@ -92,45 +83,11 @@ run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
     , cores = nCores
     , logFile = fileNames$teFinalMchLog
     , dbFile = dbFile
+    , non80Lib = fileNames$teFinalNR
+    , tmpLib = paste0(fileNames$teFinalNR, ".bkp") # create a backup of original final library. It is dummy as will not be recovered at all in the apps
   )
 }
 
-#' Concatenate the three curated TE libraries into one FASTA file
-#'
-#' Uses \code{cat} to join the complete-recovered, standby-707070-filtered,
-#' and incomplete-recovered libraries. Skips execution if the log file already
-#' exists (idempotent).
-#'
-#' @param completeRecovered Character string. Path to
-#'   \code{complete_808080_recovered.fa}.
-#' @param standbyLib Character string. Path to
-#'   \code{standby_707070_filtered.fa}.
-#' @param incompleteRecovered Character string. Path to
-#'   \code{incomplete_808080_recovered.fa}.
-#' @param finalLib Character string. Output path for the joined library.
-#' @param logFile Character string. Path for the log file.
-#' @param modal Logical. Whether to show a modal spinner.
-#'
-#' @return \code{FALSE} invisibly if already done; otherwise runs the command
-#'   and returns \code{NULL}.
-join_curated_libraries <- function(completeRecovered, standbyLib, incompleteRecovered, finalLib, logFile, modal){
-  if (file.exists(logFile)) {
-    warning("Curated libraries already joined, skipping")
-    return(invisible(FALSE))
-  }
-  if(modal){
-    modalSpinner(
-      title = "Joining curated libraries"
-      , close = FALSE
-    )
-  }
-  system2("cat"
-          , args = c(completeRecovered, standbyLib, incompleteRecovered)
-          , stdout = finalLib
-          , stderr = logFile
-  )
-  message("Curated libraries joined")
-}
 
 #' Rename duplicated sequence IDs in a TE library
 #'
