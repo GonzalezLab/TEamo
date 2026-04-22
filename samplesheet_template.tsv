@@ -1,5 +1,5 @@
 fasta	accession	species	strain	busco_db	rawLib	Notes
 N2_subset3.fna.gz	NA	dev	N2	nematoda_odb10	NA	N2 genome subsample for development; runs tools very quickly
-mchelper-ats/Test_dir/fasta_input/Dmel_genome.fna.gz	NA	dev	toy	diptera_odb12	mchelper-ats/Test_dir/fasta_input/TE_lib_toy.fa	Dmel genome with selected TE models; useful for training and getting familiar with the app
+MCHelper/Test_dir/fasta_input/Dmel_genome.fna.gz	NA	dev	toy	diptera_odb12	MCHelper/Test_dir/fasta_input/TE_lib_toy.fa	Dmel genome with selected TE models; useful for training and getting familiar with the app
 	GCA_000002985.3	C.elegans	N2	nematoda_odb12		Template for running the Nextflow pipeline with the complete C. elegans N2 genome from the NCBI GenBank accession
-	GCF_000001215.4	Dmel	dev	diptera_odb10	mchelper-ats/Test_dir/fasta_input/Dmel-families.fa	Template for running the Nextflow pipeline with the complete Dmel genome from the NCBI RefSeq accession
+	GCF_000001215.4	Dmel	dev	diptera_odb10	MCHelper/Test_dir/fasta_input/Dmel-families.fa	Template for running the Nextflow pipeline with the complete Dmel genome from the NCBI RefSeq accession
