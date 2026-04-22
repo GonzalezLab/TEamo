@@ -263,6 +263,7 @@ curationServer <- function(
       }
       
       if(id == "mchAuto") {
+        if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(
           fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)

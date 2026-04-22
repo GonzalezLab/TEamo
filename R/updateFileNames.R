@@ -78,6 +78,10 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teManualTrimDir <- file.path(fileNames$teAutoMiDir, "trimming")
   fileNames$teAutoMsaDir <- file.path(fileNames$teAutoMiDir, "MSA_extended")
   
+  ## Kept Models folder ----
+  fileNames$teKeptDir <- file.path(fileNames$teOutDir, "KeptModels")
+  fileNames$teModelsKept <- file.path(fileNames$teKeptDir, "curated_kept_models.fa")
+  
   ## Complete Models folder ----
   fileNames$teCompleteDir <- file.path(fileNames$teOutDir, "CompleteModels")
   fileNames$teCompleteModelsLib <- file.path(fileNames$teCompleteDir, "complete_models.fa")
