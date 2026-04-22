@@ -62,9 +62,6 @@ loadLibs <- function(fileNames, teLibs) {
   teLibs$teAutoCuratedLib <-
     teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
   
-  teLibs$teIncompleteModelsLib <-
-    teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models")
-  
   teLibs$teAutoCuratedTmp <-
     teReadLib(fileNames$teAutoCuratedTmpLib)
   
@@ -81,14 +78,8 @@ loadLibs <- function(fileNames, teLibs) {
     teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered")
   
   
-  teLibs$teIncompleteRecovLib <-
-    teReadLib(fileNames$teIncompleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
-  
   teLibs$teFinalNR <-
     teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
-  
-  teLibs$teIncompleteNon80Tmp <- 
-    teReadLib(fileNames$teIncompleteNon80Tmp, libIdentifier = "Non 80-80-80 temporal lib")
   
   teLibs
 }

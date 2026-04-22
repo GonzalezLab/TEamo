@@ -310,37 +310,6 @@ curationServer <- function(
         )
         fileNameTmp(fileNames$teNon80TmpLib)
       }
-      if(id == "mchIncomplete") {
-        run_standby_pipeline(
-          fileNames = fileNames
-          , nCores = nCores
-          , modal = modal
-          , dbFile = mchDb
-        )
-        mchStatus(getMchStatus(fileNames))
-        run_808080_pipeline(
-          teLib = fileNames$teIncompleteModelsLib
-          , fileNames = fileNames
-          , teLibs = teLibs
-          , cores = nCores
-          , dbFile = mchDb
-          , blastFile = fileNames$teIncompleteBlast
-          , blastLog = fileNames$teIncompleteBlastLog
-          , assignLog = fileNames$teIncompleteAssignLog
-          , non80Lib = fileNames$teIncompleteNon80
-          , tmpLib = fileNames$teIncompleteNon80Tmp
-          , miDir = fileNames$teIncompleteMiDir
-          , mchLog = fileNames$teIncompleteNon80Log
-          , modal = modal
-        )
-        logPanelServer(
-          "incomplete", log_path = fileNames$teIncompleteNon80Log
-          , title = "Log of MI for Incomplete step"
-          , finished_token = "Consensus were extended successfully!"
-          , trigger = logState
-        )
-        fileNameTmp(fileNames$teIncompleteNon80Tmp)
-      }
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
         logPanelServer(

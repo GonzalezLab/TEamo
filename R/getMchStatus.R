@@ -109,12 +109,6 @@ getMchStatus <- function(fn){
     }
   }
   
-  if (file.exists(fn$teIncompleteNon80Tmp)){
-    if(length(Biostrings::readDNAStringSet(fn$teIncompleteNon80Tmp)) == 0){
-      status <- 7
-    }
-  }
-  
   if (file.exists(fn$teFinalMchLog)) {
     # Final library assembled and MCHelper MI started (Finish MC tab, review ready)
     status <- 8

@@ -92,20 +92,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$te80RecovLib <- file.path(fileNames$teKeptDir, "curated_kept_808080_recovered.fa")
   fileNames$te80Lib <- file.path(fileNames$teKeptDir, "curated_kept_808080.fa")
   
-  ## Incomplete Models folder ----
-  fileNames$teIncompleteOutDir <- file.path(fileNames$teOutDir, "IncompleteModels")
-  fileNames$teIncompleteModelsLib <- file.path(fileNames$teIncompleteOutDir, "incomplete_models.fa")
-  fileNames$teIncompleteNon80Tmp <- file.path(fileNames$teIncompleteOutDir, "tmp_incomplete_non808080.fa")
-  fileNames$teIncompleteAssignLog <- file.path(fileNames$teIncompleteOutDir, "assign_families_incomplete.log")
-  fileNames$teIncompleteMiDir <- file.path(fileNames$teIncompleteOutDir, "MI_MCH")
-  fileNames$teIncompleteNon80Log <- file.path(fileNames$teIncompleteOutDir, "mchelper_manual_incomplete.log")
-  fileNames$teIncompleteRecovLib <- file.path(fileNames$teIncompleteOutDir, "incomplete_808080_recovered.fa")
-  fileNames$teIncompleteNon80 <- file.path(fileNames$teIncompleteOutDir, "incomplete_non808080.fa")
-  fileNames$teIncompleteBlast <- file.path(fileNames$teIncompleteOutDir, "incomplete_models_vs_allDBs.blast")
-  fileNames$teIncompleteBlastLog <- file.path(fileNames$teIncompleteOutDir, "blast808080_incomplete.log")
-  fileNames$teIncompleteTrimDir <- file.path(fileNames$teIncompleteMiDir, "trimming")
-  fileNames$teIncomplete80 <- file.path(fileNames$teIncompleteOutDir, "incomplete_808080.fa")
-  
   ## Final library folder ----
   fileNames$teFinalMchDir <- file.path(fileNames$teOutDir, "FinalLib")
   fileNames$teFinalNR <- file.path(fileNames$teFinalMchDir, "final_curated_NR.fa")
