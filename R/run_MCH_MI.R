@@ -19,7 +19,7 @@
 #'   Invisibly \code{FALSE} if the log already exists.
 #'
 #' @seealso \code{\link{run_808080_pipeline}}, \code{\link{run_MCH_automatic}}
-run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
+run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile, non80Lib, tmpLib) {
   if (file.exists(logFile)) {
     warning("MCHelper MI already executed, skipping")
     return(invisible(FALSE))
@@ -50,6 +50,8 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile) {
       , "-t", cores
       , "--db_file", dbFile
       , "-v", "Y", ">", logFile
+      # Create the temporary non 8080 file
+      , "&&", "cp", non80Lib, tmpLib
       # Call extend consensus
       , "&&", "Rscript", "-e"
       , shQuote(paste0(

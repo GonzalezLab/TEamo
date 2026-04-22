@@ -54,7 +54,7 @@ restart_kept_models <- function(fileNames, teLibs, modal, mchStatus) {
   
   reset_kept_MC(fileNames, teLibs, modal, mchStatus)
   
-  message("Complete models restarted")
+  message("Kept models restarted")
   TRUE
 }
 

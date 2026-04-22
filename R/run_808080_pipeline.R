@@ -70,10 +70,9 @@ run_808080_pipeline <- function(teLib, fileNames, teLibs, cores, dbFile, blastFi
     , cores = cores
     , logFile = mchLog
     , dbFile = dbFile
+    , non80Lib = non80Lib
+    , tmpLib = tmpLib
   )
-  # Create a dummy temporal file when there is non80 lib
-  file.create(tmpLib)
-  file.copy(non80Lib, tmpLib, overwrite = TRUE)
   ## 4. Reload libs
   loadLibs(fileNames, teLibs)
   
