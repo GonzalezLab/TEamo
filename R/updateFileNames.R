@@ -80,16 +80,23 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   ## Kept Models folder ----
   fileNames$teKeptDir <- file.path(fileNames$teOutDir, "KeptModels")
-  fileNames$teModelsKept <- file.path(fileNames$teKeptDir, "curated_kept_models.fa")
+  fileNames$teKeptModelsLib <- file.path(fileNames$teKeptDir, "curated_kept_models.fa")
+  fileNames$te80KeptLog <- file.path(fileNames$teKeptDir, "blast808080.log") 
+  fileNames$te80Blast <- file.path(fileNames$teKeptDir, "curated_kept_models_vs_allDBs.blast")
+  fileNames$te80AssignLog <- file.path(fileNames$teKeptDir, "assign_families.log")
+  fileNames$teNon80Lib <- file.path(fileNames$teKeptDir, "curated_kept_non808080.fa")
+  fileNames$te80MchLog <- file.path(fileNames$teKeptDir, "mchelper_manual.log")
+  fileNames$te80OutDir <- file.path(fileNames$teKeptDir, "MI_MCH")
+  fileNames$teNon80TmpLib <- file.path(fileNames$teKeptDir, "tmp_curated_kept_non808080.fa")
+  
   
   ## Complete Models folder ----
   fileNames$teCompleteDir <- file.path(fileNames$teOutDir, "CompleteModels")
   fileNames$teCompleteModelsLib <- file.path(fileNames$teCompleteDir, "complete_models.fa")
-  fileNames$te80OutDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
+  
   fileNames$te80TrimDir <- file.path(fileNames$te80OutDir, "trimming")
   fileNames$te80RecovLib <- file.path(fileNames$teCompleteDir, "complete_808080_recovered.fa")
-  fileNames$teNon80Lib <- file.path(fileNames$teCompleteDir, "complete_non808080.fa")
-  fileNames$teNon80TmpLib <- file.path(fileNames$teCompleteDir, "tmp_complete_non808080.fa")
+  
   fileNames$te80Lib <- file.path(fileNames$teCompleteDir, "complete_808080.fa")
   
   ## StandBy Models folder ----
@@ -138,7 +145,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$octftaDict <- file.path(fileNames$octftaDir, "octfta_dict.txt")
   fileNames$octftaLog <- file.path(fileNames$octftaDir, "octfta.log")
   
-  fileNames$te80Blast <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "complete_models_vs_allDBs.blast")
   # fileNames$teManualSplittedLib <- file.path(fileNames$teAutoMiDir, "splitted_curated_sequences_NR.fa")
   fileNames$teManualDiscardedLib <- file.path(fileNames$teAutoMiDir, "discarded_sequences.fa")
   
@@ -146,8 +152,6 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   
   fileNames$te80BlastLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "blast808080.log")
-  fileNames$te80AssignLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "assign_families.log")
-  fileNames$te80MchLog <- gsub(fileNames$teCompleteModelsLib, pattern = "complete_models.fa", replacement = "mchelper_manual.log")
   
   fileNames$te70InputDb <- gsub(pattern = "standby_sequences.fa", replacement = "allDatabases.clustered_merged.fa", x = fileNames$teStandbyLib)
   fileNames$te70Lib <- gsub(pattern = "standby_sequences.fa", replacement = "standby_707070.fa", x = fileNames$teStandbyLib)

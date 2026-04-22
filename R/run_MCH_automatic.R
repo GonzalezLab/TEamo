@@ -84,7 +84,5 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     , stderr = extLog
     , wait = FALSE
   )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
-  dir.create(fileNames$teCompleteDir)
-  dir.create(fileNames$teIncompleteOutDir)
-  dir.create(fileNames$teStandbyDir)
+  dir.create(fileNames$teKeptDir)
 }

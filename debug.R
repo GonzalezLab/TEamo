@@ -6,7 +6,7 @@
 dev_mode <- TRUE
 setwd("~/6_TransposableElements/TEamo")
 source("TEamo_functions.R")
-use_condaenv("TEamo")
+# use_condaenv("TEamo")
 invisible(
   lapply(
     list.files("R", pattern = "\\.R$", full.names = TRUE),
@@ -52,7 +52,7 @@ masterTable <- buildMasterTable(fileNames) %>%
 masterTable %>% 
   select(Species, Strain, Genome, Raw_lib, Status)
 
-selectedRow <- 3
+selectedRow <- 2
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)

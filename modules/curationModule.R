@@ -286,15 +286,15 @@ curationServer <- function(
         )
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
-      if(id == "mchComplete") {
+      if(id == "mchManual") {
         run_808080_pipeline(
-          teLib = fileNames$teCompleteModelsLib
+          teLib = fileNames$teKeptModelsLib
           , fileNames = fileNames
           , teLibs = teLibs
           , cores = nCores
           , dbFile = mchDb
           , blastFile = fileNames$te80Blast
-          , blastLog = fileNames$te80BlastLog
+          , blastLog = fileNames$te80KeptLog
           , assignLog = fileNames$te80AssignLog
           , non80Lib = fileNames$teNon80Lib
           , tmpLib = fileNames$teNon80TmpLib
