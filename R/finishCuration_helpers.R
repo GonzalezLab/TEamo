@@ -166,7 +166,7 @@ mergeLibraryIntoDb <- function(
   
   system2("conda", c(
     "run -n TEamo python3",
-    "Curation_toolkit/curation_toolkit.py",
+    "scripts/curation_toolkit.py",
     "rename_duplicates",
     extendedDbPath,
     extendedDbPath

@@ -116,7 +116,7 @@ rename_lib <- function(libFile, renameFile, logFile, modal){
     "conda"
     , args = c(
       "run -n TEamo --no-capture-output python3"
-      , "Curation_toolkit/curation_toolkit.py"
+      , "scripts/curation_toolkit.py"
       , "rename_duplicates"
       , libFile
       , renameFile
