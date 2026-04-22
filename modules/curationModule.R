@@ -157,7 +157,7 @@ curationServer <- function(
     
     restart_fns <- list(
       mchAuto       = restart_automatic_curation,
-      mchComplete   = restart_complete_models,
+      mchManual   = restart_kept_models,
       mchStandby    = restart_standby_models,
       mchIncomplete = restart_incomplete_models,
       mchFinal      = restart_final_pipeline
@@ -190,7 +190,7 @@ curationServer <- function(
     
     reset_fns <- list(
       mchAuto = reset_automatic_MC
-      , mchComplete = reset_complete_MC
+      , mchManual = reset_kept_MC
       , mchIncomplete = reset_incomplete_MC
     )
     

@@ -38,22 +38,21 @@ validate_complete_models <- function(fileNames, teLibs) {
 #' @return \code{TRUE} invisibly on success.
 #'
 #' @seealso \code{\link{restart_standby_models}}
-restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
+restart_kept_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
     , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-    , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
+    , fileNames$te80KeptLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
     , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
     , fileNames$te80Lib
     , fileNames$teNon80TmpLib
     , fileNames$te80Blast
     , fileNames$te80RecovLib
     , fileNames$teNon80Lib
-    , fileNames$teStandbyLib
   ) %>%
   unlink(recursive = TRUE)
   
-  restart_standby_models(fileNames, teLibs, modal, mchStatus)
+  reset_kept_MC(fileNames, teLibs, modal, mchStatus)
   
   message("Complete models restarted")
   TRUE
@@ -75,10 +74,10 @@ restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
 #' @return \code{TRUE} invisibly on success.
 #'
 #' @seealso \code{\link{restart_complete_models}}
-reset_complete_MC <- function(fileNames, teLibs, modal, mchStatus) {
+reset_kept_MC <- function(fileNames, teLibs, modal, mchStatus) {
   message("Restarting manual inspection of complete models")
   # Remove all downstream libraries
-  restart_standby_models(fileNames, teLibs, modal, mchStatus)
+  restart_final_pipeline(fileNames, teLibs, modal, mchStatus)
   # Restart complete 808080 recovered file
   file.copy(fileNames$te80Lib, fileNames$te80RecovLib, overwrite = TRUE)
   # Re-set temporal library
