@@ -582,9 +582,7 @@ initMainServer <- function(input, output, session) {
       "01234"
     } else if (status == 5) {
       "567"
-    } else if (status == 6) {
-      "9"   # the 3rd MC tab has value = "9" in the UI
-    } else if (status %in% 7:10) {
+    } else if (status %in% 6:10) {
       "1011"
     } else {
       as.character(status)
