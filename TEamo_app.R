@@ -662,7 +662,6 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , showStand = FALSE
     , md_path = "docs/autoCurationHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
@@ -682,7 +681,6 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , showStand = TRUE
     , md_path = "docs/manualCurationHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
@@ -706,7 +704,6 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = TRUE
     , showSave = FALSE
     , showDiscard = TRUE
-    , showStand = FALSE
     , showProgress = FALSE
     , md_path = "docs/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.

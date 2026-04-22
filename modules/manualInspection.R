@@ -4,7 +4,6 @@ manualInspectionUI <- function(
     showTrim     = TRUE,
     showUndoTrim = TRUE,
     showDiscard  = TRUE,
-    showStand    = FALSE,
     showSave = TRUE
     , showNext = FALSE
     , showPrev = FALSE
@@ -77,7 +76,6 @@ manualInspectionUI <- function(
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
-          , if (showStand) column(2, actionButton(ns("teStand"), "To 70-70"))
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
           , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Re-classify"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
@@ -982,45 +980,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       loadLibs(fileNames, teLibs)
     })
     
-    #### Standby TE model --------
-    observeEvent(input$teStand, {
-      req(length(teLib()) > 0)
-      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
-      teSeq <- teLib()[input$teSeq]
-      #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-      # input$te80Decision <- "CLASSI/Prueba" # debugging
-      newAnnotation <- paste(
-        seqName
-        , input$teDecision
-        , sep = "#"
-      )
-      names(teSeq) <- newAnnotation
-      
-      # Check if TE has been trimmed and use the same Trim if present
-      tryCatch({
-        teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
-        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
-          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-          read.table(header = TRUE, sep = "\t")
-        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
-        teSeq
-      }, error = function(e) teSeq)
-      
-      # Send to standby lib
-      cat("Writting to standby library----\n")
-      Biostrings::writeXStringSet(teSeq, file = fileNames$teStandbyLib, append = TRUE)
-      
-      #remove original seq from automatic annotated lib
-      cat("Removing seq from temporal Lib")
-      teLib(teLib()[names(teLib()) != input$teSeq])
-      
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLib(), file = fileName())
-      
-      updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
-      loadLibs(fileNames, teLibs)
-    })
     
     ######-
     #### Buttons for final review ----

@@ -56,7 +56,7 @@ curationServer <- function(
     , mchDb
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
     , showProgress = TRUE
-    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL
+    , showAnnotate = FALSE, modal = TRUE, md_path = NULL
     , currentAssembly = NULL) {
   moduleServer(id, function(input, output, session){
     
@@ -388,7 +388,6 @@ curationServer <- function(
         session$ns(inspectionId),
         showTrim     = showTrim,
         showDiscard  = showDiscard,
-        showStand    = showStand,
         showSave = showSave
         , showNext = showNext
         , showPrev = showPrev
