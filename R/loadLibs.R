@@ -62,9 +62,6 @@ loadLibs <- function(fileNames, teLibs) {
   teLibs$teAutoCuratedLib <-
     teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
   
-  teLibs$teCompleteModelsLib <-
-    teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
-  
   teLibs$teIncompleteModelsLib <-
     teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models")
   

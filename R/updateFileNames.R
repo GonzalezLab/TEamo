@@ -87,17 +87,10 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teNon80Lib <- file.path(fileNames$teKeptDir, "curated_kept_non808080.fa")
   fileNames$te80MchLog <- file.path(fileNames$teKeptDir, "mchelper_manual.log")
   fileNames$te80OutDir <- file.path(fileNames$teKeptDir, "MI_MCH")
-  fileNames$teNon80TmpLib <- file.path(fileNames$teKeptDir, "tmp_curated_kept_non808080.fa")
-  
-  
-  ## Complete Models folder ----
-  fileNames$teCompleteDir <- file.path(fileNames$teOutDir, "CompleteModels")
-  fileNames$teCompleteModelsLib <- file.path(fileNames$teCompleteDir, "complete_models.fa")
-  
   fileNames$te80TrimDir <- file.path(fileNames$te80OutDir, "trimming")
-  fileNames$te80RecovLib <- file.path(fileNames$teCompleteDir, "complete_808080_recovered.fa")
-  
-  fileNames$te80Lib <- file.path(fileNames$teCompleteDir, "complete_808080.fa")
+  fileNames$teNon80TmpLib <- file.path(fileNames$teKeptDir, "tmp_curated_kept_non808080.fa")
+  fileNames$te80RecovLib <- file.path(fileNames$teKeptDir, "curated_kept_808080_recovered.fa")
+  fileNames$te80Lib <- file.path(fileNames$teKeptDir, "curated_kept_808080.fa")
   
   ## StandBy Models folder ----
   fileNames$teStandbyDir <- file.path(fileNames$teOutDir, "StandByModels")
