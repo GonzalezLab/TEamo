@@ -48,6 +48,7 @@ reset_automatic_MC <- function(fileNames, teLibs, modal, mchStatus) {
   # Remove all downstream libraries
   c(
     fileNames$teKeptModelsLib
+    , file.path(fileNames$teAutoDir, "last_index.txt")
   ) %>%
     unlink(recursive = TRUE)
   # Re-set temporal library

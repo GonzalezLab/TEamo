@@ -49,6 +49,7 @@ restart_kept_models <- function(fileNames, teLibs, modal, mchStatus) {
     , fileNames$te80Blast
     , fileNames$te80RecovLib
     , fileNames$teNon80Lib
+    , file.path(fileNames$teKeptDir, "last_index.txt")
   ) %>%
   unlink(recursive = TRUE)
   
