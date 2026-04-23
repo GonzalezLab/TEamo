@@ -25,8 +25,6 @@
 #'   fragment status and summary information in the title and subtitle.
 #'
 #' @seealso [teConsStructurePlot()], [teConsSelfPlot()]
-#'
-#' @export
 teConsDivergencePlot <- function(teSeq, blastFiles = NULL, leftTrim = 1, rightTrim = 1){
   seqName <- names(teSeq) %>% strsplit("#", fixed = TRUE) %>% unlist() %>% head(1)
   # teSeqId <- teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()

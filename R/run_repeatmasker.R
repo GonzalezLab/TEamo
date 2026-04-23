@@ -12,7 +12,6 @@
 #' @param species Species name for RepeatMasker (optional)
 #'
 #' @return NULL (side effect: creates .out, .masked, and .tbl files in outdir)
-#' @export
 run_repeatmasker <- function(genome, library, cores = 1, outdir = NULL, 
                              engine = "ncbi", species = NULL) {
   

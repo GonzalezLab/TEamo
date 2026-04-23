@@ -287,6 +287,20 @@ teConsStructurePlot <- function(
   p
 }
 
+#' Add arrow annotations to a Plotly plot from a data frame
+#'
+#' Iterates over rows of a data frame and adds one Plotly arrow annotation per
+#' row using \code{plotly::add_annotations()}. Used internally by
+#' \code{teConsStructurePlotly()} to draw BLAST alignment arrows.
+#'
+#' @param p A \code{plotly} object to which arrows are added.
+#' @param df A data frame with columns \code{x0}, \code{x1}, \code{y}, and
+#'   \code{col} describing the start/end positions, y-level, and colour of each
+#'   arrow segment.
+#'
+#' @return The modified \code{plotly} object with arrow annotations added.
+#'
+#' @seealso \code{\link{teConsStructurePlotly}}
 add_arrow_df <- function(p, df) {
   for (i in seq_len(nrow(df))) {
     p <- p |>

@@ -1,4 +1,13 @@
 
+#' Annotation Module UI
+#'
+#' Renders the annotation tab allowing users to run RepeatMasker and
+#' OneCodeToFindThemAll on the final curated TE library, then view results
+#' in the integrated JBrowse2 genome browser.
+#'
+#' @param id Character. Shiny module namespace ID.
+#'
+#' @return A \code{tagList} of UI elements.
 annotationUI <- function(id) {
   
   ns <- NS(id)
@@ -54,6 +63,24 @@ annotationUI <- function(id) {
   )
 }
 
+
+#' Annotation Module Server
+#'
+#' Handles the annotation workflow: runs RepeatMasker on the curated library,
+#' builds the OneCodeToFindThemAll dictionary, runs the full OCTFTA pipeline,
+#' and launches the JBrowse2 viewer once annotation is complete.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing all
+#'   pipeline file paths as populated by \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param nCores Integer. Number of CPU cores to use.
+#' @param mchStatus Reactive value holding the current pipeline status code.
+#' @param currentAssembly Optional reactive expression returning the currently
+#'   selected assembly identifier. Used to scope JBrowse2 instances per assembly.
+#' @param md_path Optional character string. Path to a Markdown help file.
+#'
+#' @return None. Called for side-effects.
 annotationServer <- function(
     id, fileNames, teLibs, nCores, mchStatus, currentAssembly = NULL, md_path = NULL) {
   moduleServer(id, function(input, output, session){

@@ -1,8 +1,36 @@
 
+#' Repeat Modelling UI Module
+#'
+#' Placeholder UI function for the repeat-modelling module. The module shows
+#' its configuration dialog directly from the server via \code{showModal()};
+#' no persistent UI elements are rendered.
+#'
+#' @param id Character. Shiny module namespace ID.
+#'
+#' @return \code{NULL} (no persistent UI elements).
 repeatModellingUI <- function(id) {
   
 }
 
+
+#' Repeat Modelling Server Module
+#'
+#' Presents a modal dialog allowing the user to choose repeat-finding tools
+#' (RepeatModeler2 is mandatory; Heliano is optional) and the number of CPU
+#' cores, then launches the selected tools as background processes.
+#' Log panels for RM2 and Heliano are inserted via \code{logPanelServer}.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing all
+#'   pipeline file paths as populated by \code{updateFileNames()}.
+#' @param masterTable Data frame. The current master table (used for display
+#'   context; not directly modified by this module).
+#' @param selectedRow Integer. 1-based index of the selected row in the master
+#'   table.
+#' @param modal Logical. Whether to show modal spinners. Default is \code{TRUE}.
+#' @param mchStatus Reactive value holding the current pipeline status code.
+#'
+#' @return None. Called for side-effects.
 repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session){
     ns <- NS(id)

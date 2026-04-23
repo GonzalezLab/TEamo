@@ -1,4 +1,29 @@
 
+#' Manual Inspection UI Module
+#'
+#' Renders the manual inspection panel used in every curation step. The panel
+#' contains sequence selection controls, trim inputs, decision buttons, TE-Aid
+#' plots, and an optional extended MSA viewer.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param showTrim Logical. Whether to show trim-position inputs and the "Trim
+#'   seq" / "Undo trimming" buttons. Default is \code{TRUE}.
+#' @param showUndoTrim Logical. Whether to show the "Undo trimming" button.
+#'   Default is \code{TRUE}.
+#' @param showDiscard Logical. Whether to show the "Discard seq" button.
+#'   Default is \code{TRUE}.
+#' @param showSave Logical. Whether to show the "Save seq" button.
+#'   Default is \code{TRUE}.
+#' @param showNext Logical. Whether to show the "Next seq" button.
+#'   Default is \code{FALSE}.
+#' @param showPrev Logical. Whether to show the "Previous seq" button.
+#'   Default is \code{FALSE}.
+#' @param showAnnotate Logical. Whether to show the "Re-classify" button.
+#'   Default is \code{FALSE}.
+#' @param showProgress Logical. Whether to show the inspection progress bar.
+#'   Default is \code{TRUE}.
+#'
+#' @return A \code{tagList} of UI elements.
 manualInspectionUI <- function(
     id,
     showTrim     = TRUE,
@@ -102,6 +127,25 @@ manualInspectionUI <- function(
 }
 
 
+#' Manual Inspection Server Module
+#'
+#' Drives the interactive manual-inspection workflow. Populates the sequence
+#' selector from the library under review, renders TE-Aid plots (divergence,
+#' coverage, self dotplot, consensus structure), handles trim, save, discard,
+#' next/previous, and re-classify actions, and tracks inspector progress.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param fileName A \code{reactiveVal} returning the path to the temporary
+#'   library FASTA currently under inspection.
+#' @param teStats Reserved; currently unused. Pass \code{NULL}.
+#' @param genome A reactive expression returning the path to the genome FASTA.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing all
+#'   pipeline file paths as populated by \code{updateFileNames()}.
+#' @param mchStatus Reactive value holding the current pipeline status code.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param md_path Optional character string. Path to a Markdown help file.
+#'
+#' @return None. Called for side-effects.
 manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus, teLibs, md_path) {
   
   moduleServer(id, function(input, output, session) {
