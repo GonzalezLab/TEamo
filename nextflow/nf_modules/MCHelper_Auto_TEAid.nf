@@ -13,17 +13,9 @@ process MCHelper_Auto_TEAid {
         mode: "copy"
     
     publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
-        pattern: "CompleteModels/**", 
+        pattern: "KeptModels/**", 
         mode: "copy"
     
-    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
-        pattern: "IncompleteModels/**", 
-        mode: "copy"
-    
-    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
-        pattern: "StandByModels/**", 
-        mode: "copy"
-                
     input:
     tuple val(meta), path(clean_genome), path(clean_families), path(busco_hmms)
 
@@ -34,9 +26,7 @@ process MCHelper_Auto_TEAid {
     tuple val(meta), path("AutoCurated/*"), emit: autocurated
     tuple val(meta), path("mchelper_automatic.log"), emit: autolog
     tuple val(meta), path("AutoCurated/mchelper_manual.log"), emit: manlog
-    tuple val(meta), path("CompleteModels/*"), emit: completemodels
-    tuple val(meta), path("IncompleteModels/*"), emit: incompletemodels
-    tuple val(meta), path("StandByModels/*"), emit: standbymodels
+    tuple val(meta), path("KeptModels/*"), emit: completemodels
 
     path "versions.yml", emit: versions
     
@@ -47,7 +37,7 @@ process MCHelper_Auto_TEAid {
     def threads = task.ext.pa_threads ?: task.cpus
     
     """
-    mkdir -p AutoCurated AutoCurated/MI_MCH CompleteModels IncompleteModels StandByModels
+    mkdir -p AutoCurated AutoCurated/MI_MCH KeptModels
 
     # copy the make_fasta script to workdir
     mkdir -p scripts
@@ -89,9 +79,7 @@ process MCHelper_Auto_TEAid {
     )"
 
     # Is just to publish the empty dirs
-    touch CompleteModels/placeholder.txt
-    touch IncompleteModels/placeholder.txt
-    touch StandByModels/placeholder.txt
+    touch KeptModels/placeholder.txt
 
     # Create versions file
     cat <<-END_VERSIONS > versions.yml
