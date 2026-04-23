@@ -86,7 +86,7 @@ FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum 
 os <- 400 #min ORF length
 
 #############-
-## App UI ----
+# App UI ----
 #############-
 mchelper_ui <- dashboardPage(
   title = "TEamo", skin = "yellow"
@@ -167,10 +167,10 @@ mchelper_ui <- dashboardPage(
       "))
     )
     , tabItems(
+      ## Genome assemby Input UI----
       # tabItem(tabName = "teGenomeAssembly"
       #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
       #         # #############-
-      #         # ## Genome assemby Input UI----
       #         # #############-
       #         , tabsetPanel(
       #           tabPanel(
@@ -181,19 +181,25 @@ mchelper_ui <- dashboardPage(
       #           )
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
+      #############-
+      ## Repeat finder UI----
+      #############-
       tabItem(tabName = "teRepeatModelling"
               , h1("De novo TE library generation")
               , p("Generate transposable element libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment. Both tools run on the entire genome assembly with default parameters.")
               , column(12, DTOutput("genomeData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
               , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
+      #############-
+      ## TE curation UI----
+      #############-
       , tabItem(
         tabName = "teMchelper"
         , tabsetPanel(
           id = "mchTabs"
-          # #############-
-          # ## MCHelper Input UI----
-          # #############-
+          #############-
+          #### MCHelper Input UI----
+          #############-
           , tabPanel(
             title = "Select data", value = "mchInput"
             , column(12, DTOutput("teData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
@@ -202,9 +208,9 @@ mchelper_ui <- dashboardPage(
           )
           
           
-          # #############-
-          # ## MCHelper curated UI----
-          # #############-
+          #############-
+          ### MCHelper automatic UI----
+          #############-
           , tabPanel(
             title = "1st MC", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
@@ -219,9 +225,9 @@ mchelper_ui <- dashboardPage(
           ) #end tabPanel for Curated UI
           
           
-          # #############-
-          # ## Complete models UI----
-          # #############-
+          #############-
+          ### MCHelper manual UI----
+          #############-
           , tabPanel(
             title = "2nd MC", value = "567"
             , curationUI(
@@ -236,9 +242,9 @@ mchelper_ui <- dashboardPage(
           
           
           
-          # #############-
-          # ## MCHelper Final UI----
-          # #############-
+          #############-
+          ### MCHelper Final UI----
+          #############-
           , tabPanel(
             title = "Finalize curation", value = "1011"
             , curationUI(
@@ -251,24 +257,24 @@ mchelper_ui <- dashboardPage(
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
       
-      # #############-
-      # ## Annotation tabItem ----
-      # #############-
+      #############-
+      ## Annotation UI ----
+      #############-
       , tabItem(
         tabName = "teAnnotation"
         , tabsetPanel(
           id = "annTabs"
-          # #############-
-          # ## Annotation Input UI----
-          # #############-
+          ##############-
+          ### Annotation Input UI----
+          ##############-
           , tabPanel(
             title = "Select Data", value = "annInput"
             , p("Select an assembly with finished curation to proceed with annotation.")
             , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
           )
-          # #############-
-          # ## Annotation Pipeline UI----
-          # #############-
+          ##############-
+          ### Annotation Pipeline UI----
+          ##############-
           , tabPanel(
             title = "Annotation Pipeline", value = "annPipeline"
             , annotationUI(id = "annotation")
@@ -279,7 +285,7 @@ mchelper_ui <- dashboardPage(
     ) #end dashboardBody
 )#end of dashboardPage
 
-
+#Server logic ----
 mchelper_server <- function(input, output, session) {
 
   #############-
@@ -316,7 +322,7 @@ mchelper_server <- function(input, output, session) {
 }
 
 #############-
-## Main app server (runs only after login) ----
+# Main app server (runs only after login) ----
 #############-
 initMainServer <- function(input, output, session) {
   
@@ -675,7 +681,7 @@ initMainServer <- function(input, output, session) {
 
   
   #############-
-  ## 5 Final MCHelper module----
+  ## 3 Final MCHelper module----
   #############-
   curationServer(
     id = "mchFinal",
@@ -695,10 +701,6 @@ initMainServer <- function(input, output, session) {
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
     , currentAssembly = currentAssembly
   )
-
-  #############-
-  ## End of MCHelper pipeline----
-  #############-
 
   #############-
   # Annotation module ----
