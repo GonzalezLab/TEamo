@@ -10,7 +10,6 @@
 #' @param logFile Path to log file for build_dictionary.pl output
 #'
 #' @return NULL (side effect: creates cleaned RM output and dictionary files)
-#' @export
 run_onecode_dictionary <- function(
     rm_output = "genome.out"
     , outdir = NULL
@@ -115,7 +114,6 @@ run_onecode_dictionary <- function(
 #' @param curator Curator name or identifier for GFF output
 #'
 #' @return NULL (side effect: creates CSV and GFF output files)
-#' @export
 run_onecode <- function(rm_clean, dict_file, outdir = NULL, cores = 1
                         , use_unknown = TRUE, strict = TRUE
                         , logFile, curator = NULL) {

@@ -2,6 +2,14 @@
 library(shiny)
 library(JBrowseR)
 
+#' JBrowse2 UI Module
+#'
+#' Renders the \code{JBrowseROutput} widget that displays the interactive
+#' JBrowse2 genome browser.
+#'
+#' @param id Character. Shiny module namespace ID.
+#'
+#' @return A \code{JBrowseROutput} element sized at 600 px height.
 jbrowseUi <- function(id){
   ns <- NS(id)
   # tagList(
@@ -11,6 +19,20 @@ jbrowseUi <- function(id){
   # )
 }
 
+
+#' JBrowse2 Server Module
+#'
+#' Renders an interactive JBrowse2 genome browser showing the genome assembly
+#' together with the TE annotation GFF produced by OneCodeToFindThemAll.
+#' Automatically creates FASTA index (\code{.fai}), bgzip, and tabix files if
+#' they are missing.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing at
+#'   least \code{teGenome} (genome FASTA path) and \code{octftaDir}
+#'   (OneCodeToFindThemAll output directory).
+#'
+#' @return None. Called for side-effects.
 jbrowseServer <- function(
     id
     , fileNames

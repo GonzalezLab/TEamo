@@ -13,7 +13,6 @@
 #' @param logFile Optional path to log file for completion message (default: NULL)
 #'
 #' @return NULL (invisibly). Creates alignment files in outdir as side effect.
-#' @export
 extend_consensus <- function(genome, fasta_in, min_perc_length = 90,
                              flank = 50, outdir = ".", cores = 1
                              , logFile = NULL) {

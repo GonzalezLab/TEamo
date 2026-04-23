@@ -1,11 +1,33 @@
-
-
+#' Add Library to Database UI Module
+#'
+#' Renders a single action button that triggers the workflow to rename and
+#' merge the final curated TE library into the global database.
+#'
+#' @param id Character. Shiny module namespace ID.
+#'
+#' @return A \code{tagList} containing an \code{actionButton}.
 addLibToDbUI <- function(id) {
   ns <- NS(id)
   actionButton(ns("add"), "Add curated library to DB")
 }
 
 
+#' Add Library to Database Server Module
+#'
+#' Prompts the user for two identifier strings (e.g. genus/species
+#' abbreviations), renames new TE families in the final curated library, and
+#' merges the library into the global BLAST database. Guards against
+#' re-submission if the library has already been added.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing all
+#'   pipeline file paths as populated by \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param modal Logical. Whether to show modal spinners during processing.
+#'   Default is \code{TRUE}.
+#' @param mchStatus Reactive value holding the current pipeline status code.
+#'
+#' @return None. Called for side-effects.
 addLibToDbServer <- function(id, fileNames, teLibs, modal = TRUE, mchStatus) {
   moduleServer(id, function(input, output, session) {
     message("Finish Curation module is called")
