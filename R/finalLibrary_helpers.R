@@ -42,10 +42,10 @@ restart_final_pipeline <- function(fileNames, teLibs, modal, mchStatus) {
 
 #' Run the final library assembly pipeline
 #'
-#' Orchestrates the final curation step by: (1) joining the curated libraries
-#' (complete, standby, and incomplete recovered), (2) renaming duplicated IDs,
-#' (3) running CD-HIT to produce a non-redundant library, and (4) running the
-#' MCHelper TE-Aid manual inspection module.
+#' Orchestrates the final curation step by: (1) renaming duplicated IDs in
+#' the recovered kept-models library, (2) running CD-HIT to produce a
+#' non-redundant library, and (3) running the MCHelper TE-Aid manual
+#' inspection module.
 #'
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.

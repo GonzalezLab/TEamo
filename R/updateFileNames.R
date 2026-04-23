@@ -17,8 +17,7 @@
 #'
 #' @return The updated \code{fileNames} list with entries for all pipeline
 #'   input/output files covering: raw libraries, RM2 output, MCHelper automatic
-#'   curation, complete models, standby models, incomplete models, final
-#'   library, and annotation modules.
+#'   curation, kept models, final library, and annotation modules.
 #'
 #' @details
 #' Key path groups populated:
@@ -27,8 +26,8 @@
 #'   \item \code{rm2Dir}, \code{helOutDir} — TE modelling
 #'   \item \code{teOutDir}, \code{teCleanLib}, \code{teAutoDir}, … — automatic
 #'     curation
-#'   \item \code{teCompleteDir}, \code{teStandbyDir}, \code{teIncompleteOutDir}
-#'     — family assignment steps
+#'   \item \code{teKeptDir}, \code{teKeptModelsLib}, \code{teNon80Lib}, … —
+#'     kept-models family assignment steps
 #'   \item \code{teFinalMchDir}, \code{teFinalRenamed} — final library
 #'   \item \code{teAnnotationDir}, \code{octftaDir} — genome annotation
 #' }
