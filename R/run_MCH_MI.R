@@ -31,6 +31,7 @@ run_MCH_MI <- function(libPath, genome, outDir, cores, logFile, dbFile, non80Lib
       file = logFile
       , x = paste("The library", libPath, "does not exist, skipping MCH MI execution")
     )
+    file.create(tmpLib) # create a dummy temporal lib to move pipeline forward
     return(invisible(FALSE))
   }
   

@@ -178,7 +178,7 @@ run_assign_families <- function(strain, libPath, blastFile, logFile, modal) {
       , "-n", "TEamo"
       , "--no-capture-output"
       , "python3"
-      , "Curation_toolkit/curation_toolkit.py"
+      , "scripts/curation_toolkit.py"
       , "assign_families" #curation toolkit module
       , strain #strainID
       , libPath #complete TE library
