@@ -962,10 +962,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
         # We are analyzing kept models
         cat("Writting a new family curated model----\n")
         Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
-      } else if(getMchStatus(fileNames) == 6) {
-        # We are analyzing incomplete models
-        cat("Writting a new family curated library----\n")
-        Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteRecovLib, append = TRUE)
       }
       
       
