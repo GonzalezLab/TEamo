@@ -1,4 +1,10 @@
 
+#' Validate repeat modelling inputs
+#'
+#' Placeholder validation function for repeat modelling inputs. Reserved for
+#' future validation logic such as checking genome format or TE library format.
+#'
+#' @return \code{TRUE} invisibly.
 validate_repeat <- function() {
   # Placeholder for future validation logic
   # Could validate genome format, TE library format, etc.
@@ -16,7 +22,6 @@ validate_repeat <- function() {
 #' @examples
 #' generate_library_name(c("RM2"))              # "RM2-rawLib.fa"
 #' generate_library_name(c("RM2", "Heliano"))  # "RM2-Heliano-rawLib.fa"
-#' @export
 generate_library_name <- function(tools) {
   # Always start with RM2 since it's mandatory
   # Then add optional tools in order
@@ -24,8 +29,22 @@ generate_library_name <- function(tools) {
   paste0(prefix, "-rawLib.fa")
 }
 
-#' @deprecated This function is deprecated and may be removed in future versions.
-#' Use the modular approach in repeatModellingServer instead.
+#' @deprecated Use the modular approach in \code{repeatModellingServer} instead.
+#'
+#' Run the full repeat modelling pipeline (deprecated)
+#'
+#' Orchestrates Heliano, RepeatModeler2 database creation, and RM2 in sequence.
+#' This monolithic wrapper is superseded by the modular
+#' \code{repeatModellingServer} function.
+#'
+#' @param fileNames Named list of file paths as returned by
+#'   \code{updateFileNames()}.
+#' @param nCores Integer. Number of CPU cores.
+#' @param modal Logical. Whether to show modal spinners. Default is \code{FALSE}.
+#' @param libraryFile Character string. Raw library filename to append results to.
+#'   Default is \code{"RM2-Heliano-rawLib.fa"}.
+#'
+#' @return Called for its side effects. Invisibly \code{NULL}.
 run_repeat_modeling <- function(fileNames, nCores, modal = FALSE, libraryFile = "RM2-Heliano-rawLib.fa") {
   
   dir.create(fileNames$rm2Dir, recursive = TRUE)

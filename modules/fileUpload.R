@@ -1,8 +1,15 @@
 #' Genome Upload UI Module
 #'
-#' @param id character. Shiny module id.
+#' Renders file upload controls for a genome assembly and optionally a raw TE
+#' library, together with species and strain text inputs.
 #'
-#' @return UI elements for genome upload
+#' @param id Character. Shiny module namespace ID.
+#' @param showGenome Logical. Whether to show the genome file input.
+#'   Default is \code{TRUE}.
+#' @param showLib Logical. Whether to show the raw TE library file input.
+#'   Default is \code{FALSE}.
+#'
+#' @return A \code{tagList} of UI elements.
 fileUploadUI <- function(
     id
     , showGenome = TRUE
@@ -48,10 +55,16 @@ fileUploadUI <- function(
 
 #' Genome Upload Server Module
 #'
-#' @param id character. Shiny module id.
-#' @param fileNames reactiveVal or reactiveValues. Optional, a reactive object to trigger table refresh after upload.
+#' Handles genome assembly and optional TE library file uploads. Validates the
+#' species and strain inputs, sanitises filenames, copies files to the TEamo
+#' data directory, cleans FASTA headers, and refreshes the master file list.
 #'
-#' @return None, handles genome upload and logs
+#' @param id Character. Shiny module namespace ID.
+#' @param fileNames A \code{reactiveValues} object whose \code{teGenomes},
+#'   \code{teOriginalGenomes}, and \code{teRm2Files} slots are updated after
+#'   a successful upload to trigger a master-table refresh.
+#'
+#' @return None. Called for side-effects.
 fileUploadServer <- function(id, fileNames = NULL) {
   moduleServer(id, function(input, output, session) {
     ns <- session$ns

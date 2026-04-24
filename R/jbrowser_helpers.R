@@ -9,7 +9,6 @@
 #'
 #' @return A list with 'complete' (logical), 'message' (character), and 
 #'   'missing_files' (character vector) indicating which files are missing
-#' @export
 check_annotation_complete <- function(rm_dir, octfta_dir) {
   
   missing_files <- character()

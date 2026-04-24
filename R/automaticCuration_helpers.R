@@ -27,10 +27,9 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
 
 #' Reset only the manual inspection step of automatic curation
 #'
-#' Removes downstream library files (complete, standby, incomplete models)
-#' and resets the temporary curated library to the original automatically
-#' curated version, allowing the manual inspection to be restarted without
-#' re-running MCHelper.
+#' Removes downstream library files (kept models) and resets the temporary
+#' curated library to the original automatically curated version, allowing
+#' the manual inspection to be restarted without re-running MCHelper.
 #'
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
@@ -42,20 +41,19 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
 #' @return Called for its side effects. Invisibly \code{NULL}.
 #'
 #' @seealso \code{\link{restart_automatic_curation}},
-#'   \code{\link{restart_complete_models}}
+#'   \code{\link{restart_kept_models}}
 reset_automatic_MC <- function(fileNames, teLibs, modal, mchStatus) {
   message("Restarting manual inspection of automatic curated library")
   # Remove all downstream libraries
   c(
-    fileNames$teCompleteModelsLib
-    , fileNames$teStandbyLib
-    , fileNames$teIncompleteModelsLib
+    fileNames$teKeptModelsLib
+    , file.path(fileNames$teAutoDir, "last_index.txt")
   ) %>%
     unlink(recursive = TRUE)
   # Re-set temporal library
   file.copy(fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib, overwrite = TRUE)
   # Re-start downstream curation
-  restart_complete_models(fileNames, teLibs, modal, mchStatus)
+  restart_kept_models(fileNames, teLibs, modal, mchStatus)
   message("MI of auto curated restarted")
   TRUE
 }

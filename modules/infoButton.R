@@ -1,4 +1,13 @@
 
+#' Info Button UI Module
+#'
+#' Renders a small action button with an info icon. Clicking it triggers
+#' \code{markdownInfoServer} to display a modal with help content.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param label Character. Button label text. Default is \code{"Info"}.
+#'
+#' @return A \code{tagList} containing an \code{actionButton}.
 infoButtonUI <- function(id, label = "Info") {
   ns <- NS(id)
   actionButton(
@@ -8,6 +17,21 @@ infoButtonUI <- function(id, label = "Info") {
   )
 }
 
+#' Markdown Info Modal Server Module
+#'
+#' Displays a Markdown help document inside a Shiny modal when the info button
+#' (created by \code{infoButtonUI}) is clicked. Supports both a file path and
+#' inline text as the content source.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param md_path Optional character string. Path to a \code{.md} file to
+#'   render. Takes precedence over \code{md_text}.
+#' @param md_text Optional character string. Raw Markdown text to render when
+#'   \code{md_path} is not supplied.
+#' @param title Character string. Modal dialog title. Default is
+#'   \code{"Information"}.
+#'
+#' @return None. Called for side-effects.
 markdownInfoServer <- function(
     id,
     md_path = NULL,

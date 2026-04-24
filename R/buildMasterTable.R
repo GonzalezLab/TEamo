@@ -8,7 +8,6 @@
 #' @return Character scalar containing the requested path component.
 #' @examples
 #' parsePath("/a/b/c/d", 2)
-#' @export
 parsePath <- function(path, position = NULL) {
   if(is.null(position)) {
     stop("You must specify a position in the path")
@@ -38,7 +37,6 @@ parsePath <- function(path, position = NULL) {
 #'
 #' @examples
 #' parseGenomePaths(c("/data/speciesA/strain1/genome.fa"))
-#' @export
 parseGenomePaths <- function(paths, original_paths = NULL) {
   parts <- fs::path_split(paths)
   
@@ -82,7 +80,6 @@ parseGenomePaths <- function(paths, original_paths = NULL) {
 #'
 #' @examples
 #' parseTePaths(c("/data/speciesA/strain1/te_library.lib"))
-#' @export
 parseTePaths <- function(paths) {
   parts <- fs::path_split(paths)
   
@@ -125,7 +122,6 @@ parseTePaths <- function(paths) {
 #'                   teOriginalGenomes = c("/data/speciesA/strain1/genome.fa"),
 #'                   teRm2Files = c("/data/speciesA/strain1/te.lib"))
 #' buildMasterTable(fileNames)
-#' @export
 buildMasterTable <- function(fileNames) {
   
   genomeFiles <- fileNames$teGenomes
@@ -181,7 +177,6 @@ buildMasterTable <- function(fileNames) {
 #' @return The same value as buildMasterTable(fileNames).
 #' @examples
 #' refreshMasterTable(NULL, fileNames)
-#' @export
 refreshMasterTable <- function(master, fileNames) {
   buildMasterTable(fileNames)
 }

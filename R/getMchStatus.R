@@ -15,9 +15,8 @@
 #'   \item{\code{2}}{Repeat finder finished; raw library ready to curate.}
 #'   \item{\code{3}}{Automatic curation is running (MCHelper automatic + TE-Aid MI steps).}
 #'   \item{\code{4}}{Automatic curation finished; in 1st manual curation (1st MC tab).}
-#'   \item{\code{5}}{Complete-models manual inspection running (2nd MC tab).}
-#'   \item{\code{6}}{Incomplete-models manual inspection running (3rd MC tab).}
-#'   \item{\code{7}}{All incomplete models curated; ready to run final library assembly (Finish MC tab).}
+#'   \item{\code{5}}{Kept-models manual inspection running (KeptModels MI step).}
+#'   \item{\code{6}}{Kept-models inspection complete; ready to create final library (Finish MC tab).}
 #'   \item{\code{8}}{Final library assembled and MCHelper MI started; ready to review final library (Finish MC tab).}
 #'   \item{\code{9}}{Curation finished; curated library available for annotation.}
 #'   \item{\code{10}}{Annotation pipeline executed.}
@@ -106,16 +105,6 @@ getMchStatus <- function(fn){
   if (file.exists(fn$teNon80TmpLib)){
     if(length(Biostrings::readDNAStringSet(fn$teNon80TmpLib)) == 0){
       status <- 6
-    }
-  }
-  
-  if (file.exists(fn$teStandBlastLog)){
-    status <- 6
-  }
-  
-  if (file.exists(fn$teIncompleteNon80Tmp)){
-    if(length(Biostrings::readDNAStringSet(fn$teIncompleteNon80Tmp)) == 0){
-      status <- 7
     }
   }
   

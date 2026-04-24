@@ -25,6 +25,9 @@
 #'   (dev mode only).
 #' @param refresh_ms Integer. Refresh interval in milliseconds.
 #' @param finished_token Character string. Token that triggers auto-close.
+#' @param trigger A \code{reactiveVal} that is set to \code{TRUE} when the
+#'   finished token is detected. Allows upstream observers to react to step
+#'   completion.
 #'
 #' @return A list with element \code{finished}: a \code{reactiveVal} that
 #'   becomes \code{TRUE} when the step completes.

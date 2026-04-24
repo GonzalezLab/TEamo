@@ -1,4 +1,23 @@
 
+#' Curation Module UI
+#'
+#' Renders a curation step panel containing pipeline controls (run, restart,
+#' reset), a library composition plot, and an embedded manual inspection panel
+#' that appears once the pipeline completes.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param showBusco Logical. Whether to show the BUSCO library selector and
+#'   download button. Default is \code{FALSE}.
+#' @param showRestart Logical. Whether to show the "Restart pipeline" button.
+#'   Default is \code{TRUE}.
+#' @param showReset Logical. Whether to show the "Restart MC" (manual curation
+#'   only) button. Default is \code{FALSE}.
+#' @param showFinish Logical. Whether to show the "Finish curation" button.
+#'   Default is \code{FALSE}.
+#' @param showAdvanced Logical. Whether to show advanced MCHelper parameters
+#'   (SSR percentage, BEE nucleotides, BEE iterations). Default is \code{FALSE}.
+#'
+#' @return A \code{tagList} of UI elements.
 curationUI <- function(
     id
     , showBusco = FALSE
@@ -51,12 +70,46 @@ curationUI <- function(
     )
 }
 
+
+#' Curation Module Server
+#'
+#' Orchestrates a single curation pipeline step (automatic curation, kept-models
+#' pipeline, or final library assembly) based on the module \code{id}. Handles
+#' pipeline run, restart, and manual-inspection reset actions, monitors log files
+#' via \code{logPanelServer}, and initialises the manual inspection server once
+#' the pipeline step completes.
+#'
+#' @param id Character. Shiny module namespace ID. One of \code{"mchAuto"},
+#'   \code{"mchManual"}, or \code{"mchFinal"} — determines which pipeline
+#'   function is called on "Run".
+#' @param selectedLibs Character. Regex pattern used to filter \code{teLibs}
+#'   for the library composition plot.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing all
+#'   pipeline file paths as populated by \code{updateFileNames()}.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param params List of additional parameters (reserved for future use).
+#' @param nCores Integer. Number of CPU cores.
+#' @param mchStatus Reactive value holding the current pipeline status code.
+#' @param showTrim Logical. Whether to show trim controls in the MI panel.
+#' @param mchDb Character string. Path to the BLAST reference database.
+#' @param showDiscard Logical. Whether to show the discard button in MI.
+#' @param showSave Logical. Whether to show the save button in MI.
+#' @param showNext Logical. Whether to show the "Next seq" button in MI.
+#' @param showPrev Logical. Whether to show the "Previous seq" button in MI.
+#' @param showProgress Logical. Whether to show the progress bar in MI.
+#' @param showAnnotate Logical. Whether to show the re-classify button in MI.
+#' @param modal Logical. Whether to show modal spinners during long steps.
+#' @param md_path Optional character string. Path to a Markdown help file.
+#' @param currentAssembly Optional reactive expression returning the currently
+#'   selected assembly identifier.
+#'
+#' @return None. Called for side-effects.
 curationServer <- function(
     id, selectedLibs, fileNames, teLibs, params, nCores, mchStatus, showTrim = TRUE
     , mchDb
     , showDiscard = TRUE, showSave = TRUE, showNext = FALSE, showPrev = FALSE
     , showProgress = TRUE
-    , showAnnotate = FALSE, showStand = FALSE, modal = TRUE, md_path = NULL
+    , showAnnotate = FALSE, modal = TRUE, md_path = NULL
     , currentAssembly = NULL) {
   moduleServer(id, function(input, output, session){
     
@@ -157,9 +210,7 @@ curationServer <- function(
     
     restart_fns <- list(
       mchAuto       = restart_automatic_curation,
-      mchComplete   = restart_complete_models,
-      mchStandby    = restart_standby_models,
-      mchIncomplete = restart_incomplete_models,
+      mchManual   = restart_kept_models,
       mchFinal      = restart_final_pipeline
     )
     
@@ -190,8 +241,7 @@ curationServer <- function(
     
     reset_fns <- list(
       mchAuto = reset_automatic_MC
-      , mchComplete = reset_complete_MC
-      , mchIncomplete = reset_incomplete_MC
+      , mchManual = reset_kept_MC
     )
     
     observeEvent(input$teReset, {
@@ -263,6 +313,7 @@ curationServer <- function(
       }
       
       if(id == "mchAuto") {
+        if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(
           fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
@@ -285,15 +336,15 @@ curationServer <- function(
         )
         fileNameTmp(fileNames$teAutoCuratedTmpLib)
       }
-      if(id == "mchComplete") {
+      if(id == "mchManual") {
         run_808080_pipeline(
-          teLib = fileNames$teCompleteModelsLib
+          teLib = fileNames$teKeptModelsLib
           , fileNames = fileNames
           , teLibs = teLibs
           , cores = nCores
           , dbFile = mchDb
           , blastFile = fileNames$te80Blast
-          , blastLog = fileNames$te80BlastLog
+          , blastLog = fileNames$te80KeptLog
           , assignLog = fileNames$te80AssignLog
           , non80Lib = fileNames$teNon80Lib
           , tmpLib = fileNames$teNon80TmpLib
@@ -308,37 +359,6 @@ curationServer <- function(
           , trigger = logState
         )
         fileNameTmp(fileNames$teNon80TmpLib)
-      }
-      if(id == "mchIncomplete") {
-        run_standby_pipeline(
-          fileNames = fileNames
-          , nCores = nCores
-          , modal = modal
-          , dbFile = mchDb
-        )
-        mchStatus(getMchStatus(fileNames))
-        run_808080_pipeline(
-          teLib = fileNames$teIncompleteModelsLib
-          , fileNames = fileNames
-          , teLibs = teLibs
-          , cores = nCores
-          , dbFile = mchDb
-          , blastFile = fileNames$teIncompleteBlast
-          , blastLog = fileNames$teIncompleteBlastLog
-          , assignLog = fileNames$teIncompleteAssignLog
-          , non80Lib = fileNames$teIncompleteNon80
-          , tmpLib = fileNames$teIncompleteNon80Tmp
-          , miDir = fileNames$teIncompleteMiDir
-          , mchLog = fileNames$teIncompleteNon80Log
-          , modal = modal
-        )
-        logPanelServer(
-          "incomplete", log_path = fileNames$teIncompleteNon80Log
-          , title = "Log of MI for Incomplete step"
-          , finished_token = "Consensus were extended successfully!"
-          , trigger = logState
-        )
-        fileNameTmp(fileNames$teIncompleteNon80Tmp)
       }
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
@@ -387,7 +407,6 @@ curationServer <- function(
         session$ns(inspectionId),
         showTrim     = showTrim,
         showDiscard  = showDiscard,
-        showStand    = showStand,
         showSave = showSave
         , showNext = showNext
         , showPrev = showPrev

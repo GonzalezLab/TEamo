@@ -1,10 +1,34 @@
 
+#' Manual Inspection UI Module
+#'
+#' Renders the manual inspection panel used in every curation step. The panel
+#' contains sequence selection controls, trim inputs, decision buttons, TE-Aid
+#' plots, and an optional extended MSA viewer.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param showTrim Logical. Whether to show trim-position inputs and the "Trim
+#'   seq" / "Undo trimming" buttons. Default is \code{TRUE}.
+#' @param showUndoTrim Logical. Whether to show the "Undo trimming" button.
+#'   Default is \code{TRUE}.
+#' @param showDiscard Logical. Whether to show the "Discard seq" button.
+#'   Default is \code{TRUE}.
+#' @param showSave Logical. Whether to show the "Save seq" button.
+#'   Default is \code{TRUE}.
+#' @param showNext Logical. Whether to show the "Next seq" button.
+#'   Default is \code{FALSE}.
+#' @param showPrev Logical. Whether to show the "Previous seq" button.
+#'   Default is \code{FALSE}.
+#' @param showAnnotate Logical. Whether to show the "Re-classify" button.
+#'   Default is \code{FALSE}.
+#' @param showProgress Logical. Whether to show the inspection progress bar.
+#'   Default is \code{TRUE}.
+#'
+#' @return A \code{tagList} of UI elements.
 manualInspectionUI <- function(
     id,
     showTrim     = TRUE,
     showUndoTrim = TRUE,
     showDiscard  = TRUE,
-    showStand    = FALSE,
     showSave = TRUE
     , showNext = FALSE
     , showPrev = FALSE
@@ -77,7 +101,6 @@ manualInspectionUI <- function(
           , br() #to visually lower the buttons at the same level as dropdown menus
           , if(showPrev) column(2, actionButton(ns("tePrev"), label = "Previous seq"))
           , if(showNext) column(2, actionButton(ns("teNext"), label = "Next seq"))
-          , if (showStand) column(2, actionButton(ns("teStand"), "To 70-70"))
           , if (showSave) column(2, actionButton(ns("teSave"), "Save seq"))
           , if(showAnnotate) column(2, actionButton(ns("teAnnotate"), "Re-classify"))
           , if (showDiscard) column(2, actionButton(ns("teDiscard"), "Discard seq"))
@@ -104,6 +127,25 @@ manualInspectionUI <- function(
 }
 
 
+#' Manual Inspection Server Module
+#'
+#' Drives the interactive manual-inspection workflow. Populates the sequence
+#' selector from the library under review, renders TE-Aid plots (divergence,
+#' coverage, self dotplot, consensus structure), handles trim, save, discard,
+#' next/previous, and re-classify actions, and tracks inspector progress.
+#'
+#' @param id Character. Shiny module namespace ID.
+#' @param fileName A \code{reactiveVal} returning the path to the temporary
+#'   library FASTA currently under inspection.
+#' @param teStats Reserved; currently unused. Pass \code{NULL}.
+#' @param genome A reactive expression returning the path to the genome FASTA.
+#' @param fileNames A \code{reactiveValues} (or plain list) containing all
+#'   pipeline file paths as populated by \code{updateFileNames()}.
+#' @param mchStatus Reactive value holding the current pipeline status code.
+#' @param teLibs A \code{reactiveValues} container holding loaded TE libraries.
+#' @param md_path Optional character string. Path to a Markdown help file.
+#'
+#' @return None. Called for side-effects.
 manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mchStatus, teLibs, md_path) {
   
   moduleServer(id, function(input, output, session) {
@@ -959,23 +1001,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }, error = function(e) teSeq)
       
       if(getMchStatus(fileNames) == 4) {
-        if(grepl(pattern = "_inc|_unconfirmed", x = names(teSeq))) {
-          #it is an incomplete or unconfirmed model
-          cat("Writting incomplete model curated library----\n")
-          Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteModelsLib, append = TRUE)
-        }else{
-          #it is a complete model
-          cat("Writting complete model curated library----\n")
-          Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteModelsLib, append = TRUE)
-        }
+        Biostrings::writeXStringSet(teSeq, file = fileNames$teKeptModelsLib, append = TRUE)
       } else if(getMchStatus(fileNames) == 5) {
-        # We are analyzing complete models
-        cat("Writting a new family curated library----\n")
+        # We are analyzing kept models
+        cat("Writting a new family curated model----\n")
         Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
-      } else if(getMchStatus(fileNames) == 6) {
-        # We are analyzing incomplete models
-        cat("Writting a new family curated library----\n")
-        Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteRecovLib, append = TRUE)
       }
       
       
@@ -990,45 +1020,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       loadLibs(fileNames, teLibs)
     })
     
-    #### Standby TE model --------
-    observeEvent(input$teStand, {
-      req(length(teLib()) > 0)
-      seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
-      teSeq <- teLib()[input$teSeq]
-      #     strain <- input$te80InputLib %>% strsplit("/", fixed = TRUE) %>% lapply("[[", 5) %>% unlist()
-      # input$te80Decision <- "CLASSI/Prueba" # debugging
-      newAnnotation <- paste(
-        seqName
-        , input$teDecision
-        , sep = "#"
-      )
-      names(teSeq) <- newAnnotation
-      
-      # Check if TE has been trimmed and use the same Trim if present
-      tryCatch({
-        teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
-        trimPos <- grep("trimming", teBlastGenome, value = TRUE) %>%
-          strsplit("trimming") %>% lapply("[[", 1) %>% unlist() %>%
-          paste0(., "trimming/", seqName, ".fa_trimPositions.tsv") %>%
-          read.table(header = TRUE, sep = "\t")
-        teSeq <- subseq(teSeq, start = trimPos$leftTrim, end = trimPos$rightTrim)
-        teSeq
-      }, error = function(e) teSeq)
-      
-      # Send to standby lib
-      cat("Writting to standby library----\n")
-      Biostrings::writeXStringSet(teSeq, file = fileNames$teStandbyLib, append = TRUE)
-      
-      #remove original seq from automatic annotated lib
-      cat("Removing seq from temporal Lib")
-      teLib(teLib()[names(teLib()) != input$teSeq])
-      
-      cat("Writting temporary analyzed library----\n")
-      Biostrings::writeXStringSet(teLib(), file = fileName())
-      
-      updateSelectizeInput(session, inputId = "teSeq", choices = names(teLib()))
-      loadLibs(fileNames, teLibs)
-    })
     
     ######-
     #### Buttons for final review ----

@@ -12,9 +12,9 @@
 #'   \item \code{2}  — Repeat finder done; ready to curate
 #'   \item \code{3}  — Automatic curation running
 #'   \item \code{4}  — 1st manual curation (1st MC)
-#'   \item \code{5}  — 2nd manual curation (2nd MC)
-#'   \item \code{6}  — 3rd manual curation (3rd MC)
-#'   \item \code{7}  — Final library assembly (Finish MC)
+#'   \item \code{5}  — Kept-models manual inspection (KeptModels MI)
+#'   \item \code{6}  — Ready to create final library (Finish MC)
+#'   \item \code{7}  — (unused; reserved)
 #'   \item \code{8}  — Manual inspection of final library (Finish MC)
 #'   \item \code{9}  — Curation complete
 #'   \item \code{10} — Annotation done
@@ -40,7 +40,7 @@ addProgressBar <- function(tbl) {
     "Running automatic curation",   # status 3
     "1st manual curation",          # status 4
     "2nd manual curation",          # status 5
-    "3rd manual curation",          # status 6
+    "To create final library",          # status 6
     "To create final library",       # status 7
     "To review final library",         # status 8
     "Curation complete",            # status 9

@@ -50,7 +50,7 @@ validateIdInput <- function(id, field_name) {
 #'
 #' @seealso \code{\link{mergeLibraryIntoDb}}
 canAddLibToDb <- function(fileNames) {
-  libLog <- paste0(fileNames$teFinalNR, ".log")
+  libLog <- fileNames$teFinishLog
   !file.exists(libLog)
 }
 
@@ -166,7 +166,7 @@ mergeLibraryIntoDb <- function(
   
   system2("conda", c(
     "run -n TEamo python3",
-    "Curation_toolkit/curation_toolkit.py",
+    "scripts/curation_toolkit.py",
     "rename_duplicates",
     extendedDbPath,
     extendedDbPath

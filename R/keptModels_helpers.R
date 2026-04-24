@@ -1,7 +1,7 @@
 
-#' Validate prerequisites before running the complete-models pipeline
+#' Validate prerequisites before running the kept-models pipeline
 #'
-#' Checks that the complete models FASTA library exists and that there are no
+#' Checks that the kept models FASTA library exists and that there are no
 #' sequences still pending manual review in the automatic curation step.
 #'
 #' @param fileNames Named list of file paths as returned by
@@ -23,11 +23,11 @@ validate_complete_models <- function(fileNames, teLibs) {
   TRUE
 }
 
-#' Restart the complete-models curation step
+#' Restart the kept-models curation step
 #'
-#' Removes all files generated during the complete-models pipeline (BLAST
+#' Removes all files generated during the kept-models pipeline (BLAST
 #' outputs, assignment logs, recovered libraries, and the MI directory),
-#' then cascades the restart to the standby-models step.
+#' then cascades the restart to the final library step.
 #'
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
@@ -37,33 +37,33 @@ validate_complete_models <- function(fileNames, teLibs) {
 #'
 #' @return \code{TRUE} invisibly on success.
 #'
-#' @seealso \code{\link{restart_standby_models}}
-restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
+#' @seealso \code{\link{reset_kept_MC}}
+restart_kept_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
     , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-    , fileNames$te80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
+    , fileNames$te80KeptLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
     , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
     , fileNames$te80Lib
     , fileNames$teNon80TmpLib
     , fileNames$te80Blast
     , fileNames$te80RecovLib
     , fileNames$teNon80Lib
-    , fileNames$teStandbyLib
+    , file.path(fileNames$teKeptDir, "last_index.txt")
   ) %>%
   unlink(recursive = TRUE)
   
-  restart_standby_models(fileNames, teLibs, modal, mchStatus)
+  reset_kept_MC(fileNames, teLibs, modal, mchStatus)
   
-  message("Complete models restarted")
+  message("Kept models restarted")
   TRUE
 }
 
-#' Reset only the manual inspection step of complete models
+#' Reset only the manual inspection step of kept models
 #'
-#' Removes downstream standby/incomplete/final libraries and resets the
-#' temporary non-808080 library so manual inspection can be restarted without
-#' re-running the BLAST and family-assignment steps.
+#' Removes downstream final libraries and resets the temporary non-808080
+#' library so manual inspection can be restarted without re-running the BLAST
+#' and family-assignment steps.
 #'
 #' @param fileNames Named list of file paths as returned by
 #'   \code{updateFileNames()}.
@@ -74,11 +74,11 @@ restart_complete_models <- function(fileNames, teLibs, modal, mchStatus) {
 #'
 #' @return \code{TRUE} invisibly on success.
 #'
-#' @seealso \code{\link{restart_complete_models}}
-reset_complete_MC <- function(fileNames, teLibs, modal, mchStatus) {
-  message("Restarting manual inspection of complete models")
+#' @seealso \code{\link{restart_kept_models}}
+reset_kept_MC <- function(fileNames, teLibs, modal, mchStatus) {
+  message("Restarting manual inspection of kept models")
   # Remove all downstream libraries
-  restart_standby_models(fileNames, teLibs, modal, mchStatus)
+  restart_final_pipeline(fileNames, teLibs, modal, mchStatus)
   # Restart complete 808080 recovered file
   file.copy(fileNames$te80Lib, fileNames$te80RecovLib, overwrite = TRUE)
   # Re-set temporal library
