@@ -35,6 +35,10 @@ process MCHelper_Auto_TEAid {
 
     script:
     def threads = task.ext.pa_threads ?: task.cpus
+    def db_file = file("${launchDir}/data/db/allDatabases.clustered_rename.fa").exists()
+        ? "${launchDir}/data/db/allDatabases.clustered_rename.fa"
+        : "${launchDir}/MCHelper/db/allDatabases.clustered_rename.fa.gz"
+    log.info "Using MCHelper database: ${db_file}"
     
     """
     mkdir -p AutoCurated AutoCurated/MI_MCH KeptModels
@@ -56,6 +60,10 @@ process MCHelper_Auto_TEAid {
     -o AutoCurated \
     -c 1 \
     -t ${threads} \
+    --db_file ${db_file} \
+    -s ${params.perc_ssr} \
+    -e ${params.ext_nucl} \
+    -x ${params.num_ite} \
     -v Y > mchelper_automatic.log
 
     cp AutoCurated/curated_sequences_NR.fa AutoCurated/tmp_curated_sequences_NR.fa
@@ -68,6 +76,10 @@ process MCHelper_Auto_TEAid {
     -g ${clean_genome} \
     -o AutoCurated/MI_MCH \
     -t ${threads} \
+    --db_file ${db_file} \
+    -s ${params.perc_ssr} \
+    -e ${params.ext_nucl} \
+    -x ${params.num_ite} \
     -v Y > AutoCurated/mchelper_manual.log
 
     # extend consensus
