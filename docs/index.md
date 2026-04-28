@@ -189,7 +189,7 @@ If you prefer to run TE discovery interactively from the TEamo app (without Next
 1. **Upload a genome**: In the sidebar, navigate to the **TE discovery** section. Use the upload form to provide:
    - A genome FASTA file (`.fna`, `.fa`, `.fasta`, or gzip-compressed).
    - A species name and a strain identifier (letters, numbers, `_`, `-` only).
-   - *(Optional)* A pre-existing raw TE library to skip repeat finding entirely.
+   - *(Optional)* A pre-existing raw TE library to skip TE discovery tools.
 
 2. **Select tools**: A dialog will appear to configure the run:
    - **RepeatModeler2** is always run (mandatory).
