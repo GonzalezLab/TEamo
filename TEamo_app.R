@@ -95,7 +95,7 @@ mchelper_ui <- dashboardPage(
     sidebarMenu(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
-      , menuItem("Repeat finder", tabName = "teRepeatModelling")
+      , menuItem("TE discovery", tabName = "teRepeatModelling")
       , menuItem("TE curation", tabName = "teMchelper", selected = TRUE)
       , menuItem("TE annotation", tabName = "teAnnotation", selected = FALSE, badgeColor = "orange", badgeLabel = "dev")
       , selectInput("fontSize", "Text size:",
