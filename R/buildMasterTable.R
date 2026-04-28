@@ -131,7 +131,7 @@ buildMasterTable <- function(fileNames) {
   # --- No genomes → message table
   if (length(genomeFiles) == 0) {
     return(tibble(
-      Message = "No genomes available. Please upload them from the TE discovery finder section."
+      Message = "No genomes available. Please upload them from the TE discovery section."
       , Status = 0
     ))
   }
@@ -160,7 +160,7 @@ buildMasterTable <- function(fileNames) {
     getMchStatus(fn) 
   }) %>% unlist()
   
-  # Hide library name when repeat finder is still running (Status = 1)
+  # Hide library name when TE discovery is still running (Status = 1)
   master$Raw_lib[master$Status == 1] <- NA_character_
   
   master

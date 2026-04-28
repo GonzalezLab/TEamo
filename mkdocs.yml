@@ -42,7 +42,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - App Manual:
-      - Repeat finder: repeatFinder.md
+      - TE discovery: teDiscovery.md
       - TE curation: teCuration.md
       - TE annotation: teAnnotation.md
   - Curation Guide:

@@ -10,9 +10,9 @@
 #'
 #' @return An integer status code:
 #' \describe{
-#'   \item{\code{0}}{No repeat finder output (genome uploaded but repeat finder not yet run).}
-#'   \item{\code{1}}{Repeat finder tools (RM2, Heliano, ...) are currently running.}
-#'   \item{\code{2}}{Repeat finder finished; raw library ready to curate.}
+#'   \item{\code{0}}{No TE discovery output (genome uploaded but TE discovery not yet run).}
+#'   \item{\code{1}}{TE discovery tools (RM2, Heliano, ...) are currently running.}
+#'   \item{\code{2}}{TE discovery finished; raw library ready to curate.}
 #'   \item{\code{3}}{Automatic curation is running (MCHelper automatic + TE-Aid MI steps).}
 #'   \item{\code{4}}{Automatic curation finished; in 1st manual curation (1st MC tab).}
 #'   \item{\code{5}}{Kept-models manual inspection running (KeptModels MI step).}
@@ -43,19 +43,19 @@ getMchStatus <- function(fn){
   finalRm2Log <- file.path(fn$rm2Dir, paste0(species, "_", strain, "-rmod.log"))
   
   if(!file.exists(finalRm2Log)) {
-    # Final log doesn't exist - check if repeat finder is running
+    # Final log doesn't exist - check if TE discovery is running
     tmpRm2 <- grep("RM_", fixed = TRUE, x = list.dirs(fn$rm2Dir, recursive = FALSE), value = TRUE)
     if(length(tmpRm2) > 0) {
-      # Repeat finder still running - temporary directory exists but no final log
-      warning("Repeat finder is still running for selected species and strain")
+      # TE discovery still running - temporary directory exists but no final log
+      warning("TE discovery is still running for selected species and strain")
       return(1)
     }
-    # No final log and no temp directory - repeat finder hasn't been run yet
-    warning("There is no repeat finder log for selected species and strain")
+    # No final log and no temp directory - TE discovery hasn't been run yet
+    warning("There is no TE discovery log for selected species and strain")
     return(0)
   }
   
-  # Final log exists - repeat finder has completed
+  # Final log exists - TE discovery has completed
   # Check if final library file exists
   if(!file.exists(fn$teRepeatLib)) {
     warning("Raw library file does not exist yet for selected species and strain")

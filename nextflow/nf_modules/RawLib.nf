@@ -21,7 +21,7 @@ process RawLib {
     set -euo pipefail
 
     echo "User-supplied raw library provided: ${rawLib}" > ${prefix}-rmod.log
-    echo "Skipping all repeat finder modules (RM2, Heliano, HiTE)" >> ${prefix}-rmod.log
+    echo "Skipping all TE discovery modules (RM2, Heliano, HiTE)" >> ${prefix}-rmod.log
     echo "Processing at \$(date)" >> ${prefix}-rmod.log
     echo "" >> ${prefix}-rmod.log
 

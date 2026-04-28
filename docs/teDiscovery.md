@@ -1,10 +1,8 @@
+# Using TE Discovery Tools from the App
 
+If you prefer to run TE discovery directly from the app (without Nextflow):
 
-# Using RepeatFinder Tools from the App
-
-If you prefer to run repeat finding directly from the app (without Nextflow):
-
-1. In the sidebar, navigate to the **Repeat Finder** section.
+1. In the sidebar, navigate to the **TE discovery** section.
 2. Upload a genome FASTA file, enter a species name and strain identifier.
 3. A dialog will appear to select tools:
    - **RepeatModeler2** (always run, mandatory)

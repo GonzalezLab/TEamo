@@ -64,7 +64,7 @@ workflow {
                                 species: Sample name by which to identify it. All outputs will use this name, so keep it to letters,numbers,underscore,dash. Multiple strains for same species can be used.
                                 strain: Secondary identifier for sample. All outputs will use this name, so keep it to letters,numbers,underscore,dash. Multiple strains for same species can be used, BUT strains must be unique across all samples.
                                 busco_db: BUSCO lineage to use for MCHelper. Select one here appropriate for your genome as listed here: https://busco.ezlab.org/list_of_lineages.html. Provide only the first part before the . e.g. diptera_odb10
-                                rawLib: Optional. If you already have a raw TE library, provide a path to the FASTA file. When supplied, all repeat finder modules (RM2, Heliano, HiTE) are skipped and this library is used directly.
+                                rawLib: Optional. If you already have a raw TE library, provide a path to the FASTA file. When supplied, all TE discovery modules (RM2, Heliano, HiTE) are skipped and this library is used directly.
     --outdir                  Path to directory in which to output all final outputs
 
     Optional arguments:
@@ -157,14 +157,14 @@ workflow {
         }
         .set { ch_by_rawlib }
 
-    // Samples WITHOUT rawLib: run repeat finders
+    // Samples WITHOUT rawLib: run TE discovery tools
     RM2_Model(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) })
 
     if (params.heliano) { Heliano(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
 
     if (params.hite) { HiTE(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
 
-    // Samples WITH rawLib: skip all repeat finders, create dummy log
+    // Samples WITH rawLib: skip all TE discovery tools, create dummy log
     RawLib(ch_by_rawlib.has_rawLib.map { meta, fasta, rawLib -> tuple(meta, rawLib) })
 
     // Make channel for all tools run to merge (only for no_rawLib samples)
@@ -204,7 +204,7 @@ workflow {
     ch_for_merge.dump(tag: "ch_for_merge")
     Merge_Raw_Libs(ch_for_merge)
 
-    // Merge families from both paths (repeat finders or user rawLib)
+    // Merge families from both paths (TE discovery tools or user rawLib)
     ch_all_families = Merge_Raw_Libs.out.clean_families
         .mix(RawLib.out.families)
 

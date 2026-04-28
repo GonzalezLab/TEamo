@@ -182,7 +182,7 @@ mchelper_ui <- dashboardPage(
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
       #############-
-      ## Repeat finder UI----
+      ## TE discovery UI----
       #############-
       tabItem(tabName = "teRepeatModelling"
               , h1("De novo TE library generation")
@@ -446,7 +446,7 @@ initMainServer <- function(input, output, session) {
           updateTabsetPanel(session, "mchTabs", "mchInput")
           
           showModal(modalDialog(
-            title = "Repeat finder finished",
+            title = "TE discovery finished",
             footer = modalButton("Close"),
             easyClose = TRUE
           ))
@@ -468,10 +468,10 @@ initMainServer <- function(input, output, session) {
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teMchelper")
         } else if (status == 1) {
-          # Repeat finder is still running - show log panel
+          # TE discovery is still running - show log panel
           showModal(modalDialog(
-            title = "Repeat finder in progress",
-            "Repeat finder is still running. Please wait for it to complete before starting curation.",
+            title = "TE discovery in progress",
+            "TE discovery is still running. Please wait for it to complete before starting curation.",
             footer = modalButton("Ok")
           ))
           
@@ -490,7 +490,7 @@ initMainServer <- function(input, output, session) {
           }
         } else {
           showModal(modalDialog(
-            title = "Please run Repeat finder first",
+            title = "Please run TE discovery first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")

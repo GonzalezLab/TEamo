@@ -128,7 +128,7 @@ conda activate TEamo
 | `species`   | Sample name used in outputs. Allowed characters: letters, numbers, `_`, `.`.                          |
 | `strain`    | Secondary identifier. Must be **unique across all samples**.                                          |
 | `busco_db`  | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html). |
-| `rawLib`    | *(Optional)* Path to existing raw TE library in FASTA. Skips repeat finders when provided.           |
+| `rawLib`    | *(Optional)* Path to existing raw TE library in FASTA. Skips TE discovery tools when provided.           |
 
 **3. Execute the pipeline**
 
@@ -178,15 +178,15 @@ sbatch sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm --input s
 
 ### Providing your own TE library
 
-If you already have a raw TE library, add its path to the `rawLib` column in your samplesheet. All repeat finder modules (RM2, Heliano, HiTE) will be skipped and the supplied library will be used directly. The library must be in FASTA format and follow the RepeatModeler2 naming convention, e.g. `te_family#order/superfamily`. Unclassified TEs should be named `any_name#Unknown`.
+If you already have a raw TE library, add its path to the `rawLib` column in your samplesheet. All TE discovery modules (RM2, Heliano, HiTE) will be skipped and the supplied library will be used directly. The library must be in FASTA format and follow the RepeatModeler2 naming convention, e.g. `te_family#order/superfamily`. Unclassified TEs should be named `any_name#Unknown`.
 
 ---
 
-## Using RepeatFinder Tools from the App
+## Using TE Discovery Tools from the App
 
-If you prefer to run repeat finding interactively from the TEamo app (without Nextflow), follow these steps after starting the app:
+If you prefer to run TE discovery interactively from the TEamo app (without Nextflow), follow these steps after starting the app:
 
-1. **Upload a genome**: In the sidebar, navigate to the **Repeat Finder** section. Use the upload form to provide:
+1. **Upload a genome**: In the sidebar, navigate to the **TE discovery** section. Use the upload form to provide:
    - A genome FASTA file (`.fna`, `.fa`, `.fasta`, or gzip-compressed).
    - A species name and a strain identifier (letters, numbers, `_`, `-` only).
    - *(Optional)* A pre-existing raw TE library to skip repeat finding entirely.
@@ -212,7 +212,7 @@ The raw library files are stored under `data/<species>/<strain>/RM2_output/` and
 
 ## Manual Curation Workflow
 
-Once the Nextflow pipeline (or the in-app repeat finder) has produced a raw TE library and MCHelper automatic curation has been run, the TEamo app guides you through a structured manual curation workflow. Each step is documented in detail in the App Guide section.
+Once the Nextflow pipeline (or the in-app TE discovery tools) has produced a raw TE library and MCHelper automatic curation has been run, the TEamo app guides you through a structured manual curation workflow. Each step is documented in detail in the App Guide section.
 
 The curation pipeline consists of the following steps in order:
 
