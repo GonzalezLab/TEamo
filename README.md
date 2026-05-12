@@ -148,7 +148,7 @@ tab-separated file with headers and, at least, 6 columns:
 | `species` | Sample name used in outputs. Allowed characters: letters, numbers, `_`, `.`.                 |
 | `strain` | Secondary identifier. Must be **unique across all samples**.                   |
 | `busco_db` | BUSCO lineage (e.g. `diptera_odb10`). See [official webpage](https://busco.ezlab.org/list_of_lineages.html) or execute `busco --list-datasets` for a more updated list.            |
-| `rawLib` | *(Optional)* Path to existing raw TE library in FASTA. If provided, Repeat finders (RM2, Heliano, HiTE) are skipped.                   |
+| `rawLib` | *(Optional)* Path to existing raw TE library in FASTA. If provided, TE discovery tools (RM2, Heliano, HiTE) are skipped.                   |
 
 3. Execute `nextflow run nextflow/main.nf`. Note that the first run might take a while, specially
 with conda/mamba profiles as they need to be created by nextflow.
@@ -170,7 +170,7 @@ The repository ships with a ready-to-use test samplesheet (`samplesheet_test.tsv
 | Entry | Description |
 |-------|-------------|
 | `dev / N2` | *C. elegans* N2 genome subsample — very fast, good for verifying the installation |
-| `dev / toy` | *D. melanogaster* genome with a pre-provided TE library — skips repeat finders, good for exploring the curation app |
+| `dev / toy` | *D. melanogaster* genome with a pre-provided TE library — skips TE discovery tools, good for exploring the curation app |
 
 Run the test pipeline with:
 

@@ -1,7 +1,7 @@
 
 # Manual Curation Workflow
 
-Once RepeatFinder tools have finished, the app guides you through a structured manual curation pipeline:
+Once TE discovery tools have finished, the app guides you through a structured manual curation pipeline:
 
 1. **Automatic Curation** — MCHelper automated mode + first manual inspection (trim and validate TE models).
 2. **Complete Models** — Assign complete TE models to families (80-80-80 rule); inspect borderline sequences.

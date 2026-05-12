@@ -37,7 +37,7 @@ process MCHelper_Auto_TEAid {
     def threads = task.ext.pa_threads ?: task.cpus
     def db_file = file("${launchDir}/data/db/allDatabases.clustered_rename.fa").exists()
         ? "${launchDir}/data/db/allDatabases.clustered_rename.fa"
-        : "${launchDir}/MCHelper/db/allDatabases.clustered_rename.fa.gz"
+        : "${launchDir}/MCHelper/db/allDatabases.clustered_rename.fa"
     log.info "Using MCHelper database: ${db_file}"
     
     """

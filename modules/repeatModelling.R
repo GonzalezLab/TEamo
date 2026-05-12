@@ -35,7 +35,7 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
   moduleServer(id, function(input, output, session){
     ns <- NS(id)
     showModal(modalDialog(
-      title = "Select the tools for repeat finding"
+      title = "Select the tools for de novo TE discovery"
       , tagList(
         numericInput(ns("nCores"), label = "Number of cores", min = 1, max = parallel::detectCores(), value = min(10, ceiling(parallel::detectCores()/2)))
         , tags$div(

@@ -8,8 +8,8 @@
 #' Pipeline status codes:
 #' \itemize{
 #'   \item \code{0}  — No repeat library yet
-#'   \item \code{1}  — Repeat finder running
-#'   \item \code{2}  — Repeat finder done; ready to curate
+#'   \item \code{1}  — TE discovery running
+#'   \item \code{2}  — TE discovery done; ready to curate
 #'   \item \code{3}  — Automatic curation running
 #'   \item \code{4}  — 1st manual curation (1st MC)
 #'   \item \code{5}  — Kept-models manual inspection (KeptModels MI)
@@ -35,7 +35,7 @@
 addProgressBar <- function(tbl) {
   steps <- c(
     "No raw library",       # status 0
-    "Running repeat finder",        # status 1
+    "Running TE discovery",         # status 1
     "To curate",           # status 2
     "Running automatic curation",   # status 3
     "1st manual curation",          # status 4
