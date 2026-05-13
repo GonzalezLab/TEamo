@@ -28,6 +28,7 @@ dependencies:
   - pdf2image
   - opencv
   - psutil
+  - polars
 
   # --- Bio Python ---
   - biopython

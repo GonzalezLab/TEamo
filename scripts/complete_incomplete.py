@@ -1,3 +1,4 @@
+#/usr/bin/env python3
 
 import sys
 from pathlib import Path
@@ -93,7 +94,12 @@ def get_top_3_orfs(input_fa, output_fa, mapping):
 def blast_self(input_fa, threads=8):
 
     # build DB
-    subprocess.run(["makeblastdb", "-in", input_fa, "-dbtype", "nucl"], check=True)
+    subprocess.run(
+    ["makeblastdb", "-in", input_fa, "-dbtype", "nucl"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=True
+    )
 
     # run BLAST
     cmd = [
@@ -149,14 +155,15 @@ def classify_ltr_tir_maxtr(df, te_len):
     df = df.with_columns([
         (pl.col("qdir") * pl.col("sdir")).alias("orientation_score")
     ])
+
     # just the alignment legnth
     df = df.with_columns([(pl.col("qend") - pl.col("qstart")).abs().alias("aln_len")])
 
     # find the biggest TR that is not LTR or TIR
     # must not be within 10 % of ends
     df = df.with_columns([
-        (pl.col("qstart") > 0.1 * te_len).alias("not_left"),
-        (pl.col("qend") < 0.9 * te_len).alias("not_right"),
+        (pl.col("qstart") > 0.2 * te_len).alias("not_left"),
+        (pl.col("qend") < 0.8 * te_len).alias("not_right"),
     ])
 
     maxTR = (
@@ -166,22 +173,32 @@ def classify_ltr_tir_maxtr(df, te_len):
     )
     # ---- get the TIR or LTR
     # must be same orientation to be LTR or TIR
-    df = df.with_columns([
-        pl.when(pl.col("orientation_score") > 0)
-            .then(pl.lit("LTR"))
-            .otherwise(pl.lit("TIR"))
-            .alias("type")
-    ])
-
-    # terminal filter to ones cloest to ends within 10 %
+    # mean orientation alignment score
+    # times self to make positive, then divide by alignment length
+    ltr_score = (
+        df.select(
+            (pl.col("orientation_score").cast(pl.Float64) * pl.col("aln_len"))
+            .sum()
+            / pl.col("aln_len").sum()
+        )
+        .item()
+    )
+    if ltr_score >= 0.5:
+        termini_type = "LTR"
+    elif ltr_score < 0.5:
+        termini_type = "TIR"
+    
+    df = df.with_columns(pl.lit(termini_type).alias("type"))
+  
+    # terminal filter to ones cloest to ends within 20 %
     df = df.with_columns([
         pl.col("qstart").min().over("qseqid").alias("qmin"),
         pl.col("qend").max().over("qseqid").alias("qmax"),
     ])
 
     df = df.filter(
-        (pl.col("qmin") < 0.1 * te_len) &
-        (pl.col("qmax") > 0.9 * te_len)
+        (pl.col("qmin") < 0.2 * te_len) &
+        (pl.col("qmax") > 0.8 * te_len)
     )
 
     return df, maxTR
@@ -217,6 +234,211 @@ def get_TE_structs(df, seq, te_len, minLTR=10, minTIR=10, minpolyA=10):
 def load_fasta(fa):
     return {r.id: str(r.seq) for r in SeqIO.parse(fa, "fasta")}
 
+def split_comp_incomp(lib_stats_tsv):
+    """
+    Criteria to assign complete/imcomplete, incomplete if:
+    1. if any TE has maxTR over half its length
+    2. is TIR/MITE and has no TIRs
+    3. is LTR and LTRs less than 20 % of TE length OR
+        has no ORF over 1500 bp
+    4. is SINE and is not between 150-500 bp long OR
+        has a tandem repeat longer than 50 bp
+    5. is LINE and is not between 2500-15000 bp long OR
+        has no ORF over 1200 bp
+    6. is Helitron and is < 3000 bp long OR
+        has no ORF over 1500 bp
+    7. is DIRS and is not between 2500-15000 bp long OR
+        has no ORF over 1200 bp OR
+        has tandem repeat longer than LTRs and/or TIRs
+    8. is Maverick and is < 8000 bp long OR
+        has no ORF over 1200 bp
+    The following are always Complete:
+    9. Cryptons
+    10. PLEs
+    11. Any other TE classification (e.g. Unclassified, etc)
+
+
+    """
+    lb = pl.read_csv(lib_stats_tsv, separator="\t")
+    lb = lb.with_columns(pl.lit(True).alias("complete"))
+    lb = lb.with_columns(pl.lit("unknown").alias("type"))
+
+    # assign common name in case is repeatmasker or orozco format
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#DNA|#TIR|CLASSII/TIR|CLASSII/MITE")))
+        .then(pl.lit("DNA")).otherwise(pl.col("type")).alias("type")
+    )
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#LTR|CLASSI/LTR")))
+        .then(pl.lit("LTR")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#SINE|CLASSI/SINE")))
+        .then(pl.lit("SINE")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#LINE|CLASSI/LINE")))
+        .then(pl.lit("LINE")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#RC|CLASSII/HELITRON|HELENTRON")))
+        .then(pl.lit("RC")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#DIRS|LTR/DIRS|LTR/Ngaro|LTR/Viper|CLASSI/DIRS")))
+        .then(pl.lit("DIRS")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#DNA/Maverick|CLASSII/MAVERICK")))
+        .then(pl.lit("Maverick")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#DNA/Crypton|CLASSII/CRYPTON")))
+        .then(pl.lit("Crypton")).otherwise(pl.col("type")).alias("type")
+    )
+
+    lb = lb.with_columns(
+        pl.when((pl.col("name").str.contains(r"#PLE|CLASSI/PLE|Penelope")))
+        .then(pl.lit("PLE")).otherwise(pl.col("type")).alias("type")
+    )
+
+
+    # ----- apply criteria
+    # starting with all set to complete True
+    # therefore, TEs not assessed by these criteria will pass as complete by default
+    # 1. maxTR criteria for all TEs
+    lb = lb.with_columns(
+        pl.when(pl.col("maxTR") >= (pl.col("length") * 0.5))
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+
+    # DNA (TIRs/MITEs)
+    lb = lb.with_columns(
+        pl.when((pl.col("type") == "DNA") & (pl.col("TIR") == 0))
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+    # LTRs
+    lb = lb.with_columns(
+        pl.when(
+            (pl.col("type") == "LTR") &
+            (
+                (pl.col("LTR") < (pl.col("length") * 0.2)) |
+                (
+                    (pl.col("orf1") < 1500) &
+                    (pl.col("orf2") < 1500) &
+                    (pl.col("orf3") < 1500)
+                )
+            )
+        )
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+    # SINE
+    lb = lb.with_columns(
+        pl.when(
+            (pl.col("type") == "SINE") &
+            (
+                (pl.col("length") < 150) |
+                (pl.col("length") > 500) |
+                (pl.col("maxTR") > 50)
+            )
+        )
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+    # LINE
+    lb = lb.with_columns(
+        pl.when(
+            (pl.col("type") == "LINE") &
+            (
+                (
+                    (pl.col("length") < 2500) |
+                    (pl.col("length") > 15000) |
+                    (
+                        (pl.col("orf1") < 1200) &
+                        (pl.col("orf2") < 1200) &
+                        (pl.col("orf3") < 1200)
+                    )
+                )
+            )
+        )
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+    # RCs Helitrons
+    lb = lb.with_columns(
+        pl.when(
+            (pl.col("type") == "RC") &
+            (
+                (
+                    (pl.col("length") < 3000) |
+                    (
+                        (pl.col("orf1") < 1500) &
+                        (pl.col("orf2") < 1500) &
+                        (pl.col("orf3") < 1500)
+                    )
+                )
+            )
+        )
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+
+    # DIRS
+    lb = lb.with_columns(
+        pl.when(
+            (pl.col("type") == "DIRS") &
+            (
+                (
+                    (pl.col("length") < 2500) |
+                    (pl.col("length") > 15000) |
+                    (
+                        (pl.col("orf1") < 1200) &
+                        (pl.col("orf2") < 1200) &
+                        (pl.col("orf3") < 1200)
+                    ) |
+                    (
+                        (pl.col("LTR") <= pl.col("maxTR")) &
+                        (pl.col("TIR") <= pl.col("maxTR"))
+                    )
+                )
+            )
+        )
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+
+    # Maverick
+    lb = lb.with_columns(
+        pl.when(
+            (pl.col("type") == "Maverick") &
+            (
+                (
+                    (pl.col("length") < 8000) |
+                    (
+                        (pl.col("orf1") < 1200) &
+                        (pl.col("orf2") < 1200) &
+                        (pl.col("orf3") < 1200)
+                    )
+                )
+            )
+        )
+        .then(False).otherwise(pl.col("complete")).alias("complete")
+    )
+    # Cryptons pass automatically
+    lb = lb.with_columns(pl.when(pl.col("type") == "Crypton").then(True).otherwise(pl.col("complete")).alias("complete"))
+
+    # Penelopes pass automatically
+    lb = lb.with_columns(pl.when(pl.col("type") == "PLE").then(True).otherwise(pl.col("complete")).alias("complete"))
+    lb = lb.sort(["type", "complete"])
+    return lb
+
+def write_fasta(records, path):
+    with open(path, "w") as f:
+        for name, seq in records:
+            f.write(f">{name}\n{seq}\n")
+
 # ------------ main -----------------
 if __name__ == "__main__":
     if len(sys.argv) != 2:
@@ -225,21 +447,20 @@ if __name__ == "__main__":
     lib = Path(sys.argv[1])
     threads = os.cpu_count()
     temp_input = lib.with_suffix(".tmp")
+
+    print("Generating stats for lib...")
     orf_fa = lib.with_suffix(".orfs.fa")
     seqs = load_fasta(lib)
 
     mapping = write_temp_fasta(lib, temp_input)
     top3 = get_top_3_orfs(temp_input, orf_fa, mapping)
-    print(top3)
     blast_out = blast_self(lib, threads)
-    print(blast_out)
 
     # TE lengths per element
     te_lengths = pl.DataFrame({
         "qseqid": list(seqs.keys()),
         "te_len": [len(v) for v in seqs.values()]
     })
-    print(te_lengths)
 
     # the loop to get the TE structs
     results = []
@@ -272,7 +493,44 @@ if __name__ == "__main__":
             "blast_hits": hits
         })
     te_structs = pl.DataFrame(results)
-    print(te_structs)
 
-    final_stats = te_structs.join(top3, on="name", how="left")
-    print(final_stats)
+    stats_tmp = te_structs.join(top3, on="name", how="left").fill_null(0)
+
+    stats_tmp_out = lib.with_suffix(".stats.tmp")
+    stats_tmp.write_csv(stats_tmp_out, separator="\t")
+
+    print("Assigning complete and incomplete to sequences...")
+
+    final_stats_out = lib.with_suffix(".stats.tsv")
+    final_stats = split_comp_incomp(stats_tmp_out)
+    final_stats.write_csv(final_stats_out, separator="\t")
+    count = final_stats.group_by("complete").agg(pl.len().alias("count"))
+    print(count)
+    print(f"Written lib stats to: {final_stats_out}")
+    # split df and write to fastas
+    complete_df = final_stats.filter(pl.col("complete") == True)
+    incomplete_df = final_stats.filter(pl.col("complete") == False)
+
+    complete_records = [
+        (row["name"], seqs[row["name"]])
+        for row in complete_df.iter_rows(named=True)
+    ]
+
+    incomplete_records = [
+        (row["name"], seqs[row["name"]])
+        for row in incomplete_df.iter_rows(named=True)
+    ]
+
+    complete_fa_out = lib.with_suffix(".complete.fa")
+    incomplete_fa_out = lib.with_suffix(".incomplete.fa")
+
+    write_fasta(complete_records, complete_fa_out)
+    write_fasta(incomplete_records, incomplete_fa_out)
+    print(f"Written complete and incomplete fastas to: {complete_fa_out} and {incomplete_fa_out}")
+
+    # clean up tmp files
+    Path(stats_tmp_out).unlink()
+    Path(temp_input).unlink()
+
+
+
