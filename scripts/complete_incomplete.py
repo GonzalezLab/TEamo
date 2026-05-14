@@ -1,6 +1,7 @@
-#/usr/bin/env python3
+#!/usr/bin/env python3
 
 import sys
+import argparse
 from pathlib import Path
 import subprocess
 from collections import defaultdict
@@ -441,15 +442,43 @@ def write_fasta(records, path):
 
 # ------------ main -----------------
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print(f"usage: {sys.argv[0]} library.fa")
-        sys.exit(1)
-    lib = Path(sys.argv[1])
-    threads = os.cpu_count()
-    temp_input = lib.with_suffix(".tmp")
+    parser = argparse.ArgumentParser(
+                    prog="CompleteIncomplete",
+                    description=("Generates completeness stats for a TE library, "
+                        "and outputs a .tsv of these stats, "
+                        "and a TE library split into complete and incomplete models."),
+                    epilog=(
+                        "USAGE: complete_incomplete.py -i <TE library fasta> -o <output directory> -t <number of threads>\n\n"
+                            "REQUIRES: blast, EMBOSS getorf, python polars\n\n"
+                            "OUTPUTS:\n"
+                            "lib stats .tsv: <OUTDIR>/<INPUT basename>.stats.tsv\n"
+                            "complete incomplete library fastas: <OUTDIR>/<INPUT basename>.complete.fa, <OUTDIR>/<INPUT basename>.incomplete.fa\n"
+
+                        ),
+                        formatter_class=argparse.RawDescriptionHelpFormatter
+                    )
+    parser.add_argument("-i", "--input", required=True, help="TE library fasta. Fasta headers formatted as <family>#<classification>. Accepts Repeatmasker or MCHelper formatted classification")
+    parser.add_argument("-o", "--outdir", default=".", help="Path to output directory")
+    parser.add_argument("-t", "--threads", default=os.cpu_count(), help="Number of threads")
+
+    args = parser.parse_args()
+
+    lib = Path(args.input)
+    outdir = Path(args.outdir)
+    threads = args.threads
+
+
+    outdir.mkdir(exist_ok=True)
+    base = outdir / lib.name
+    # file outputs
+    temp_input = base.with_suffix(".tmp")
+    orf_fa = base.with_suffix(".orfs.fa")
+    stats_tmp_out = base.with_suffix(".stats.tmp")
+    final_stats_out = base.with_suffix(".stats.tsv")
+    complete_fa_out = base.with_suffix(".complete.fa")
+    incomplete_fa_out = base.with_suffix(".incomplete.fa")
 
     print("Generating stats for lib...")
-    orf_fa = lib.with_suffix(".orfs.fa")
     seqs = load_fasta(lib)
 
     mapping = write_temp_fasta(lib, temp_input)
@@ -496,12 +525,10 @@ if __name__ == "__main__":
 
     stats_tmp = te_structs.join(top3, on="name", how="left").fill_null(0)
 
-    stats_tmp_out = lib.with_suffix(".stats.tmp")
     stats_tmp.write_csv(stats_tmp_out, separator="\t")
 
     print("Assigning complete and incomplete to sequences...")
 
-    final_stats_out = lib.with_suffix(".stats.tsv")
     final_stats = split_comp_incomp(stats_tmp_out)
     final_stats.write_csv(final_stats_out, separator="\t")
     count = final_stats.group_by("complete").agg(pl.len().alias("count"))
@@ -521,8 +548,6 @@ if __name__ == "__main__":
         for row in incomplete_df.iter_rows(named=True)
     ]
 
-    complete_fa_out = lib.with_suffix(".complete.fa")
-    incomplete_fa_out = lib.with_suffix(".incomplete.fa")
 
     write_fasta(complete_records, complete_fa_out)
     write_fasta(incomplete_records, incomplete_fa_out)
