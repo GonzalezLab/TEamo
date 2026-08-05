@@ -97,6 +97,7 @@ run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
 }
 
 join_libs <- function(teLib1, teLib2, outLib) {
+  if (file.exists(outLib)) file.remove(outLib)
   file.create(outLib)
   file.append(outLib, teLib1)
   file.append(outLib, teLib2)
