@@ -400,6 +400,16 @@ curationServer <- function(
       }
       
       if(id == "mchIncomplete") {
+        
+        # Extend database with curated models
+        getTemporalDb(
+          inputDB = fileNames$teMchDb
+          , outputDB = mchDb
+          , teLib = fileNames$teCompleteNon80RecovLib
+        )
+        
+        # Run the pipeline
+        
         run_808080_pipeline(
           teLib = fileNames$teIncompleteKeptLib
           , fileNames = fileNames

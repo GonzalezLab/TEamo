@@ -104,6 +104,8 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teCompleteNon80RecovLib <- file.path(fileNames$teCompleteKeptDir, "complete_kept_808080_recovered.fa")
   fileNames$teComplete80Lib <- file.path(fileNames$teCompleteKeptDir, "complete_kept_808080.fa")
   
+  fileNames$teMchTmpDb <- file.path(fileNames$teCompleteKeptDir, "allDatabases.clustered_rename_extended.fa")
+  
   ## Incomplete models folder ----
   fileNames$teIncompleteDir <- file.path(fileNames$teCompIncompDir, "IncompleteModels")
   fileNames$teIncompleteKeptLib <- file.path(fileNames$teIncompleteDir, "incomplete_models.fa")

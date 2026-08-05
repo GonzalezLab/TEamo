@@ -1,5 +1,14 @@
 
-
+getTemporalDb <- function(inputDB, outputDB, teLib, modal) {
+  message("Extending    ", inputDB, "\nwith    ", teLib, "\ninto    ", outputDB)
+  system2(
+    "cat"
+    , args = c(
+      inputDB, teLib
+      , ">", outputDB
+    )
+  )
+}
 
 restart_incomplete_curation <- function(fileNames, teLibs, modal, mchStatus) {
   c(
@@ -38,6 +47,32 @@ reset_incomplete_MC <- function(fileNames, teLibs, modal, mchStatus) {
 
 skip_incomplete_MC <- function(fileNames, teLibs, modal, mchStatus) {
   message("Skipping Incomplete MC")
+  # Extend database with curated models
+  getTemporalDb(
+    inputDB = fileNames$teMchDb
+    , outputDB = fileNames$teMchTmpDb
+    , teLib = fileNames$teCompleteNon80RecovLib
+  )
+  # Recovering 808080 families from blast
+  run_808080_blast(
+    query = fileNames$teIncompleteKeptLib
+    , db = fileNames$teMchTmpDb
+    , cores = 1
+    , logFile = fileNames$teIncomplete80BlastLog
+    , blastFile = fileNames$teIncomplete80Blast
+    , modal = modal
+  )
+  
+  strain <- fileNames$teIncompleteKeptLib %>% strsplit(split = "/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+  # Assign families 
+  run_assign_families(
+    strain  = strain,
+    libPath     = fileNames$teIncompleteKeptLib,
+    blastFile   = fileNames$teIncomplete80Blast,
+    logFile = fileNames$teIncomplete80AssignLog
+    , modal = modal
+  )
+  
   # Create an empty temporal lib file to continue with the pipeline one
   file.create(fileNames$teIncompleteNon80TmpLib)
   # Create a log file to record the skip

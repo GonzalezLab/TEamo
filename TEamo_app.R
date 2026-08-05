@@ -708,7 +708,7 @@ initMainServer <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , md_path = "docs/incompleteCurationHelp.md"
-    , mchDb = fileNames$teMchDb
+    , mchDb = fileNames$teMchTmpDb
     , currentAssembly = currentAssembly
   )
 
