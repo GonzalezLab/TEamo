@@ -136,42 +136,6 @@ teClassOutput <- function(deNovoClass, seqName){
 # teClassOutput(deNovoClass, seqName)
 
 
-#' Fetch available BUSCO lineage library files from the EZlab server
-#'
-#' Retrieves the list of downloadable BUSCO lineage library archives
-#' (`.tar.gz` or `.gz`) from the specified BUSCO data URL.
-#'
-#' @param buscoUrl Character string. URL of the BUSCO lineage data directory.
-#'   Defaults to the BUSCO v5 EZlab server:
-#'   `"https://busco-data.ezlab.org/v5/data/lineages/"`.
-#'   Pass `""` or `NULL` to use the default URL.
-#'
-#' @return A character vector of file names (hrefs) available at the given URL
-#'   that match compressed archive extensions (`.tar.gz`, `.gz`).
-#'
-#' @examples
-#' \dontrun{
-#' libs <- teBuscoLibs()
-#' head(libs)
-#' }
-teBuscoLibs <- function(buscoUrl = "https://busco-data.ezlab.org/v5/data/lineages/"){
-  if(buscoUrl == "" | is.null(buscoUrl)){
-    #use BUSCO v5 if no URL is given
-    buscoUrl <- "https://busco-data.ezlab.org/v5/data/lineages/"
-  }
-  page <- read_html(buscoUrl)
-  
-  # Extraer enlaces (generalmente <a> tags contienen los enlaces)
-  links <- page %>%
-    html_elements("a") %>%
-    html_attr("href")
-  
-  # Filtrar solo archivos relevantes (por ejemplo, .zip, .txt, etc.)
-  file_links <- links[grepl("\\.(tar.gz|gz|)$", links)]
-  file_links
-}
-
-
 #' Move a sequence to the last position in a TE library
 #'
 #' Reorders a \code{DNAStringSet} so that the sequence identified by

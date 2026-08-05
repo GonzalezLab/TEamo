@@ -148,15 +148,10 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teBuscoAdd, {
-      buscoFiles <- teBuscoLibs()
       showModal(
         modalDialog(
-          title = "Download BUSCO library",
-          textInput(inputId = ns("teBuscoUrl"), label = "BUSCO url", placeholder = "https://busco-data.ezlab.org/v5/data/lineages/")
-          # req(input$teBuscoUrl)
-          # Elemento interactivo para seleccionar archivo
-          # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
-          , selectInput(ns("teBuscoFile"), "Available libraries:", choices = buscoFiles),
+          title = paste("Download", busco_version, "library")
+          , selectInput(ns("teBuscoFile"), "Available libraries:", choices = busco_datasets),
           # Button to execute the download action
           actionButton(ns("teDownloadBusco"), "Download BUSCO library")
           , shinyjs::hidden(
@@ -176,29 +171,42 @@ curationServer <- function(
     })
     
     
-    
-    
-    
     observeEvent(input$teDownloadBusco, {
       shinyjs::show("buscoDownloadSpinner")
       on.exit(shinyjs::hide("buscoDownloadSpinner"))
-      libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
-      buscoLib <- paste0(libName, "_ALL.hmm")
-      if(!file.exists(buscoLib)){
-        dir.create("data/BUSCO_libs")
-        system(paste0(
-          "wget https://busco-data.ezlab.org/v5/data/lineages/", input$teBuscoFile
-          , " -O - > data/BUSCO_libs/", input$teBuscoFile
-          , " && cd data/BUSCO_libs && tar xzf ", input$teBuscoFile)
+      
+      # # Get BUSCOs for MCHelper
+      # merged_hmm=${meta.busco_db}_ALL.hmm
+      # busco --download ${meta.busco_db}
+      # cat busco_downloads/lineages/${meta.busco_db}/hmms/*.hmm > \${merged_hmm}
+      
+      libName <- input$teBuscoFile
+      buscoLib <- file.path("data", "BUSCO_libs", paste0(libName, "_ALL.hmm"))
+      
+      # Download using busco CLI
+      if(!file.exists(buscoLib)) {
+        system2(
+          "conda"
+          , args = c(
+            "run -n TEamo --no-capture-output busco --download", libName
+          )
         )
-        system(paste0("cat data/BUSCO_libs/", libName, "/hmms/*.hmm > data/BUSCO_libs/", buscoLib))
-        cat("Cleanning intermediate files ----\n")
-        system(paste0("rm -rd data/BUSCO_libs/", input$teBuscoFile,  " data/BUSCO_libs/", libName))
+        
+        system2(
+          "cat"
+          , args = c(
+            file.path("busco_downloads/lineages", libName, "hmms/*")
+            , ">", buscoLib
+          )
+        )
+        # Clean intermediate files (?)
         updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
         buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
-      }else{cat("BUSCO lib already existing")
-        buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
-      output$teBuscoLog <- renderText({buscoLog})
+      } else {
+        message("BUSCO lib already existing")
+        buscoLog <- paste0(buscoLib, " already selectable, choose another one to download")
+      }
+      output$teBuscoLog <- renderText(buscoLog)
     })
     
     #############-
