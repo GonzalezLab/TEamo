@@ -89,10 +89,12 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teCompleteMiLog <- file.path(fileNames$teCompleteDir, "mchelper_manual.log")
   fileNames$teCompleteMiDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
   fileNames$teCompleteMsaDir <- file.path(fileNames$teCompleteMiDir, "MSA_extended")
+  fileNames$teCompleteKeptLib <- file.path(fileNames$teCompleteDir, "complete_kept_models.fa")
+  
   
   ## Kept Models folder ----
   fileNames$teKeptDir <- file.path(fileNames$teOutDir, "KeptModels")
-  fileNames$teKeptModelsLib <- file.path(fileNames$teKeptDir, "curated_kept_models.fa")
+  # fileNames$teKeptModelsLib <- file.path(fileNames$teKeptDir, "curated_kept_models.fa")
   fileNames$te80KeptLog <- file.path(fileNames$teKeptDir, "blast808080.log") 
   fileNames$te80Blast <- file.path(fileNames$teKeptDir, "curated_kept_models_vs_allDBs.blast")
   fileNames$te80AssignLog <- file.path(fileNames$teKeptDir, "assign_families.log")
