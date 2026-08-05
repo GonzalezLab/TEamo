@@ -226,8 +226,9 @@ curationServer <- function(
       removeModal()
       
       showModal(modalDialog(
-        title = "Manual Curation skipped"
-        , "A simple placeholder to check functionality"
+        title = "Manual curation skipped",
+        tags$p("This curation step was skipped. You can continue to the next step."),
+        footer = modalButton("Close")
       ))
       
       mchStatus(getMchStatus(fileNames))
