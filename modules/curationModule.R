@@ -115,7 +115,7 @@ curationServer <- function(
     , currentAssembly = NULL) {
   moduleServer(id, function(input, output, session){
     
-    updateSelectizeInput(inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
+    updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
     
     ns <- session$ns
     
