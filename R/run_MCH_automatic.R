@@ -64,6 +64,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       , "-t", cores, ">", fileNames$teComIncompLog
       , "&& mkdir -p", fileNames$teCompleteKeptDir, fileNames$teIncompleteDir
       , "&& cp", fileNames$teIncompleteLib, fileNames$teIncompleteKeptLib #make a copy for better app file organization
+      , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteKeptDir #this copy is for the progress bar to work
       , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteTmpLib
       , "&& conda run -n TEamo --no-capture-output python3"
       , "MCHelper/MCHelper.py"
