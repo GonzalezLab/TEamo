@@ -224,6 +224,7 @@ curationServer <- function(
     restart_fns <- list(
       mchAuto       = restart_automatic_curation,
       mchManual   = restart_kept_models,
+      mchIncomplete = restart_incomplete_curation,
       mchFinal      = restart_final_pipeline
     )
     
