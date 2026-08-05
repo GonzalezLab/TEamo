@@ -239,7 +239,19 @@ mchelper_ui <- dashboardPage(
             )
           )# end of tabPanel for 80-80-80
           
-          
+          #############-
+          ### MCHelper Incomplete UI----
+          #############-
+          , tabPanel(
+            title = "3rd MC", value = "incomplete"
+            , curationUI(
+              id = "mchIncomplete"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+            )
+          )# end of tabPanel for 80-80-80
           
           
           #############-
@@ -576,7 +588,9 @@ initMainServer <- function(input, output, session) {
       "01234"
     } else if (status == 5) {
       "567"
-    } else if (status %in% 6:10) {
+    } else if (status %in% 6:7) {
+      "incomplete"
+    } else if (status %in% 8:10) {
       "1011"
     } else {
       as.character(status)
