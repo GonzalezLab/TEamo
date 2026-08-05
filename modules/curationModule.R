@@ -183,10 +183,8 @@ curationServer <- function(
       # Download using busco CLI
       if(!file.exists(buscoLib)) {
         system2(
-          "conda"
-          , args = c(
-            "run -n TEamo --no-capture-output busco --download", libName
-          )
+          "conda",
+          args = c("run", "-n", "TEamo", "--no-capture-output", "busco", "--download", libName)
         )
         
         system2(
