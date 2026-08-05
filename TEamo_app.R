@@ -589,9 +589,9 @@ initMainServer <- function(input, output, session) {
       "01234"
     } else if (status == 5) {
       "567"
-    } else if (status %in% 6:7) {
+    } else if (status == 6) {
       "incomplete"
-    } else if (status %in% 8:10) {
+    } else if (status %in% 7:10) {
       "1011"
     } else {
       as.character(status)
