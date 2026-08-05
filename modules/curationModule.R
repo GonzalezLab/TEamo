@@ -177,11 +177,6 @@ curationServer <- function(
       shinyjs::show("buscoDownloadSpinner")
       on.exit(shinyjs::hide("buscoDownloadSpinner"))
       
-      # # Get BUSCOs for MCHelper
-      # merged_hmm=${meta.busco_db}_ALL.hmm
-      # busco --download ${meta.busco_db}
-      # cat busco_downloads/lineages/${meta.busco_db}/hmms/*.hmm > \${merged_hmm}
-      
       libName <- input$teBuscoFile
       buscoLib <- file.path("data", "BUSCO_libs", paste0(libName, "_ALL.hmm"))
       
