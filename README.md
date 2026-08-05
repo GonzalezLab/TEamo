@@ -189,8 +189,8 @@ nextflow run nextflow/main.nf --input samplesheet_test.tsv -stub-run
 
 **Warning:** this needs to be tested, I have not tried
 
-```
-sbatch sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm
+```bash
+sbatch nextflow/sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm
 ```
 
 # Known bugs

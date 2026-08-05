@@ -1,5 +1,4 @@
 #!/usr/bin/env nextflow
-nextflow.enable.dsl = 2
 
 /*
 ========================================================================================
@@ -24,7 +23,6 @@ include { Heliano }                 from './nf_modules/Heliano.nf'
 include { MCHelper_Auto_TEAid }     from './nf_modules/MCHelper_Auto_TEAid.nf'
 include { HiTE }                    from './nf_modules/HiTE.nf'
 include { RawLib }                  from './nf_modules/RawLib.nf'
-
 
 /*
 ······································································································
@@ -80,12 +78,17 @@ workflow {
 
     }
 
+    log.info "heliano=${params.heliano}"
+    log.info "heliano class: ${params.heliano.getClass().name}"
+    log.info "hite=${params.hite}"
+
+
     // Create channel from sample sheet
     if (params.input == null) {
         error "Please provide an input TSV file with --input"
     }
 
-    ch_input = Channel
+    ch_input = channel
         .fromPath(params.input)
         .splitCsv(header: true, sep: '\t')
         .map { row ->
@@ -123,7 +126,7 @@ workflow {
             }
 
             return tuple(meta, genome_input, input_type, rawLib)
-        }.dump(tag: 'inital input')
+        }.dump(tag: 'ch_input')
     
     // Split channel whether has fasta or accession
     ch_input
@@ -160,9 +163,9 @@ workflow {
     // Samples WITHOUT rawLib: run TE discovery tools
     RM2_Model(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) })
 
-    if (params.heliano) { Heliano(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
 
-    if (params.hite) { HiTE(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
+    if (params.heliano.toString() == 'true') { Heliano(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
+    if (params.hite.toString() == 'true')    { HiTE(ch_by_rawlib.no_rawLib.map { meta, fasta, rawLib -> tuple(meta, fasta) }) }
 
     // Samples WITH rawLib: skip all TE discovery tools, create dummy log
     RawLib(ch_by_rawlib.has_rawLib.map { meta, fasta, rawLib -> tuple(meta, rawLib) })
@@ -172,13 +175,13 @@ workflow {
     ch_all_libs = RM2_Model.out.families
         .map { meta, fam -> tuple(meta.id, meta, fam, 'rm2') }
     
-    if (params.heliano) {
+    if (params.heliano.toString() == 'true') {
         ch_all_libs = ch_all_libs.mix(
             Heliano.out.families.map { meta, fam -> tuple(meta.id, meta, fam, 'heliano') }
         )
     }
     
-    if (params.hite) {
+    if (params.hite.toString() == 'true') {
         ch_all_libs = ch_all_libs.mix(
             HiTE.out.families.map { meta, fam -> tuple(meta.id, meta, fam, 'hite') }
         )
@@ -188,7 +191,7 @@ workflow {
     ch_grouped = ch_all_libs
         .groupTuple(by: 0)
         .map { id, metas, fams, tools ->
-            tuple(metas[0], fams.unique { it.name })  // meta is same for all, collect all fams, unique and it.name to avoid duplicates staged due to storedir
+            tuple(metas[0], fams.unique { f -> f.name })  // meta is same for all, collect all fams, unique and it.name to avoid duplicates staged due to storedir
         }
     
     // Join with genome for no_rawLib samples
@@ -199,9 +202,20 @@ workflow {
             by: 0
         )
         .map { id, meta, fasta, libraries ->
-            tuple(meta, fasta, libraries)
+            // Compute lib_name here, where Groovy logic is fully available
+            def libs_list = (libraries instanceof List ? libraries : [libraries])
+                .findAll { f -> f != null }
+            def detected_tools = libs_list
+                .collect { f -> f.name.split('-')[0] }
+                .unique()
+            def preferred = ['RM2', 'Heliano', 'HiTE']
+            def tools_used = preferred.findAll { t -> t in detected_tools } +
+                detected_tools.findAll { t -> !(t in preferred) }
+            def lib_name = tools_used.join('-') + '-rawLib.fa'
+
+            tuple(meta, fasta, libraries, lib_name)  // ← pass lib_name as val
         }
-    ch_for_merge.dump(tag: "ch_for_merge")
+
     Merge_Raw_Libs(ch_for_merge)
 
     // Merge families from both paths (TE discovery tools or user rawLib)
@@ -219,7 +233,7 @@ workflow {
     unique_busco_dbs = Genome_Clean.out.fasta
         .map { meta, fasta, rawLib -> meta.busco_db }
         .unique()
-        .concat(Channel.of('nematoda_odb10'))
+        .concat(channel.of('nematoda_odb10'))
         .unique()
         .map { busco_db ->
             // Create minimal meta with just busco_db
