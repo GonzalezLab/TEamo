@@ -187,13 +187,12 @@ curationServer <- function(
           args = c("run", "-n", "TEamo", "--no-capture-output", "busco", "--download", libName)
         )
         
-        system2(
-          "cat"
-          , args = c(
-            file.path("busco_downloads/lineages", libName, "hmms/*")
-            , ">", buscoLib
-          )
-        )
+        hmms <- Sys.glob(file.path("busco_downloads/lineages", libName, "hmms", "*.hmm"))
+        if (!length(hmms)) stop("No BUSCO HMM files found for ", libName)
+        dir.create(dirname(buscoLib), recursive = TRUE, showWarnings = FALSE)
+        if (file.exists(buscoLib)) file.remove(buscoLib)
+        file.create(buscoLib)
+        file.append(buscoLib, hmms)
         # Clean intermediate files (?)
         updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
         buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
