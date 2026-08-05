@@ -40,16 +40,16 @@ validate_complete_models <- function(fileNames, teLibs) {
 #' @seealso \code{\link{reset_kept_MC}}
 restart_kept_models <- function(fileNames, teLibs, modal, mchStatus) {
   c(
-    fileNames$te80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
-    , fileNames$te80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
-    , fileNames$te80KeptLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
-    , fileNames$te80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
-    , fileNames$te80Lib
-    , fileNames$teNon80TmpLib
-    , fileNames$te80Blast
-    , fileNames$te80RecovLib
-    , fileNames$teNon80Lib
-    , file.path(fileNames$teKeptDir, "last_index.txt")
+    fileNames$teCompleteNon80OutDir #"MCH_output/Celegans/test/1_MI_MCH/2_MI_MCH/"
+    , fileNames$teComplete80AssignLog # "MCH_output/Celegans/test/1_MI_MCH/assign_families.log"
+    , fileNames$teComplete80BlastLog #"MCH_output/Celegans/test/1_MI_MCH/blast808080.log"
+    , fileNames$teCompleteNon80MchLog #"MCH_output/Celegans/test/1_MI_MCH/mchelper_manual.log")
+    , fileNames$teComplete80Lib
+    , fileNames$teCompleteNon80Lib
+    , fileNames$teComplete80Blast
+    , fileNames$teCompleteNon80RecovLib
+    , fileNames$teCompleteNon80TmpLib
+    , file.path(fileNames$teCompleteKeptDir, "last_index.txt")
   ) %>%
   unlink(recursive = TRUE)
   
@@ -77,11 +77,11 @@ restart_kept_models <- function(fileNames, teLibs, modal, mchStatus) {
 #' @seealso \code{\link{restart_kept_models}}
 reset_kept_MC <- function(fileNames, teLibs, modal, mchStatus) {
   message("Restarting manual inspection of kept models")
-  # Remove all downstream libraries
-  restart_final_pipeline(fileNames, teLibs, modal, mchStatus)
   # Restart complete 808080 recovered file
-  file.copy(fileNames$te80Lib, fileNames$te80RecovLib, overwrite = TRUE)
+  file.copy(fileNames$teComplete80Lib, fileNames$teCompleteNon80RecovLib, overwrite = TRUE)
   # Re-set temporal library
-  file.copy(fileNames$teNon80Lib, fileNames$teNon80TmpLib, overwrite = TRUE)
+  file.copy(fileNames$teCompleteNon80Lib, fileNames$teCompleteNon80TmpLib, overwrite = TRUE)
+  # Remove all downstream libraries
+  restart_incomplete_curation(fileNames, teLibs, modal, mchStatus)
   TRUE
 }

@@ -25,6 +25,7 @@ curationUI <- function(
     , showReset = FALSE
     , showFinish = FALSE
     , showAdvanced = FALSE
+    , showSkip = FALSE
 ) {
     
     ns <- NS(id)
@@ -59,6 +60,7 @@ curationUI <- function(
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
               , if (showReset) column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
                                                   title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
+              , if (showSkip) column(3, offset = 0, actionButton(ns("teSkip"), label = "Skip step", title = "Skips the current step"))
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 7,
@@ -113,6 +115,8 @@ curationServer <- function(
     , currentAssembly = NULL) {
   moduleServer(id, function(input, output, session){
     
+    updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
+    
     ns <- session$ns
     
     markdownInfoServer(
@@ -146,15 +150,10 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teBuscoAdd, {
-      buscoFiles <- teBuscoLibs()
       showModal(
         modalDialog(
-          title = "Download BUSCO library",
-          textInput(inputId = ns("teBuscoUrl"), label = "BUSCO url", placeholder = "https://busco-data.ezlab.org/v5/data/lineages/")
-          # req(input$teBuscoUrl)
-          # Elemento interactivo para seleccionar archivo
-          # , buscoFiles <- teBuscoLibs(input$teBuscoUrl)
-          , selectInput(ns("teBuscoFile"), "Available libraries:", choices = buscoFiles),
+          title = paste("Download", busco_version, "library")
+          , selectInput(ns("teBuscoFile"), "Available libraries:", choices = busco_datasets),
           # Button to execute the download action
           actionButton(ns("teDownloadBusco"), "Download BUSCO library")
           , shinyjs::hidden(
@@ -174,29 +173,69 @@ curationServer <- function(
     })
     
     
-    
-    
-    
     observeEvent(input$teDownloadBusco, {
       shinyjs::show("buscoDownloadSpinner")
       on.exit(shinyjs::hide("buscoDownloadSpinner"))
-      libName <- input$teBuscoFile %>% strsplit(".", fixed = TRUE) %>% unlist() %>% head(1)
-      buscoLib <- paste0(libName, "_ALL.hmm")
-      if(!file.exists(buscoLib)){
-        dir.create("data/BUSCO_libs")
-        system(paste0(
-          "wget https://busco-data.ezlab.org/v5/data/lineages/", input$teBuscoFile
-          , " -O - > data/BUSCO_libs/", input$teBuscoFile
-          , " && cd data/BUSCO_libs && tar xzf ", input$teBuscoFile)
+      
+      libName <- input$teBuscoFile
+      buscoLib <- file.path("data", "BUSCO_libs", paste0(libName, "_ALL.hmm"))
+      
+      # Download using busco CLI
+      if(!file.exists(buscoLib)) {
+        system2(
+          "conda",
+          args = c("run", "-n", "TEamo", "--no-capture-output", "busco", "--download", libName)
         )
-        system(paste0("cat data/BUSCO_libs/", libName, "/hmms/*.hmm > data/BUSCO_libs/", buscoLib))
-        cat("Cleanning intermediate files ----\n")
-        system(paste0("rm -rd data/BUSCO_libs/", input$teBuscoFile,  " data/BUSCO_libs/", libName))
+        
+        hmms <- Sys.glob(file.path("busco_downloads/lineages", libName, "hmms", "*.hmm"))
+        if (!length(hmms)) stop("No BUSCO HMM files found for ", libName)
+        dir.create(dirname(buscoLib), recursive = TRUE, showWarnings = FALSE)
+        if (file.exists(buscoLib)) file.remove(buscoLib)
+        file.create(buscoLib)
+        file.append(buscoLib, hmms)
+        # Clean intermediate files (?)
         updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
         buscoLog <- paste0(buscoLib, " downloaded and ready to be selected")
-      }else{cat("BUSCO lib already existing")
-        buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
-      output$teBuscoLog <- renderText({buscoLog})
+      } else {
+        message("BUSCO lib already existing")
+        buscoLog <- paste0(buscoLib, " already selectable, choose another one to download")
+      }
+      output$teBuscoLog <- renderText(buscoLog)
+    })
+    
+    #############-
+    # Skip Manual Inspection ----
+    #############-
+    
+    observeEvent(input$teSkip, {
+      showModal(
+        confirmModal(
+          type = "skip_pipeline", buttonId = "teSkip2yes", ns = ns
+        )
+      )
+    })
+    
+    skip_fns <- list(
+      mchIncomplete = skip_incomplete_MC
+    )
+    
+    observeEvent(input$teSkip2yes, {
+      fn <- skip_fns[[id]]
+      req(fn)
+      ok <- fn(fileNames, teLibs, modal, mchStatus)
+      
+      if (!isTRUE(ok)) return(NULL)
+      removeModal()
+      
+      showModal(modalDialog(
+        title = "Manual curation skipped",
+        tags$p("This curation step was skipped. You can continue to the next step."),
+        footer = modalButton("Close")
+      ))
+      
+      mchStatus(getMchStatus(fileNames))
+      logState(FALSE)
+      pipeState(FALSE)
     })
     
     #############-
@@ -211,6 +250,7 @@ curationServer <- function(
     restart_fns <- list(
       mchAuto       = restart_automatic_curation,
       mchManual   = restart_kept_models,
+      mchIncomplete = restart_incomplete_curation,
       mchFinal      = restart_final_pipeline
     )
     
@@ -242,6 +282,7 @@ curationServer <- function(
     reset_fns <- list(
       mchAuto = reset_automatic_MC
       , mchManual = reset_kept_MC
+      , mchIncomplete = reset_incomplete_MC
     )
     
     observeEvent(input$teReset, {
@@ -313,7 +354,7 @@ curationServer <- function(
       }
       
       if(id == "mchAuto") {
-        if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
+        # if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(
           fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
@@ -324,8 +365,8 @@ curationServer <- function(
         )
         dummyState <- reactiveVal(FALSE)
         logPanelServer(
-          "mchAutoMi", log_path = fileNames$teAutoMiLog
-          , title = "Log of MI for Automatic curated seqs"
+          "mchAutoMi", log_path = fileNames$teCompleteMiLog
+          , title = "Log of MI for Complete seqs"
           , finished_token = "Consensus were extended successfully!"
           , trigger = logState
         )
@@ -334,32 +375,68 @@ curationServer <- function(
           , title = "MCH automatic curation log", finished_token = "MCHelper finished"
           , trigger = dummyState
         )
-        fileNameTmp(fileNames$teAutoCuratedTmpLib)
+        fileNameTmp(fileNames$teCompleteTmpLib)
       }
       if(id == "mchManual") {
         run_808080_pipeline(
-          teLib = fileNames$teKeptModelsLib
+          teLib = fileNames$teCompleteKeptLib
           , fileNames = fileNames
           , teLibs = teLibs
           , cores = nCores
           , dbFile = mchDb
-          , blastFile = fileNames$te80Blast
-          , blastLog = fileNames$te80KeptLog
-          , assignLog = fileNames$te80AssignLog
-          , non80Lib = fileNames$teNon80Lib
-          , tmpLib = fileNames$teNon80TmpLib
-          , miDir = fileNames$te80OutDir
-          , mchLog = fileNames$te80MchLog
+          , blastFile = fileNames$teComplete80Blast
+          , blastLog = fileNames$teComplete80BlastLog
+          , assignLog = fileNames$teComplete80AssignLog
+          , non80Lib = fileNames$teCompleteNon80Lib
+          , tmpLib = fileNames$teCompleteNon80TmpLib
+          , miDir = fileNames$teCompleteNon80OutDir
+          , mchLog = fileNames$teCompleteNon80MchLog
           , modal = modal
         )
         logPanelServer(
-          "complete", log_path = fileNames$te80MchLog
+          "complete", log_path = fileNames$teCompleteNon80MchLog
           , title = "Log of MI for Complete non 80 80 80 models"
           , finished_token = "Consensus were extended successfully!"
           , trigger = logState
         )
-        fileNameTmp(fileNames$teNon80TmpLib)
+        fileNameTmp(fileNames$teCompleteNon80TmpLib)
       }
+      
+      if(id == "mchIncomplete") {
+        
+        # Extend database with curated models
+        getTemporalDb(
+          inputDB = fileNames$teMchDb
+          , outputDB = mchDb
+          , teLib = fileNames$teCompleteNon80RecovLib
+        )
+        
+        # Run the pipeline
+        
+        run_808080_pipeline(
+          teLib = fileNames$teIncompleteKeptLib
+          , fileNames = fileNames
+          , teLibs = teLibs
+          , cores = nCores
+          , dbFile = mchDb
+          , blastFile = fileNames$teIncomplete80Blast
+          , blastLog = fileNames$teIncomplete80BlastLog
+          , assignLog = fileNames$teIncomplete80AssignLog
+          , non80Lib = fileNames$teIncompleteNon80Lib
+          , tmpLib = fileNames$teIncompleteNon80TmpLib
+          , miDir = fileNames$teIncompleteNon80OutDir
+          , mchLog = fileNames$teIncompleteNon80MchLog
+          , modal = modal
+        )
+        logPanelServer(
+          "incomplete", log_path = fileNames$teIncompleteNon80MchLog
+          , title = "Log of MI for Incomplete non 80 80 80 models"
+          , finished_token = "Consensus were extended successfully!"
+          , trigger = logState
+        )
+        fileNameTmp(fileNames$teIncompleteNon80TmpLib)
+      }
+      
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
         logPanelServer(

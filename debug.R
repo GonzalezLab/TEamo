@@ -3,10 +3,11 @@
 #####-
 # Debug----
 # #####-
+rm(list = ls())
 dev_mode <- TRUE
 setwd("~/6_TransposableElements/TEamo")
 source("TEamo_functions.R")
-# use_condaenv("TEamo")
+# use_condaenv("TEamo") #needed for debug...
 invisible(
   lapply(
     list.files("R", pattern = "\\.R$", full.names = TRUE),
@@ -52,7 +53,7 @@ masterTable <- buildMasterTable(fileNames) %>%
 masterTable %>% 
   select(Species, Strain, Genome, Raw_lib, Status)
 
-selectedRow <- 2
+selectedRow <- 1
 
 fileNames <- updateFileNames(fileNames, masterTable, selectedRow)
 # masterTable <- remove_assembly(fileNames)
@@ -101,6 +102,8 @@ teSeq <- teLibs$teAutoCuratedTmp[1]
 seqName <- names(teSeq) %>% gsub(pattern = "#.*", replacement = "", x = .)
 blastFiles <- list.files(dirname(fileNames$teAutoCuratedTmpLib), pattern = glob2rx(paste0(seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
 blastFiles <- list.files(dirname(fileNames$teAutoCuratedTmpLib), pattern = glob2rx(paste0(seqName, ".fa*self.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
+
+restart_automatic_curation(fileNames, teLibs)
 
 ## 2 Complete models ----
 
