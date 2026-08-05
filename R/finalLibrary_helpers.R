@@ -61,8 +61,15 @@ run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
   
   dir.create(fileNames$teFinalMchDir)
   
+  # Join libs
+  join_libs(
+    teLib1 = fileNames$teCompleteNon80RecovLib
+    , teLib2 = fileNames$teIncompleteNon80RecovLib
+    , outLib = fileNames$teFinalJoin
+  )
+  
   rename_lib(
-    libFile = fileNames$te80RecovLib
+    libFile = fileNames$teFinalJoin
     , renameFile = fileNames$teFinalJoinRename
     , logFile = fileNames$teFinalRenameLog
     , modal = modal
@@ -75,6 +82,7 @@ run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
     , logFile = fileNames$teFinalCdhitLog
     , modal = modal
   )
+  
   if(modal)removeModal()
   run_MCH_MI(
     libPath = fileNames$teFinalNR
@@ -86,6 +94,12 @@ run_final_pipeline <- function(fileNames, nCores, modal, dbFile){
     , non80Lib = fileNames$teFinalNR
     , tmpLib = paste0(fileNames$teFinalNR, ".bkp") # create a backup of original final library. It is dummy as will not be recovered at all in the apps
   )
+}
+
+join_libs <- function(teLib1, teLib2, outLib) {
+  file.create(outLib)
+  file.append(outLib, teLib1)
+  file.append(outLib, teLib2)
 }
 
 
