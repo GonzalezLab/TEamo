@@ -256,6 +256,7 @@ curationServer <- function(
     reset_fns <- list(
       mchAuto = reset_automatic_MC
       , mchManual = reset_kept_MC
+      , mchIncomplete = reset_incomplete_MC
     )
     
     observeEvent(input$teReset, {
