@@ -63,7 +63,7 @@ skip_incomplete_MC <- function(fileNames, teLibs, modal, mchStatus) {
     , modal = modal
   )
   
-  strain <- fileNames$teIncompleteKeptLib %>% strsplit(split = "/", fixed = TRUE) %>% lapply("[[", 4) %>% unlist()
+  strain <- basename(fileNames$teBase)
   # Assign families 
   run_assign_families(
     strain  = strain,
