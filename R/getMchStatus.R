@@ -97,13 +97,13 @@ getMchStatus <- function(fn){
   }
   
   
-  non80MiLog <- fn$te80MchLog
-  if(file.exists(non80MiLog)) {
+  completeNon80MiLog <- fn$teCompleteNon80MchLog
+  if(file.exists(completeNon80MiLog)) {
     # Complete models MI running (2nd MC tab)
     status <- 5
   }
-  if (file.exists(fn$teNon80TmpLib)){
-    if(length(Biostrings::readDNAStringSet(fn$teNon80TmpLib)) == 0){
+  if (file.exists(fn$teCompleteNon80TmpLib)){
+    if(length(Biostrings::readDNAStringSet(fn$teCompleteNon80TmpLib)) == 0){
       status <- 6
     }
   }

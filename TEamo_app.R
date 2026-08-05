@@ -647,7 +647,7 @@ initMainServer <- function(input, output, session) {
     teLibs    = teLibs,
     nCores = nCores()
     , mchStatus = mchStatus
-    , selectedLibs = "Repeat|Clean|Curated|Complete|Incomplete"
+    , selectedLibs = "Repeat|Clean|Curated|Complete"
     , showTrim = TRUE
     , showNext = FALSE
     , showPrev = FALSE
@@ -666,7 +666,7 @@ initMainServer <- function(input, output, session) {
     teLibs    = teLibs,
     nCores = nCores()
     , mchStatus = mchStatus
-    , selectedLibs = "CuratedLib|Complete|80"
+    , selectedLibs = "CuratedLib|Complete"
     , showTrim = TRUE
     , showNext = FALSE
     , showPrev = FALSE

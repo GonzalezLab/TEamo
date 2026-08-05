@@ -62,7 +62,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       , "-i", fileNames$teAutoCuratedLib
       , "-o", fileNames$teCompIncompDir
       , "-t", cores, ">", fileNames$teComIncompLog
-      , "&& mkdir", fileNames$teCompleteDir
+      , "&& mkdir -p", fileNames$teCompleteKeptDir
       , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteTmpLib
       , "&& conda run -n TEamo --no-capture-output python3"
       , "MCHelper/MCHelper.py"
@@ -90,7 +90,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     , stderr = extLog
     , wait = FALSE
   )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
-  dir.create(fileNames$teKeptDir)
+  # dir.create(fileNames$teCompleteKeptDir)
 }
 
 

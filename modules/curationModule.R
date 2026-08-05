@@ -313,7 +313,7 @@ curationServer <- function(
       }
       
       if(id == "mchAuto") {
-        if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
+        # if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
         validate_raw_lib(fileNames, teLibs)
         run_MCH_automatic(
           fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
@@ -338,27 +338,27 @@ curationServer <- function(
       }
       if(id == "mchManual") {
         run_808080_pipeline(
-          teLib = fileNames$teKeptModelsLib
+          teLib = fileNames$teCompleteKeptLib
           , fileNames = fileNames
           , teLibs = teLibs
           , cores = nCores
           , dbFile = mchDb
-          , blastFile = fileNames$te80Blast
-          , blastLog = fileNames$te80KeptLog
-          , assignLog = fileNames$te80AssignLog
-          , non80Lib = fileNames$teNon80Lib
-          , tmpLib = fileNames$teNon80TmpLib
-          , miDir = fileNames$te80OutDir
-          , mchLog = fileNames$te80MchLog
+          , blastFile = fileNames$teComplete80Blast
+          , blastLog = fileNames$teComplete80BlastLog
+          , assignLog = fileNames$teComplete80AssignLog
+          , non80Lib = fileNames$teCompleteNon80Lib
+          , tmpLib = fileNames$teCompleteNon80TmpLib
+          , miDir = fileNames$teCompleteNon80OutDir
+          , mchLog = fileNames$teCompleteNon80MchLog
           , modal = modal
         )
         logPanelServer(
-          "complete", log_path = fileNames$te80MchLog
+          "complete", log_path = fileNames$teCompleteNon80MchLog
           , title = "Log of MI for Complete non 80 80 80 models"
           , finished_token = "Consensus were extended successfully!"
           , trigger = logState
         )
-        fileNameTmp(fileNames$teNon80TmpLib)
+        fileNameTmp(fileNames$teCompleteNon80TmpLib)
       }
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
