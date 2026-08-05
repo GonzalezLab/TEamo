@@ -250,6 +250,7 @@ mchelper_ui <- dashboardPage(
               , showFinish = FALSE
               , showRestart = TRUE
               , showReset = TRUE
+              , showSkip = TRUE
             )
           )# end of tabPanel for 80-80-80
           
@@ -688,6 +689,25 @@ initMainServer <- function(input, output, session) {
     , showSave = TRUE
     , showDiscard = TRUE
     , md_path = "docs/manualCurationHelp.md"
+    , mchDb = fileNames$teMchDb
+    , currentAssembly = currentAssembly
+  )
+  
+  ## 3 Incomplete models module ----
+  curationServer(
+    id = "mchIncomplete",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores()
+    , mchStatus = mchStatus
+    , selectedLibs = "CuratedLib|Incomplete"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , md_path = "docs/incompleteCurationHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )

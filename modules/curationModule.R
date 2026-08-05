@@ -25,6 +25,7 @@ curationUI <- function(
     , showReset = FALSE
     , showFinish = FALSE
     , showAdvanced = FALSE
+    , showSkip = FALSE
 ) {
     
     ns <- NS(id)
@@ -59,6 +60,7 @@ curationUI <- function(
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
               , if (showReset) column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
                                                   title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
+              , if (showSkip) column(3, offset = 0, actionButton(ns("teSkip"), label = "Skip step", title = "Skips the current step"))
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 7,
@@ -197,6 +199,17 @@ curationServer <- function(
       }else{cat("BUSCO lib already existing")
         buscoLog <- paste0(buscoLib, " already selectable, choose another one to download"())}
       output$teBuscoLog <- renderText({buscoLog})
+    })
+    
+    #############-
+    # Skip Manual Inspection ----
+    #############-
+    
+    observeEvent(input$teSkip, {
+      showModal(modalDialog(
+        title = "Manual Curation skipped"
+        , "A simple placeholder to check functionality"
+      ))
     })
     
     #############-
@@ -360,6 +373,7 @@ curationServer <- function(
         )
         fileNameTmp(fileNames$teCompleteNon80TmpLib)
       }
+      
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
         logPanelServer(
