@@ -1,13 +1,11 @@
 
-getTemporalDb <- function(inputDB, outputDB, teLib, modal) {
+getTemporalDb <- function(inputDB, outputDB, teLib, modal = NULL) {
   message("Extending    ", inputDB, "\nwith    ", teLib, "\ninto    ", outputDB)
-  system2(
-    "cat"
-    , args = c(
-      inputDB, teLib
-      , ">", outputDB
-    )
-  )
+  if (file.exists(outputDB)) file.remove(outputDB)
+  file.create(outputDB)
+  file.append(outputDB, inputDB)
+  file.append(outputDB, teLib)
+  invisible(TRUE)
 }
 
 restart_incomplete_curation <- function(fileNames, teLibs, modal, mchStatus) {
