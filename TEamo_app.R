@@ -344,7 +344,6 @@ initMainServer <- function(input, output, session) {
   })
   
   #Initialize internal objects----
-  updateSelectizeInput(session, inputId = "teBuscoLib", choices = list.files("./data/BUSCO_libs", pattern = "ALL.hmm", recursive = TRUE))
   fileNames <- do.call(reactiveValues, initFiles())
   
   nCores <- reactiveVal(ceiling(min(parallel::detectCores()/2, 10)))
