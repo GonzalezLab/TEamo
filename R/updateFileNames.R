@@ -114,6 +114,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teIncompleteNon80OutDir <- file.path(fileNames$teIncompleteDir, "MI_MCH")
   fileNames$teIncompleteNon80MchLog <- file.path(fileNames$teIncompleteDir, "mchelper_manual.log")
   fileNames$teIncompleteNon80TmpLib <- file.path(fileNames$teIncompleteDir, "tmp_incomplete_non808080.fa")
+  fileNames$teIncompleteNon80RecovLib <- file.path(fileNames$teIncompleteDir, "incomplete_808080_recovered.fa")
   
   ## Final library folder ----
   fileNames$teFinalMchDir <- file.path(fileNames$teOutDir, "FinalLib")
