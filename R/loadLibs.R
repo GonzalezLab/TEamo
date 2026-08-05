@@ -69,7 +69,7 @@ loadLibs <- function(fileNames, teLibs) {
     teReadLib(fileNames$teCompleteLib, libIdentifier = "Complete library")
   
   teLibs$teIncompleteLib <- 
-    teReadLib(fileNames$teIncompleteLib, libIdentifier = "Incomplete library")
+    teReadLib(fileNames$teIncompleteKeptLib, libIdentifier = "Incomplete library")
   
   teLibs$teComplete80Lib <-
     teReadLib(fileNames$teComplete80Lib, libIdentifier = "Complete 808080 lib")

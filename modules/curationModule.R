@@ -25,6 +25,7 @@ curationUI <- function(
     , showReset = FALSE
     , showFinish = FALSE
     , showAdvanced = FALSE
+    , showSkip = FALSE
 ) {
     
     ns <- NS(id)
@@ -59,6 +60,7 @@ curationUI <- function(
                                                   title = "Restarts automatic MCHelper and manual inspection steps")) #this removes all curation folders
               , if (showReset) column(3, offset = 0, actionButton(ns("teReset"), label = "Restart MC",
                                                   title = "Restarts only manual curation (not automatic MCHelper)")) #this undoes the manual inspection
+              , if (showSkip) column(3, offset = 0, actionButton(ns("teSkip"), label = "Skip step", title = "Skips the current step"))
             )
           )#end of sidebarPanel for automatic tabPanel
           , mainPanel = mainPanel(width = 7,
@@ -200,6 +202,41 @@ curationServer <- function(
     })
     
     #############-
+    # Skip Manual Inspection ----
+    #############-
+    
+    observeEvent(input$teSkip, {
+      showModal(
+        confirmModal(
+          type = "skip_pipeline", buttonId = "teSkip2yes", ns = ns
+        )
+      )
+    })
+    
+    skip_fns <- list(
+      mchIncomplete = skip_incomplete_MC
+    )
+    
+    observeEvent(input$teSkip2yes, {
+      fn <- skip_fns[[id]]
+      req(fn)
+      ok <- fn(fileNames, teLibs, modal, mchStatus)
+      
+      if (!isTRUE(ok)) return(NULL)
+      removeModal()
+      
+      showModal(modalDialog(
+        title = "Manual curation skipped",
+        tags$p("This curation step was skipped. You can continue to the next step."),
+        footer = modalButton("Close")
+      ))
+      
+      mchStatus(getMchStatus(fileNames))
+      logState(FALSE)
+      pipeState(FALSE)
+    })
+    
+    #############-
     # Restart pipeline ----
     #############-
     
@@ -211,6 +248,7 @@ curationServer <- function(
     restart_fns <- list(
       mchAuto       = restart_automatic_curation,
       mchManual   = restart_kept_models,
+      mchIncomplete = restart_incomplete_curation,
       mchFinal      = restart_final_pipeline
     )
     
@@ -242,6 +280,7 @@ curationServer <- function(
     reset_fns <- list(
       mchAuto = reset_automatic_MC
       , mchManual = reset_kept_MC
+      , mchIncomplete = reset_incomplete_MC
     )
     
     observeEvent(input$teReset, {
@@ -360,6 +399,42 @@ curationServer <- function(
         )
         fileNameTmp(fileNames$teCompleteNon80TmpLib)
       }
+      
+      if(id == "mchIncomplete") {
+        
+        # Extend database with curated models
+        getTemporalDb(
+          inputDB = fileNames$teMchDb
+          , outputDB = mchDb
+          , teLib = fileNames$teCompleteNon80RecovLib
+        )
+        
+        # Run the pipeline
+        
+        run_808080_pipeline(
+          teLib = fileNames$teIncompleteKeptLib
+          , fileNames = fileNames
+          , teLibs = teLibs
+          , cores = nCores
+          , dbFile = mchDb
+          , blastFile = fileNames$teIncomplete80Blast
+          , blastLog = fileNames$teIncomplete80BlastLog
+          , assignLog = fileNames$teIncomplete80AssignLog
+          , non80Lib = fileNames$teIncompleteNon80Lib
+          , tmpLib = fileNames$teIncompleteNon80TmpLib
+          , miDir = fileNames$teIncompleteNon80OutDir
+          , mchLog = fileNames$teIncompleteNon80MchLog
+          , modal = modal
+        )
+        logPanelServer(
+          "incomplete", log_path = fileNames$teIncompleteNon80MchLog
+          , title = "Log of MI for Incomplete non 80 80 80 models"
+          , finished_token = "Consensus were extended successfully!"
+          , trigger = logState
+        )
+        fileNameTmp(fileNames$teIncompleteNon80TmpLib)
+      }
+      
       if(id == "mchFinal"){
         run_final_pipeline(fileNames, nCores = nCores, modal = modal, dbFile = mchDb)
         logPanelServer(

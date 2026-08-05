@@ -62,7 +62,8 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       , "-i", fileNames$teAutoCuratedLib
       , "-o", fileNames$teCompIncompDir
       , "-t", cores, ">", fileNames$teComIncompLog
-      , "&& mkdir -p", fileNames$teCompleteKeptDir
+      , "&& mkdir -p", fileNames$teCompleteKeptDir, fileNames$teIncompleteDir
+      , "&& cp", fileNames$teIncompleteLib, fileNames$teIncompleteKeptLib #make a copy for better app file organization
       , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteTmpLib
       , "&& conda run -n TEamo --no-capture-output python3"
       , "MCHelper/MCHelper.py"

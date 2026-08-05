@@ -239,7 +239,20 @@ mchelper_ui <- dashboardPage(
             )
           )# end of tabPanel for 80-80-80
           
-          
+          #############-
+          ### MCHelper Incomplete UI----
+          #############-
+          , tabPanel(
+            title = "3rd MC", value = "incomplete"
+            , curationUI(
+              id = "mchIncomplete"
+              , showBusco = FALSE
+              , showFinish = FALSE
+              , showRestart = TRUE
+              , showReset = TRUE
+              , showSkip = TRUE
+            )
+          )# end of tabPanel for 80-80-80
           
           
           #############-
@@ -576,7 +589,9 @@ initMainServer <- function(input, output, session) {
       "01234"
     } else if (status == 5) {
       "567"
-    } else if (status %in% 6:10) {
+    } else if (status == 6) {
+      "incomplete"
+    } else if (status %in% 7:10) {
       "1011"
     } else {
       as.character(status)
@@ -675,6 +690,25 @@ initMainServer <- function(input, output, session) {
     , showDiscard = TRUE
     , md_path = "docs/manualCurationHelp.md"
     , mchDb = fileNames$teMchDb
+    , currentAssembly = currentAssembly
+  )
+  
+  ## 3 Incomplete models module ----
+  curationServer(
+    id = "mchIncomplete",
+    fileNames = fileNames,
+    teLibs    = teLibs,
+    nCores = nCores()
+    , mchStatus = mchStatus
+    , selectedLibs = "CuratedLib|Incomplete"
+    , showTrim = TRUE
+    , showNext = FALSE
+    , showPrev = FALSE
+    , showAnnotate = FALSE
+    , showSave = TRUE
+    , showDiscard = TRUE
+    , md_path = "docs/incompleteCurationHelp.md"
+    , mchDb = fileNames$teMchTmpDb
     , currentAssembly = currentAssembly
   )
 

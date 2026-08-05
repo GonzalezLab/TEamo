@@ -108,6 +108,14 @@ getMchStatus <- function(fn){
     }
   }
   
+  if (file.exists(fn$teIncompleteNon80TmpLib)) {
+    # Incomplete models pipeline has been executed
+    if (length(Biostrings::readDNAStringSet(fn$teIncompleteNon80TmpLib)) == 0) {
+      # Incomplete models MC is finished
+      status <- 7
+    }
+  }
+  
   if (file.exists(fn$teFinalMchLog)) {
     # Final library assembled and MCHelper MI started (Finish MC tab, review ready)
     status <- 8
