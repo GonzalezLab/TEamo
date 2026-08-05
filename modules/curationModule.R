@@ -206,10 +206,33 @@ curationServer <- function(
     #############-
     
     observeEvent(input$teSkip, {
+      showModal(
+        confirmModal(
+          type = "skip_pipeline", buttonId = "teSkip2yes", ns = ns
+        )
+      )
+    })
+    
+    skip_fns <- list(
+      mchIncomplete = skip_incomplete_MC
+    )
+    
+    observeEvent(input$teSkip2yes, {
+      fn <- skip_fns[[id]]
+      req(fn)
+      ok <- fn(fileNames, teLibs, modal, mchStatus)
+      
+      if (!isTRUE(ok)) return(NULL)
+      removeModal()
+      
       showModal(modalDialog(
         title = "Manual Curation skipped"
         , "A simple placeholder to check functionality"
       ))
+      
+      mchStatus(getMchStatus(fileNames))
+      logState(FALSE)
+      pipeState(FALSE)
     })
     
     #############-

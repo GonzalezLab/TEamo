@@ -31,6 +31,16 @@ reset_incomplete_MC <- function(fileNames, teLibs, modal, mchStatus) {
   file.copy(fileNames$teIncompleteNon80Lib, fileNames$teIncompleteNon80TmpLib, overwrite = TRUE)
   # Re-start downstream curation
   restart_final_pipeline(fileNames, teLibs, modal, mchStatus)
-  message("MI of auto curated restarted")
+  message("MI of incomplete models restarted")
   TRUE
+}
+
+
+skip_incomplete_MC <- function(fileNames, teLibs, modal, mchStatus) {
+  message("Skipping Incomplete MC")
+  # Create an empty temporal lib file to continue with the pipeline one
+  file.create(fileNames$teIncompleteNon80TmpLib)
+  # Create a log file to record the skip
+  writeLines(text = "The user manually skipped the incomplete MC", con = file.path(fileNames$teIncompleteDir, "incomplete_skipped.log"))
+  return(TRUE)
 }

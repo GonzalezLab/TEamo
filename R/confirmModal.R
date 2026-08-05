@@ -63,6 +63,12 @@ confirmModal <- function(type = "delete", buttonId = "rmConfirm", ns = NULL) {
       tags$p(tags$strong("Your previous manual inspection work will be lost."))
     )
     confirmLabel <- "Yes, restart MI"
+  } else if (type == "skip_pipeline") {
+    title <- "⚠️ Confirm Skip!"
+    message <- tagList(
+      tags$p(tags$strong("This action will skip the whole pipeline"))
+    )
+    confirmLabel <- "Yes, skip pipeline"
   } else {
     # Generic fallback
     title <- "⚠️ Confirm Action"
