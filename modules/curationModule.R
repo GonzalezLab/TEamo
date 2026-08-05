@@ -324,8 +324,8 @@ curationServer <- function(
         )
         dummyState <- reactiveVal(FALSE)
         logPanelServer(
-          "mchAutoMi", log_path = fileNames$teAutoMiLog
-          , title = "Log of MI for Automatic curated seqs"
+          "mchAutoMi", log_path = fileNames$teCompleteMiLog
+          , title = "Log of MI for Complete seqs"
           , finished_token = "Consensus were extended successfully!"
           , trigger = logState
         )
@@ -334,7 +334,7 @@ curationServer <- function(
           , title = "MCH automatic curation log", finished_token = "MCHelper finished"
           , trigger = dummyState
         )
-        fileNameTmp(fileNames$teAutoCuratedTmpLib)
+        fileNameTmp(fileNames$teCompleteTmpLib)
       }
       if(id == "mchManual") {
         run_808080_pipeline(

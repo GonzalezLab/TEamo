@@ -18,6 +18,8 @@ restart_automatic_curation <- function(fileNames, teLibs, modal, mchStatus) {
   c(
     fileNames$teAutoDir
     , fileNames$teAutoMchLog
+    , fileNames$teCompIncompDir
+    , fileNames$teComIncompLog
   ) %>%
     unlink(recursive = TRUE)
   reset_automatic_MC(fileNames, teLibs, modal, mchStatus)

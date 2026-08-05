@@ -62,9 +62,9 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   
   ## Base folder ----
-  fileNames$teOutDir <- file.path(fileNames$teBase, "MCH_output") #./data/MCH_output/species/strain
-  fileNames$teCleanLib <- file.path(fileNames$teOutDir, paste0(strain, "-clean_families.fa")) #./data/MCH_output/species/strain/strain-clean_families.fa
-  fileNames$teAutoMchLog <- file.path(fileNames$teOutDir, "mchelper_automatic.log") #./data/MCH_output/species/strain/mchelper_automatic.log
+  fileNames$teOutDir <- file.path(fileNames$teBase, "MCH_output") #./data/species/strain/MCH_output
+  fileNames$teCleanLib <- file.path(fileNames$teOutDir, paste0(strain, "-clean_families.fa")) #./data/species/strain/MCH_output/strain-clean_families.fa
+  fileNames$teAutoMchLog <- file.path(fileNames$teOutDir, "mchelper_automatic.log") #./data/species/strain/MCH_output/mchelper_automatic.log
   
   ## Automatic Curation folder ----
   fileNames$teAutoDir <- file.path(fileNames$teOutDir, "AutoCurated") #./data/MCH_output/species/strain/AutoCurated
@@ -76,6 +76,19 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teAutoMiDir <- file.path(fileNames$teAutoDir,"MI_MCH") #./data/MCH_output/species/strain/AutoCurated/MI_MCH
   fileNames$teManualTrimDir <- file.path(fileNames$teAutoMiDir, "trimming")
   fileNames$teAutoMsaDir <- file.path(fileNames$teAutoMiDir, "MSA_extended")
+  
+  ## Complete-incomplete folder ----
+  fileNames$teCompIncompDir <- file.path(fileNames$teOutDir, "CompleteIncomplete")
+  fileNames$teComIncompLog <- file.path(fileNames$teOutDir, "complete-incomplete.log")
+  fileNames$teCompleteLib <- file.path(fileNames$teCompIncompDir, "curated_sequences_NR.complete.fa")
+  fileNames$teIncompleteLib <- file.path(fileNames$teCompIncompDir, "curated_sequences_NR.incomplete.fa")
+  
+  ## Complete models folder ----
+  fileNames$teCompleteDir <- file.path(fileNames$teCompIncompDir, "CompleteModels")
+  fileNames$teCompleteTmpLib <- file.path(fileNames$teCompleteDir, "tmp_curated_sequences_NR.complete.fa")
+  fileNames$teCompleteMiLog <- file.path(fileNames$teCompleteDir, "mchelper_manual.log")
+  fileNames$teCompleteMiDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
+  fileNames$teCompleteMsaDir <- file.path(fileNames$teCompleteMiDir, "MSA_extended")
   
   ## Kept Models folder ----
   fileNames$teKeptDir <- file.path(fileNames$teOutDir, "KeptModels")

@@ -82,18 +82,18 @@ getMchStatus <- function(fn){
   if(file.exists(fn$teAutoMchLog)){
     status <- 3 #MCHelper automatic module has been executed
   } 
-  if (file.exists(fn$teAutoMiLog)){
+  if (file.exists(fn$teCompleteMiLog)){
     status <- 3
-    logFile <- readLines(fn$teAutoMiLog)
+    logFile <- readLines(fn$teCompleteMiLog)
     if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
       #mchelper manual inspection finished, time to review manually
       status <- 3
     }
   }
-  if (file.exists(fn$teAutoCuratedTmpLib)) {
+  if (file.exists(fn$teCompleteTmpLib)) {
     #manual review started or ongoing (1st MC tab)
     status <- 4
-    if (length(Biostrings::readDNAStringSet(fn$teAutoCuratedTmpLib)) == 0) status <- 5
+    if (length(Biostrings::readDNAStringSet(fn$teCompleteTmpLib)) == 0) status <- 5
   }
   
   
