@@ -114,7 +114,7 @@ source ~/.bashrc
 # --- Check for MCHelper databases ---
 if [ ! -f "MCHelper/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
-    
+
     $SOLVER run -n TEamo unzip -o -d MCHelper/db/ "MCHelper/db/*.zip"
 
     $SOLVER run -n TEamo \
@@ -127,12 +127,55 @@ else
     echo "MCHelper databases already exist ----"
 fi
 
+download_pfam() {
+    local FILE="ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz"
+
+    local OFFICIAL_URL="https://urgi.versailles.inrae.fr/download/repet/profiles/${FILE}"
+    local MIRROR_URL="https://pfam.atsanchez.es/dl/7d94b8a1f6f1e0f3/${FILE}?token=7c8fd8b61f0b2e4b56d7b8a4d3e6c91"
+
+    local USER_AGENT="TEamo/1.0"
+
+    echo "Trying official download..."
+
+    rm -f "$FILE"
+
+    wget \
+        --user-agent="$USER_AGENT" \
+        --tries=1 \
+        --timeout=20 \
+        -O "$FILE" \
+        "$OFFICIAL_URL"
+
+    # ¿Es realmente un tar.gz?
+    if tar -tzf "$FILE" >/dev/null 2>&1; then
+        echo "Downloaded from official source."
+        return 0
+    fi
+
+    echo "Official download failed (invalid archive). Trying mirror..."
+
+    rm -f "$FILE"
+
+    wget \
+        --user-agent="$USER_AGENT" \
+        -O "$FILE" \
+        "$MIRROR_URL" || return 1
+
+    if tar -tzf "$FILE" >/dev/null 2>&1; then
+        echo "Downloaded from mirror."
+        return 0
+    fi
+
+    echo "ERROR: Mirror returned an invalid archive."
+    rm -f "$FILE"
+    return 1
+}
 
 # --- Adding Repet databases ---
 if [ ! -f "MCHelper/db/Pfam35.0.hmm" ]; then
-    echo "Downloading protein database from Dfam (Pfam35.0)...."
+    echo "Downloading protein database from Dfam (Pfam35.0)..."
 
-    wget https://urgi.versailles.inrae.fr/download/repet/profiles/ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz
+    download_pfam || exit 1
 
     tar xvf ProfilesBankForREPET_Pfam35.0_GypsyDB.hmm.tar.gz
 
@@ -142,4 +185,3 @@ if [ ! -f "MCHelper/db/Pfam35.0.hmm" ]; then
 else
     echo "Pfam database already existing ----"
 fi
-
