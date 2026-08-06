@@ -33,8 +33,6 @@ process INSTALL_TEAMO {
 
 workflow {
 
-    take:
-
     main:
     hite_done = INSTALL_HiTE()
     INSTALL_TEAMO(hite_done)
