@@ -204,7 +204,7 @@ def classify_ltr_tir_maxtr(df, te_len):
 
     return df, maxTR
 
-def polyA_length(seq, min_len=10):
+def polyA_length(seq):
     seq = seq.upper()
     left_A = len(seq) - len(seq.lstrip("A"))
     left_T = len(seq) - len(seq.lstrip("T"))
@@ -212,7 +212,7 @@ def polyA_length(seq, min_len=10):
     right_T = len(seq) - len(seq.rstrip("T"))
     return max(left_A, left_T, right_A, right_T)
 
-def get_TE_structs(df, seq, te_len, minLTR=10, minTIR=10, minpolyA=10):
+def get_TE_structs(df, seq, te_len):
 
     polyA_len = polyA_length(seq)
     blast_hits = len(df)
@@ -235,30 +235,18 @@ def get_TE_structs(df, seq, te_len, minLTR=10, minTIR=10, minpolyA=10):
 def load_fasta(fa):
     return {r.id: str(r.seq) for r in SeqIO.parse(fa, "fasta")}
 
-def split_comp_incomp(lib_stats_tsv):
+def split_comp_incomp(
+    lib_stats_tsv,
+    maxTR,
+    tir_mite_min_len_tir,
+    ltr_min_len_ltr, ltr_min_len_orf,
+    sine_min_len, sine_max_len, sine_maxTR,
+    line_min_len, line_max_len, line_min_orf,
+    helitron_min_len, helitron_min_orf,
+    dirs_min_len, dirs_max_len, dirs_min_orf, dirs_min_tir,
+    maverick_min_len, maverick_min_orf
+    ):
     """
-    Criteria to assign complete/imcomplete, incomplete if:
-    1. if any TE has maxTR over half its length
-    2. is TIR/MITE and has no TIRs
-    3. is LTR and LTRs less than 20 % of TE length OR
-        has no ORF over 1500 bp
-    4. is SINE and is not between 150-500 bp long OR
-        has a tandem repeat longer than 50 bp
-    5. is LINE and is not between 2500-15000 bp long OR
-        has no ORF over 1200 bp
-    6. is Helitron and is < 3000 bp long OR
-        has no ORF over 1500 bp
-    7. is DIRS and is not between 2500-15000 bp long OR
-        has no ORF over 1200 bp OR
-        has tandem repeat longer than LTRs and/or TIRs
-    8. is Maverick and is < 8000 bp long OR
-        has no ORF over 1200 bp
-    The following are always Complete:
-    9. Cryptons
-    10. PLEs
-    11. Any other TE classification (e.g. Unclassified, etc)
-
-
     """
     lb = pl.read_csv(lib_stats_tsv, separator="\t")
     lb = lb.with_columns(pl.lit(True).alias("complete"))
@@ -315,13 +303,13 @@ def split_comp_incomp(lib_stats_tsv):
     # therefore, TEs not assessed by these criteria will pass as complete by default
     # 1. maxTR criteria for all TEs
     lb = lb.with_columns(
-        pl.when(pl.col("maxTR") >= (pl.col("length") * 0.5))
+        pl.when(pl.col("maxTR") >= (pl.col("length") * maxTR))
         .then(False).otherwise(pl.col("complete")).alias("complete")
     )
 
     # DNA (TIRs/MITEs)
     lb = lb.with_columns(
-        pl.when((pl.col("type") == "DNA") & (pl.col("TIR") == 0))
+        pl.when((pl.col("type") == "DNA") & (pl.col("TIR") < tir_mite_min_len_tir))
         .then(False).otherwise(pl.col("complete")).alias("complete")
     )
     # LTRs
@@ -329,11 +317,11 @@ def split_comp_incomp(lib_stats_tsv):
         pl.when(
             (pl.col("type") == "LTR") &
             (
-                (pl.col("LTR") < (pl.col("length") * 0.2)) |
+                (pl.col("LTR") < ltr_min_len_ltr) |
                 (
-                    (pl.col("orf1") < 1500) &
-                    (pl.col("orf2") < 1500) &
-                    (pl.col("orf3") < 1500)
+                    (pl.col("orf1") < ltr_min_len_orf) &
+                    (pl.col("orf2") < ltr_min_len_orf) &
+                    (pl.col("orf3") < ltr_min_len_orf)
                 )
             )
         )
@@ -344,9 +332,9 @@ def split_comp_incomp(lib_stats_tsv):
         pl.when(
             (pl.col("type") == "SINE") &
             (
-                (pl.col("length") < 150) |
-                (pl.col("length") > 500) |
-                (pl.col("maxTR") > 50)
+                (pl.col("length") < sine_min_len) |
+                (pl.col("length") > sine_max_len) |
+                (pl.col("maxTR") > sine_maxTR)
             )
         )
         .then(False).otherwise(pl.col("complete")).alias("complete")
@@ -357,12 +345,12 @@ def split_comp_incomp(lib_stats_tsv):
             (pl.col("type") == "LINE") &
             (
                 (
-                    (pl.col("length") < 2500) |
-                    (pl.col("length") > 15000) |
+                    (pl.col("length") < line_min_len) |
+                    (pl.col("length") > line_max_len) |
                     (
-                        (pl.col("orf1") < 1200) &
-                        (pl.col("orf2") < 1200) &
-                        (pl.col("orf3") < 1200)
+                        (pl.col("orf1") < line_min_orf) &
+                        (pl.col("orf2") < line_min_orf) &
+                        (pl.col("orf3") < line_min_orf)
                     )
                 )
             )
@@ -375,11 +363,11 @@ def split_comp_incomp(lib_stats_tsv):
             (pl.col("type") == "RC") &
             (
                 (
-                    (pl.col("length") < 3000) |
+                    (pl.col("length") < helitron_min_len) |
                     (
-                        (pl.col("orf1") < 1500) &
-                        (pl.col("orf2") < 1500) &
-                        (pl.col("orf3") < 1500)
+                        (pl.col("orf1") < helitron_min_orf) &
+                        (pl.col("orf2") < helitron_min_orf) &
+                        (pl.col("orf3") < helitron_min_orf)
                     )
                 )
             )
@@ -393,12 +381,15 @@ def split_comp_incomp(lib_stats_tsv):
             (pl.col("type") == "DIRS") &
             (
                 (
-                    (pl.col("length") < 2500) |
-                    (pl.col("length") > 15000) |
+                         
+                    (pl.col("TIR") < dirs_min_tir) |
+       
+                    (pl.col("length") < dirs_min_len) |
+                    (pl.col("length") > dirs_max_len) |
                     (
-                        (pl.col("orf1") < 1200) &
-                        (pl.col("orf2") < 1200) &
-                        (pl.col("orf3") < 1200)
+                        (pl.col("orf1") < dirs_min_orf) &
+                        (pl.col("orf2") < dirs_min_orf) &
+                        (pl.col("orf3") < dirs_min_orf)
                     ) |
                     (
                         (pl.col("LTR") <= pl.col("maxTR")) &
@@ -416,11 +407,11 @@ def split_comp_incomp(lib_stats_tsv):
             (pl.col("type") == "Maverick") &
             (
                 (
-                    (pl.col("length") < 8000) |
+                    (pl.col("length") < maverick_min_len) |
                     (
-                        (pl.col("orf1") < 1200) &
-                        (pl.col("orf2") < 1200) &
-                        (pl.col("orf3") < 1200)
+                        (pl.col("orf1") < maverick_min_orf) &
+                        (pl.col("orf2") < maverick_min_orf) &
+                        (pl.col("orf3") < maverick_min_orf)
                     )
                 )
             )
@@ -453,6 +444,16 @@ if __name__ == "__main__":
                             "OUTPUTS:\n"
                             "lib stats .tsv: <OUTDIR>/<INPUT basename>.stats.tsv\n"
                             "complete incomplete library fastas: <OUTDIR>/<INPUT basename>.complete.fa, <OUTDIR>/<INPUT basename>.incomplete.fa\n"
+                        "Completeness Criteria defaults:\n"
+                    "1. if any TE has maxTR over third of its length\n"
+                    "2. is TIR/MITE and has no TIRs i.e. has TIRs at least 4 bp long\n"
+                    "3. Complete LTRs have LTRs over 150 bp long OR and at least one ORF over 1800 bp\n"
+                    "4. Complete SINEs are between 150-500 bp long and have no tandem repeats longer than 10 bp\n"
+                    "5. Complete LINEs are between 3000-14000 bp long and at least 1 ORF over 12000 bp\n"
+                    "6. Complete Helitrons are over 5000 bp long and have at least 1 ORF over 4000 bp\n"
+                    "7. Complete DIRS are between 4000-12000 bp long and have at least 1 ORF over 2000 bp and have TIRs at least 4 bp long, and have no tandem repeats longer than their TIRs or LTRs\n"
+                    "8. Completes Mavericks are at least 12000 bp long and have at least 1 ORF over 1200 bp\n"
+                    "9. Any other TE classification are classed as Complete, including Cryptons, PLEs, and Unknown or Unclassified\n"
 
                         ),
                         formatter_class=argparse.RawDescriptionHelpFormatter
@@ -460,6 +461,24 @@ if __name__ == "__main__":
     parser.add_argument("-i", "--input", required=True, help="TE library fasta. Fasta headers formatted as <family>#<classification>. Accepts Repeatmasker or MCHelper formatted classification")
     parser.add_argument("-o", "--outdir", default=".", help="Path to output directory")
     parser.add_argument("-t", "--threads", default=os.cpu_count(), help="Number of threads")
+    parser.add_argument("--maxTR", type=float, default=0.33, help="Max proportion of any Complete TE that can be tandem repeats (default: 0.33)")
+    parser.add_argument("--tir_mite_min_len_tir", type=int, default=4, help="Min length of TIRs in Complete TIR or MITE TEs (default: 4)")
+    parser.add_argument("--ltr_min_len_ltr", type=int, default=150, help="Min length of LTRs in Complete LTR TEs (default: 150)")
+    parser.add_argument("--ltr_min_len_orf", type=int, default=1800, help="Min length of ORFs in Complete LTR TEs (default: 1800)")
+    parser.add_argument("--sine_min_len", type=int, default=150, help="Min length of Complete SINE TEs (default: 150)")
+    parser.add_argument("--sine_max_len", type=int, default=500, help="Max length of Complete SINE TEs (default: 500)")
+    parser.add_argument("--sine_maxTR", type=int, default=10, help="Max length of tandem repeats in Complete SINE TEs (default: 10)")
+    parser.add_argument("--line_min_len", type=int, default=3000, help="Min length of Complete LINE TEs (default: 3000)")
+    parser.add_argument("--line_max_len", type=int, default=14000, help="Max length of Complete LINE TEs (default: 14000)")
+    parser.add_argument("--line_min_orf", type=int, default=1200, help="Min length of ORFs in Complete LINE TEs (default: 1200)")
+    parser.add_argument("--helitron_min_len", type=int, default=5000, help="Min length of Complete Helitron TEs (default: 5000)")
+    parser.add_argument("--helitron_min_orf", type=int, default=4000, help="Min length of ORFs in Complete Helitron TEs (default: 4000)")
+    parser.add_argument("--dirs_min_len", type=int, default=4000, help="Min length of Complete DIRS TEs (default: 4000)")
+    parser.add_argument("--dirs_max_len", type=int, default=12000, help="Max length of Complete DIRS TEs (default: 12000)")
+    parser.add_argument("--dirs_min_orf", type=int, default=2000, help="Min length of ORFs in Complete DIRS TEs (default: 2000)")
+    parser.add_argument("--dirs_min_tir", type=int, default=4, help="Min length of TIRs in Complete DIRS TEs (default: 4)")
+    parser.add_argument("--maverick_min_len", type=int, default=12000, help="Min length of Complete Maverick TEs (default: 12000)")
+    parser.add_argument("--maverick_min_orf", type=int, default=1200, help="Min length of ORFs in Complete Maverick TEs (default: 1200)")
 
     args = parser.parse_args()
 
@@ -529,7 +548,17 @@ if __name__ == "__main__":
 
     print("Assigning complete and incomplete to sequences...")
 
-    final_stats = split_comp_incomp(stats_tmp_out)
+    final_stats = split_comp_incomp(
+        stats_tmp_out,
+        maxTR = args.maxTR,
+        tir_mite_min_len_tir = args.tir_mite_min_len_tir,
+        ltr_min_len_ltr = args.ltr_min_len_ltr, ltr_min_len_orf = args.ltr_min_len_orf,
+        sine_min_len = args.sine_min_len, sine_max_len = args.sine_max_len, sine_maxTR = args.sine_maxTR,
+        line_min_len = args.line_min_len, line_max_len = args.line_max_len, line_min_orf = args.line_min_orf,
+        helitron_min_len = args.helitron_min_len, helitron_min_orf = args.helitron_min_orf,
+        dirs_min_len = args.dirs_min_len, dirs_max_len = args.dirs_max_len, dirs_min_orf = args.dirs_min_orf, dirs_min_tir = args.dirs_min_tir,
+        maverick_min_len = args.maverick_min_len, maverick_min_orf = args.maverick_min_orf
+    )
     final_stats.write_csv(final_stats_out, separator="\t")
     count = final_stats.group_by("complete").agg(pl.len().alias("count"))
     print(count)
