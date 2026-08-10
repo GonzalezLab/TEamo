@@ -40,7 +40,7 @@ addProgressBar <- function(tbl) {
     "Running automatic curation",   # status 3
     "1st manual curation",          # status 4
     "2nd manual curation",          # status 5
-    "To create final library",          # status 6
+    "Incomplete library step",          # status 6
     "To create final library",       # status 7
     "To review final library",         # status 8
     "Curation complete",            # status 9

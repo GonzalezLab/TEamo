@@ -1001,11 +1001,16 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }, error = function(e) teSeq)
       
       if(getMchStatus(fileNames) == 4) {
-        Biostrings::writeXStringSet(teSeq, file = fileNames$teKeptModelsLib, append = TRUE)
+        # We are curating complete models
+        Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteKeptLib, append = TRUE)
       } else if(getMchStatus(fileNames) == 5) {
-        # We are analyzing kept models
-        cat("Writting a new family curated model----\n")
-        Biostrings::writeXStringSet(teSeq, file = fileNames$te80RecovLib, append = TRUE)
+        # We are curating Complete kept non808080 models
+        cat("Writting a new family from complete models----\n")
+        Biostrings::writeXStringSet(teSeq, file = fileNames$teCompleteNon80RecovLib, append = TRUE)
+      } else if(getMchStatus(fileNames) == 6) {
+        # We are curating Incomplete non808080 models
+        cat("Writting a new family from Incomplete models ----\n")
+        Biostrings::writeXStringSet(teSeq, file = fileNames$teIncompleteNon80RecovLib, append = TRUE)
       }
       
       

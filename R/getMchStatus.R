@@ -82,29 +82,37 @@ getMchStatus <- function(fn){
   if(file.exists(fn$teAutoMchLog)){
     status <- 3 #MCHelper automatic module has been executed
   } 
-  if (file.exists(fn$teAutoMiLog)){
+  if (file.exists(fn$teCompleteMiLog)){
     status <- 3
-    logFile <- readLines(fn$teAutoMiLog)
+    logFile <- readLines(fn$teCompleteMiLog)
     if(logFile[length(logFile)] == "MCHelper with TE-Aid successfully run"){
       #mchelper manual inspection finished, time to review manually
       status <- 3
     }
   }
-  if (file.exists(fn$teAutoCuratedTmpLib)) {
+  if (file.exists(fn$teCompleteTmpLib)) {
     #manual review started or ongoing (1st MC tab)
     status <- 4
-    if (length(Biostrings::readDNAStringSet(fn$teAutoCuratedTmpLib)) == 0) status <- 5
+    if (length(Biostrings::readDNAStringSet(fn$teCompleteTmpLib)) == 0) status <- 5
   }
   
   
-  non80MiLog <- fn$te80MchLog
-  if(file.exists(non80MiLog)) {
+  completeNon80MiLog <- fn$teCompleteNon80MchLog
+  if(file.exists(completeNon80MiLog)) {
     # Complete models MI running (2nd MC tab)
     status <- 5
   }
-  if (file.exists(fn$teNon80TmpLib)){
-    if(length(Biostrings::readDNAStringSet(fn$teNon80TmpLib)) == 0){
+  if (file.exists(fn$teCompleteNon80TmpLib)){
+    if(length(Biostrings::readDNAStringSet(fn$teCompleteNon80TmpLib)) == 0){
       status <- 6
+    }
+  }
+  
+  if (file.exists(fn$teIncompleteNon80TmpLib)) {
+    # Incomplete models pipeline has been executed
+    if (length(Biostrings::readDNAStringSet(fn$teIncompleteNon80TmpLib)) == 0) {
+      # Incomplete models MC is finished
+      status <- 7
     }
   }
   

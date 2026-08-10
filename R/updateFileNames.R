@@ -62,9 +62,9 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   
   
   ## Base folder ----
-  fileNames$teOutDir <- file.path(fileNames$teBase, "MCH_output") #./data/MCH_output/species/strain
-  fileNames$teCleanLib <- file.path(fileNames$teOutDir, paste0(strain, "-clean_families.fa")) #./data/MCH_output/species/strain/strain-clean_families.fa
-  fileNames$teAutoMchLog <- file.path(fileNames$teOutDir, "mchelper_automatic.log") #./data/MCH_output/species/strain/mchelper_automatic.log
+  fileNames$teOutDir <- file.path(fileNames$teBase, "MCH_output") #./data/species/strain/MCH_output
+  fileNames$teCleanLib <- file.path(fileNames$teOutDir, paste0(strain, "-clean_families.fa")) #./data/species/strain/MCH_output/strain-clean_families.fa
+  fileNames$teAutoMchLog <- file.path(fileNames$teOutDir, "mchelper_automatic.log") #./data/species/strain/MCH_output/mchelper_automatic.log
   
   ## Automatic Curation folder ----
   fileNames$teAutoDir <- file.path(fileNames$teOutDir, "AutoCurated") #./data/MCH_output/species/strain/AutoCurated
@@ -77,19 +77,47 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   fileNames$teManualTrimDir <- file.path(fileNames$teAutoMiDir, "trimming")
   fileNames$teAutoMsaDir <- file.path(fileNames$teAutoMiDir, "MSA_extended")
   
-  ## Kept Models folder ----
-  fileNames$teKeptDir <- file.path(fileNames$teOutDir, "KeptModels")
-  fileNames$teKeptModelsLib <- file.path(fileNames$teKeptDir, "curated_kept_models.fa")
-  fileNames$te80KeptLog <- file.path(fileNames$teKeptDir, "blast808080.log") 
-  fileNames$te80Blast <- file.path(fileNames$teKeptDir, "curated_kept_models_vs_allDBs.blast")
-  fileNames$te80AssignLog <- file.path(fileNames$teKeptDir, "assign_families.log")
-  fileNames$teNon80Lib <- file.path(fileNames$teKeptDir, "curated_kept_non808080.fa")
-  fileNames$te80MchLog <- file.path(fileNames$teKeptDir, "mchelper_manual.log")
-  fileNames$te80OutDir <- file.path(fileNames$teKeptDir, "MI_MCH")
-  fileNames$te80TrimDir <- file.path(fileNames$te80OutDir, "trimming")
-  fileNames$teNon80TmpLib <- file.path(fileNames$teKeptDir, "tmp_curated_kept_non808080.fa")
-  fileNames$te80RecovLib <- file.path(fileNames$teKeptDir, "curated_kept_808080_recovered.fa")
-  fileNames$te80Lib <- file.path(fileNames$teKeptDir, "curated_kept_808080.fa")
+  ## Complete-incomplete folder ----
+  fileNames$teCompIncompDir <- file.path(fileNames$teOutDir, "CompleteIncomplete")
+  fileNames$teComIncompLog <- file.path(fileNames$teOutDir, "complete-incomplete.log")
+  fileNames$teCompleteLib <- file.path(fileNames$teCompIncompDir, "curated_sequences_NR.complete.fa")
+  fileNames$teIncompleteLib <- file.path(fileNames$teCompIncompDir, "curated_sequences_NR.incomplete.fa")
+  
+  ## Complete models folder ----
+  fileNames$teCompleteDir <- file.path(fileNames$teCompIncompDir, "CompleteModels")
+  fileNames$teCompleteTmpLib <- file.path(fileNames$teCompleteDir, "tmp_curated_sequences_NR.complete.fa")
+  fileNames$teCompleteMiLog <- file.path(fileNames$teCompleteDir, "mchelper_manual.log")
+  fileNames$teCompleteMiDir <- file.path(fileNames$teCompleteDir, "MI_MCH")
+  fileNames$teCompleteMsaDir <- file.path(fileNames$teCompleteMiDir, "MSA_extended")
+  
+  
+  ## Complete kept models folder ----
+  fileNames$teCompleteKeptDir <- file.path(fileNames$teCompleteDir, "KeptModels")
+  fileNames$teCompleteKeptLib <- file.path(fileNames$teCompleteKeptDir, "complete_kept_models.fa")
+  fileNames$teComplete80Blast <- file.path(fileNames$teCompleteKeptDir, "complete_kept_models_vs_allDBs.blast")
+  fileNames$teComplete80BlastLog <- file.path(fileNames$teCompleteKeptDir, "blast808080.log")
+  fileNames$teComplete80AssignLog <- file.path(fileNames$teCompleteKeptDir, "assign_families.log")
+  fileNames$teCompleteNon80Lib <- file.path(fileNames$teCompleteKeptDir, "complete_kept_non808080.fa")
+  fileNames$teCompleteNon80TmpLib <- file.path(fileNames$teCompleteKeptDir, "tmp_complete_kept_non808080.fa")
+  fileNames$teCompleteNon80OutDir <- file.path(fileNames$teCompleteKeptDir, "MI_MCH")
+  fileNames$teCompleteNon80MchLog <- file.path(fileNames$teCompleteKeptDir, "mchelper_manual.log")
+  fileNames$teCompleteNon80RecovLib <- file.path(fileNames$teCompleteKeptDir, "complete_kept_808080_recovered.fa")
+  fileNames$teComplete80Lib <- file.path(fileNames$teCompleteKeptDir, "complete_kept_808080.fa")
+  
+  fileNames$teMchTmpDb <- file.path(fileNames$teCompleteKeptDir, "allDatabases.clustered_rename_extended.fa")
+  
+  ## Incomplete models folder ----
+  fileNames$teIncompleteDir <- file.path(fileNames$teCompIncompDir, "IncompleteModels")
+  fileNames$teIncompleteKeptLib <- file.path(fileNames$teIncompleteDir, "incomplete_models.fa")
+  fileNames$teIncomplete80Blast <- file.path(fileNames$teIncompleteDir, "incomplete_models_vs_allDBs.blast")
+  fileNames$teIncomplete80BlastLog <- file.path(fileNames$teIncompleteDir, "blast808080.log")
+  fileNames$teIncomplete80AssignLog <- file.path(fileNames$teIncompleteDir, "assign_families.log")
+  fileNames$teIncompleteNon80Lib <- file.path(fileNames$teIncompleteDir, "incomplete_non808080.fa")
+  fileNames$teIncompleteNon80OutDir <- file.path(fileNames$teIncompleteDir, "MI_MCH")
+  fileNames$teIncompleteNon80MchLog <- file.path(fileNames$teIncompleteDir, "mchelper_manual.log")
+  fileNames$teIncompleteNon80TmpLib <- file.path(fileNames$teIncompleteDir, "tmp_incomplete_non808080.fa")
+  fileNames$teIncompleteNon80RecovLib <- file.path(fileNames$teIncompleteDir, "incomplete_808080_recovered.fa")
+  fileNames$teIncomplete80Lib <- file.path(fileNames$teIncompleteDir, "incomplete_808080.fa")
   
   ## Final library folder ----
   fileNames$teFinalMchDir <- file.path(fileNames$teOutDir, "FinalLib")

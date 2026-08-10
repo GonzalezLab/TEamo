@@ -36,7 +36,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     warning("Automatic curation log exist, skipping")
     return(invisible(FALSE))
   }
-  extLog <- file.path(dirname(fileNames$teAutoMiLog), "flank_extend.log")
+  extLog <- file.path(dirname(fileNames$teCompleteMiLog), "flank_extend.log")
   system2(
     "conda",
     args = c(
@@ -57,26 +57,34 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
       , "-x", xParam
       , "-e", eParam
       , "-v", "Y >", fileNames$teAutoMchLog #verbose output to be able to monitor the script
-      , "&& cp", fileNames$teAutoCuratedLib, fileNames$teAutoCuratedTmpLib
-      , "&& conda run -n TEamo --no-capture-output python3",
-      "MCHelper/MCHelper.py"
+      , "&& conda run -n TEamo --no-capture-output python3"
+      , "scripts/complete_incomplete.py"
+      , "-i", fileNames$teAutoCuratedLib
+      , "-o", fileNames$teCompIncompDir
+      , "-t", cores, ">", fileNames$teComIncompLog
+      , "&& mkdir -p", fileNames$teCompleteKeptDir, fileNames$teIncompleteDir
+      , "&& cp", fileNames$teIncompleteLib, fileNames$teIncompleteKeptLib #make a copy for better app file organization
+      , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteKeptDir #this copy is for the progress bar to work
+      , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteTmpLib
+      , "&& conda run -n TEamo --no-capture-output python3"
+      , "MCHelper/MCHelper.py"
       ,"-r", "T" #use T module as it only runs TE-Aid that is what we want in this part
-      , "--input_type", "fasta",
-      "-l", fileNames$teAutoCuratedLib,
-      "-g", fileNames$teGenome
-      , "-o", fileNames$teAutoMiDir,
+      , "--input_type", "fasta"
+      , "-l", fileNames$teCompleteTmpLib
+      , "-g", fileNames$teGenome
+      , "-o", fileNames$teCompleteMiDir,
       "-t", cores
       , "--db_file", mchDb
-      , "-v", "Y > ", fileNames$teAutoMiLog
+      , "-v", "Y > ", fileNames$teCompleteMiLog
       # Call extend_consensus via Rscript
       , "&& Rscript -e"
       , shQuote(paste0(
         "source('R/extend_consensus.R');extend_consensus("
         , "genome='", fileNames$teGenome, "',"
-        , "fasta_in='", fileNames$teAutoCuratedTmpLib, "',"
-        , "outdir='", fileNames$teAutoMsaDir, "',"
+        , "fasta_in='", fileNames$teCompleteTmpLib, "',"
+        , "outdir='", fileNames$teCompleteMsaDir, "',"
         , "cores=", cores, ","
-        , "logFile='", fileNames$teAutoMiLog, "'"
+        , "logFile='", fileNames$teCompleteMiLog, "'"
         , ")"
       ))
     )
@@ -84,5 +92,7 @@ run_MCH_automatic <- function(fileNames, cores, buscoLib, mchDb, eParam, xParam,
     , stderr = extLog
     , wait = FALSE
   )## esto genera el archivo curated_sequences_NR.fa que usaremos para revisar manualmente
-  dir.create(fileNames$teKeptDir)
+  # dir.create(fileNames$teCompleteKeptDir)
 }
+
+

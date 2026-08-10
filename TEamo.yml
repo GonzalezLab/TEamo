@@ -16,7 +16,7 @@ dependencies:
   # --- From NF pipeline ---
   - ncbi-datasets-cli 
   - seqkit 
-  - bioconda::busco
+  - bioconda::busco>=6.0
 
   # --- Python scientific ---
   - numpy<=2
