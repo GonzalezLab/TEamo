@@ -11,7 +11,7 @@ source("TEamo_functions.R")
 invisible(
   lapply(
     list.files("R", pattern = "\\.R$", full.names = TRUE),
-    source
+    function(file) {cat("\nSourcing file ", file); source(file)}
   )
 )
 invisible(
