@@ -4,29 +4,14 @@ process MCHelper_Auto_TEAid {
 
     conda "${launchDir}/TEamo.yml"
 
-    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
-        pattern: "AutoCurated/**", 
-        mode: "copy"
-        
-    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
-        pattern: "mchelper_automatic.log", 
-        mode: "copy"
-    
-    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" }, 
-        pattern: "KeptModels/**", 
-        mode: "copy"
+    publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" },
+        mode: 'copy'
     
     input:
     tuple val(meta), path(clean_genome), path(clean_families), path(busco_hmms)
 
     output:
-    tuple val(meta), path("AutoCurated/curated_sequences_NR.fa"), emit: mch_auto_lib
-    tuple val(meta), path("AutoCurated/tmp_curated_sequences_NR.fa"), emit: mch_auto_lib_tmp
-    tuple val(meta), path("AutoCurated/MI_MCH/*"), emit: one_mi_mch
-    tuple val(meta), path("AutoCurated/*"), emit: autocurated
-    tuple val(meta), path("mchelper_automatic.log"), emit: autolog
-    tuple val(meta), path("AutoCurated/mchelper_manual.log"), emit: manlog
-    tuple val(meta), path("KeptModels/*"), emit: completemodels
+    tuple val(meta), path("**/*"), emit: mch_output
 
     path "versions.yml", emit: versions
     
@@ -66,32 +51,37 @@ process MCHelper_Auto_TEAid {
     -x ${params.num_ite} \
     -v Y > mchelper_automatic.log
 
-    cp AutoCurated/curated_sequences_NR.fa AutoCurated/tmp_curated_sequences_NR.fa
+    python3 ${launchDir}/scripts/complete_incomplete.py \
+        -i AutoCurated/curated_sequences_NR.fa \
+        -o CompleteIncomplete \
+        -t ${threads} > complete-incomplete.log
 
+    mkdir -p CompleteIncomplete/CompleteModels/KeptModels CompleteIncomplete/IncompleteModels
+    cp CompleteIncomplete/curated_sequences_NR.incomplete.fa CompleteIncomplete/IncompleteModels/incomplete_models.fa
+    cp CompleteIncomplete/curated_sequences_NR.complete.fa CompleteIncomplete/CompleteModels/KeptModels
+    cp CompleteIncomplete/curated_sequences_NR.complete.fa CompleteIncomplete/CompleteModels/tmp_curated_sequences_NR.complete.fa
 
     python3 ${launchDir}/MCHelper/MCHelper.py \
     -r T \
     --input_type fasta \
-    -l AutoCurated/curated_sequences_NR.fa \
+    -l CompleteIncomplete/CompleteModels/tmp_curated_sequences_NR.complete.fa \
     -g ${clean_genome} \
-    -o AutoCurated/MI_MCH \
+    -o CompleteIncomplete/CompleteModels/MI_MCH \
     -t ${threads} \
     --db_file ${db_file} \
     -s ${params.perc_ssr} \
     -e ${params.ext_nucl} \
     -x ${params.num_ite} \
-    -v Y > AutoCurated/mchelper_manual.log
+    -v Y > CompleteIncomplete/CompleteModels/mchelper_manual.log
 
     # extend consensus
     Rscript -e "source('${launchDir}/R/extend_consensus.R'); \
         extend_consensus(genome='${clean_genome}', \
-        fasta_in='AutoCurated/tmp_curated_sequences_NR.fa', \
-        outdir='AutoCurated/MI_MCH/MSA_extended', cores=${threads}, \
-        logFile='AutoCurated/mchelper_manual.log' \
+        fasta_in='CompleteIncomplete/CompleteModels/tmp_curated_sequences_NR.complete.fa', \
+        outdir='CompleteIncomplete/CompleteModels/MI_MCH/MSA_extended', cores=${threads}, \
+        logFile='CompleteIncomplete/CompleteModels/mchelper_manual.log' \
     )"
 
-    # Is just to publish the empty dirs
-    touch KeptModels/placeholder.txt
 
     # Create versions file
     cat <<-END_VERSIONS > versions.yml
