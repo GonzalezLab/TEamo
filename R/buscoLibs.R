@@ -1,6 +1,12 @@
 
 
-busco_datasets <-   system("conda run -n TEamo --no-capture-output busco --list-datasets", intern = TRUE)
+busco_datasets <- reticulate::conda_run2(
+  envname = "TEamo"
+  , cmd = "busco"
+  , args = c(
+    "--list-datasets"
+  )
+)
 busco_datasets <- busco_datasets %>% trimws() %>% 
   grep(pattern = "odb", value = TRUE) %>%
   strsplit(" ", fixed = TRUE) %>% lapply("[[", 2) %>%
