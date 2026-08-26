@@ -52,9 +52,11 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           inputId = ns("repeatTools"), label = "Optional repeat finding tools"
           , choiceValues = list(
             "Heliano"
+            , "HiTE"
           )
           , choiceNames = list(
             tags$a("Heliano for helitron-like enrichment", href = "https://doi.org/10.1093/nar/gkae679", target = "_blank")
+            , tags$a("HiTE for overall enrichment", href = "https://doi.org/10.1038/s41467-024-49912-8", target = "_blank")
           )
           , selected = c("Heliano")  # Only select values from choiceValues
         )

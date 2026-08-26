@@ -59,6 +59,7 @@ updateFileNames <- function(fileNames, teData, selectedRow) {
   ## TE Modeling folder ----
   fileNames$rm2Dir <- file.path(fileNames$teBase, "RM2_output")
   fileNames$helOutDir <- file.path(fileNames$rm2Dir, "heliano")
+  fileNames$hiteDir <- file.path(fileNames$rm2Dir, "HiTE")
   
   
   ## Base folder ----
