@@ -1,36 +1,49 @@
 
-run_HiTE <- function(teGenome, outDir, nCores, modal, libraryFile = "RM2-Heliano-HiTE-rawLib.fa") {
+run_HiTE <- function(teGenome, outDir, nCores, modal, logFile = file.path(outDir, "hite.log"), libraryFile = "RM2-Heliano-HiTE-rawLib.fa") {
   
-  reticulate::conda_run2(
-    envname = "HiTE"
-    , cmd = "python"
-    , args = c(
-      "HiTE/main.py"
-      , "--genome", teGenome
-      , "--thread", nCores
-      , "--out_dir", outDir
-      , "--install_path", "HiTE"
-    )
+  cmd <- sprintf(
+    "conda run --no-capture-output -n HiTE python HiTE/main.py --genome %s --thread %s --out_dir %s --install_path HiTE > %s 2>&1",
+    shQuote(teGenome),
+    shQuote(as.character(nCores)),
+    shQuote(outDir),
+    shQuote(logFile)
   )
   
+  p <- processx::process$new(
+    command = "bash",
+    args = c("-c", cmd)
+  )
+  # reticulate::conda_run2(
+  #   envname = "HiTE"
+  #   , cmd = "python"
+  #   , args = c(
+  #     "HiTE/main.py"
+  #     , "--genome", teGenome
+  #     , "--thread", nCores
+  #     , "--out_dir", outDir
+  #     , "--install_path", "HiTE"
+  #     , "&& cat",
+  #     file.path(outDir, "all_TE.fa")
+  #     , '| sed "/^>/ {/#/! s/\\$/#Unknown/g}"'
+  #     , '| sed "/^>/ {s@[^A-Za-z0-9#>/_-]@-@g}"'
+  #     , ">>", libraryFile
+  #   )
+  # )
+  return(p)
 }
 
-# example, not run
-# run_HiTE(
+# # # example, not run
+# test <- run_HiTE(
 #   teGenome = fileNames$teGenome
 #   , outDir = fileNames$hiteDir
 #   , nCores = 10
-#   , libraryFile = "hola"
+#   , libraryFile = "test"
 # )
-
-## This is the command line from nextflow
-# python ${launchDir}/HiTE/main.py \\
-# --genome ${clean_genome} \\
-# --thread ${threads} \\
-# --out_dir HiTE_output
+# test$is_alive()
 # 
-# # we use this file name so TEamo accepts it
-# # if has no classification (low confidence models), add one
-# cat HiTE_output/all_TE.fa | \\
-# sed '/^>/ {/#/! s/\$/#Unknown/g}' | \\
-# sed '/^>/ {s@[^A-Za-z0-9#>/_-]@-@g}' > HiTE-families.fa
+# if(!test$is_alive()) {
+#   
+# }
+# 
+# test$get_status()
+# test$get_result()

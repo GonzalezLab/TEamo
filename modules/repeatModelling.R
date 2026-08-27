@@ -140,6 +140,22 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           id = "heliano_run", log_path = helLog, title = "Heliano information", finished_token = "Consensus sequences got constructed!"
         ) #heliano on top
       }
+      
+      hite_log <- file.path(fileNames$rm2Dir, "hite.log")
+      
+      if("HiTE" %in% selectedTools) {
+          run_HiTE(
+            teGenome = fileNames$teGenome
+            , outDir = fileNames$hiteDir
+            , nCores = input$nCores
+            , logFile = hite_log
+            , libraryFile = libraryFile
+          )
+        logPanelServer(
+          id = "hite_run", log_path = hite_log, title = "HiTE information", finished_token = "Test" 
+        )
+      }
+      
     })
   })#end of moduleServer
 } #end of server function
