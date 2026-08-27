@@ -7,6 +7,18 @@ rm(list = ls())
 dev_mode <- TRUE
 setwd("~/6_TransposableElements/TEamo")
 source("TEamo_functions.R")
+
+
+if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
+pkgs.list <- readLines("r-requirements.txt")
+
+for (i in 1:length(pkgs.list)){
+  if(!require(pkgs.list[i], character.only = T)){
+    BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
+    require(pkgs.list[i], character.only = TRUE)
+  }else{require(pkgs.list[1],character.only = TRUE)}
+}
+
 # use_condaenv("TEamo") #needed for debug...
 invisible(
   lapply(
@@ -21,15 +33,6 @@ invisible(
   )
 )
 
-if(!require("BiocManager", character.only = T)) install.packages("BiocManager")
-pkgs.list <- readLines("r-requirements.txt")
-
-for (i in 1:length(pkgs.list)){
-  if(!require(pkgs.list[i], character.only = T)){
-    BiocManager::install(pkgs.list[i], Ncpus = ceiling(parallel::detectCores()/1.7))
-    require(pkgs.list[i], character.only = TRUE)
-  }else{require(pkgs.list[1],character.only = TRUE)}
-}
 
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
