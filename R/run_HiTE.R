@@ -5,20 +5,17 @@ run_HiTE <- function(teGenome, outDir, nCores, modal, libraryFile = "RM2-Heliano
     envname = "HiTE"
     , cmd = "python"
     , args = c(
-      # "HiTE/configure.py"
-      # , "&& source ~/.bashrc"
-      # , "&&"
-      # , "python"
       "HiTE/main.py"
       , "--genome", teGenome
       , "--thread", nCores
       , "--out_dir", outDir
+      , "--install_path", "HiTE"
     )
   )
   
 }
 
-# # example, not run
+# example, not run
 # run_HiTE(
 #   teGenome = fileNames$teGenome
 #   , outDir = fileNames$hiteDir
