@@ -1,6 +1,6 @@
 site_name: TEamo
 site_description: TEamo – Transposable Element Annotation and Curation Toolkit
-site_url: https://AdriTara.github.io/TEamo/
+site_url: https://AdriTara.github.io/TEamo_docs_final/
 repo_name: AdriTara/TEamo
 repo_url: https://github.com/AdriTara/TEamo
 
@@ -42,16 +42,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - App Manual:
+      - App overview: appOverview.md
       - TE discovery: teDiscovery.md
       - TE curation: teCuration.md
       - TE annotation: teAnnotation.md
-  - Curation Guide:
-      - Automatic Curation: autoCurationHelp.md
-      - Manual Inspection: manualInspectionHelp.md
-      - Complete Models: completeCurationHelp.md
-      - Incomplete Models: incompleteCurationHelp.md
-      - Standby Library: standbyCurationHelp.md
-      - Final Library: finalCurationHelp.md
-      - Annotation: annotationHelp.md
-  - Technical Notes:
-      - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md

@@ -43,7 +43,7 @@ invisible(
 )
 source("TEamo_functions.R")
 
-fileSizeLimit <- 100 #file upload size limit in MB
+fileSizeLimit <- 1000 #file upload size limit in MB
 options(shiny.maxRequestSize = fileSizeLimit*1024^2) 
 fileSizeLog <- paste0("###### ⚠️ Important #####
     #### Upload size is limited to ", fileSizeLimit, " MB 

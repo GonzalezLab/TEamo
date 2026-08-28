@@ -1,6 +1,6 @@
 # TEamo
 
-**TEamo** is the final toolkit for genome-wide transposable element (TE) annotation.
+TEamo is a shiny app written in R that has been designed to facilitate the manual curation of transposable elements (TEs). In addition to the main module for TE library curation, it also includes two modules with the tools needed for de novo TE library construction and TE genome annotation.
 
 ## Key Features
 
@@ -67,7 +67,9 @@ To run directly with R (without the Node proxy):
 Rscript TEamo_app.R
 ```
 
-This serves the app on `http://0.0.0.0:3001`.
+This serves the app on [http://0.0.0.0:3001](http://0.0.0.0:3001).
+
+All the data generated and used by TEamo will be located under the “data” directory, which will be created if it is not present.
 
 ### Running with credentials (demo mode)
 
@@ -103,7 +105,7 @@ digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
 
 ## Nextflow Pipeline
 
-We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch** the automatic steps (RepeatModeler2, Heliano, HiTE, MCHelper automatic) needed for manual curation using the app. Nextflow is already included in the TEamo environment (see [`TEamo.yml`](https://github.com/AdriTara/TEamo/blob/main/TEamo.yml)).
+We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch** the TE discovery automatic steps (RepeatModeler2, Heliano, HiTE, MCHelper automatic) needed for manual curation using the app. Nextflow is already included in the TEamo environment (see [`TEamo.yml`](https://github.com/AdriTara/TEamo/blob/main/TEamo.yml)).
 
 The pipeline can:
 
@@ -214,66 +216,3 @@ The raw library files are stored under `data/<species>/<strain>/RM2_output/` and
 
 Once the Nextflow pipeline (or the in-app TE discovery tools) has produced a raw TE library and MCHelper automatic curation has been run, the TEamo app guides you through a structured manual curation workflow. Each step is documented in detail in the App Guide section.
 
-The curation pipeline consists of the following steps in order:
-
-| Step | Description | Guide |
-|------|-------------|-------|
-| **1. Automatic Curation** | Run MCHelper in fully automated mode; first round of manual inspection to trim sequences and discard obvious non-TEs. | [Automatic Curation](autoCurationHelp.md) |
-| **2. Complete Models** | Assign complete TE models to families using the 80-80-80 rule; manual inspection of sequences without a confident hit. | [Complete Models](completeCurationHelp.md) |
-| **3. Standby Library** | Automated recovery of TE candidates from the standby set using a permissive 70-70-70 BLASTn and cross_match validation. | [Standby Library](standbyCurationHelp.md) |
-| **4. Incomplete Models** | Recover bona fide TEs from sequences lacking full canonical structure (solo LTRs, MITEs, Mavericks, etc.). | [Incomplete Models](incompleteCurationHelp.md) |
-| **5. Final Library** | Unify all curated models, remove redundancy with CD-HIT, final manual validation, and assign names to new families. | [Final Library](finalCurationHelp.md) |
-
-The [Manual Inspection](manualInspectionHelp.md) module is shared across steps 1, 2, and 4. It displays interactive TE-Aid plots, MCHelper structural tables, and an optional extended MSA panel.
-
----
-
-## Running Annotation
-
-After completing the full curation workflow and generating a final curated TE library, you can annotate the genome assembly directly from the app.
-
-1. **Select a finished curation**: In the MCHelper section, click the **Run** button on the row whose curation status is *finished*.
-
-2. **Open the Annotation tab**: Click **Annotation** in the sidebar.
-
-3. **Verify the selection**: Check that the correct assembly and curated library are shown in the sidebar panel.
-
-4. **Configure and run**: Adjust the number of CPU cores if needed, then click **Run Annotation**.
-   - RepeatMasker will screen the genome for repeats using the curated library.
-   - OneCodeToFindThemAll will post-process the results to identify complete TE structures.
-
-5. **View results**: Once complete, an embedded JBrowse2 genome browser will display the annotated TEs.
-
-For detailed information on outputs, troubleshooting, and the genome browser, see the [Annotation Guide](annotationHelp.md).
-
----
-
-## Developer Mode
-
-Set the environment variable `DEV_MODE=true` to enable destructive operations (e.g. permanent sample deletion). Disabled by default.
-
-```bash
-export DEV_MODE=true
-Rscript TEamo_app.R
-```
-
-Or using the startup script:
-
-```bash
-bash run_app.sh  # DEV_MODE is set to true inside run_app.sh by default
-```
-
-!!! warning
-    Developer mode enables a **Delete** button (red trash icon) that permanently removes all data for a sample and cannot be undone. Use only in trusted environments.
-
----
-
-## Technical Notes
-
-- [MSA Curation Evaluation: MCHelper vs Goubert et al.](technical_notes/msa_curation_vs_goubert.md)
-
----
-
-## Citation
-
-*(Coming soon)*

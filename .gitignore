@@ -76,3 +76,5 @@ Curation_toolkit/fastalib_Repbase_JS.fasta
 blastn.txt
 teammo.log
 toy_data/*
+samplesheet.tsv
+slurm.*
