@@ -54,10 +54,10 @@ if command -v nextflow >/dev/null 2>&1; then
   echo "Nextflow is present in the path"
 else
   echo "Nextflow is not present in the path, installing it in base conda environment"
-  $SOLVER install -y bioconda::nextflow
+  $SOLVER install -y bioconda::nextflow && $SOLVER clean --all --yes
 fi
 # This is just to create the conda environments, heliano fails as has not been configured yet
-$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config
+$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config && $SOLVER clean --all --yes
 echo "Created conda environments using nextflow"
 
 TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
