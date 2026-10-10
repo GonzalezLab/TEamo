@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 
+# Install nextflow module by default
+NF_MODULE=true
+while getopts n: flag
+do
+    case "${flag}" in
+
+        n) NF_MODULE=${OPTARG};;
+    esac
+done
+
 # Setup conda and conda environment
 
 ## Define solver
@@ -36,6 +46,9 @@ else
 fi
 
 echo "Using solver: $SOLVER"
+
+if $NF_MODULE; then 
+	echo "Configuring nextflow dependency"
 
 # Sync nextflow.config useMamba setting with the available solver
 # Use perl -i for portable in-place editing (works on macOS and Linux)
@@ -108,6 +121,10 @@ cd ..
 $SOLVER run -n HiTE python HiTE/configure.py
 ### This exports the executables from HiTE to the user PATH, needs to source it
 source ~/.bashrc
+
+else
+	echo "Skipping nextflow module install"
+fi
 
 # Setup MCHelper databases
 

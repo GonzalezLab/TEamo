@@ -35,7 +35,7 @@ ENV PATH="$PATH:/opt/TEamo/TE-Aid/"
 RUN echo "conda activate TEamo" >> /root/.bashrc
 
 # Prepare databases and other pkgs
-RUN bash configure.sh
+RUN bash configure.sh -n false
 RUN npm install --prefix node
 
 EXPOSE 3001
