@@ -36,6 +36,8 @@ RUN echo "conda activate TEamo" >> /root/.bashrc
 
 # Prepare databases and other pkgs
 RUN bash configure.sh
+RUN npm install --prefix node
+
 EXPOSE 3001
 
 ENTRYPOINT ["conda", "run", "--no-capture-output", "-n", "TEamo", "bash", "run_app.sh"]
