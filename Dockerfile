@@ -1,4 +1,4 @@
-FROM condaforge/miniforge3:latest AS builder
+FROM condaforge/miniforge3:26.7.2-0
 # This is ~413MG
 #RUN mamba install -y bioconda::nextflow && mamba clean --all --yes # 696 MB
 
@@ -36,6 +36,7 @@ RUN echo "conda activate TEamo" >> /root/.bashrc
 
 # Prepare databases and other pkgs
 RUN bash configure.sh
+EXPOSE 3001
 
 ENTRYPOINT ["conda", "run", "--no-capture-output", "-n", "TEamo", "bash", "run_app.sh"]
 
