@@ -10,6 +10,9 @@ assembly from _D. melanogaster_ to start curation (strain `T_To_curate`) and an
 assembly from _D. melanogaster_ with the automatic curation pre-executed (strain
 `T_1st_MC`).
 
+The easiest way to setup a training session is by using the docker image tagged
+as training-dmel (`docker pull atsanchez/teamo:training-dmel`).
+
 # Instructions to do the training
 
 From the TEamo root folder, one can execute the nextflow pipeline as follows:
