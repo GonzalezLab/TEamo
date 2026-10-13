@@ -1,4 +1,14 @@
-# Instructions to prepare the training libs
+# Notes to the instructor
+
+- We provide 5 raw libs from different species for training. Each one contains a
+different number of consensus (_A. thaliana_ 24, _E. guttata_ 45, _D. magna_ 48,
+_D. melanogaster_ 85 and _P. fluviatilis 263_, in increasing time consuming).
+
+- The assembly strain identifiers are coposed of a "(T)" and the starting curation status.
+This way, instructors can pre-load an assembly if desired (e.g: there can be an
+assembly from _D. melanogaster_ to start curation (strain `(T) To curate`) and an
+assembly from _D. melanogaster_ with the automatic curation pre-executed (strain
+`(T) 1st MC`).
 
 # Instructions to do the training
 
