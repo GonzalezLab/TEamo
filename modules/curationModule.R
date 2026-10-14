@@ -356,6 +356,16 @@ curationServer <- function(
       if(id == "mchAuto") {
         # if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
         validate_raw_lib(fileNames, teLibs)
+        message("Using ", input$teBuscoLib, " BUSCO library")
+        emptyBusco <- input$teBuscoLib == "" # will be TRUE if the busco lib is empty
+        if(emptyBusco) {
+          showModal(modalDialog(
+            title = "Please select a busco library"
+            , easyClose = TRUE
+            , footer = modalButton(label = "Close")
+          ))
+        }
+        req(!emptyBusco)
         run_MCH_automatic(
           fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
           , cores = input$teCores, mchDb = mchDb
