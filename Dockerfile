@@ -40,6 +40,8 @@ RUN mamba run -n TEamo npm install --prefix node
 
 EXPOSE 3001
 
+RUN ln -s /data /opt/TEamo/data
+
 ENTRYPOINT ["conda", "run", "--no-capture-output", "-n", "TEamo", "bash", "run_app.sh"]
 
 # Layer export: >200s
