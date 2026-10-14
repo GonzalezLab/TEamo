@@ -43,11 +43,11 @@ invisible(
 )
 source("TEamo_functions.R")
 
-fileSizeLimit <- 100 #file upload size limit in MB
-options(shiny.maxRequestSize = fileSizeLimit*1024^2) 
+fileSizeLimit <- 10 #file upload size limit in MB
+options(shiny.maxRequestSize = fileSizeLimit*1024^3) 
 fileSizeLog <- paste0("###### ⚠️ Important #####
-    #### Upload size is limited to ", fileSizeLimit, " MB 
-    ####you can adjust accordingly by changing variable fileSizeLimit for longer genomes/raw libraries.\n##########\n")
+    #### Upload size is limited to ", fileSizeLimit, " GB 
+    #### you can adjust accordingly by changing variable fileSizeLimit for longer genomes/raw libraries.\n##########\n")
 
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
