@@ -7,7 +7,7 @@ repo_url: https://github.com/AdriTara/TEamo
 docs_dir: docs
 
 theme:
-  name: material
+  name: readthedocs
   palette:
     - scheme: default
       primary: teal
@@ -40,7 +40,10 @@ markdown_extensions:
       permalink: true
 
 nav:
-  - Home: index.md
+  - Home: 
+      - Abstract: index.md
+      - Installation: installation.md
+      - Run the app: runningApp.md
   - App Manual:
       - TE discovery: teDiscovery.md
       - TE curation: teCuration.md
