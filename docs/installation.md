@@ -1,22 +1,38 @@
-## Installation
+# Requisites
 
-### Docker
+The app itself is lightweight and cross platform and has been tested to work in 
+the main operating systems (Linux, Windows and MacOS). The minimum requirements
+are to have R and the packages in the r-requirements file.
 
-### From source
+However, it is intended to be executed on servers or workstations with relatively high capacities,
+as it is heavily dependent on external tools and can be applied to all
+eukaryotic genomes, so it is difficult to set the exact minimum hardware requirements. 
+Indeed some dependencies (like bedtools) are not natively available for Windows and therefore can’t be executed. 
+Windows users are encouraged to use the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install)
+or the docker images. We recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with Windows installation.
 
-#### Windows
+# Installation
 
-TEamo was originally developed on Linux, as it is intended to be executed on servers or workstations with relatively high capacities. The app is a Shiny app written in R, so potentially it can be executed from an R installation on Windows with conda. However, some dependencies like bedtools do not work on Windows, so it will fail.
+## Docker
 
-Nevertheless, it can be executed within the Windows Subsystem for Linux (WSL). You might want to install it following [official instructions](https://learn.microsoft.com/en-us/windows/wsl/install). We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with Windows installation.
+This is the easiest and safest installation mode. We provide a containerized image
+that is available in the [dockerhub repository](https://hub.docker.com/repository/docker/atsanchez/teamo/general). 
+The image is ~20 GB size and is pulled by executing:
 
-Once in the WSL, proceed with the [Linux instructions](#linux).
+```bash
+docker pull atsanchez/teamo:latest
+```
 
-#### Linux
+## From source
 
 TEamo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
 
-**0. Prerequisites:** Install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour. We encourage installing miniforge3, but any conda or miniconda should work.
+**0. Prerequisites:** Install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour.
+We encourage installing miniforge3, but any conda or miniconda should work.
+
+!!! warning
+    Users have reported problems related to errors with the “defaults” channel enabled
+    from Anaconda (due to policy and commercial terms of use). Please ask your IT how to manage a solution or use a docker image.
 
 **1. Clone the repository with the submodules**
 
@@ -24,16 +40,11 @@ TEamo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and 
 git clone --recurse-submodules git@github.com:AdriTara/TEamo.git
 ```
 
-**2. Create conda environment for TEamo**
+**2. Execute configuration script**. This might take a while, as the script will
+install miniforge (if no conda installation), create the necessary conda environments
+(for HiTE and TEamo), configure all dependencies and prepare all databases needed by MCHelper.
 
 ```bash
 cd TEamo
-conda env create -f TEamo.yml
-conda activate TEamo
-```
-
-**3. Install Heliano**
-
-```bash
-cd heliano && bash configure.sh
+bash configure.sh
 ```
