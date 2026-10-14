@@ -102,6 +102,7 @@ mchelper_ui <- dashboardPage(
                     choices = c("Normal" = "16px",
                                 "Large" = "20px",
                                 "Extra Large" = "24px"))
+      , actionButton("load_toy", label = "Load toy data", icon = icon("file-import"))
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -341,6 +342,16 @@ initMainServer <- function(input, output, session) {
   
   observe({
     session$sendCustomMessage("changeFontSize", input$fontSize)
+  })
+  
+  observeEvent(input$load_toy, {
+    refreshedFiles <- initFiles(dev_mode = TRUE)
+    fileNames$teGenomes <- refreshedFiles$teGenomes
+    fileNames$teOriginalGenomes <- refreshedFiles$teOriginalGenomes
+    fileNames$teRm2Files <- refreshedFiles$teRm2Files
+    masterTable() # this is required to update the table
+    message("Toy datasets loaded")
+    showNotification("Toy datasets loaded", type = "message")
   })
   
   #Initialize internal objects----
