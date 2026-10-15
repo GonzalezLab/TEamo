@@ -1,4 +1,8 @@
-# Requisites
+# Installation
+
+---
+
+**Requisites**
 
 The app itself is lightweight and cross platform and has been tested to work in 
 the main operating systems (Linux, Windows and MacOS). The minimum requirements
@@ -11,7 +15,7 @@ Indeed some dependencies (like bedtools) are not natively available for Windows 
 Windows users are encouraged to use the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install)
 or the docker images. We recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with Windows installation.
 
-# Installation
+---
 
 ## Docker
 

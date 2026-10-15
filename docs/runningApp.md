@@ -1,5 +1,4 @@
-# Run the full app
-
+# Run
 ## Docker
 
 The docker image contains everything needed to perform the manual curation. The
@@ -26,13 +25,16 @@ bash run_app.sh
 
 Once running, open a browser and navigate to `http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
 
-### Running with credentials (demo mode)
+## Running with credentials (demo mode)
 
-A login gate was created for demo instances. If multiple users want to use the same
-instance, the login gate can be enabled by passing a credentials file:
+Although it was designed for single users, a login gate was created for demo instances or
+for execution in environments with more than one user. When executing the app, any
+user with access to the computer or to the network may access to the running instance.
+The the login gate can be enabled by passing a credentials file:
 
 ```bash
 bash run_app.sh --credentials credentials.tsv
+docker run atsanchez/teamo:latest --credentials credentials.tsv
 ```
 
 Credentials are stored in a TSV file:
@@ -54,5 +56,5 @@ digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
 ```
 
 !!! warning
-    Replace the default credentials before sharing a demo instance. The repository ships with a default `demo`/`demo` account.
+    Replace the default credentials before sharing a demo instance. The repository ships with a default `demo`:`demo` account.
 
