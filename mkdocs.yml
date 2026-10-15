@@ -54,5 +54,7 @@ nav:
           - Manual inspection: appManual/manualInspectionHelp.md
           - Finalize curation: appManual/finalCurationHelp.md
       - TE annotation: appManual/teAnnotation.md
+  - How To's:
+      - Run nextflow: how_to/runNextflow.md
   - Technical Notes:
       - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md
