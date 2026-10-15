@@ -43,7 +43,8 @@ markdown_extensions:
       permalink: true
 
 nav:
-  - Home: 
+  - Home: abstract.md
+  - Basics:
       - Abstract: abstract.md
       - Installation: installation.md
       - Run the app: runningApp.md
