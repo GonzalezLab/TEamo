@@ -85,9 +85,9 @@ if(!file.exists("MCHelper/db/Pfam35.0.hmm")){
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length
 
-#############-
+####
 # App UI ----
-#############-
+####
 mchelper_ui <- dashboardPage(
   title = "TEamo", skin = "yellow"
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEamo")))
@@ -171,8 +171,6 @@ mchelper_ui <- dashboardPage(
       ## Genome assemby Input UI----
       # tabItem(tabName = "teGenomeAssembly"
       #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
-      #         # #############-
-      #         # #############-
       #         , tabsetPanel(
       #           tabPanel(
       #             title = "SRA ID"
@@ -182,25 +180,25 @@ mchelper_ui <- dashboardPage(
       #           )
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
-      #############-
+      ###
       ## TE discovery UI----
-      #############-
+      ###
       tabItem(tabName = "teRepeatModelling"
               , h1("De novo TE library generation")
               , p("Generate transposable element libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment. Both tools run on the entire genome assembly with default parameters.")
               , column(12, DTOutput("genomeData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
               , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
-      #############-
+      ###
       ## TE curation UI----
-      #############-
+      ###
       , tabItem(
         tabName = "teMchelper"
         , tabsetPanel(
           id = "mchTabs"
-          #############-
+          ####
           #### MCHelper Input UI----
-          #############-
+          ####
           , tabPanel(
             title = "Select data", value = "mchInput"
             , column(12, DTOutput("teData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
@@ -209,9 +207,9 @@ mchelper_ui <- dashboardPage(
           )
           
           
-          #############-
+          ####
           ### MCHelper automatic UI----
-          #############-
+          ####
           , tabPanel(
             title = "1st MC", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
@@ -226,9 +224,9 @@ mchelper_ui <- dashboardPage(
           ) #end tabPanel for Curated UI
           
           
-          #############-
+          ####
           ### MCHelper manual UI----
-          #############-
+          ###-
           , tabPanel(
             title = "2nd MC", value = "567"
             , curationUI(
@@ -240,9 +238,9 @@ mchelper_ui <- dashboardPage(
             )
           )# end of tabPanel for 80-80-80
           
-          #############-
+          ###-
           ### MCHelper Incomplete UI----
-          #############-
+          ###-
           , tabPanel(
             title = "3rd MC", value = "incomplete"
             , curationUI(
@@ -256,9 +254,9 @@ mchelper_ui <- dashboardPage(
           )# end of tabPanel for 80-80-80
           
           
-          #############-
+          ###-
           ### MCHelper Final UI----
-          #############-
+          ###-
           , tabPanel(
             title = "Finalize curation", value = "1011"
             , curationUI(
@@ -271,24 +269,24 @@ mchelper_ui <- dashboardPage(
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
       
-      #############-
+      ###-
       ## Annotation UI ----
-      #############-
+      ###-
       , tabItem(
         tabName = "teAnnotation"
         , tabsetPanel(
           id = "annTabs"
-          ##############-
+          ###-
           ### Annotation Input UI----
-          ##############-
+          ###-
           , tabPanel(
             title = "Select Data", value = "annInput"
             , p("Select an assembly with finished curation to proceed with annotation.")
             , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
           )
-          ##############-
+          ###-
           ### Annotation Pipeline UI----
-          ##############-
+          ###-
           , tabPanel(
             title = "Annotation Pipeline", value = "annPipeline"
             , annotationUI(id = "annotation")
@@ -302,9 +300,9 @@ mchelper_ui <- dashboardPage(
 #Server logic ----
 mchelper_server <- function(input, output, session) {
 
-  #############-
+  ###-
   ## Login gate ----
-  #############-
+  ###-
   
   if (demo_mode) {
     authenticated <- reactiveVal(FALSE) # init server as not authenticated
@@ -335,9 +333,9 @@ mchelper_server <- function(input, output, session) {
 
 }
 
-#############-
+###-
 # Main app server (runs only after login) ----
-#############-
+###-
 initMainServer <- function(input, output, session) {
   
   observe({
@@ -546,9 +544,9 @@ initMainServer <- function(input, output, session) {
     removeModal()
     fileNames$teGenomes <- initFiles()$teGenomes
   })
-  #############-
+  ###-
   # Main for MCHelper pipeline----
-  #############-
+  ###-
   
   output$teData <- renderMasterDT(
     c("Species", "Strain", "Genome", "Raw_lib", "Progress", "Action")
@@ -724,9 +722,9 @@ initMainServer <- function(input, output, session) {
 
 
   
-  #############-
+  ###-
   ## 3 Final MCHelper module----
-  #############-
+  ###-
   curationServer(
     id = "mchFinal",
     fileNames = fileNames,
@@ -746,9 +744,9 @@ initMainServer <- function(input, output, session) {
     , currentAssembly = currentAssembly
   )
 
-  #############-
+  ###-
   # Annotation module ----
-  #############-
+  ###-
   annotationServer(
     id = "annotation",
     fileNames = fileNames,
@@ -759,9 +757,9 @@ initMainServer <- function(input, output, session) {
     md_path = "docs/annotationHelp.md"
   )
 
-  #############-
+  ###-
   ## End of Annotation module----
-  #############-
+  ###-
 }
 
 
