@@ -663,7 +663,7 @@ initMainServer <- function(input, output, session) {
   ## Upload TE lib data----
   fileUploadServer("rawLib", fileNames = fileNames)
   
-  ## 1 Automatic module against clean families  from RM2----
+  ## 1st MC module----
   curationServer(
     id = "mchAuto",
     fileNames = fileNames,
@@ -682,7 +682,7 @@ initMainServer <- function(input, output, session) {
     , currentAssembly = currentAssembly
   )
   
-  ## 2 Complete models module ----
+  ## 2nd MC module ----
   curationServer(
     id = "mchManual",
     fileNames = fileNames,
@@ -696,7 +696,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/manualCurationHelp.md"
+    , md_path = "docs/appManual/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
