@@ -41,11 +41,11 @@ markdown_extensions:
 
 nav:
   - Home: 
-      - Abstract: index.md
+      - Abstract: abstract.md
       - Installation: installation.md
       - Run the app: runningApp.md
   - App Manual:
-      - TE discovery: teDiscovery.md
+      - TE discovery: appManual/teDiscovery.md
       - TE curation: teCuration.md
       - TE annotation: teAnnotation.md
   - Technical Notes:

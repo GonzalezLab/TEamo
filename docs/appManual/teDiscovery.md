@@ -1,5 +1,8 @@
 # Using TE Discovery Tools from the App
 
+_De novo_ TE discovery involves tools with heavy computational requirements,
+specially for large and/or complex genomes. It is advised to use the nextflow
+pipeline for this long and automatic steps (see [how to run nextflow](../how_to/runNextflow.md)).
 If you prefer to run TE discovery directly from the app (without Nextflow):
 
 1. In the sidebar, navigate to the **TE discovery** section.
