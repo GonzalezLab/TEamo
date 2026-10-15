@@ -739,7 +739,7 @@ initMainServer <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showProgress = FALSE
-    , md_path = "docs/finalCurationHelp.md"
+    , md_path = "docs/appManual/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
     , currentAssembly = currentAssembly
   )

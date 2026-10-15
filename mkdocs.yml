@@ -52,6 +52,7 @@ nav:
       - TE curation: 
           - Automatic pipelines: appManual/pipelineHelp.md
           - Manual inspection: appManual/manualInspectionHelp.md
+          - Finalize curation: appManual/finalCurationHelp.md
       - TE annotation: teAnnotation.md
   - Technical Notes:
       - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md
