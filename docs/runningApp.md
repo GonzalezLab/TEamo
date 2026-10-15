@@ -23,7 +23,14 @@ conda activate TEamo
 bash run_app.sh
 ```
 
-Once running, open a browser and navigate to `http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
+Once running, open a browser and navigate to `http://localhost:3001`
+(or `http://<server-IP>:3001` for remote installations), showing the app layout:
+
+The app layout relies on a master table to select the data. When the app has no
+data (image below), the master table will show a message.
+
+![](appManual/imgs/teamo_layout.png)
+
 
 ## Running with credentials (demo mode)
 
