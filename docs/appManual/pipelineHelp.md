@@ -62,8 +62,8 @@ These are potential new TE families.
 
 ---
 
-</blockquote>
 **Complete models without a family are manually inspected**
+</blockquote>
 </details>
 
 <details markdown="1" class="admonition info">
@@ -103,7 +103,7 @@ These are potential new TE families.
 
 ---
 
-</blockquote>
 **Incomplete models without a family are manually inspected**
+</blockquote>
 </details>
 

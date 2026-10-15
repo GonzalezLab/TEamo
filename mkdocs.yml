@@ -49,7 +49,9 @@ nav:
       - Run the app: runningApp.md
   - App Manual:
       - TE discovery: appManual/teDiscovery.md
-      - TE curation: appManual/pipelineHelp.md
+      - TE curation: 
+          - Automatic pipelines: appManual/pipelineHelp.md
+          - Manual inspection: appManual/manualInspectionHelp.md
       - TE annotation: teAnnotation.md
   - Technical Notes:
       - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md

@@ -715,7 +715,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/incompleteCurationHelp.md"
+    , md_path = "docs/appManual/pipelineHelp.md"
     , mchDb = fileNames$teMchTmpDb
     , currentAssembly = currentAssembly
   )
