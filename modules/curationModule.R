@@ -44,7 +44,7 @@ curationUI <- function(
               
               , if(showFinish) column(3, actionButton(ns("teFinish"), label = "Finish curation"))
             )
-            , tags$label("Database used for blast")
+            , tags$label("Reference TE database")
             , verbatimTextOutput(ns("teMchDb"), placeholder = TRUE)
             , if(showAdvanced){
               fluidRow(
@@ -527,7 +527,7 @@ curationServer <- function(
           , fileNames = fileNames
           , mchStatus = mchStatus
           , teLibs = teLibs
-          , md_path = "docs/manualInspectionHelp.md"
+          , md_path = "docs/appManual/manualInspectionHelp.md"
         )
         miServerInitialized(TRUE)
       }
