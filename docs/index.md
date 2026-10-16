@@ -2,7 +2,7 @@
 
 **TEamo** is a web application for the inspection, annotation, and
 manual curation of transposable elements (TEs). It brings together
-results from multiple TE-identification and characterisation tools in
+results from multiple TE identification and characterization tools in
 one interface, helping researchers review candidate elements, compare
 supporting evidence, and record curation decisions.
 
@@ -11,7 +11,7 @@ supporting evidence, and record curation decisions.
 -   **Inspect candidate transposable elements** and review the evidence
     available for each candidate.
 -   **Bring together results from different tools**, including
-    RepeatMasker, OneCodeToFindThemAll, HELIANO, and MCHelper.
+    RepeatModeler2, HELIANO, MCHelper, RepeatMasker and OneCodeToFindThemAll.
 -   **Explore visual evidence**, including TE-Aid plots, to support the
     assessment of candidate elements.
 -   **Curate annotations manually** using the application's inspection
@@ -44,15 +44,10 @@ detailed instructions.
 If you are new to TEamo, we recommend following this order:
 
 1.  **[Installation](installation.md)** --- install and launch TEamo.
-2.  **[User guide](user-guide.md)** --- learn how to navigate the
+2.  **[User guide](appManual/overview.md)** --- learn how to navigate the
     interface and inspect candidates.
-3.  **[Curation workflow](curation.md)** --- understand how to assess
-    evidence and record decisions.
-4.  **[Troubleshooting](troubleshooting.md)** --- find solutions to
+3.  **[How To's and FAQ](how_to/overview.md)** --- find solutions to
     common issues.
-
-> The links above are suggested page names. If your documentation uses
-> different filenames, update the links to match your `docs/` structure.
 
 ## Who is TEamo for?
 
@@ -72,3 +67,10 @@ elements.
 
 *TEamo supports the curation process; annotation decisions should be
 based on the available evidence and the project's curation criteria.*
+
+---
+
+# Citation
+
+Tarazona *et al.,* 2026. **TEamo: a user-friendly app for transposable element discovery,
+curation, and annotation across eukaryotic species.** (In preparation).
