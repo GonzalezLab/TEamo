@@ -56,6 +56,8 @@ nav:
       - TE annotation: appManual/teAnnotation.md
   - How To's:
       - Overview: how_to/overview.md
+      - Add consensus to the reference TE DB: how_to/addTEtoDB.md
+      - Modify file size upload limit: how_to/modifySizeLimit.md
       - Run nextflow: how_to/runNextflow.md
   - Technical Notes:
       - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md
