@@ -28,6 +28,9 @@ theme:
     - toc.integrate
     - search.suggest
     - search.highlight
+    
+extra_css:
+  - css/extra.css
 
 markdown_extensions:
   - admonition
@@ -41,17 +44,18 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Installation: installation.md
+  - Run the app: runningApp.md
   - App Manual:
-      - TE discovery: teDiscovery.md
-      - TE curation: teCuration.md
-      - TE annotation: teAnnotation.md
-  - Curation Guide:
-      - Automatic Curation: autoCurationHelp.md
-      - Manual Inspection: manualInspectionHelp.md
-      - Complete Models: completeCurationHelp.md
-      - Incomplete Models: incompleteCurationHelp.md
-      - Standby Library: standbyCurationHelp.md
-      - Final Library: finalCurationHelp.md
-      - Annotation: annotationHelp.md
+      - Overview: appManual/overview.md
+      - TE discovery: appManual/teDiscovery.md
+      - TE curation: 
+          - Automatic pipelines: appManual/pipelineHelp.md
+          - Manual inspection: appManual/manualInspectionHelp.md
+          - Finalize curation: appManual/finalCurationHelp.md
+      - TE annotation: appManual/teAnnotation.md
+  - How To's:
+      - Overview: how_to/overview.md
+      - Run nextflow: how_to/runNextflow.md
   - Technical Notes:
       - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md

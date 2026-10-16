@@ -43,11 +43,11 @@ invisible(
 )
 source("TEamo_functions.R")
 
-fileSizeLimit <- 100 #file upload size limit in MB
-options(shiny.maxRequestSize = fileSizeLimit*1024^2) 
+fileSizeLimit <- 10 #file upload size limit in GB
+options(shiny.maxRequestSize = fileSizeLimit*1024^3) 
 fileSizeLog <- paste0("###### ⚠️ Important #####
-    #### Upload size is limited to ", fileSizeLimit, " MB 
-    ####you can adjust accordingly by changing variable fileSizeLimit for longer genomes/raw libraries.\n##########\n")
+    #### Upload size is limited to ", fileSizeLimit, " GB 
+    #### you can adjust accordingly by changing variable fileSizeLimit for longer genomes/raw libraries.\n##########\n")
 
 teClassification <- read.table("orozco_classification-2024_mchelper.csv", sep = ";", header = TRUE)
 teClassification <- teClassification %>%
@@ -85,9 +85,9 @@ if(!file.exists("MCHelper/db/Pfam35.0.hmm")){
 FL_thresh <- 0.9 #set by default by TE-Aid, MCHelper states it at 0.94, optimum would be to take the input of MCHelper
 os <- 400 #min ORF length
 
-#############-
+####
 # App UI ----
-#############-
+####
 mchelper_ui <- dashboardPage(
   title = "TEamo", skin = "yellow"
   , dashboardHeader(title = span(tagList(icon("yammer", lib = "font-awesome"),"TEamo")))
@@ -102,6 +102,7 @@ mchelper_ui <- dashboardPage(
                     choices = c("Normal" = "16px",
                                 "Large" = "20px",
                                 "Extra Large" = "24px"))
+      , actionButton("load_toy", label = "Load toy data", icon = icon("file-import"))
     )
   )# end dashboardSidebar
   , dashboardBody(
@@ -170,8 +171,6 @@ mchelper_ui <- dashboardPage(
       ## Genome assemby Input UI----
       # tabItem(tabName = "teGenomeAssembly"
       #         , h1("Space to assemble genomes, either uploading self-generated data (long reads) or by SRA ids")
-      #         # #############-
-      #         # #############-
       #         , tabsetPanel(
       #           tabPanel(
       #             title = "SRA ID"
@@ -181,25 +180,25 @@ mchelper_ui <- dashboardPage(
       #           )
       #         ) #end of tabsetPanel for teGenomeAssembly
       # ),# end of tabItem for teGenomeAssembly
-      #############-
+      ###
       ## TE discovery UI----
-      #############-
+      ###
       tabItem(tabName = "teRepeatModelling"
               , h1("De novo TE library generation")
               , p("Generate transposable element libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment. Both tools run on the entire genome assembly with default parameters.")
               , column(12, DTOutput("genomeData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
               , fileUploadUI("genome_upload")
       ) # end of tabItem for teRepeatModelling
-      #############-
+      ###
       ## TE curation UI----
-      #############-
+      ###
       , tabItem(
         tabName = "teMchelper"
         , tabsetPanel(
           id = "mchTabs"
-          #############-
+          ####
           #### MCHelper Input UI----
-          #############-
+          ####
           , tabPanel(
             title = "Select data", value = "mchInput"
             , column(12, DTOutput("teData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
@@ -208,9 +207,9 @@ mchelper_ui <- dashboardPage(
           )
           
           
-          #############-
+          ####
           ### MCHelper automatic UI----
-          #############-
+          ####
           , tabPanel(
             title = "1st MC", value = "01234"
             # , h1("You have to run automatic module to start with annotation")
@@ -225,9 +224,9 @@ mchelper_ui <- dashboardPage(
           ) #end tabPanel for Curated UI
           
           
-          #############-
+          ####
           ### MCHelper manual UI----
-          #############-
+          ###-
           , tabPanel(
             title = "2nd MC", value = "567"
             , curationUI(
@@ -239,9 +238,9 @@ mchelper_ui <- dashboardPage(
             )
           )# end of tabPanel for 80-80-80
           
-          #############-
+          ###-
           ### MCHelper Incomplete UI----
-          #############-
+          ###-
           , tabPanel(
             title = "3rd MC", value = "incomplete"
             , curationUI(
@@ -255,9 +254,9 @@ mchelper_ui <- dashboardPage(
           )# end of tabPanel for 80-80-80
           
           
-          #############-
+          ###-
           ### MCHelper Final UI----
-          #############-
+          ###-
           , tabPanel(
             title = "Finalize curation", value = "1011"
             , curationUI(
@@ -270,24 +269,24 @@ mchelper_ui <- dashboardPage(
         )# end MCHelper tabsetPanel
       )#end of tabItem for MCHelper
       
-      #############-
+      ###-
       ## Annotation UI ----
-      #############-
+      ###-
       , tabItem(
         tabName = "teAnnotation"
         , tabsetPanel(
           id = "annTabs"
-          ##############-
+          ###-
           ### Annotation Input UI----
-          ##############-
+          ###-
           , tabPanel(
             title = "Select Data", value = "annInput"
             , p("Select an assembly with finished curation to proceed with annotation.")
             , column(12, DTOutput("teAnnotationData"), style = "height: 40vh; overflow-y: scroll;overflow-x: scroll;")
           )
-          ##############-
+          ###-
           ### Annotation Pipeline UI----
-          ##############-
+          ###-
           , tabPanel(
             title = "Annotation Pipeline", value = "annPipeline"
             , annotationUI(id = "annotation")
@@ -301,9 +300,9 @@ mchelper_ui <- dashboardPage(
 #Server logic ----
 mchelper_server <- function(input, output, session) {
 
-  #############-
+  ###-
   ## Login gate ----
-  #############-
+  ###-
   
   if (demo_mode) {
     authenticated <- reactiveVal(FALSE) # init server as not authenticated
@@ -334,13 +333,23 @@ mchelper_server <- function(input, output, session) {
 
 }
 
-#############-
+###-
 # Main app server (runs only after login) ----
-#############-
+###-
 initMainServer <- function(input, output, session) {
   
   observe({
     session$sendCustomMessage("changeFontSize", input$fontSize)
+  })
+  
+  observeEvent(input$load_toy, {
+    refreshedFiles <- initFiles(dev_mode = TRUE)
+    fileNames$teGenomes <- refreshedFiles$teGenomes
+    fileNames$teOriginalGenomes <- refreshedFiles$teOriginalGenomes
+    fileNames$teRm2Files <- refreshedFiles$teRm2Files
+    masterTable() # this is required to update the table
+    message("Toy datasets loaded")
+    showNotification("Toy datasets loaded", type = "message")
   })
   
   #Initialize internal objects----
@@ -535,9 +544,9 @@ initMainServer <- function(input, output, session) {
     removeModal()
     fileNames$teGenomes <- initFiles()$teGenomes
   })
-  #############-
+  ###-
   # Main for MCHelper pipeline----
-  #############-
+  ###-
   
   output$teData <- renderMasterDT(
     c("Species", "Strain", "Genome", "Raw_lib", "Progress", "Action")
@@ -654,7 +663,7 @@ initMainServer <- function(input, output, session) {
   ## Upload TE lib data----
   fileUploadServer("rawLib", fileNames = fileNames)
   
-  ## 1 Automatic module against clean families  from RM2----
+  ## 1st MC module----
   curationServer(
     id = "mchAuto",
     fileNames = fileNames,
@@ -668,12 +677,12 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/autoCurationHelp.md"
+    , md_path = "docs/appManual/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
   
-  ## 2 Complete models module ----
+  ## 2nd MC module ----
   curationServer(
     id = "mchManual",
     fileNames = fileNames,
@@ -687,7 +696,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/manualCurationHelp.md"
+    , md_path = "docs/appManual/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
@@ -706,16 +715,16 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/incompleteCurationHelp.md"
+    , md_path = "docs/appManual/pipelineHelp.md"
     , mchDb = fileNames$teMchTmpDb
     , currentAssembly = currentAssembly
   )
 
 
   
-  #############-
+  ###-
   ## 3 Final MCHelper module----
-  #############-
+  ###-
   curationServer(
     id = "mchFinal",
     fileNames = fileNames,
@@ -730,14 +739,14 @@ initMainServer <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showProgress = FALSE
-    , md_path = "docs/finalCurationHelp.md"
+    , md_path = "docs/appManual/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
     , currentAssembly = currentAssembly
   )
 
-  #############-
+  ###-
   # Annotation module ----
-  #############-
+  ###-
   annotationServer(
     id = "annotation",
     fileNames = fileNames,
@@ -745,12 +754,12 @@ initMainServer <- function(input, output, session) {
     nCores = nCores(),
     mchStatus = mchStatus,
     currentAssembly = currentAssembly,
-    md_path = "docs/annotationHelp.md"
+    md_path = "docs/appManual/annotationHelp.md"
   )
 
-  #############-
+  ###-
   ## End of Annotation module----
-  #############-
+  ###-
 }
 
 

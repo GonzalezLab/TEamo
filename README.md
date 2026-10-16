@@ -2,6 +2,22 @@
 
 TEamo: the final toolkit for genome-wide transposable element annotation
 
+## Branching Strategy
+
+This repository follows a branch-based development workflow with three main branches:
+
+- **`main`**: Production-ready code. Updates are only allowed through pull requests from `test`.
+- **`test`**: Integration and testing branch. Updates are allowed through pull requests from `dev`.
+- **`dev`**: Main development branch. Accepts direct pushes from the repository
+maintainer and pull requests from feature or implementation-specific branches.
+
+Additional branches are created for individual features or implementations.
+Once development is complete, these branches are merged into `dev` through pull requests.
+Changes are then promoted from `dev` to `test` for validation and, once approved, from `test` to `main` for production deployment.
+
+This workflow separates ongoing development, testing, and production releases while keeping changes traceable through pull requests.
+
+
 ## Table of Contents
 
 - [Key Features](#key-features)
