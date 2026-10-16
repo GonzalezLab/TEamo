@@ -23,21 +23,16 @@ supporting evidence, and record curation decisions.
 
 A typical TEamo workflow consists of the following steps:
 
-1.  **Prepare the input data.** Run the relevant TE-identification and
-    characterisation tools and organise their outputs as required by
-    your TEamo setup.
-2.  **Load and inspect candidates.** Open the application and select the
-    candidates or records you want to review.
+1.  **Prepare the input data.** Upload a genome assembly, preferrably generated 
+    with long reads. Users can also upload a raw TE library.
+2.  **Load and inspect candidates.** Run the automatic pipelines (either generate
+    the raw library or perform an initial automatic curation).
 3.  **Review the evidence.** Compare tool outputs and visualisations to
     assess the structure and classification of each candidate.
 4.  **Curate the annotation.** Record the appropriate decision and any
     relevant notes using the available curation controls.
 5.  **Review the results.** Check the curated records and save or export
-    the results using the options available in your installation.
-
-The exact inputs and available actions may depend on the dataset and
-configuration. See the relevant sections of this documentation for
-detailed instructions.
+    the results.
 
 ## Getting started
 
@@ -45,7 +40,8 @@ If you are new to TEamo, we recommend following this order:
 
 1.  **[Installation](installation.md)** --- install and launch TEamo.
 2.  **[User guide](appManual/overview.md)** --- learn how to navigate the
-    interface and inspect candidates.
+    interface and inspect candidates. The app manual itself covers the main
+    curation workflow.
 3.  **[How To's and FAQ](how_to/overview.md)** --- find solutions to
     common issues.
 
@@ -63,14 +59,9 @@ information displayed by the application. Use the help buttons inside
 TEamo for context-sensitive explanations of individual interface
 elements.
 
-------------------------------------------------------------------------
-
-*TEamo supports the curation process; annotation decisions should be
-based on the available evidence and the project's curation criteria.*
-
 ---
 
-# Citation
+## Citation
 
 Tarazona *et al.,* 2026. **TEamo: a user-friendly app for transposable element discovery,
 curation, and annotation across eukaryotic species.** (In preparation).
