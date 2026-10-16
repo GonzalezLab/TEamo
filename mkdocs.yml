@@ -43,7 +43,7 @@ markdown_extensions:
       permalink: true
 
 nav:
-  - Home: abstract.md
+  - Home: index.md
   - Basics:
       - Abstract: abstract.md
       - Installation: installation.md
