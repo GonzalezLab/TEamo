@@ -14,7 +14,7 @@
 
 set -e  # Exit on error
 
-export DEV_MODE=true
+export DEV_MODE=false
 
 # Parse optional --credentials / -c flag
 # Usage: ./run_app.sh --credentials /path/to/credentials.tsv

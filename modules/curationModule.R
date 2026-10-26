@@ -145,9 +145,9 @@ curationServer <- function(
     output$teMchDb <- renderText(mchDb)
     
     
-    #############-
+    ###-
     # Add BUSCO lib----
-    #############-
+    ###-
     
     observeEvent(input$teBuscoAdd, {
       showModal(
@@ -203,9 +203,9 @@ curationServer <- function(
       output$teBuscoLog <- renderText(buscoLog)
     })
     
-    #############-
+    ###-
     # Skip Manual Inspection ----
-    #############-
+    ###-
     
     observeEvent(input$teSkip, {
       showModal(
@@ -238,9 +238,9 @@ curationServer <- function(
       pipeState(FALSE)
     })
     
-    #############-
+    ###-
     # Restart pipeline ----
-    #############-
+    ###-
     
     observeEvent(input$teRestart, {
       # Show clear confirmation dialog for pipeline restart using confirmModal
@@ -275,9 +275,9 @@ curationServer <- function(
       pipeState(FALSE)
     })
     
-    #############-
+    ###-
     # Restart Manual Inspection ----
-    #############-
+    ###-
     
     reset_fns <- list(
       mchAuto = reset_automatic_MC
@@ -317,9 +317,9 @@ curationServer <- function(
       # nullifyOutput(outIds = c("teConsDivergence", "teConsCoverage", "teConsSelf", "teConsStructure"), output) #might be improved by a grep function over the output object, but I am not sure which kind of object is output
     })
     
-    #############-
+    ###-
     # Run pipeline ----
-    #############-
+    ###-
     
     logState <- reactiveVal(NULL)
     pipeState <- reactiveVal(FALSE)
@@ -477,9 +477,9 @@ curationServer <- function(
       pipeState(TRUE)
     }, once = FALSE)
     
-    #############-
+    ###-
     # MI module ----
-    #############-
+    ###-
     output$manualInspection <- renderUI({
       req(pipeState())
       
@@ -503,9 +503,9 @@ curationServer <- function(
     })
     
     
-    #############-
+    ###-
     # MI server ----
-    #############-
+    ###-
     
     observeEvent(pipeState(), {
       req(pipeState())
@@ -533,9 +533,9 @@ curationServer <- function(
       }
     }, ignoreInit = TRUE)
     
-    #############-
+    ###-
     ## Finish and add curated TE lib to DB----
-    #############-
+    ###-
     
     observeEvent(input$teFinish, {
       addLibToDbServer("addLib", fileNames, teLibs, mchStatus = mchStatus)
