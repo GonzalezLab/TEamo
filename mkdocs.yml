@@ -1,0 +1,61 @@
+site_name: TEamo
+site_description: TEamo – Transposable Element Annotation and Curation Toolkit
+site_url: https://AdriTara.github.io/TEamo/
+repo_name: AdriTara/TEamo
+repo_url: https://github.com/AdriTara/TEamo
+
+docs_dir: docs
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: green
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: green
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+    
+extra_css:
+  - css/extra.css
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Run the app: runningApp.md
+  - App Manual:
+      - Overview: appManual/overview.md
+      - TE discovery: appManual/teDiscovery.md
+      - TE curation: 
+          - Automatic pipelines: appManual/pipelineHelp.md
+          - Manual inspection: appManual/manualInspectionHelp.md
+          - Finalize curation: appManual/finalCurationHelp.md
+      - TE annotation: appManual/teAnnotation.md
+  - How To's:
+      - Overview: how_to/overview.md
+      - Run nextflow: how_to/runNextflow.md
+  - Technical Notes:
+      - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md

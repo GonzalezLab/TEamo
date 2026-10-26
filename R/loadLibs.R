@@ -62,44 +62,39 @@ loadLibs <- function(fileNames, teLibs) {
   teLibs$teAutoCuratedLib <-
     teReadLib(fileNames$teAutoCuratedLib, libIdentifier = "Curated sequences")
   
-  teLibs$teCompleteModelsLib <-
-    teReadLib(fileNames$teCompleteModelsLib, libIdentifier = "Complete models")
-  
-  teLibs$teIncompleteModelsLib <-
-    teReadLib(fileNames$teIncompleteModelsLib, libIdentifier = "Incomplete models")
-  
   teLibs$teAutoCuratedTmp <-
     teReadLib(fileNames$teAutoCuratedTmpLib)
   
-  teLibs$te80Lib <-
-    teReadLib(fileNames$te80Lib, libIdentifier = "808080 lib")
+  teLibs$teCompleteLib <- 
+    teReadLib(fileNames$teCompleteLib, libIdentifier = "Complete library")
   
-  teLibs$teNon80Lib <-
-    teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib")
+  # teLibs$teCompleteKeptLib <- 
+  #   teReadLib(fileNames$teCompleteKeptLib, libIdentifier = "Complete kept")
   
-  teLibs$teNon80TmpLib <-
-    teReadLib(fileNames$teNon80TmpLib, libIdentifier = "Non 80-80-80 temporal lib")
+  teLibs$teIncompleteLib <- 
+    teReadLib(fileNames$teIncompleteKeptLib, libIdentifier = "Incomplete library")
   
-  teLibs$te80RecovLib <-
-    teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered")
+  # teLibs$teComplete80Lib <-
+  #   teReadLib(fileNames$teComplete80Lib, libIdentifier = "Complete 808080 lib")
   
-  teLibs$teStandbyLib <-
-    teReadLib(fileNames$teStandbyLib, libIdentifier = "Stand by lib")
+  teLibs$teCompleteRecovered <- 
+    teReadLib(fileNames$teCompleteNon80RecovLib, "Complete recovered")
   
-  teLibs$te70Lib <-
-    teReadLib(fileNames$te70Lib, libIdentifier = "707070 lib")
-  
-  teLibs$teIncompleteRecovLib <-
-    teReadLib(fileNames$teIncompleteRecovLib, libIdentifier = "Incomplete 808080 recovered")
-  
-  teLibs$te70FiltLib <-
-    teReadLib(fileNames$te70FiltLib, libIdentifier = "Standby 707070 filtered")
-  
+  teLibs$teIncompleteRecovered <- 
+    teReadLib(fileNames$teIncompleteNon80RecovLib, "Incomplete recovered")
+
+  # teLibs$teNon80Lib <-
+  #   teReadLib(fileNames$teNon80Lib, libIdentifier = "Non 80-80-80 lib")
+  # 
+  # teLibs$teNon80TmpLib <-
+  #   teReadLib(fileNames$teNon80TmpLib, libIdentifier = "Non 80-80-80 temporal lib")
+  # 
+  # teLibs$te80RecovLib <-
+  #   teReadLib(fileNames$te80RecovLib, libIdentifier = "Complete 808080 recovered")
+  # 
+  # 
   teLibs$teFinalNR <-
     teReadLib(fileNames$teFinalNR, libIdentifier = "Final curated TE library")
-  
-  teLibs$teIncompleteNon80Tmp <- 
-    teReadLib(fileNames$teIncompleteNon80Tmp, libIdentifier = "Non 80-80-80 temporal lib")
   
   teLibs
 }

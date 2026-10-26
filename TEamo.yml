@@ -1,0 +1,112 @@
+name: TEamo
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # --- Core ---
+  - mamba
+  - python=3.10
+  - pip
+  - setuptools
+  - wheel
+  - unzip
+  - dialign2
+  - nodejs
+  - bioconda::nextflow
+  # --- From NF pipeline ---
+  - ncbi-datasets-cli 
+  - seqkit 
+  - bioconda::busco>=6.0
+
+  # --- Python scientific ---
+  - numpy<=2
+  - pandas<2.1
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - h5py
+  - pdf2image
+  - opencv
+  - psutil
+  - polars
+
+  # --- Bio Python ---
+  - biopython
+  - pysam
+  - pybedtools
+  - tqdm
+  - requests
+
+  # --- Bioinformatics tools ---
+  - blast
+  - hmmer
+  - mafft
+  - cd-hit
+  - emboss
+  - entrez-direct
+  - samtools
+  - bedtools
+  - bcftools
+  - genometools-genometools
+  - rnabob
+  - cialign
+
+  # --- Repeats / TE ---
+  - repeatmasker
+  - repeatmodeler
+  - repeatscout
+  - rmblast
+  - trf
+  - recon
+  - tesorter
+  - ltr_retriever
+
+  # --- UCSC tools ---
+  - ucsc-fatotwobit
+  - ucsc-twobitinfo
+  - ucsc-twobittofa
+
+  # --- Compression & utils ---
+  - pigz
+  - pbzip2
+  - wget
+  - sed
+  - gawk
+  - make
+
+  # --- MPI (safe with py312) ---
+  - openmpi
+  - mpi
+
+  # --- R / Shiny stack ---
+  - r-base>=4.2
+  - r-shiny
+  - r-shinyjs
+  - r-shinydashboard
+  - r-reticulate
+  - r-plotly
+  - r-dplyr
+  - r-vctrs>=0.7.1
+  - r-ggplot2
+  - r-tidyr
+  - r-dt
+  - r-rvest
+  - r-seqinr
+  - r-ade4
+  - r-bedtoolsr
+  - r-tibble
+  - r-purrr
+  - r-markdown
+  - r-jbrowser
+
+  # --- Bioconductor ---
+  - bioconductor-biocparallel
+  - bioconductor-biostrings
+  - bioconductor-rsamtools
+  
+  # --- Pip-only (minimal) ---
+  - pip:
+      - gprofiler-official
+      - mygene
+      - biothings-client
+      - bio

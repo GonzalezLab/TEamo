@@ -1,6 +1,7 @@
 shiny
 shinyjs
 shinydashboard
+digest
 reticulate
 plotly
 dplyr
@@ -11,3 +12,6 @@ tidyr
 DT
 rvest
 seqinr
+markdown
+JBrowseR
+Rsamtools
