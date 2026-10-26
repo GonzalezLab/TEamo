@@ -6,7 +6,6 @@ on:
       - main
       - test
       - docs
-      - dev
   workflow_dispatch:
 
 permissions:

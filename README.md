@@ -20,7 +20,7 @@ This workflow separates ongoing development, testing, and production releases wh
 
 ## Table of Contents
 
-- [Installation instructions](#installation-instructions)
+- [**Installation instructions:**](docs/installation.md). Read its dedicated section in the documentation.
   - [Linux and MacOS](#linux-and-macos)
   - [Windows](#windows)
 - [Running the App](#running-the-app)
@@ -33,32 +33,6 @@ This workflow separates ongoing development, testing, and production releases wh
 - [Known bugs](#known-bugs)
 - [Citation](#citation)
 
-
-# Installation instructions
-
-
-## Linux and MacOS
-
-We provide a bash script that checks and installs all the requirements. As a toolkit,
-it runs different software programs and dependencies are installed under confined
-conda environments.
-
-```
-bash configure.sh
-```
-
-## Windows
-
-TEamo was originally developed in a linux system, as it is thought to be executed 
-in servers or workstations with relatively high capacities. The app is a shiny app written in R,
-so potentially it can be executed from an R installation in Windows with conda. However,
-some dependencies like bedtools do not work on windows, so it will fail.
-
-Nevertheless, it can be executed within the Windows Subsystem for Linux (WSL). You might want
-to install it following [official instructions](https://learn.microsoft.com/en-us/windows/wsl/install).
-We have recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with windows installation.
-
-Once in the WSL, you might proceed with the [Linux instructions](#Linux-inst)
 
 # Running the App
 
