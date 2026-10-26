@@ -9,7 +9,7 @@ This repository follows a branch-based development workflow with three main bran
 - **`main`**: Production-ready code. Updates are only allowed through pull requests from `test`.
 - **`test`**: Integration and testing branch. Updates are allowed through pull requests from `dev`.
 - **`dev`**: Main development branch. Accepts direct pushes from the repository
-maintainer and pull requests from feature or implementation-specific branches.
+maintainer (@adritara) and pull requests from feature or implementation-specific branches.
 
 Additional branches are created for individual features or implementations.
 Once development is complete, these branches are merged into `dev` through pull requests.
@@ -20,7 +20,6 @@ This workflow separates ongoing development, testing, and production releases wh
 
 ## Table of Contents
 
-- [Key Features](#key-features)
 - [Installation instructions](#installation-instructions)
   - [Linux and MacOS](#linux-and-macos)
   - [Windows](#windows)
@@ -34,13 +33,6 @@ This workflow separates ongoing development, testing, and production releases wh
 - [Known bugs](#known-bugs)
 - [Citation](#citation)
 
-## Key Features
-
-- **De novo TE library generation**: Generate TE libraries using RepeatModeler2 (mandatory) and optional Heliano for helitron enrichment
-- **Automated curation**: MCHelper-based curation pipeline for high-quality TE libraries
-- **Manual inspection**: Fine-grained control over TE classification and curation
-- **Annotation**: curated TE libraries are annotated using RepeatMasker and fragmentation is reduced
-using OneCodeToFindThemAll.
 
 # Installation instructions
 
