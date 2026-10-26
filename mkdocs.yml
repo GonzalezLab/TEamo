@@ -1,8 +1,8 @@
 site_name: TEamo
 site_description: TEamo – Transposable Element Annotation and Curation Toolkit
-site_url: https://AdriTara.github.io/TEamo/
-repo_name: AdriTara/TEamo
-repo_url: https://github.com/AdriTara/TEamo
+site_url: https://GonzalezLab.github.io/TEamo/
+repo_name: GonzalezLab/TEamo
+repo_url: https://github.com/GonzalezLab/TEamo
 
 docs_dir: docs
 
@@ -57,5 +57,3 @@ nav:
   - How To's:
       - Overview: how_to/overview.md
       - Run nextflow: how_to/runNextflow.md
-  - Technical Notes:
-      - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md
