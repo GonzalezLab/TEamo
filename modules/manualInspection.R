@@ -164,9 +164,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       , MI = paste0(dirname(fileName()), "/MI_MCH")
     )
     
-    ######-
+    ###-
     #### Outputs ----
-    ######-
+    ###-
     
     output$teLibReview <- renderText({
       req(fileName())
@@ -236,9 +236,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       seqData$teBlastGenome <- list.files(dirname(fileName()), pattern = glob2rx(paste0(seqData$seqName, ".fa*genome.blastn*")), recursive = TRUE, full.names = TRUE) %>% grep(pattern = "MI_MCH", value = TRUE)
       
       
-      ######-
+      ###-
       #### MCH tables ----
-      ######-
+      ###-
       
       seqData$teTable <- tryCatch({ #this tryCatch is to check for trimming
         list.files(pattern = "denovo", path = moduleDirs$MI, recursive = TRUE, full.names = TRUE) %>%
@@ -249,9 +249,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       )
     })
     
-    ######-
+    ###-
     #### Capture for trimming sequences----
-    ######-
+    ###-
     trimRange <- reactiveValues(
       left = NULL,
       right = NULL,
@@ -367,9 +367,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }
     })
     
-    ######-
+    ###-
     #### TE-Aid plots ----
-    ######-
+    ###-
     # These are outside observeEvent so they react to both sequence changes AND trim range changes
     output$teConsDivergence <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastGenome, trimRange$left, trimRange$right)
@@ -886,9 +886,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       }
     })
     
-    ######-
+    ###-
     #### MCH tables ----
-    ######-
+    ###-
     output$telClass <- renderTable({
       req(seqData$teTable, seqData$seqName)
       teClassOutput(seqData$teTable, seqData$seqName)$teInfo
@@ -975,12 +975,19 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       loadLibs(fileNames, teLibs)
     })
     
-    #### Reannotating TE ------
+    #### Saving TE ------
     observeEvent(input$teSave, {#if no change annotation, new annotation == old annotation
       req(length(teLib()) != 0)
       # output$teTrimError <- NULL #to remove message of trimming
       seqName <- input$teSeq %>% strsplit("#", fixed = TRUE) %>% lapply("[[", 1) %>% unlist()
       teSeq <- teLib()[input$teSeq]
+      if(input$teDecision == "") {
+        showModal(modalDialog(
+          title = "TE classification can't be empty"
+          , footer = modalButton(label = "Close")
+        ))
+      }
+      req(input$teDecision != "")
       newAnnotation <- paste(
         seqName
         , input$teDecision
@@ -1026,9 +1033,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     })
     
     
-    ######-
+    ###-
     #### Buttons for final review ----
-    ######-
+    ###-
     
     ## "Next" button
     observeEvent(input$teNext, {
@@ -1066,9 +1073,9 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
       updateSelectizeInput(session, inputId = "teSeq", selected = newAnnotation, choices = names(teLib()))
     })
     
-    ######-
+    ###-
     #### Update curation step ----
-    ######-
+    ###-
     observe({
       if(length(teLib()) == 0) {
         mchStatus(getMchStatus(fileNames))

@@ -1,5 +1,10 @@
 data/
-
+# BUSCO CLI folder
+busco_downloads/
 Dockerfile
+# Nextflow workdir
+work/
+# Training libs
+Training/
 
 .git/
