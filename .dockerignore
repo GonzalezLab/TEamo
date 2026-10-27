@@ -1,4 +1,4 @@
-data/
+# data/
 # BUSCO CLI folder
 busco_downloads/
 Dockerfile
