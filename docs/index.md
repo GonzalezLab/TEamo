@@ -63,5 +63,5 @@ elements.
 
 ## Citation
 
-Tarazona-Sánchez *et al.,* 2026. **TEamo: a user-friendly app for transposable element discovery,
+Tarazona-Sánchez, A., McKeown, D., Flames, N., González, J.  **TEamo: a user-friendly app for transposable element discovery,
 curation, and annotation across eukaryotic species.** (In preparation).

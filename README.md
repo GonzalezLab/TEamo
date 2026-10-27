@@ -1,9 +1,17 @@
 # TEamo
 
-TEamo: the final toolkit for genome-wide transposable element annotation
+TEamo is a user-friendly app for transposable element discovery, curation, and
+annotation across eukaryotic species. It is a web application for the inspection, annotation, and
+manual curation of transposable elements (TEs). It brings together
+results from multiple TE identification and characterization tools in
+one interface, helping researchers review candidate elements, compare
+supporting evidence, and record curation decisions.
+
 
 ## Citation
 
+Tarazona-Sánchez, A., McKeown, D., Flames, N., González, J.  **TEamo: a user-friendly app for transposable element discovery,
+curation, and annotation across eukaryotic species.** (In preparation).
 
 ## Useful content
 
@@ -11,7 +19,7 @@ TEamo: the final toolkit for genome-wide transposable element annotation
 - [Running the App](docs/runningApp.md)
 - [Nextflow module](docs/how_to/runNextflow.md).
 - [Known bugs](https://github.com/GonzalezLab/TEamo/issues). Found a bug? Please report it as an issue
-in this repository. Please read the How To's section before asking for help, it might have been already adressed!
+in this repository. Please read the How To's section before asking for help, it might have been already addressed!
 
 # Contributing
 
