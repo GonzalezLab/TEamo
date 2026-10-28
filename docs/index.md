@@ -12,7 +12,7 @@ facilitating a more complete understanding of the role of TE across eukaryotes.
 If you are new to TEamo, we recommend following this order:
 
 1.  **[Installation](installation.md)** --- install and launch TEamo.
-2.  **[User guide](appManual/overview.md)** --- learn how to navigate the
+2.  **[App manual](appManual/runningApp.md)** --- learn how to navigate the
     interface and inspect candidates. The app manual itself covers the main
     curation workflow.
 3.  **[How To's and FAQ](how_to/overview.md)** --- find solutions to

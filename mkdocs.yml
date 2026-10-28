@@ -45,9 +45,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
-  - Run the app: runningApp.md
   - App Manual:
-      - Overview: appManual/overview.md
+      - Run the app: appManual/runningApp.md
       - TE discovery: appManual/teDiscovery.md
       - TE curation: 
           - Automatic pipelines: appManual/pipelineHelp.md
