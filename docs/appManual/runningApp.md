@@ -32,7 +32,8 @@ data (image below), the master table will show a message.
 ![](appManual/imgs/teamo_layout.png)
 
 
-## Running with credentials (demo mode)
+<details>
+<summary><h2>## Running with credentials (demo mode)</h2></summary>
 
 Although it was designed for single users, a login gate was created for demo instances or
 for execution in environments with more than one user. When executing the app, any
@@ -64,6 +65,8 @@ digest::digest("yourpassword", algo = "sha256", serialize = FALSE)
 
 !!! warning
     Replace the default credentials before sharing a demo instance. The repository ships with a default `demo`:`demo` account.
+    
+</summary>
 
 This section provides an overview of TEamo's main functionalities and guides you
 through the process of transposable element (TE) discovery, inspection, annotation, and curation.
