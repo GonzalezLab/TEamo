@@ -41,7 +41,7 @@ We encourage installing miniforge3, but any conda or miniconda should work.
 **1. Clone the repository with the submodules**
 
 ```bash
-git clone --recurse-submodules git@github.com:AdriTara/TEamo.git
+git clone --recurse-submodules https://github.com/GonzalezLab/TEamo.git
 ```
 
 **2. Execute configuration script**. This might take a while, as the script will
