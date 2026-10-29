@@ -45,14 +45,14 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
-  - App Manual:
-      - Run the app: appManual/runningApp.md
-      - TE discovery: appManual/teDiscovery.md
+  - User's guide:
+      - Run the app: userGuide/runningApp.md
+      - TE discovery: userGuide/teDiscovery.md
       - TE curation: 
-          - Automatic pipelines: appManual/pipelineHelp.md
-          - Manual inspection: appManual/manualInspectionHelp.md
-          - Finalize curation: appManual/finalCurationHelp.md
-      - TE annotation: appManual/teAnnotation.md
+          - Automatic pipelines: userGuide/pipelineHelp.md
+          - Manual inspection: userGuide/manualInspectionHelp.md
+          - Finalize curation: userGuide/finalCurationHelp.md
+      - TE annotation: userGuide/teAnnotation.md
   - How To's:
       - Overview: how_to/overview.md
       - Add consensus to the reference TE DB: how_to/addTEtoDB.md
