@@ -48,7 +48,8 @@ nav:
   - User's guide:
       - Run the app: userGuide/runningApp.md
       - TE discovery: userGuide/teDiscovery.md
-      - TE curation: 
+      - TE curation:
+          - Curation module: userGuide/teCuration.md
           - Automatic pipelines: userGuide/pipelineHelp.md
           - Manual inspection: userGuide/manualInspectionHelp.md
           - Finalize curation: userGuide/finalCurationHelp.md
