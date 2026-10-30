@@ -350,25 +350,25 @@ curationServer <- function(
     observeEvent(input$runMCHAuto, {
       removeModal()
       message("Using ", input$teBuscoLib, " BUSCO library")
-      # emptyBusco <- input$teBuscoLib == "" # will be TRUE if the busco lib is empty
-      # if(emptyBusco) {
-      #   showModal(modalDialog(
-      #     title = "Please select a busco library"
-      #     , easyClose = TRUE
-      #     , footer = modalButton(label = "Close")
-      #   ))
-      # }
-      # req(!emptyBusco)
-      # run_MCH_automatic(
-      #   fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
-      #   , cores = input$teCores, mchDb = mchDb
-      #   , sParam = input$sParam
-      #   , eParam = input$eParam
-      #   , xParam = input$xParam
-      # )
-      # dummyState <- reactiveVal(FALSE)
-      # # Set to
-      # mchAutoControl(TRUE)
+      emptyBusco <- input$teBuscoLib == "" # will be TRUE if the busco lib is empty
+      if(emptyBusco) {
+        showModal(modalDialog(
+          title = "Please select a busco library"
+          , easyClose = TRUE
+          , footer = modalButton(label = "Close")
+        ))
+      }
+      req(!emptyBusco)
+      run_MCH_automatic(
+        fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
+        , cores = input$teCores, mchDb = mchDb
+        , sParam = input$sParam
+        , eParam = input$eParam
+        , xParam = input$xParam
+      )
+      dummyState <- reactiveVal(FALSE)
+      # Set to
+      mchAutoControl(TRUE)
     })
     
     observeEvent(input$skipMCHAuto, {
