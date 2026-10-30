@@ -18,7 +18,7 @@ Users can upload their own raw TE libraries and the corresponding genome assembl
 by using the two corresponding **Browse** buttons, giving a species and strain name
 in the text input and clicking on **Upload data**. The name of the input file is
 totally free, the app will process it and return a file named `User-rawLib.fa`
-and the progress will be automatically set to **To curate** (Figure 4C).
+and the progress will be automatically set to **To curate**.
 
 
 ## Select data
@@ -36,3 +36,8 @@ corresponding curation tab.
 
 If the progress status is “To curate” , when clicking on the play button, the app
 takes you to the first curation step page (“1st MC” tab).
+
+Every curation step (1st, 2nd and 3rd) is divided into 2 sequential steps:
+[Automatic curation](pipelineHelp.md) and a [Manual inspection](manualInspectionHelp.md),
+each one doing a small different pipeline.
+
