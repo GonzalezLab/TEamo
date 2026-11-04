@@ -343,6 +343,7 @@ initMainServer <- function(input, output, session) {
   })
   
   observeEvent(input$load_toy, {
+    modalSpinner(title = "Loading toy datasets...")
     refreshedFiles <- initFiles(dev_mode = TRUE)
     fileNames$teGenomes <- refreshedFiles$teGenomes
     fileNames$teOriginalGenomes <- refreshedFiles$teOriginalGenomes
@@ -350,6 +351,7 @@ initMainServer <- function(input, output, session) {
     masterTable() # this is required to update the table
     message("Toy datasets loaded")
     showNotification("Toy datasets loaded", type = "message")
+    removeModal()
   })
   
   #Initialize internal objects----
