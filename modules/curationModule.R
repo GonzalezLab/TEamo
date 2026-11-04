@@ -420,10 +420,25 @@ curationServer <- function(
         if (pressedStatus == 2) {# if automatic curation has been run
           showModal(modalDialog(
             title = "Run automatic curation??"
-            , footer = tagList(
-              actionButton(inputId = ns("runMCHAuto"), label = "Run automatic curation")
-              , actionButton(inputId = ns("skipMCHAuto"), label = "Do not curate")
+            , tagList(
+              tags$strong("Run MCHelper if the raw library contains many
+                                 unclassified consensus. It will consume more time")
+              , p("Skip MCHelper if the input library has already been
+                         curated by other tools.")
             )
+            , footer = tagList(
+              actionButton(
+                inputId = ns("runMCHAuto")
+                , label = "Run MCHelper"
+                , title = "Runs automatic curation by MCHelper"
+              )
+              , actionButton(
+                inputId = ns("skipMCHAuto")
+                , label = "Skip MCHelper"
+                , title = "Prepares for manual curation and skips automatic curation"
+              )
+            )
+            , easyClose = TRUE
           ))
         } else {
           mchAutoControl(TRUE)
