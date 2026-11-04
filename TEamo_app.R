@@ -458,6 +458,19 @@ initMainServer <- function(input, output, session) {
       return()
     }
     
+    if (action == "download") {
+      
+      message("Download requested for row: ", i)
+      # check that curation has been finished
+      if (status < 9) {
+        showModal(modalDialog(
+          title = "Please finish the curation to download the data"
+          , footer = modalButton(label = "Close")
+          , easyClose = TRUE
+        ))
+      }
+    }
+    
     if (action == "run") {
       
       if (context == "genome") {
