@@ -20,7 +20,7 @@ fileDownloadServer <- function(id, species, strain) {
       )
     
     # Prepare the tarball
-    zipFile(prepare_dataset_download(species = species, strain = strain, modal = FALSE))
+    zipFile(prepare_dataset_download(species = species, strain = strain, modal = FALSE, only_curated_lib = TRUE))
     
     # Render download button once the ZIP is ready
     output$downloadUI <- showModal(modalDialog(
