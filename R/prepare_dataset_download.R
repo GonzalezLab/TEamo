@@ -1,0 +1,30 @@
+
+prepare_dataset_download <- function (species, strain) {
+  inPath <- file.path("./data", species, strain)
+  
+  if (!dir.exists(inPath)) {
+    stop("Directory does not exist: ", inPath)
+  }
+  # create downloads directory if not existing
+  ensure_dir(file.path("./data/downloads"))
+  
+  outFile <- file.path(
+    "data", "downloads"
+    , paste0(
+      "Curated-TE_",species, "_", strain, ".zip"
+    )
+  )
+  
+  utils::zip(
+    zipfile = outFile,
+    files = inPath,
+    flags = "-r"
+  )
+  
+  invisible(outFile)
+}
+
+
+# species <- "dev"
+# strain <- "toy"
+prepare_dataset_download(species, strain)

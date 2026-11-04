@@ -442,9 +442,10 @@ initMainServer <- function(input, output, session) {
     
     updateFileNames(fileNames, tbl, i)
     status <- tbl[i, "Status"]
-    
+    species <- tbl[i, "Species"]
+    strain <- tbl[i, "Strain"]
     # Detect assembly change and clear state
-    newAssemblyKey <- paste(tbl[i, "Species"], tbl[i, "Strain"], sep = "/")
+    newAssemblyKey <- paste(species, strain, sep = "/")
     if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
       cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
       clearTeLibs()
@@ -468,6 +469,16 @@ initMainServer <- function(input, output, session) {
           , footer = modalButton(label = "Close")
           , easyClose = TRUE
         ))
+      } else {# if curation is finished
+        # Open a spinnerDialog blocking the app temporarily
+        modalSpinner(
+          title = "Preparing data to export..."
+          , close = FALSE
+        )
+        # Prepare the tarball
+        prepare_dataset_download(species = species, strain = strain)
+        # Close the modal once the tarball is created
+        removeModal()
       }
     }
     
