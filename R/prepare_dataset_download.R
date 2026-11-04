@@ -23,8 +23,8 @@ prepare_dataset_download <- function (species, strain, modal = FALSE) {
   
   # Close the modal once the tarball is created
   if(modal) removeModal()
-  
-  invisible(outFile)
+  message("Zipfile created")
+  return(outFile)
 }
 
 
