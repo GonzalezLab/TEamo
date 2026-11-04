@@ -471,14 +471,7 @@ initMainServer <- function(input, output, session) {
         ))
       } else {# if curation is finished
         # Open a spinnerDialog blocking the app temporarily
-        modalSpinner(
-          title = "Preparing data to export..."
-          , close = FALSE
-        )
-        # Prepare the tarball
-        prepare_dataset_download(species = species, strain = strain)
-        # Close the modal once the tarball is created
-        removeModal()
+        fileDownloadServer("test", species, strain)
       }
     }
     

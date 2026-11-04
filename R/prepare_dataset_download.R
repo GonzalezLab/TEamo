@@ -1,5 +1,5 @@
 
-prepare_dataset_download <- function (species, strain) {
+prepare_dataset_download <- function (species, strain, modal = FALSE) {
   inPath <- file.path("./data", species, strain)
   
   if (!dir.exists(inPath)) {
@@ -21,10 +21,13 @@ prepare_dataset_download <- function (species, strain) {
     flags = "-r"
   )
   
+  # Close the modal once the tarball is created
+  if(modal) removeModal()
+  
   invisible(outFile)
 }
 
 
 # species <- "dev"
 # strain <- "toy"
-prepare_dataset_download(species, strain)
+# prepare_dataset_download(species, strain)
