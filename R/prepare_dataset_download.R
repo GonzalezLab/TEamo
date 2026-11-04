@@ -15,11 +15,14 @@ prepare_dataset_download <- function (species, strain, modal = FALSE) {
     )
   )
   
-  utils::zip(
+  zip_status <- utils::zip(
     zipfile = outFile,
     files = inPath,
     flags = "-r"
   )
+  if (!identical(zip_status, 0L) || !file.exists(outFile)) {
+    stop("Failed to create ZIP archive: ", outFile)
+  }
   
   # Close the modal once the tarball is created
   if(modal) removeModal()
