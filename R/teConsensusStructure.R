@@ -396,6 +396,7 @@ teConsStructurePlotly <- function(
     blastFiles,
     leftTrim = NULL,
     rightTrim = NULL
+    , mch_structural_file = "denovoLibTEs_PC.classif"
 ) {
   
   seqName <- names(teSeq) %>% sub("#.*", "", .)
