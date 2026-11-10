@@ -544,7 +544,14 @@ if __name__ == "__main__":
         })
     print("Joining stats and writing to tmp file...")
     te_structs = pl.DataFrame(results)
-
+    if top3.height == 0:
+        print("No ORFs found in library, writing stats with ORF lengths as 0")
+        top3 = pl.DataFrame({
+            "name": list(seqs.keys()),
+            "orf1": [0] * len(seqs),
+            "orf2": [0] * len(seqs),
+            "orf3": [0] * len(seqs)
+        })
     stats_tmp = te_structs.join(top3, on="name", how="left").fill_null(0)
 
     stats_tmp.write_csv(stats_tmp_out, separator="\t")
