@@ -33,6 +33,10 @@ prepare_dataset_download <- function (species, strain, modal = FALSE, only_curat
     )
   )
   
+  if (file.exists(outFile) && !file.remove(outFile)) {
+    stop("Unable to replace existing download archive: ", outFile)
+  }
+  
   zip_status <- utils::zip(
     zipfile = outFile,
     files = inFiles,
