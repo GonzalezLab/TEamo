@@ -88,7 +88,9 @@ def get_top_3_orfs(input_fa, output_fa, mapping):
             "orf2": lengths[1] if len(lengths) > 1 else 0,
             "orf3": lengths[2] if len(lengths) > 2 else 0,
         })
-
+    if len(rows) == 0:
+        print("No ORFs found in library, returning empty dataframe")
+        return pl.DataFrame(schema=["name", "orf1", "orf2", "orf3"])
     return pl.DataFrame(rows)
 
 
