@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 
+# Install nextflow module by default
+NF_MODULE=true
+while getopts n: flag
+do
+    case "${flag}" in
+
+        n) NF_MODULE=${OPTARG};;
+    esac
+done
+
 # Setup conda and conda environment
 
 ## Define solver
@@ -37,6 +47,9 @@ fi
 
 echo "Using solver: $SOLVER"
 
+if $NF_MODULE; then 
+	echo "Configuring nextflow dependency"
+
 # Sync nextflow.config useMamba setting with the available solver
 # Use perl -i for portable in-place editing (works on macOS and Linux)
 NF_CONFIG="nextflow/nextflow.config"
@@ -54,10 +67,10 @@ if command -v nextflow >/dev/null 2>&1; then
   echo "Nextflow is present in the path"
 else
   echo "Nextflow is not present in the path, installing it in base conda environment"
-  $SOLVER install -y bioconda::nextflow
+  $SOLVER install -y bioconda::nextflow && $SOLVER clean --all --yes
 fi
 # This is just to create the conda environments, heliano fails as has not been configured yet
-$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config
+$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config && $SOLVER clean --all --yes
 echo "Created conda environments using nextflow"
 
 TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
@@ -108,6 +121,10 @@ cd ..
 $SOLVER run -n HiTE python HiTE/configure.py
 ### This exports the executables from HiTE to the user PATH, needs to source it
 source ~/.bashrc
+
+else
+	echo "Skipping nextflow module install"
+fi
 
 # Setup MCHelper databases
 

@@ -188,9 +188,9 @@ run_RM2 <- function(outDir, strain, nCores, modal, libraryFile = "RM2-Heliano-ra
     "cd"
     , args = c(
       outDir
-      , "&& conda run -n TEamo --no-capture-output RepeatModeler -database"
+      , "&& conda run -n TEamo RepeatModeler -database"
       , strain
-      , " -threads ", parallel::detectCores()/2, " -LTRStruct" #-genomeSampleSizeMax 110MB"
+      , " -threads ", nCores, " -LTRStruct" #-genomeSampleSizeMax 110MB"
       , "&& cat", paste0(strain, "-families.fa") , ">>", libraryFile
     )
     , wait = FALSE)

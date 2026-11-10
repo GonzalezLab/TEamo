@@ -1,8 +1,8 @@
 site_name: TEamo
 site_description: TEamo – Transposable Element Annotation and Curation Toolkit
-site_url: https://AdriTara.github.io/TEamo/
-repo_name: AdriTara/TEamo
-repo_url: https://github.com/AdriTara/TEamo
+site_url: https://gonzalezlab.github.io/TEamo/
+repo_name: GonzalezLab/TEamo
+repo_url: https://github.com/GonzalezLab/TEamo
 
 docs_dir: docs
 
@@ -28,6 +28,9 @@ theme:
     - toc.integrate
     - search.suggest
     - search.highlight
+    
+extra_css:
+  - css/extra.css
 
 markdown_extensions:
   - admonition
@@ -41,17 +44,18 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Installation: installation.md
+  - Run the app: runningApp.md
   - App Manual:
-      - TE discovery: teDiscovery.md
-      - TE curation: teCuration.md
-      - TE annotation: teAnnotation.md
-  - Curation Guide:
-      - Automatic Curation: autoCurationHelp.md
-      - Manual Inspection: manualInspectionHelp.md
-      - Complete Models: completeCurationHelp.md
-      - Incomplete Models: incompleteCurationHelp.md
-      - Standby Library: standbyCurationHelp.md
-      - Final Library: finalCurationHelp.md
-      - Annotation: annotationHelp.md
-  - Technical Notes:
-      - MSA Curation Evaluation (MCHelper vs Goubert et al.): technical_notes/msa_curation_vs_goubert.md
+      - Overview: appManual/overview.md
+      - TE discovery: appManual/teDiscovery.md
+      - TE curation: 
+          - Automatic pipelines: appManual/pipelineHelp.md
+          - Manual inspection: appManual/manualInspectionHelp.md
+          - Finalize curation: appManual/finalCurationHelp.md
+      - TE annotation: appManual/teAnnotation.md
+  - How To's:
+      - Overview: how_to/overview.md
+      - Add consensus to the reference TE DB: how_to/addTEtoDB.md
+      - Modify file size upload limit: how_to/modifySizeLimit.md
+      - Run nextflow: how_to/runNextflow.md
