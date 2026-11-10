@@ -512,7 +512,7 @@ if __name__ == "__main__":
 
     # the loop to get the TE structs
     results = []
-
+    print("Getting TE structures...")
     for row in te_lengths.iter_rows(named=True):
 
         qseqid = row["qseqid"]
@@ -540,6 +540,7 @@ if __name__ == "__main__":
             "maxTR": maxTR,
             "blast_hits": hits
         })
+    print("Joining stats and writing to tmp file...")
     te_structs = pl.DataFrame(results)
 
     stats_tmp = te_structs.join(top3, on="name", how="left").fill_null(0)
