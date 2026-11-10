@@ -73,6 +73,7 @@ dependencies:
   - sed
   - gawk
   - make
+  - zip
 
   # --- MPI (safe with py312) ---
   - openmpi

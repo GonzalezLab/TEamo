@@ -444,9 +444,10 @@ initMainServer <- function(input, output, session) {
     
     updateFileNames(fileNames, tbl, i)
     status <- tbl[i, "Status"]
-    
+    species <- tbl[i, "Species"]
+    strain <- tbl[i, "Strain"]
     # Detect assembly change and clear state
-    newAssemblyKey <- paste(tbl[i, "Species"], tbl[i, "Strain"], sep = "/")
+    newAssemblyKey <- paste(species, strain, sep = "/")
     if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
       cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
       clearTeLibs()
@@ -458,6 +459,22 @@ initMainServer <- function(input, output, session) {
     if (action == "delete") {
       showModal(confirmModal())
       return()
+    }
+    
+    if (action == "download") {
+      
+      message("Download requested for row: ", i)
+      # check that curation has been finished
+      if (status < 9) {
+        showModal(modalDialog(
+          title = "Please finish the curation to download the data"
+          , footer = modalButton(label = "Close")
+          , easyClose = TRUE
+        ))
+      } else {# if curation is finished
+        # Open a spinnerDialog blocking the app temporarily
+        fileDownloadServer("test", species, strain)
+      }
     }
     
     if (action == "run") {
