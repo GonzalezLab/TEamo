@@ -396,7 +396,7 @@ teConsStructurePlotly <- function(
     blastFiles,
     leftTrim = NULL,
     rightTrim = NULL
-    , mch_structural_file = "denovoLibTEs_PC.classif"
+    # , mch_structural_file = "denovoLibTEs_PC.classif"
 ) {
   
   seqName <- names(teSeq) %>% sub("#.*", "", .)
@@ -641,14 +641,19 @@ teConsStructurePlotly <- function(
 }
 
 add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
+  # MCH_structural_table <- teTable # debug
   # Load MCH structure table
-  prot_strucs <- MCH_structural_table %>%
-    filter(Seq_name == seqName) %>% pull(struct) %>% # filter by the sequence name and pull the struct column
-    strsplit(split = ";  ") %>% lapply("[[", 2) %>% unlist() %>% #get the second field (where ORFs are)
-    gsub(pattern = " )", replacement = "", .) %>% #clean the white spaces and parenthesis
-    strsplit(split = " ") # separate protein structures
-  
-  
+  prot_strucs <- tryCatch({
+    prot_struc <- MCH_structural_table %>%
+      filter(Seq_name == seqName) %>% pull(struct) %>% # filter by the sequence name and pull the struct column
+      strsplit(split = ";") %>% lapply(tail, 1) %>% unlist() %>% #get the second field (where ORFs are)
+      gsub(pattern = " )", replacement = "", .) %>% trimws() #clean the white spaces and parenthesis
+    if(prot_struc == "") {stop("MCH found no ORFs")}
+    prot_struc   %>% strsplit(split = " ") %>% unlist()# separate protein structures
+  }
+  , error = function(e) {message("MCH found no proteins")}
+  )
+  if(is.null(prot_strucs)) {return(p)}
   
   i <- 0
   orfs_df <- lapply(seq_along(prot_strucs), function(i){
@@ -674,13 +679,13 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
     return(p)
   }
   
-  rectangles <- lapply(seq_along(nrow(orfs_df)), function(i) {
+  rectangles <- lapply(seq_len(nrow(orfs_df)), function(i) {
     list(
       type = "rect",
-      x0 = orf_df$orf_xmin[i],
-      x1 = orf_df$orf_xmax[i],
-      y0 = orf_df$y[i] - 0.1,
-      y1 = orf_df$y[i] + 0.1,
+      x0 = orfs_df$orf_xmin[i],
+      x1 = orfs_df$orf_xmax[i],
+      y0 = orfs_df$y[i] - 0.1,
+      y1 = orfs_df$y[i] + 0.1,
       line = list(color = "black"),
       fillcolor = "transparent"
     )
@@ -688,18 +693,13 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
   
   
   # Create a list of plotly annotations from the orf_df
-  annotations_list <- orf_df |>
-    # We use bind_rows instead of rowwise() + map() because iterating row-by-row
-    # and then trying to map back to a list of lists can be complex and often 
-    # unnecessary for this structure. We'll create a list of annotations directly.
-    list() |>
-    lapply(function(row) {
+  annotations_list <- lapply(seq_len(nrow(orfs_df)), function(i){
       list(
-        x = row$label_x,
-        y = row$y,
-        text = row$label, # Use the 'label' column directly
-        showarrow = FALSE,
-        font = list(color = "black", size = 12) 
+        x = orfs_df$label_x[i]
+        , y = orfs_df$y[i]
+        , text = orfs_df$label[i]
+        , showarrow = FALSE
+        , font = list(color = "black", size = 12)
       )
     })
   # Update the plot to include both shapes and annotations
@@ -710,3 +710,4 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
     )
   return(p)
 }
+

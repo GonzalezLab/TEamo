@@ -11,15 +11,19 @@ p <- teConsStructurePlotly(
 p
 
 seqName <- teSeq %>% sub(pattern = "#.*", replacement = "", .)
-MCH_structural_table <- read.table(mch_structural_file, sep = "\t", header = TRUE)
+MCH_structural_table <- teTable
 
 add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
   # Load MCH structure table
-  prot_strucs <- MCH_structural_table %>%
-    filter(Seq_name == seqName) %>% pull(struct) %>% # filter by the sequence name and pull the struct column
-    strsplit(split = ";  ") %>% lapply("[[", 2) %>% unlist() %>% #get the second field (where ORFs are)
-    gsub(pattern = " )", replacement = "", .) %>% #clean the white spaces and parenthesis
-    strsplit(split = " ") # separate protein structures
+  prot_strucs <- tryCatch({
+    MCH_structural_table %>%
+      filter(Seq_name == seqName) %>% pull(struct) %>% # filter by the sequence name and pull the struct column
+      strsplit(split = ";  ") %>% lapply("[[", 2) %>% unlist() %>% #get the second field (where ORFs are)
+      gsub(pattern = " )", replacement = "", .) %>% #clean the white spaces and parenthesis
+      strsplit(split = " ") # separate protein structures
+  }
+  , error = function(e) message("MCH found no proteins")
+  )
   
   
   
@@ -50,10 +54,10 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
   rectangles <- lapply(seq_along(nrow(orfs_df)), function(i) {
     list(
       type = "rect",
-      x0 = orf_df$orf_xmin[i],
-      x1 = orf_df$orf_xmax[i],
-      y0 = orf_df$y[i] - 0.1,
-      y1 = orf_df$y[i] + 0.1,
+      x0 = orfs_df$orf_xmin[i],
+      x1 = orfs_df$orf_xmax[i],
+      y0 = orfs_df$y[i] - 0.1,
+      y1 = orfs_df$y[i] + 0.1,
       line = list(color = "black"),
       fillcolor = "transparent"
     )
@@ -61,7 +65,7 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
   
   
   # Create a list of plotly annotations from the orf_df
-  annotations_list <- orf_df |>
+  annotations_list <- orfs_df |>
     # We use bind_rows instead of rowwise() + map() because iterating row-by-row
     # and then trying to map back to a list of lists can be complex and often 
     # unnecessary for this structure. We'll create a list of annotations directly.
