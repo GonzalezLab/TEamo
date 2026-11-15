@@ -508,7 +508,8 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             , "hoverClosestCartesian", "hoverCompareCartesian"
           )
           , displaylogo = FALSE
-        )
+        ) %>%
+        add_MCH_ORF(p = ., MCH_structural_table = seqData$teTable, seqName = seqData$seqName)
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
