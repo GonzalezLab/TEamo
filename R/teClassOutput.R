@@ -56,6 +56,8 @@ teClassOutput <- function(deNovoClass, seqName){
       gsub(pattern = ")", replacement = "", x = .) %>%
       strsplit(";", fixed = TRUE)%>% lapply(., trimws) %>%
       do.call(rbind.data.frame, .) %>% t()
+    # Filter out MCH ORFs, included in the plot
+    teStruc[grepl(pattern = "TElength|TermRep", x = teStruc[,1])]
     # colnames(teStruc) <- "Structure"
     # teStruc %>% select(Structure)
   }, error = function(e) teStruc <- data.frame())
