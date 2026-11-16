@@ -481,24 +481,6 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teConsStructure <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      # p <- teConsStructurePlot(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right)
-      # # Convert to plotly with source="A" for trim region interaction
-      # p_plotly <- plotly::ggplotly(p, source = "A") %>%
-      #   plotly::layout(
-      #     dragmode = "zoom",
-      #     yaxis = list(fixedrange = TRUE)  # Lock y-axis zoom
-      #     , annotations = list(
-      #       ax = p@layers$geom_segment$data$xend[1]
-      #       , y = p@layers$geom_segment$data$y
-      #       , x = p@layers$geom_segment$data$xend
-      #       , showarrow = TRUE
-      #     )
-      #   )
-      # 
-      # # Register relayout event for interactive zoom
-      # plotly::event_register(p_plotly, "plotly_relayout")
-      # 
-      # p_plotly
       teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right) %>%
         plotly::config(
           modeBarButtonsToRemove = list(
