@@ -52,7 +52,19 @@ addActionButton <- function(tbl) {
       ""  # Empty string when not in dev mode
     }
     
-    paste(play_button, delete_button)
+    download_button <- if (TRUE) {
+      as.character(
+        actionButton(
+          inputId = paste0("download_", i)
+          , icon = icon("download")
+          , label = NULL
+        )
+      )
+    } else {
+      "" # empty string when curation is not finished
+    }
+    
+    paste(play_button, delete_button, download_button)
   }, character(1))
   
   tbl

@@ -396,6 +396,7 @@ teConsStructurePlotly <- function(
     blastFiles,
     leftTrim = NULL,
     rightTrim = NULL
+    , MCH_structural_table
 ) {
   
   seqName <- names(teSeq) %>% sub("#.*", "", .)
@@ -541,7 +542,7 @@ teConsStructurePlotly <- function(
   p <- add_arrow_df(p, arrows_df)
   
   ## -----------------------------
-  ## ORFs
+  ## TE+Aid ORFs
   ## -----------------------------
   if (nrow(orf_df) > 0) {
     
@@ -633,9 +634,85 @@ teConsStructurePlotly <- function(
       )
   }
   
+  ## Add MCH ORFs
+  
+  p <- add_MCH_ORF(p, MCH_structural_table = MCH_structural_table, seqName = seqName, offset = inputs$offset)
+  
   # Register relayout event
   plotly::event_register(p, "plotly_relayout")
   
   p
+}
+
+add_MCH_ORF <- function(p, MCH_structural_table, seqName, offset = 0) {
+  # MCH_structural_table <- teTable # debug
+  # Load MCH structure table
+  prot_strucs <- tryCatch({
+    prot_struc <- MCH_structural_table %>%
+      filter(Seq_name == seqName) %>% pull(struct) %>% # filter by the sequence name and pull the struct column
+      strsplit(split = ";") %>% lapply(tail, 1) %>% unlist() %>% #get the second field (where ORFs are)
+      gsub(pattern = " )", replacement = "", .) %>% trimws() #clean the white spaces and parenthesis
+    if(prot_struc == "") {stop("MCH found no ORFs")}
+    prot_struc   %>% strsplit(split = " ") %>% unlist()# separate protein structures
+  }
+  , error = function(e) {message("MCH found no proteins")}
+  )
+  if(is.null(prot_strucs)) {return(p)}
+  
+  # i <- 1
+  message("Constructing MCH ORFs...")
+  orfs_df <- lapply(seq_along(prot_strucs), function(i){
+    prot_struc <- prot_strucs[[i]]
+    fields <- prot_struc %>% strsplit(split = "(", fixed = TRUE) %>% unlist()
+    prot_name <- fields[1]
+    coords <- fields[2] %>% gsub(pattern = ")", replacement = "") %>% strsplit(split = "-") %>% unlist()
+    coord_ini <- coords[1]
+    coord_final <- coords[2]
+    orf_df <- data.frame(i = i) %>%
+      mutate(
+        orf_xmin = coord_ini %>% as.numeric() + offset
+        , orf_xmax = coord_final %>% as.numeric() + offset
+        , y = i - 0.2
+        , label      = prot_name
+        , label_x    = (orf_xmin + orf_xmax) / 2
+      )
+  }) %>%
+    do.call(rbind, .)
+  message("MCH ORFs constructed")
+  if (nrow(orfs_df) == 0) {
+    message("MCHelper could not find any ORF, returning TE+Aid plot...")
+    return(p)
+  }
+  
+  rectangles <- lapply(seq_len(nrow(orfs_df)), function(i) {
+    list(
+      type = "rect",
+      x0 = orfs_df$orf_xmin[i],
+      x1 = orfs_df$orf_xmax[i],
+      y0 = orfs_df$y[i] - 0.1,
+      y1 = orfs_df$y[i] + 0.1,
+      line = list(color = "black"),
+      fillcolor = "transparent"
+    )
+  })
+  
+  
+  # Create a list of plotly annotations from the orf_df
+  annotations_list <- lapply(seq_len(nrow(orfs_df)), function(i){
+      list(
+        x = orfs_df$label_x[i]
+        , y = orfs_df$y[i]
+        , text = orfs_df$label[i]
+        , showarrow = FALSE
+        , font = list(color = "black", size = 12)
+      )
+    })
+  # Update the plot to include both shapes and annotations
+  p <- p %>%
+    plotly::layout(
+      shapes = rectangles,
+      annotations = annotations_list # Add the generated annotations here
+    )
+  return(p)
 }
 
