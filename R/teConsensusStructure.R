@@ -396,7 +396,7 @@ teConsStructurePlotly <- function(
     blastFiles,
     leftTrim = NULL,
     rightTrim = NULL
-    # , mch_structural_file = "denovoLibTEs_PC.classif"
+    , MCH_structural_table
 ) {
   
   seqName <- names(teSeq) %>% sub("#.*", "", .)
@@ -634,13 +634,17 @@ teConsStructurePlotly <- function(
       )
   }
   
+  ## Add MCH ORFs
+  
+  p <- add_MCH_ORF(p, MCH_structural_table = MCH_structural_table, seqName = seqName, offset = inputs$offset)
+  
   # Register relayout event
   plotly::event_register(p, "plotly_relayout")
   
   p
 }
 
-add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
+add_MCH_ORF <- function(p, MCH_structural_table, seqName, offset = 0) {
   # MCH_structural_table <- teTable # debug
   # Load MCH structure table
   prot_strucs <- tryCatch({
@@ -655,7 +659,8 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
   )
   if(is.null(prot_strucs)) {return(p)}
   
-  i <- 0
+  # i <- 1
+  message("Constructing MCH ORFs...")
   orfs_df <- lapply(seq_along(prot_strucs), function(i){
     prot_struc <- prot_strucs[[i]]
     fields <- prot_struc %>% strsplit(split = "(", fixed = TRUE) %>% unlist()
@@ -665,15 +670,15 @@ add_MCH_ORF <- function(p, MCH_structural_table, seqName) {
     coord_final <- coords[2]
     orf_df <- data.frame(i = i) %>%
       mutate(
-        orf_xmin = coord_ini %>% as.numeric()
-        , orf_xmax = coord_final %>% as.numeric()
+        orf_xmin = coord_ini %>% as.numeric() + offset
+        , orf_xmax = coord_final %>% as.numeric() + offset
         , y = i - 0.2
         , label      = prot_name
         , label_x    = (orf_xmin + orf_xmax) / 2
       )
   }) %>%
     do.call(rbind, .)
-  
+  message("MCH ORFs constructed")
   if (nrow(orfs_df) == 0) {
     message("MCHelper could not find any ORF, returning TE+Aid plot...")
     return(p)

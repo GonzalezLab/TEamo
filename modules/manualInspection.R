@@ -481,7 +481,11 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
     
     output$teConsStructure <- renderPlotly({
       req(seqData$teSeq, seqData$teBlastSelf, trimRange$left, trimRange$right)
-      teConsStructurePlotly(seqData$teSeq, blastFiles = seqData$teBlastSelf, leftTrim = trimRange$left, rightTrim = trimRange$right) %>%
+      teConsStructurePlotly(
+        seqData$teSeq, blastFiles = seqData$teBlastSelf
+        , leftTrim = trimRange$left, rightTrim = trimRange$right
+        , MCH_structural_table = seqData$teTable
+      ) %>%
         plotly::config(
           modeBarButtonsToRemove = list(
             "zoom"
@@ -490,8 +494,7 @@ manualInspectionServer <- function(id, fileName, teStats, genome, fileNames, mch
             , "hoverClosestCartesian", "hoverCompareCartesian"
           )
           , displaylogo = FALSE
-        ) %>%
-        add_MCH_ORF(p = ., MCH_structural_table = seqData$teTable, seqName = seqData$seqName)
+        )
     })
     
     # Reactive expression to resolve MSA file path (only depends on sequence, not trim range)
