@@ -1,31 +1,44 @@
 # TEamo
 
-TEamo: the final toolkit for genome-wide transposable element annotation
+TEamo is a user-friendly app for transposable element discovery, curation, and
+annotation across eukaryotic species. It is a web application for the inspection, annotation, and
+manual curation of transposable elements (TEs). It brings together
+results from multiple TE identification and characterization tools in
+one interface, helping researchers review candidate elements, compare
+supporting evidence, and record curation decisions.
+
 
 ## Citation
 
+Tarazona-Sánchez, A., McKeown, D., Flames, N., González, J.  **TEamo: a user-friendly app for transposable element discovery,
+curation, and annotation across eukaryotic species.** (In preparation).
 
 ## Useful content
 
-- [Installation instructions:](docs/installation.md). Read its dedicated section in the documentation.
+Please visit the online [documentation](https://gonzalezlab.github.io/TEamo/) available in github pages.
+
+- [Installation instructions:](docs/installation.md). Read its dedicated [section](https://gonzalezlab.github.io/TEamo/installation/) in the documentation. For a quick and easy installation we encourage to use the testing docker image `docker pull atsanchez/teamo:test`, and run it with `docker run -p 3001:3001 atsanchez/teamo:test`.
 - [Running the App](docs/runningApp.md)
 - [Nextflow module](docs/how_to/runNextflow.md).
 - [Known bugs](https://github.com/GonzalezLab/TEamo/issues). Found a bug? Please report it as an issue
-in this repository. Please read the How To's section before asking for help, it might have been already adressed!
+in this repository. Please read the How To's section before asking for help, it might have been already addressed!
 
 # Contributing
 
-## Branching Strategy
+## Pull Request and Merge Procedure
 
-This repository follows a branch-based development workflow with three main branches:
+The following procedure must be followed when submitting and merging pull requests:
 
-- **`main`**: Production-ready code. Updates are only allowed through pull requests from `test`.
-- **`test`**: Integration and testing branch. Updates are allowed through pull requests from `dev`.
-- **`dev`**: Main development branch. Accepts direct pushes from the repository
-maintainer (@adritara) and pull requests from feature or implementation-specific branches.
+1. **Feature development:** Contributors create a dedicated branch from `dev` for each feature or implementation. Once the work is complete, they open a pull request targeting `dev`. The maintainer reviews and approves the changes before merging.
 
-Additional branches are created for individual features or implementations.
-Once development is complete, these branches are merged into `dev` through pull requests.
-Changes are then promoted from `dev` to `test` for validation and, once approved, from `test` to `main` for production deployment.
+2. **Development to testing:** When a set of changes is ready for validation, the maintainer opens a pull request from `dev` to `test`. After review and successful validation, the pull request is merged into `test`.
 
-This workflow separates ongoing development, testing, and production releases while keeping changes traceable through pull requests.
+3. **Testing to production:** Once the changes in `test` have been validated and are ready for release, the maintainer opens a pull request from `test` to `main`. After approval, the pull request is merged into `main`.
+
+4. **Merge strategy:** Pull requests between the permanent branches (`dev`, `test`, and `main`) should use **Create a merge commit** to preserve the original commit history and maintain the ancestry relationship between branches. Pull requests from feature branches into `dev` may use **Squash and merge** to keep the development history concise.
+
+5. **Branch synchronization:** After merging changes into `main`, synchronize `dev` with `main` when necessary to incorporate release-related merge commits and keep the development branch up to date. This can be done by merging `main` into `dev`, resolving any conflicts, and pushing the updated branch. Alternatively, this synchronization can be performed through a pull request from `main` to `dev`.
+
+6. **Issue tracking:** Pull requests and commits should reference the relevant GitHub issues whenever applicable. Issues should be closed only after confirming that the corresponding changes have been merged into the appropriate branch.
+
+This procedure preserves the separation between development, testing, and production while maintaining a traceable commit history and ensuring that changes are properly reviewed before release.

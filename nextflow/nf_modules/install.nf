@@ -17,7 +17,7 @@ process INSTALL_HiTE {
 
 process INSTALL_TEAMO {
 
-    conda "${launchDir}/TEamo.yml"
+    conda 'TEamo'
 
     tag "TEamo"
 
