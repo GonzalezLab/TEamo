@@ -15,7 +15,9 @@ curation, and annotation across eukaryotic species.** (In preparation).
 
 ## Useful content
 
-- [Installation instructions:](docs/installation.md). Read its dedicated section in the documentation.
+Please visit the online [documentation](https://gonzalezlab.github.io/TEamo/) available in github pages.
+
+- [Installation instructions:](docs/installation.md). Read its dedicated [section](https://gonzalezlab.github.io/TEamo/installation/) in the documentation. For a quick and easy installation we encourage to use the testing docker image `docker pull atsanchez/teamo:test`, and run it with `docker run -p 3001:3001 atsanchez/teamo:test`.
 - [Running the App](docs/runningApp.md)
 - [Nextflow module](docs/how_to/runNextflow.md).
 - [Known bugs](https://github.com/GonzalezLab/TEamo/issues). Found a bug? Please report it as an issue
