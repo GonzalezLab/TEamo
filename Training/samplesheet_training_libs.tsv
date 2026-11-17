@@ -1,5 +1,0 @@
-fasta	accession	species	strain	busco_db	rawLib	Notes
-	GCF_010015445.1	Pfluviatilis	T_1st_MC	vertebrata_odb12	Training/raw_libs/Pfluviatilis-families.fa	High quality TEs from Perca fluviatilis (vertebrate)
-	GCF_000001215.4	Dmelanogaster	T_1st_MC	diptera_odb12	Training/raw_libs/Dmelanogaster-families.fa	High quality TEs from Drosophila melanogaster (diptera)
-	GCF_020631705.1	Dmagna	T_1st_MC	arthropoda_odb12	Training/raw_libs/Dmagna-families.fa	High quality TEs from Daphnia magna (arthropoda)
-	GCF_000504015.1	Eguttata	T_1st_MC	embryophyta_odb12	Training/raw_libs/Eguttata-families.fa	High quality TEs from Erythranthe guttata (embryophyta)

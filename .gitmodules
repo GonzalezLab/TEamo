@@ -1,9 +1,9 @@
 [submodule "MCHelper"]
 	path = MCHelper
-	url = git@github.com:AdriTara/MCHelper.git
+	url = https://github.com/AdriTara/MCHelper.git
 [submodule "OneCodeToFindThemAll"]
 	path = OneCodeToFindThemAll
-	url = git@github.com:AdriTara/OneCodeToFindThemAll.git
+	url = https://github.com/AdriTara/OneCodeToFindThemAll.git
 [submodule "heliano"]
 	path = heliano
 	url = https://github.com/Zhenlisme/heliano.git
@@ -12,4 +12,4 @@
 	url = https://github.com/CSU-KangHu/HiTE.git
 [submodule "TE-Aid"]
 	path = TE-Aid
-	url = git@github.com:AdriTara/TE-Aid
+	url = https://github.com/AdriTara/TE-Aid.git
