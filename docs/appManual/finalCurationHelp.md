@@ -84,15 +84,26 @@ inspection has been done). When clicked, a dialog prompts the user to introduce
 name.
 
 These identifiers are used to assign final names to **new TE families**, defined
-as sequences that did not have a BLAST hit against the existing database.
-Such sequences initially carry cryptic names derived from TE discovery tools, for example:
+as sequences that did not have an 80-80-80 hit against the reference database.
+Sequences with a hit were already renamed after their reference family, while
+new families still carry the cryptic names given by the TE discovery tools.
+TEamo recognises them by their prefix:
 
-- `ltr-*` (LTR retriever)
 - `rnd-*` (RepeatModeler2)
+- `ltr-*` (LTR_retriever, run by RepeatModeler2 with `-LTRStruct`)
+- `HLE1_*` / `HLE2_*` (Heliano)
+
+!!! warning "Libraries from other tools"
+    Consensus sequences with other names (e.g. user-uploaded libraries built
+    with other tools) keep their original names and are not tagged as
+    `newFamily`. Rename them with one of the prefixes above before uploading
+    if you want TEamo to name them.
 
 These names will be replaced following this convention:
-`<ID1>_<ID2>_<superfamily>_<n>--newFamily#<CLASSIFICATION>`. Sequences that
-already belong to a known family keep their names.
+`<ID1>_<ID2>_<superfamily>_<n>--newFamily#<CLASSIFICATION>`, where `<n>` is a counter of
+the sequences of each classification in the final library (e.g.
+`HLE1_0_1#CLASSII/HELITRON` → `Dmel_ISO1_HELITRON_1--newFamily#CLASSII/HELITRON`).
+Sequences that already belong to a known family keep their names.
 After renaming, the new families are **added to the reference TE database**
 (`data/db/allDatabases.clustered_rename.fa`, the previous database is backed up)
 to help with the incoming curations.

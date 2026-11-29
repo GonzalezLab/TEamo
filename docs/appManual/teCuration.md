@@ -78,6 +78,9 @@ the master table with the progress `To curate`.
     - Sequence IDs must follow the RepeatMasker format `name#classification`
       (e.g. `rnd-1_family-12#LTR/Gypsy`, or `#Unknown` when unclassified).
     - Sequence IDs must be unique.
+    - New families are only named automatically at the end of the curation
+      if their IDs start with `rnd-`, `ltr-`, `HLE1_` or `HLE2_` (see
+      [Finalize curation](finalCurationHelp.md#finishing-the-curation-and-naming-new-families)).
 
     The upload is rejected otherwise.
 

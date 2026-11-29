@@ -56,10 +56,23 @@ canAddLibToDb <- function(fileNames) {
 
 
 
+#' Regex identifying consensus names produced by TE discovery tools
+#'
+#' Sequences that did not receive an 80-80-80 hit keep the names given by the
+#' discovery tools, so these names flag new families in the final library:
+#' \code{rnd-*} (RepeatModeler2), \code{ltr-*} (LTR_retriever, via
+#' RepeatModeler2 \code{-LTRStruct}) and \code{HLE1_*} / \code{HLE2_*}
+#' (Heliano). Sequences with an 80-80-80 hit are renamed after the reference
+#' family by \code{assign_families} and therefore do not match. The pattern
+#' is anchored to the start of the name because many reference families
+#' contain these strings elsewhere (e.g. \code{ERV1-1_mMyo_ltr}).
+newFamilyNamePattern <- "^(rnd-|ltr-|HLE[12]_)"
+
 #' Rename new TE families in the final curated library
 #'
 #' Assigns standardised names to sequences that did not receive an 80-80-80
-#' homology hit (identified by \code{rnd} or \code{ltr} prefixes). New families
+#' homology hit (identified by the discovery-tool names matched by
+#' \code{newFamilyNamePattern}: RepeatModeler2, LTR_retriever and Heliano). New families
 #' are named following the convention
 #' \code{<ID1>_<ID2>_<TE-class>_<n>--newFamily#<CLASSIFICATION>}.
 #' Sequences already in the database retain their original names.
@@ -100,7 +113,7 @@ renameFinalLibrary <- function(teLib, id1, id2, classification) {
   }, character(1))
   
   relations$newNames <- ifelse(
-    grepl("rnd|ltr", relations$seqName),
+    grepl(newFamilyNamePattern, relations$seqName),
     paste(relations$dbName, "newFamily", sep = "--"),
     relations$seqName
   )

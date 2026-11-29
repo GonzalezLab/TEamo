@@ -39,3 +39,8 @@ Output files are stored under `data/<species>/<strain>/RM2_output/` following th
 | RM2 only              | `RM2-rawLib.fa`           |
 | RM2 + Heliano         | `RM2-Heliano-rawLib.fa`   |
 | User-uploaded library | `User-rawLib.fa`          |
+
+Consensus sequences keep the names given by each tool: `rnd-*` / `ltr-*`
+(RepeatModeler2, with LTR_retriever) and `HLE1_*` / `HLE2_*` (Heliano, tagged as
+`#CLASSII/HELITRON`). These prefixes are used at the end of the curation to
+identify and name the [new families](finalCurationHelp.md#finishing-the-curation-and-naming-new-families).
