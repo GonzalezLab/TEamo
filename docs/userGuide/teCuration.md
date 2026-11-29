@@ -9,6 +9,12 @@ curation (MC) steps, in which the curator inspects each consensus sequence with
 the help of [TE+Aid](https://github.com/clemgoub/TE-Aid) plots and a multiple
 sequence alignment (MSA) of its genomic copies.
 
+When _de novo_ TE discovery finishes, the raw library is created with the suffix
+`-rawLib.fa`, prefixed with the tools that were run (e.g. `RM2-Heliano-rawLib.fa`
+when RM2 and Heliano were run, `RM2-rawLib.fa` if only RM2 was run).
+
+<!-- TODO: GIF uploading data and selecting an assembly to curate -->
+
 The body of the section is divided into five tabs:
 
 | Tab | Purpose | Help |

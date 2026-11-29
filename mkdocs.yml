@@ -7,7 +7,7 @@ repo_url: https://github.com/GonzalezLab/TEamo
 docs_dir: docs
 
 theme:
-  name: material
+  name: readthedocs
   palette:
     - scheme: default
       primary: teal
@@ -45,16 +45,15 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Installation: installation.md
-  - Run the app: runningApp.md
-  - App Manual:
-      - Overview: appManual/overview.md
-      - TE discovery: appManual/teDiscovery.md
-      - TE curation: 
-          - Overview: appManual/teCuration.md
-          - Automatic pipelines: appManual/pipelineHelp.md
-          - Manual inspection: appManual/manualInspectionHelp.md
-          - Finalize curation: appManual/finalCurationHelp.md
-      - TE annotation: appManual/teAnnotation.md
+  - User's guide:
+      - Run the app: userGuide/runningApp.md
+      - TE discovery: userGuide/teDiscovery.md
+      - TE curation:
+          - Curation module: userGuide/teCuration.md
+          - Automatic pipelines: userGuide/pipelineHelp.md
+          - Manual inspection: userGuide/manualInspectionHelp.md
+          - Finalize curation: userGuide/finalCurationHelp.md
+      - TE annotation: userGuide/teAnnotation.md
       - Toy datasets: toyData.md
   - How To's:
       - Overview: how_to/overview.md

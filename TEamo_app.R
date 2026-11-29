@@ -722,7 +722,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/appManual/pipelineHelp.md"
+    , md_path = "docs/userGuide/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
@@ -741,7 +741,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/appManual/pipelineHelp.md"
+    , md_path = "docs/userGuide/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
@@ -760,7 +760,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/appManual/pipelineHelp.md"
+    , md_path = "docs/userGuide/pipelineHelp.md"
     , mchDb = fileNames$teMchTmpDb
     , currentAssembly = currentAssembly
   )
@@ -784,7 +784,7 @@ initMainServer <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showProgress = FALSE
-    , md_path = "docs/appManual/finalCurationHelp.md"
+    , md_path = "docs/userGuide/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
     , currentAssembly = currentAssembly
   )
@@ -799,7 +799,7 @@ initMainServer <- function(input, output, session) {
     nCores = nCores(),
     mchStatus = mchStatus,
     currentAssembly = currentAssembly,
-    md_path = "docs/appManual/teAnnotation.md"
+    md_path = "docs/userGuide/teAnnotation.md"
   )
 
   ###-

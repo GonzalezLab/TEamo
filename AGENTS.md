@@ -167,7 +167,7 @@ with toy data (or the `Training/` libraries) and exercising the affected tab.
   `envs/` and to `teamoModuleRequirements`, never to `r-requirements.txt`.
 - TE classification uses `orozco_classification-2024_mchelper.csv` (`;`-separated,
   Class/Order/Superfamily).
-- User-facing help shown in the app comes from `docs/appManual/*.md` (rendered via
+- User-facing help shown in the app comes from `docs/userGuide/*.md` (rendered via
   `modules/infoButton.R`), so editing those files changes in-app text too.
 - Upload size limit: `fileSizeLimit` (GB) in `TEamo_app.R`.
 

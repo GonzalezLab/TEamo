@@ -7,6 +7,9 @@ Each manual curation (MC) tab has the same layout:
 - **Main panel** (right) with an interactive plot of the **library composition**:
   number of consensus sequences per TE classification in each of the libraries
   involved in the step.
+
+![TE curation step overview](imgs/TEammo-2_TE-curation_1stMC.png)
+
 - **Manual inspection panel** (bottom), shown once the step pipeline has
   finished. See [Manual inspection](manualInspectionHelp.md).
 
@@ -61,7 +64,9 @@ whether to run MCHelper:
 
 **Step 1: MCHelper automatic curation**
 
-MCHelper runs in fully automated mode (parameters: `-r A -a F`). The automatically
+MCHelper runs in fully automated mode (parameters: `-r A -a F`): it discards the
+TE candidates with a bad structure and gives an automatic classification to each
+model. The automatically
 curated library is
 `data/<species>/<strain>/MCH_output/AutoCurated/curated_sequences_NR.fa`.
 
