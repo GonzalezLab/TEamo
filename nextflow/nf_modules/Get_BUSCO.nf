@@ -2,7 +2,7 @@ process Get_BUSCO {
     tag "$meta.busco_db"
     label 'process_low'
 
-    conda '/hddraid5/home/dmckeown/.conda/envs/TEamo'
+    label 'teamo_env'
 
     storeDir "${params.outdir}/BUSCO_libs"
 

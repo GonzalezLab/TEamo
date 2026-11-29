@@ -1,6 +1,7 @@
 process Heliano {
     tag "$meta.id"
     label 'process_medium'
+    label 'teamo_env'
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/RM2_output"
 

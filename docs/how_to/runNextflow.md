@@ -56,6 +56,7 @@ with conda/mamba profiles as they need to be created by nextflow.
 | `--mem_per_cpu` | Amount of memory assigned per thread (default: 2.GB)  |
 | `--heliano` | If true, Heliano will also be run (default: true) |
 | `--hite` | If true, HiTE will be run (default: true) |
+| `--teamo_env` | Path to the existing TEamo conda environment (default: the active env if it is TEamo, otherwise `<conda base>/envs/TEamo`) |
 | `-stub-run` | Nextflow built-in option for development/testing; executes `stub:` blocks for quicker test runs |
 
 ### Running the example test pipeline
