@@ -2,45 +2,61 @@
 #
 # Configure TEamo dependencies.
 #
-# By default a MINIMAL installation is performed, using only the TEamo conda
-# environment (TEamo.yml). This is enough to run the whole app:
-#   - TE discovery: RepeatModeler2 + Heliano (both run inside the TEamo env)
-#   - TE curation:  MCHelper + TE-Aid (+ MCHelper databases and Pfam HMMs)
-#   - TE annotation: RepeatMasker + OneCodeToFindThemAll + JBrowseR
+# Everything is installed in a single conda environment, TEamo, built in layers.
+# By default only the "curator" layer is installed (TEamo.yml): the app plus
+# the TE curation tools (MCHelper + TE-Aid, MCHelper databases and Pfam HMMs).
+# Other modules are opt-in and can be added later by re-running the script:
 #
-# The Nextflow batch pipeline (nextflow/) is optional. It needs an extra conda
-# environment for HiTE and is only configured when requested with --nextflow.
+#   --discovery    TE discovery: RepeatModeler2 + Heliano  (envs/discovery.yml)
+#   --annotation   TE annotation: RepeatMasker + OneCodeToFindThemAll + JBrowseR
+#                  (envs/annotation.yml)
+#   --nextflow     Nextflow batch pipeline (envs/pipeline.yml) + HiTE env;
+#                  implies --discovery
+#   --all          all of the above
+#   -h, --help     show this help
 #
 # Usage:
-#   bash configure.sh               # minimal install (TEamo env only)
-#   bash configure.sh --nextflow    # also configure the Nextflow pipeline + HiTE env
-#   bash configure.sh -h            # show help
+#   bash configure.sh                           # curator install (default)
+#   bash configure.sh --discovery --annotation  # add modules to an existing install
 #
-# Deprecated (kept for backwards compatibility):
-#   -n true   same as --nextflow
-#   -n false  same as the default minimal install
+# The app detects which modules are configured at startup.
+# Deprecated: '-n true' == --nextflow, '-n false' == default.
 
 set -e
 
 usage() {
-    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 # ---- Parse arguments --------------------------------------------------------
+DISCOVERY=false
+ANNOTATION=false
 NF_MODULE=false
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --nextflow|--full)
+        --discovery)
+            DISCOVERY=true
+            shift
+            ;;
+        --annotation)
+            ANNOTATION=true
+            shift
+            ;;
+        --nextflow)
             NF_MODULE=true
+            shift
+            ;;
+        --all|--full)
+            DISCOVERY=true; ANNOTATION=true; NF_MODULE=true
             shift
             ;;
         -n)
             case "${2:-}" in
                 true)  NF_MODULE=true ;;
-                false) NF_MODULE=false ;;
+                false) ;;
                 *) echo "ERROR: -n expects 'true' or 'false'" >&2; exit 1 ;;
             esac
-            echo "WARNING: '-n' is deprecated, use '--nextflow' instead (minimal install is now the default)" >&2
+            echo "WARNING: '-n' is deprecated, use '--nextflow' instead (curator install is now the default)" >&2
             shift 2
             ;;
         -h|--help)
@@ -54,6 +70,11 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
 done
+
+# The Nextflow pipeline runs TE discovery
+if $NF_MODULE; then
+    DISCOVERY=true
+fi
 
 # Run from the repository root regardless of where the script is called from
 cd "$(dirname "$0")"
@@ -91,21 +112,39 @@ fi
 
 echo "Using solver: $SOLVER"
 
+# 'conda env create/update' are non-interactive; mamba >= 2 needs -y to skip the prompt
+YES_FLAG=""
+[ "$SOLVER" = "mamba" ] && YES_FLAG="-y"
+
 # Returns 0 if a conda environment with the given name exists
 env_exists() {
     # Match on the env path (last column): mamba >= 2 shows symlinked envs with odd names
     $SOLVER env list | awk '{print $NF}' | grep -q "/envs/$1$"
 }
 
-# ---- TEamo environment ------------------------------------------------------
+# Returns 0 if all the given commands are available inside the TEamo env
+teamo_has() {
+    $SOLVER run -n TEamo bash -c 'for c in "$@"; do command -v "$c" >/dev/null 2>&1 || exit 1; done' _ "$@" >/dev/null 2>&1
+}
+
+# Returns 0 if all the given R packages are installed in the TEamo env
+teamo_has_rpkg() {
+    $SOLVER run -n TEamo Rscript -e 'quit(status = !all(sapply(commandArgs(TRUE), requireNamespace, quietly = TRUE)))' "$@" >/dev/null 2>&1
+}
+
+# Add a module layer (envs/<layer>.yml) to the TEamo env
+add_layer() {
+    echo "Adding module '$1' to the TEamo environment (envs/$1.yml)..."
+    $SOLVER env update $YES_FLAG -n TEamo -f "envs/$1.yml"
+    $SOLVER clean --all --yes
+}
+
+# ---- TEamo environment (core + TE curation) ---------------------------------
 
 if env_exists TEamo; then
     echo "TEamo environment exists"
 else
     echo "Creating TEamo environment from TEamo.yml (this might take a while)..."
-    # 'conda env create' is non-interactive; mamba >= 2 needs -y to skip the prompt
-    YES_FLAG=""
-    [ "$SOLVER" = "mamba" ] && YES_FLAG="-y"
     $SOLVER env create $YES_FLAG -n TEamo -f TEamo.yml
     $SOLVER clean --all --yes
     echo "TEamo environment created"
@@ -113,32 +152,68 @@ fi
 
 # ---- TE-Aid (TE curation) ---------------------------------------------------
 
-if command -v TE-Aid >/dev/null 2>&1; then
-    echo "TE-Aid is available"
-else
-    TE_AID_PATH="$(pwd -P)/TE-Aid"
-    BASHRC_PATH_LINE="export PATH=\"\$PATH:$TE_AID_PATH\""
-    if grep -Fqx "$BASHRC_PATH_LINE" ~/.bashrc 2>/dev/null; then
-        echo "TE-Aid path already present in ~/.bashrc"
+# Install a wrapper in the TEamo env bin/ so TE-Aid is on the PATH whenever the
+# env is active (or used through 'conda run'), without editing ~/.bashrc.
+# A symlink is not enough: TE-Aid finds its R scripts via BASH_SOURCE.
+# The wrapper is rewritten on every run in case the repository was moved.
+TEAMO_PREFIX=$($SOLVER run -n TEamo bash -c 'echo "$CONDA_PREFIX"')
+TE_AID_SCRIPT="$(pwd -P)/TE-Aid/TE-Aid"
+if [ -z "$TEAMO_PREFIX" ] || [ ! -d "$TEAMO_PREFIX/bin" ]; then
+    echo "ERROR: could not locate the TEamo environment to install TE-Aid" >&2
+    exit 1
+fi
+if [ ! -f "$TE_AID_SCRIPT" ]; then
+    echo "ERROR: $TE_AID_SCRIPT not found. Clone TEamo with --recurse-submodules" >&2
+    exit 1
+fi
+cat > "$TEAMO_PREFIX/bin/TE-Aid" <<EOF
+#!/usr/bin/env bash
+# Generated by TEamo configure.sh: runs the TE-Aid submodule
+exec bash "$TE_AID_SCRIPT" "\$@"
+EOF
+chmod +x "$TEAMO_PREFIX/bin/TE-Aid"
+echo "TE-Aid installed in the TEamo environment ($TEAMO_PREFIX/bin/TE-Aid)"
+
+# ---- Optional: TE discovery (RepeatModeler2 + Heliano) ----------------------
+
+if $DISCOVERY; then
+    if teamo_has BuildDatabase RepeatModeler gt rnabob dialign2-2 && teamo_has_rpkg seqinr bedtoolsr; then
+        echo "Module 'discovery' already installed in the TEamo environment"
     else
-        printf '%s\n' "$BASHRC_PATH_LINE" >> ~/.bashrc
-        echo "TE-Aid added to the path"
+        add_layer discovery
     fi
+
+    if [ -x "heliano/bin/heliano" ] && [ -x "heliano/bin/heliano_cons" ]; then
+        echo "Heliano already configured"
+    else
+        echo "Configuring Heliano"
+        (cd heliano && $SOLVER run -n TEamo bash configure.sh)
+    fi
+else
+    echo "Skipping TE discovery (run 'bash configure.sh --discovery' to enable it)"
 fi
 
-# ---- Heliano (TE discovery, runs inside the TEamo env) ----------------------
+# ---- Optional: TE annotation (RepeatMasker + OneCode + JBrowseR) ------------
 
-if [ -x "heliano/bin/heliano" ] && [ -x "heliano/bin/heliano_cons" ]; then
-    echo "Heliano already configured"
+if $ANNOTATION; then
+    if teamo_has RepeatMasker perl && teamo_has_rpkg JBrowseR; then
+        echo "Module 'annotation' already installed in the TEamo environment"
+    else
+        add_layer annotation
+    fi
 else
-    echo "Configuring Heliano"
-    (cd heliano && $SOLVER run -n TEamo bash configure.sh)
+    echo "Skipping TE annotation (run 'bash configure.sh --annotation' to enable it)"
 fi
 
 # ---- Optional: Nextflow pipeline + HiTE environment -------------------------
 
 if $NF_MODULE; then
     echo "Configuring Nextflow pipeline (optional module)"
+    if teamo_has nextflow datasets seqkit; then
+        echo "Module 'pipeline' already installed in the TEamo environment"
+    else
+        add_layer pipeline
+    fi
 
     # Sync nextflow.config useMamba setting with the available solver
     # Use perl -i for portable in-place editing (works on macOS and Linux)
@@ -153,7 +228,6 @@ if $NF_MODULE; then
 
     CONDA_PREFIX=$(conda info --base)
 
-    # Nextflow is shipped in the TEamo environment
     # Pre-build the HiTE environment in the Nextflow conda cache
     $SOLVER run -n TEamo nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config
     $SOLVER clean --all --yes

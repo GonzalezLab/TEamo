@@ -11,7 +11,5 @@ Biostrings
 tidyr
 DT
 rvest
-seqinr
 markdown
-JBrowseR
 Rsamtools

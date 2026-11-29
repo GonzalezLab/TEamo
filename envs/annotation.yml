@@ -1,0 +1,12 @@
+# TE annotation module: RepeatMasker, OneCodeToFindThemAll and the JBrowse2 viewer.
+# Installed into the TEamo env with: bash configure.sh --annotation
+name: TEamo
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - repeatmasker
+  - rmblast
+  - trf
+  - perl
+  - r-jbrowser

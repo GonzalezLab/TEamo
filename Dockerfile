@@ -26,14 +26,16 @@ RUN mamba create -f TEamo.yml && mamba clean --all --yes
 COPY . /opt/TEamo 
 WORKDIR /opt/TEamo
 
-# Add TE+Aid to path
-ENV PATH="$PATH:/opt/TEamo/TE-Aid/"
-
 RUN echo "conda activate TEamo" >> /root/.bashrc
 
-# Minimal install (TEamo env only): configures Heliano, TE-Aid and MCHelper databases.
-# The TEamo env already exists, so it is not recreated.
-RUN bash configure.sh
+# Modules to install on top of the curator (TE curation) base, passed to configure.sh.
+#   docker build -t teamo:curator .                                   # default
+#   docker build --build-arg TEAMO_MODULES="--all" -t teamo:full .    # every module
+#   docker build --build-arg TEAMO_MODULES="--discovery --annotation" .
+# The TEamo env already exists, so configure.sh only adds the requested layers
+# (envs/*.yml), TE-Aid and the MCHelper databases.
+ARG TEAMO_MODULES=""
+RUN bash configure.sh ${TEAMO_MODULES}
 RUN mamba run -n TEamo npm install --prefix node
 
 EXPOSE 3001

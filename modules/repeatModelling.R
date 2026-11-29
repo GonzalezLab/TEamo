@@ -48,16 +48,27 @@ repeatModellingServer <- function(id, fileNames, masterTable, selectedRow, modal
           )
           , tags$a("RepeatModeler2 from Dfam consortium. Mandatory for a broad repetitive elements library", href = "https://www.pnas.org/doi/10.1073/pnas.1921046117", target = "_blank")
         )
-        , checkboxGroupInput(
-          inputId = ns("repeatTools"), label = "Optional repeat finding tools"
-          , choiceValues = list(
-            "Heliano"
+        , if (isTeamoModuleAvailable("heliano")) {
+          checkboxGroupInput(
+            inputId = ns("repeatTools"), label = "Optional repeat finding tools"
+            , choiceValues = list(
+              "Heliano"
+            )
+            , choiceNames = list(
+              tags$a("Heliano for helitron-like enrichment", href = "https://doi.org/10.1093/nar/gkae679", target = "_blank")
+            )
+            , selected = c("Heliano")  # Only select values from choiceValues
           )
-          , choiceNames = list(
-            tags$a("Heliano for helitron-like enrichment", href = "https://doi.org/10.1093/nar/gkae679", target = "_blank")
+        } else {
+          tags$div(
+            tags$label("Optional repeat finding tools")
+            , p(
+              icon("triangle-exclamation"), " Heliano is not configured (missing: "
+              , paste(teamoModules$heliano$missing, collapse = ", ")
+              , "). Run ", code("bash configure.sh --discovery"), " and restart the app to enable it."
+            )
           )
-          , selected = c("Heliano")  # Only select values from choiceValues
-        )
+        }
       )
       , footer = tagList(
         actionButton(ns("repRun"), label = "Run")

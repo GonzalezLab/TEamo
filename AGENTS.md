@@ -87,23 +87,47 @@ There is **no database**: pipeline state is derived from the **filesystem**.
 - The custom MCHelper reference DB may be extended by users in `data/db/`
   (`initFiles()` prefers it over the bundled one).
 
+### Optional modules — detection and gating
+
+- `R/teamoModules.R` declares what each module needs (`teamoModuleRequirements`:
+  executables looked up inside the TEamo env, files, R packages) and
+  `detectTeamoModules()` checks it once at startup into the global `teamoModules`
+  (printed to the console). Modules: `curation`, `discovery`, `heliano`, `annotation`.
+- Gate any action that needs an optional module with
+  `if (!requireTeamoModule("<module>")) return()` (shows the "not configured" modal
+  with the `configure.sh` flag); use `isTeamoModuleAvailable()` for silent checks.
+  Sidebar items use `moduleMenuItem()` to show a *not configured* badge.
+- `r-requirements.txt` holds only core packages (hard `require` at startup).
+  Optional packages (JBrowseR) are attached in `TEamo_app.R` only if installed;
+  never `library()` them at the top of a module file.
+- Curator-only installs start curation by uploading a raw library: `fileUpload.R`
+  writes `User-rawLib.fa` plus a placeholder `-rmod.log`, giving status 2.
+
 ## External dependencies
 
 - **Git submodules** (forks under `AdriTara/` for MCHelper, OneCodeToFindThemAll,
   TE-Aid; upstream for heliano and HiTE). Clone with `--recurse-submodules`. Do not
   edit submodule code from this repo unless the task is explicitly about that fork.
-- **Conda env `TEamo`** (`TEamo.yml`): R + Shiny stack, Python sci/bio stack,
-  BLAST/HMMER/MAFFT/CD-HIT, RepeatModeler/RepeatMasker, BUSCO, Nextflow, Node.
-  R code calls tools with `system2("conda", c("run -n TEamo --no-capture-output", ...))`
-  or plain `system2()` assuming the env is active. The app only needs this env.
-- **`configure.sh [--nextflow]`** — by default a **minimal install**: installs
-  mamba/conda if needed, creates the `TEamo` env from `TEamo.yml`, adds TE-Aid to
-  PATH, configures Heliano (inside `TEamo`), unpacks MCHelper DBs and downloads
-  Pfam35.0 HMMs. `--nextflow` additionally configures the Nextflow pipeline and the
-  separate `HiTE` env (via `nextflow/nf_modules/install.nf`); HiTE is only used by
-  the pipeline, not by the app. `-n true|false` is a deprecated alias.
-- **Docker** — `Dockerfile` builds from miniforge, creates the env, runs
-  `configure.sh` (minimal), exposes 3001. Images: `atsanchez/teamo:test`,
+- **Conda env `TEamo`**, built in layers (one env, no per-module envs):
+  `TEamo.yml` = core app + TE curation ("curator": R/Shiny, Node, MCHelper/TE-Aid
+  tools, BUSCO); `envs/discovery.yml` (RepeatModeler2, Heliano deps),
+  `envs/annotation.yml` (RepeatMasker, perl, JBrowseR), `envs/pipeline.yml`
+  (Nextflow, ncbi-datasets, seqkit). R code calls tools with
+  `system2("conda", c("run -n TEamo --no-capture-output", ...))` or plain
+  `system2()` assuming the env is active. Add new tools to the layer of the module
+  that uses them, and to `teamoModuleRequirements` (see below).
+- **`configure.sh [--discovery] [--annotation] [--nextflow] [--all]`** — default is
+  the **curator install**: installs mamba/conda if needed, creates `TEamo` from
+  `TEamo.yml`, installs a `TE-Aid` wrapper in the env's `bin/` (on PATH whenever
+  the env is active, no `~/.bashrc` edits), unpacks MCHelper DBs and downloads Pfam35.0 HMMs.
+  Each flag runs `env update` with its layer (idempotent, can be added later);
+  `--discovery` also builds `heliano/bin`; `--nextflow` implies `--discovery` and
+  also creates the separate `HiTE` env (via `nextflow/nf_modules/install.nf`; HiTE
+  is only used by the pipeline). `-n true|false` is a deprecated alias.
+- **Docker** — `Dockerfile` builds from miniforge, creates the env and runs
+  `configure.sh ${TEAMO_MODULES}` (build arg, default curator), exposes 3001.
+- **Nextflow modules** run in the existing TEamo env through the `teamo_env` label
+  (`params.teamo_env`, overridable with `--teamo_env`); never hardcode env paths. Images: `atsanchez/teamo:test`,
   `atsanchez/teamo:training-dmel`.
 
 ## Running
@@ -136,8 +160,9 @@ with toy data (or the `Training/` libraries) and exercising the affected tab.
   `reactiveVal` (`mchStatus`).
 - Because files are `source()`d into the global env, **function names must be
   globally unique** across `R/`, `modules/` and `TEamo_functions.R`.
-- New R packages: add to `r-requirements.txt` **and** to `TEamo.yml` (as
-  `r-<pkg>` / `bioconductor-<pkg>`).
+- New R packages: core ones go to `r-requirements.txt` **and** `TEamo.yml` (as
+  `r-<pkg>` / `bioconductor-<pkg>`); module-only ones go to the module layer in
+  `envs/` and to `teamoModuleRequirements`, never to `r-requirements.txt`.
 - TE classification uses `orozco_classification-2024_mchelper.csv` (`;`-separated,
   Class/Order/Superfamily).
 - User-facing help shown in the app comes from `docs/appManual/*.md` (rendered via
@@ -168,5 +193,5 @@ with toy data (or the `Training/` libraries) and exercising the affected tab.
 | `docs/`, `mkdocs.yml` | MkDocs documentation and in-app help |
 | `Training/`, `Training_libs/` | Raw TE libraries and samplesheet for training sessions |
 | `MCHelper/`, `TE-Aid/`, `heliano/`, `HiTE/`, `OneCodeToFindThemAll/` | Git submodules (external tools) |
-| `configure.sh`, `Dockerfile`, `TEamo.yml`, `r-requirements.txt` | Environment setup |
+| `configure.sh`, `Dockerfile`, `TEamo.yml`, `envs/`, `r-requirements.txt` | Environment setup (core + optional module layers) |
 | `samplesheet_*.tsv` | Nextflow input examples |
