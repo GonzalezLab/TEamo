@@ -17,6 +17,13 @@ it can be configured for any other systems (we thank a lot PR!).
 
 ## Usage
 
+0. Configure the pipeline (only once). The default `configure.sh` performs a
+minimal installation without the Nextflow pipeline and HiTE, so run:
+
+```
+bash configure.sh --nextflow
+```
+
 1. Activate conda environment
 
 ```

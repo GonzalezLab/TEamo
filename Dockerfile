@@ -26,16 +26,14 @@ RUN mamba create -f TEamo.yml && mamba clean --all --yes
 COPY . /opt/TEamo 
 WORKDIR /opt/TEamo
 
-# Compile heliano
-RUN cd heliano && mamba run -n TEamo bash configure.sh
-
 # Add TE+Aid to path
 ENV PATH="$PATH:/opt/TEamo/TE-Aid/"
 
 RUN echo "conda activate TEamo" >> /root/.bashrc
 
-# Prepare databases and other pkgs
-RUN bash configure.sh -n false
+# Minimal install (TEamo env only): configures Heliano, TE-Aid and MCHelper databases.
+# The TEamo env already exists, so it is not recreated.
+RUN bash configure.sh
 RUN mamba run -n TEamo npm install --prefix node
 
 EXPOSE 3001

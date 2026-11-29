@@ -1,18 +1,64 @@
 #!/usr/bin/env bash
+#
+# Configure TEamo dependencies.
+#
+# By default a MINIMAL installation is performed, using only the TEamo conda
+# environment (TEamo.yml). This is enough to run the whole app:
+#   - TE discovery: RepeatModeler2 + Heliano (both run inside the TEamo env)
+#   - TE curation:  MCHelper + TE-Aid (+ MCHelper databases and Pfam HMMs)
+#   - TE annotation: RepeatMasker + OneCodeToFindThemAll + JBrowseR
+#
+# The Nextflow batch pipeline (nextflow/) is optional. It needs an extra conda
+# environment for HiTE and is only configured when requested with --nextflow.
+#
+# Usage:
+#   bash configure.sh               # minimal install (TEamo env only)
+#   bash configure.sh --nextflow    # also configure the Nextflow pipeline + HiTE env
+#   bash configure.sh -h            # show help
+#
+# Deprecated (kept for backwards compatibility):
+#   -n true   same as --nextflow
+#   -n false  same as the default minimal install
 
-# Install nextflow module by default
-NF_MODULE=true
-while getopts n: flag
-do
-    case "${flag}" in
+set -e
 
-        n) NF_MODULE=${OPTARG};;
+usage() {
+    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+# ---- Parse arguments --------------------------------------------------------
+NF_MODULE=false
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --nextflow|--full)
+            NF_MODULE=true
+            shift
+            ;;
+        -n)
+            case "${2:-}" in
+                true)  NF_MODULE=true ;;
+                false) NF_MODULE=false ;;
+                *) echo "ERROR: -n expects 'true' or 'false'" >&2; exit 1 ;;
+            esac
+            echo "WARNING: '-n' is deprecated, use '--nextflow' instead (minimal install is now the default)" >&2
+            shift 2
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            usage
+            exit 1
+            ;;
     esac
 done
 
-# Setup conda and conda environment
+# Run from the repository root regardless of where the script is called from
+cd "$(dirname "$0")"
 
-## Define solver
+# ---- Setup conda / mamba ----------------------------------------------------
 
 if command -v mamba >/dev/null 2>&1; then
     echo "mamba is available"
@@ -22,7 +68,7 @@ elif command -v conda >/dev/null 2>&1; then
     echo "conda is available"
     echo "Attempting to install mamba from conda-forge..."
 
-    conda install -y -n base -c conda-forge mamba >/dev/null 2>&1
+    conda install -y -n base -c conda-forge mamba >/dev/null 2>&1 || true
 
     if command -v mamba >/dev/null 2>&1; then
         echo "mamba installed successfully"
@@ -35,9 +81,7 @@ elif command -v conda >/dev/null 2>&1; then
 else
     echo "Neither conda nor mamba is installed"
     curl -L -O "https://github.com/conda-forge/miniforge/releases/latest/download/Miniforge3-$(uname)-$(uname -m).sh"
-    bash Miniforge3-$(uname)-$(uname -m).sh -b -c
-    source ~/.bashrc
-    # exit 1
+    bash Miniforge3-$(uname)-$(uname -m).sh -b
     # Load conda manually (important!)
     CONDA_PATH="$HOME/miniforge3"
     source "$CONDA_PATH/etc/profile.d/conda.sh"
@@ -47,57 +91,27 @@ fi
 
 echo "Using solver: $SOLVER"
 
-if $NF_MODULE; then 
-	echo "Configuring nextflow dependency"
+# Returns 0 if a conda environment with the given name exists
+env_exists() {
+    # Match on the env path (last column): mamba >= 2 shows symlinked envs with odd names
+    $SOLVER env list | awk '{print $NF}' | grep -q "/envs/$1$"
+}
 
-# Sync nextflow.config useMamba setting with the available solver
-# Use perl -i for portable in-place editing (works on macOS and Linux)
-NF_CONFIG="nextflow/nextflow.config"
-if [ "$SOLVER" = "mamba" ]; then
-    perl -i -pe 's/useMamba\s*=\s*false/useMamba = true/' "$NF_CONFIG"
-    echo "nextflow.config: useMamba set to true"
-else
-    perl -i -pe 's/useMamba\s*=\s*true/useMamba = false/' "$NF_CONFIG"
-    echo "nextflow.config: useMamba set to false (mamba not available)"
-fi
+# ---- TEamo environment ------------------------------------------------------
 
-CONDA_PREFIX=$(conda info --base)
-## Check nextflow installation
-if command -v nextflow >/dev/null 2>&1; then
-  echo "Nextflow is present in the path"
-else
-  echo "Nextflow is not present in the path, installing it in base conda environment"
-  $SOLVER install -y bioconda::nextflow && $SOLVER clean --all --yes
-fi
-# This is just to create the conda environments, heliano fails as has not been configured yet
-$SOLVER run -n base nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config && $SOLVER clean --all --yes
-echo "Created conda environments using nextflow"
-
-TEamo_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 1)
-HiTE_env_path=$(ls -td ~/.nextflow/conda/env-* | head -n 2 | tail -n 1)
-
-## temporary setting
-CONDA_VERBOSITY=1
-
-## Check for TEamo env
-
-if $SOLVER list --name TEamo >/dev/null 2>&1; then
+if env_exists TEamo; then
     echo "TEamo environment exists"
 else
-    echo "TEamo environment does not exist, symlink it to nextflow conda environment"
-    ln -s $TEamo_env_path $CONDA_PREFIX/envs/TEamo
+    echo "Creating TEamo environment from TEamo.yml (this might take a while)..."
+    # 'conda env create' is non-interactive; mamba >= 2 needs -y to skip the prompt
+    YES_FLAG=""
+    [ "$SOLVER" = "mamba" ] && YES_FLAG="-y"
+    $SOLVER env create $YES_FLAG -n TEamo -f TEamo.yml
+    $SOLVER clean --all --yes
+    echo "TEamo environment created"
 fi
 
-## Check for HiTE env
-
-if $SOLVER list --name HiTE >/dev/null 2>&1; then
-    echo "HiTE environment exists"
-else
-    echo "HiTE environment does not exist, symlink it to nextflow conda environment"
-    ln -s $HiTE_env_path $CONDA_PREFIX/envs/HiTE
-fi
-
-# Setup TE+Aid
+# ---- TE-Aid (TE curation) ---------------------------------------------------
 
 if command -v TE-Aid >/dev/null 2>&1; then
     echo "TE-Aid is available"
@@ -111,24 +125,61 @@ else
         echo "TE-Aid added to the path"
     fi
 fi
-# Setup Heliano
-echo "Configuring Heliano"
-cd heliano && $SOLVER run -n TEamo bash configure.sh
-cd ..
 
-# Setup HiTE
+# ---- Heliano (TE discovery, runs inside the TEamo env) ----------------------
 
-$SOLVER run -n HiTE python HiTE/configure.py
-### This exports the executables from HiTE to the user PATH, needs to source it
-source ~/.bashrc
-
+if [ -x "heliano/bin/heliano" ] && [ -x "heliano/bin/heliano_cons" ]; then
+    echo "Heliano already configured"
 else
-	echo "Skipping nextflow module install"
+    echo "Configuring Heliano"
+    (cd heliano && $SOLVER run -n TEamo bash configure.sh)
 fi
 
-# Setup MCHelper databases
+# ---- Optional: Nextflow pipeline + HiTE environment -------------------------
 
-# --- Check for MCHelper databases ---
+if $NF_MODULE; then
+    echo "Configuring Nextflow pipeline (optional module)"
+
+    # Sync nextflow.config useMamba setting with the available solver
+    # Use perl -i for portable in-place editing (works on macOS and Linux)
+    NF_CONFIG="nextflow/nextflow.config"
+    if [ "$SOLVER" = "mamba" ]; then
+        perl -i -pe 's/useMamba\s*=\s*false/useMamba = true/' "$NF_CONFIG"
+        echo "nextflow.config: useMamba set to true"
+    else
+        perl -i -pe 's/useMamba\s*=\s*true/useMamba = false/' "$NF_CONFIG"
+        echo "nextflow.config: useMamba set to false (mamba not available)"
+    fi
+
+    CONDA_PREFIX=$(conda info --base)
+
+    # Nextflow is shipped in the TEamo environment
+    # Pre-build the HiTE environment in the Nextflow conda cache
+    $SOLVER run -n TEamo nextflow run nextflow/nf_modules/install.nf -c nextflow/nextflow.config
+    $SOLVER clean --all --yes
+    echo "Created HiTE conda environment using nextflow"
+
+    if env_exists HiTE; then
+        echo "HiTE environment exists"
+    else
+        # Locate the HiTE env in the Nextflow cache (the only one with tensorflow installed)
+        HiTE_env_path=$(ls -d ~/.nextflow/conda/env-*/conda-meta/tensorflow-[0-9]*.json 2>/dev/null | head -n 1 | xargs -r dirname | xargs -r dirname)
+        if [ -z "$HiTE_env_path" ]; then
+            echo "ERROR: could not find the HiTE environment in ~/.nextflow/conda" >&2
+            exit 1
+        fi
+        echo "HiTE environment does not exist, symlink it to nextflow conda environment ($HiTE_env_path)"
+        ln -s "$HiTE_env_path" "$CONDA_PREFIX/envs/HiTE"
+    fi
+
+    # This exports the executables from HiTE to the user PATH (open a new shell to use them)
+    $SOLVER run -n HiTE python HiTE/configure.py
+else
+    echo "Skipping Nextflow pipeline and HiTE (run 'bash configure.sh --nextflow' to enable them)"
+fi
+
+# ---- MCHelper databases (TE curation) ---------------------------------------
+
 if [ ! -f "MCHelper/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
 

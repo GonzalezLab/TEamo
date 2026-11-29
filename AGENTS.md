@@ -95,13 +95,15 @@ There is **no database**: pipeline state is derived from the **filesystem**.
 - **Conda env `TEamo`** (`TEamo.yml`): R + Shiny stack, Python sci/bio stack,
   BLAST/HMMER/MAFFT/CD-HIT, RepeatModeler/RepeatMasker, BUSCO, Nextflow, Node.
   R code calls tools with `system2("conda", c("run -n TEamo --no-capture-output", ...))`
-  or plain `system2()` assuming the env is active. A separate `HiTE` env is created
-  by `configure.sh`.
-- **`configure.sh [-n false]`** — installs mamba/conda if needed, creates envs via
-  `nextflow/nf_modules/install.nf`, configures Heliano/HiTE, adds TE-Aid to PATH,
-  unpacks MCHelper DBs and downloads Pfam35.0 HMMs. `-n false` skips the Nextflow part.
+  or plain `system2()` assuming the env is active. The app only needs this env.
+- **`configure.sh [--nextflow]`** — by default a **minimal install**: installs
+  mamba/conda if needed, creates the `TEamo` env from `TEamo.yml`, adds TE-Aid to
+  PATH, configures Heliano (inside `TEamo`), unpacks MCHelper DBs and downloads
+  Pfam35.0 HMMs. `--nextflow` additionally configures the Nextflow pipeline and the
+  separate `HiTE` env (via `nextflow/nf_modules/install.nf`); HiTE is only used by
+  the pipeline, not by the app. `-n true|false` is a deprecated alias.
 - **Docker** — `Dockerfile` builds from miniforge, creates the env, runs
-  `configure.sh -n false`, exposes 3001. Images: `atsanchez/teamo:test`,
+  `configure.sh` (minimal), exposes 3001. Images: `atsanchez/teamo:test`,
   `atsanchez/teamo:training-dmel`.
 
 ## Running

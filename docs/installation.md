@@ -45,10 +45,20 @@ git clone --recurse-submodules git@github.com:AdriTara/TEamo.git
 ```
 
 **2. Execute configuration script**. This might take a while, as the script will
-install miniforge (if no conda installation), create the necessary conda environments
-(for HiTE and TEamo), configure all dependencies and prepare all databases needed by MCHelper.
+install miniforge (if no conda installation), create the `TEamo` conda environment,
+configure Heliano and TE-Aid, and prepare all databases needed by MCHelper.
+This minimal installation is enough to run every module of the app
+(TE discovery, TE curation and TE annotation).
 
 ```bash
 cd TEamo
 bash configure.sh
+```
+
+**3. (Optional) Configure the Nextflow pipeline.** The [Nextflow module](how_to/runNextflow.md)
+for batch processing additionally uses HiTE, which needs its own conda environment.
+It is not installed by default; enable it with:
+
+```bash
+bash configure.sh --nextflow
 ```
