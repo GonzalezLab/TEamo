@@ -799,7 +799,7 @@ initMainServer <- function(input, output, session) {
     nCores = nCores(),
     mchStatus = mchStatus,
     currentAssembly = currentAssembly,
-    md_path = "docs/appManual/annotationHelp.md"
+    md_path = "docs/appManual/teAnnotation.md"
   )
 
   ###-

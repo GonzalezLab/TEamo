@@ -21,6 +21,29 @@ supporting evidence, and record curation decisions.
 
 ## How does the workflow work?
 
+TEamo is organised in three modules (sidebar sections):
+
+- **[TE discovery](appManual/teDiscovery.md)** (A): generates a raw library of
+  repetitive elements from a genome assembly with _de novo_ TE discovery tools
+  (RepeatModeler2 and HELIANO from the app; HiTE is also available in the
+  [Nextflow pipeline](how_to/runNextflow.md)).
+- **[TE curation](appManual/teCuration.md)** (B): curates the raw library with
+  MCHelper and TE+Aid. It consists of an automatic curation with MCHelper followed
+  by manual curation steps, and produces a curated TE library.
+- **[TE annotation](appManual/teAnnotation.md)** (C): annotates the TEs in the
+  genome assembly with RepeatMasker and OneCodeToFindThemAll, and shows them in
+  an interactive genome browser (JBrowse2).
+
+Each module can also start from external inputs: a raw library can be uploaded
+to skip TE discovery.
+
+![Flow chart of the TEamo workflow](imgs/teamo_workflow.png)
+
+The time-consuming pipelines (TE discovery tools and the **Run pipeline** buttons
+of the curation steps) run in the background, so you can keep using the app
+meanwhile, e.g. running the automatic curation of one genome assembly while
+manually curating another one.
+
 A typical TEamo workflow consists of the following steps:
 
 1.  **Prepare the input data.** Upload a genome assembly, preferrably generated 
@@ -44,6 +67,8 @@ If you are new to TEamo, we recommend following this order:
     curation workflow.
 3.  **[How To's and FAQ](how_to/overview.md)** --- find solutions to
     common issues.
+4.  **[Toy datasets](toyData.md)** --- practise with the datasets included in
+    TEamo.
 
 ## Who is TEamo for?
 
@@ -65,3 +90,5 @@ elements.
 
 Tarazona-Sánchez, A., McKeown, D., Flames, N., González, J.  **TEamo: a user-friendly app for transposable element discovery,
 curation, and annotation across eukaryotic species.** (In preparation).
+
+See also the [references](references.md) of the tools integrated in TEamo.

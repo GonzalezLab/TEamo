@@ -10,14 +10,24 @@ assembly that can be uploaded manually:
 2. Upload a genome FASTA file, enter a species and strain identifiers.
 
 !!! info
-      Compressed genomic FASTA are supported in gzip, bzip or zip.
+      Compressed genomic FASTA are supported in gzip, bzip or zip. TEamo creates
+      a copy named `data/<species>/<strain>/0_raw/assembly_for_TEamo.fasta` with
+      sanitized sequence headers (only alphanumeric characters, `_` and `-`)
+      truncated to 20 characters, as required by RepeatMasker.
 
-Then, the table will show up the uploaded genome and a play button that, when clicked,
-a dialog will appear to select the TE discovery tools and the number of CPU cores:
+!!! note
+      TE discovery is an optional module: install it with
+      `bash configure.sh --discovery`. HiTE is only available through the
+      Nextflow pipeline.
+
+Then, the table will show up the uploaded genome with the progress `No raw library`
+and a play button. When clicked, a dialog will appear to select the TE discovery
+tools (RepeatModeler2 with default parameters, mandatory; Heliano, optional, for
+Helitron identification) and the number of CPU cores:
 
 ![Dialog shown to execute TE discovery tools](imgs/teDiscovery_dialog.png)
 
-When clicking on **Run**, the app will the selected tools in the background. The
+When clicking on **Run**, the app runs the selected tools in the background. The
 user can use the app meanwhile (for instance, to add another genome or to curate
 an assembly already present). When finished, the raw TE library appears in the
 master table with the status `To curate`.

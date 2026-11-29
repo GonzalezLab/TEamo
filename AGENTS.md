@@ -139,7 +139,9 @@ bash run_app.sh -c credentials.tsv  # demo mode with login gate
 ```
 
 - "Load toy data" in the sidebar calls `initFiles(dev_mode = TRUE)` and creates a
-  small dev genome from `N2_subset3.fna.gz` at `data/dev/dev/`.
+  small dev genome from `N2_subset3.fna.gz` at `data/dev/dev/` and the Dmel genome +
+  37-consensus raw library from `MCHelper/Test_dir/` at `data/dev/toy/`
+  (described in `docs/toyData.md`).
 - `debug.R` sources everything into an interactive R session for debugging
   (contains a hard-coded `setwd`; adapt locally, don't commit personal paths).
 - Nextflow: `nextflow run nextflow/main.nf --input samplesheet.tsv --outdir data -profile <p>`

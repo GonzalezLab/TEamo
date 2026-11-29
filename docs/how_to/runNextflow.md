@@ -2,8 +2,9 @@
 
 We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch**
 the automatic steps (RepeatModeler2, Heliano, MCHelper automatic) needed for manual
-curation using the app. The only requirement is to have a conda flavour as Nextflow
-is already included in the TEamo environment (see [`TEamo.yml`](TEamo.yml)).
+curation using the app. The only requirement is to have a conda flavour and to
+install the pipeline layer of the TEamo environment with `bash configure.sh --nextflow`
+(see [`envs/pipeline.yml`](https://github.com/GonzalezLab/TEamo/blob/main/envs/pipeline.yml)).
 It is a vendorized version of the project [TEamo_nf](https://github.com/dmckeow/TEamo_nf) started by @dmckeow.
 
 At the moment, the nextflow pipeline is able to:
@@ -31,8 +32,8 @@ conda activate TEamo
 ```
 
 2. Create a `samplesheet.tsv` file as input. We provide a test file
-[samplesheet_test.tsv](samplesheet_test.tsv) and a template file 
-[samplesheet_template.tsv](samplesheet_template.tsv) as examples. This file is a
+[samplesheet_test.tsv](https://github.com/GonzalezLab/TEamo/blob/main/samplesheet_test.tsv) and a template file 
+[samplesheet_template.tsv](https://github.com/GonzalezLab/TEamo/blob/main/samplesheet_template.tsv) as examples. This file is a
 tab-separated file with headers and, at least, 6 columns:
 
 

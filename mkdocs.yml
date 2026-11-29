@@ -50,12 +50,16 @@ nav:
       - Overview: appManual/overview.md
       - TE discovery: appManual/teDiscovery.md
       - TE curation: 
+          - Overview: appManual/teCuration.md
           - Automatic pipelines: appManual/pipelineHelp.md
           - Manual inspection: appManual/manualInspectionHelp.md
           - Finalize curation: appManual/finalCurationHelp.md
       - TE annotation: appManual/teAnnotation.md
+      - Toy datasets: toyData.md
   - How To's:
       - Overview: how_to/overview.md
+      - Add a BUSCO library: how_to/addBuscoLib.md
       - Add consensus to the reference TE DB: how_to/addTEtoDB.md
       - Modify file size upload limit: how_to/modifySizeLimit.md
       - Run nextflow: how_to/runNextflow.md
+  - References: references.md

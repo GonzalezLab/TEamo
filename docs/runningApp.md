@@ -23,11 +23,28 @@ conda activate TEamo
 bash run_app.sh
 ```
 
-Once running, open a browser and navigate to `http://localhost:3001`
-(or `http://<server-IP>:3001` for remote installations), showing the app layout:
+The app is ready when the terminal shows the message
+`Listening on http://0.0.0.0:3001`. Then open a browser and navigate to
+`http://localhost:3001` (or `http://<server-IP>:3001` for remote installations).
 
-The app layout relies on a master table to select the data. When the app has no
-data (image below), the master table will show a message.
+All the data generated and used by TEamo is stored under the `data/` directory
+of the TEamo folder, which is created if it does not exist.
+
+## App layout
+
+The app is a dashboard with three main parts:
+
+- **Header** (top): app name and a menu button (three horizontal lines) that
+  hides or shows the sidebar.
+- **Sidebar** (left): navigation between the app modules (**TE discovery**,
+  **TE curation**, **TE annotation**). Modules that are not installed show a
+  *not configured* badge. It also includes:
+    - **Text size**: increases the font size of the app (Normal, Large, Extra Large).
+    - **Load toy data**: adds the [toy datasets](toyData.md) to the app.
+- **Body** (right): contents of the selected module.
+
+Each module relies on a master table to select the data. When the app has no
+data (image below), the master table shows a message.
 
 ![](appManual/imgs/teamo_layout.png)
 
