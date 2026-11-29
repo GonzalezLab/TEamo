@@ -17,6 +17,13 @@ it can be configured for any other systems (we thank a lot PR!).
 
 ## Usage
 
+0. Configure the pipeline (only once). The default `configure.sh` performs a
+curator-only installation without TE discovery, the Nextflow pipeline and HiTE, so run:
+
+```
+bash configure.sh --nextflow
+```
+
 1. Activate conda environment
 
 ```
@@ -49,6 +56,7 @@ with conda/mamba profiles as they need to be created by nextflow.
 | `--mem_per_cpu` | Amount of memory assigned per thread (default: 2.GB)  |
 | `--heliano` | If true, Heliano will also be run (default: true) |
 | `--hite` | If true, HiTE will be run (default: true) |
+| `--teamo_env` | Path to the existing TEamo conda environment (default: the active env if it is TEamo, otherwise `<conda base>/envs/TEamo`) |
 | `-stub-run` | Nextflow built-in option for development/testing; executes `stub:` blocks for quicker test runs |
 
 ### Running the example test pipeline

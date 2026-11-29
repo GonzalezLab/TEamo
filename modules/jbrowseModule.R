@@ -1,6 +1,6 @@
 
-library(shiny)
-library(JBrowseR)
+# JBrowseR is optional (only installed with the TE annotation module).
+# It is attached in TEamo_app.R when available; see R/teamoModules.R.
 
 #' JBrowse2 UI Module
 #'

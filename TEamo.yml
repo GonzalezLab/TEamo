@@ -1,113 +1,61 @@
+# TEamo core environment ("curator" install, default in configure.sh).
+# Contains the app (R/Shiny + Node proxy) and the TE curation tools
+# (MCHelper + TE-Aid). Optional modules are added to this same env with
+# `mamba env update -n TEamo -f envs/<module>.yml` (see configure.sh):
+#   envs/discovery.yml   TE discovery (RepeatModeler2 + Heliano)
+#   envs/annotation.yml  TE annotation (RepeatMasker + OneCodeToFindThemAll + JBrowseR)
+#   envs/pipeline.yml    Nextflow batch pipeline
 name: TEamo
 channels:
   - conda-forge
   - bioconda
 dependencies:
-  # --- Core ---
-  - mamba
+  # --- Core utilities ---
   - python=3.10
-  - pip
-  - setuptools
-  - wheel
+  - nodejs            # JBrowse/Shiny proxy (node/)
   - unzip
-  - dialign2
-  - nodejs
-  - bioconda::nextflow
-  # --- From NF pipeline ---
-  - ncbi-datasets-cli 
-  - seqkit 
-  - bioconda::busco>=6.0
+  - zip               # dataset download button (utils::zip)
+  - wget              # Pfam download
+  - sed
+  - gawk              # TE-Aid, scripts/
 
-  # --- Python scientific ---
+  # --- Python (MCHelper -r A/T with -a F, scripts/) ---
+  # MCHelper's interactive-only imports (opencv, pdf2image, matplotlib) are
+  # imported lazily, so they are not needed here.
   - numpy<=2
   - pandas<2.1
-  - scipy
-  - scikit-learn
-  - matplotlib
-  - h5py
-  - pdf2image
-  - opencv
-  - psutil
-  - polars
-
-  # --- Bio Python ---
   - biopython
-  - pysam
-  - pybedtools
-  - tqdm
-  - requests
+  - polars            # scripts/complete_incomplete.py
+  - psutil            # MCHelper default thread count
+  - scikit-learn      # MCHelper consensus extension (DBSCAN)
 
-  # --- Bioinformatics tools ---
-  - blast
-  - hmmer
-  - mafft
-  - cd-hit
-  - emboss
-  - entrez-direct
-  - samtools
-  - bedtools
-  - bcftools
-  - genometools-genometools
-  - rnabob
-  - cialign
-
-  # --- Repeats / TE ---
-  - repeatmasker
-  - repeatmodeler
-  - repeatscout
-  - rmblast
-  - trf
-  - recon
-  - tesorter
-  - ltr_retriever
-
-  # --- UCSC tools ---
-  - ucsc-fatotwobit
-  - ucsc-twobitinfo
-  - ucsc-twobittofa
-
-  # --- Compression & utils ---
-  - pigz
-  - pbzip2
-  - wget
-  - sed
-  - gawk
-  - make
-  - zip
-
-  # --- MPI (safe with py312) ---
-  - openmpi
-  - mpi
+  # --- TE curation tools ---
+  - blast             # MCHelper, TE-Aid, scripts/
+  - hmmer             # MCHelper (hmmscan/hmmpress)
+  - mafft             # MCHelper, extend_consensus
+  - cd-hit            # MCHelper (cd-hit, cd-hit-est)
+  - emboss            # getorf (MCHelper, TE-Aid, scripts/)
+  - trf               # MCHelper
+  - cialign           # MCHelper (TE-Aid step)
+  - samtools          # scripts/make_fasta_from_blast.sh
+  - bedtools          # scripts/make_fasta_from_blast.sh
+  - bioconda::busco>=6.0  # BUSCO lineage list/download (CLI)
 
   # --- R / Shiny stack ---
   - r-base>=4.2
   - r-shiny
   - r-shinyjs
   - r-shinydashboard
-  - r-reticulate
+  - r-digest          # login module
   - r-plotly
   - r-dplyr
   - r-vctrs>=0.7.1
   - r-ggplot2
   - r-tidyr
-  - r-dt
-  - r-rvest
-  - r-seqinr
-  - r-ade4
-  - r-bedtoolsr
   - r-tibble
-  - r-purrr
-  - r-markdown
-  - r-jbrowser
+  - r-dt
+  - r-markdown        # in-app help
 
   # --- Bioconductor ---
-  - bioconductor-biocparallel
-  - bioconductor-biostrings
-  - bioconductor-rsamtools
-  
-  # --- Pip-only (minimal) ---
-  - pip:
-      - gprofiler-official
-      - mygene
-      - biothings-client
-      - bio
+  - bioconductor-biocparallel   # extend_consensus
+  - bioconductor-biostrings     # app + TE-Aid
