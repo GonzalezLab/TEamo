@@ -10,60 +10,52 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  # --- Core ---
+  # --- Core utilities ---
   - python=3.10
-  - pip
-  - setuptools
-  - wheel
-  - nodejs
+  - nodejs            # JBrowse/Shiny proxy (node/)
   - unzip
-  - zip
-  - wget
+  - zip               # dataset download button (utils::zip)
+  - wget              # Pfam download
   - sed
-  - gawk
+  - gawk              # TE-Aid, scripts/
 
-  # --- Python (MCHelper, scripts/) ---
+  # --- Python (MCHelper -r A/T with -a F, scripts/) ---
+  # MCHelper's interactive-only imports (opencv, pdf2image, matplotlib) are
+  # imported lazily, so they are not needed here.
   - numpy<=2
   - pandas<2.1
-  - scikit-learn
-  - matplotlib
-  - pdf2image
-  - opencv
-  - psutil
-  - polars
   - biopython
+  - polars            # scripts/complete_incomplete.py
+  - psutil            # MCHelper default thread count
+  - scikit-learn      # MCHelper consensus extension (DBSCAN)
 
-  # --- TE curation tools (MCHelper, TE-Aid, scripts/) ---
-  - blast
-  - hmmer
-  - mafft
-  - cd-hit
-  - emboss
-  - trf
-  - cialign
-  - samtools
-  - bedtools
-  - bioconda::busco>=6.0
+  # --- TE curation tools ---
+  - blast             # MCHelper, TE-Aid, scripts/
+  - hmmer             # MCHelper (hmmscan/hmmpress)
+  - mafft             # MCHelper, extend_consensus
+  - cd-hit            # MCHelper (cd-hit, cd-hit-est)
+  - emboss            # getorf (MCHelper, TE-Aid, scripts/)
+  - trf               # MCHelper
+  - cialign           # MCHelper (TE-Aid step)
+  - samtools          # scripts/make_fasta_from_blast.sh
+  - bedtools          # scripts/make_fasta_from_blast.sh
+  - bioconda::busco>=6.0  # BUSCO lineage list/download (CLI)
 
   # --- R / Shiny stack ---
   - r-base>=4.2
   - r-shiny
   - r-shinyjs
   - r-shinydashboard
-  - r-digest
-  - r-reticulate
+  - r-digest          # login module
   - r-plotly
   - r-dplyr
   - r-vctrs>=0.7.1
   - r-ggplot2
   - r-tidyr
-  - r-dt
-  - r-rvest
   - r-tibble
-  - r-purrr
-  - r-markdown
+  - r-dt
+  - r-markdown        # in-app help
 
   # --- Bioconductor ---
-  - bioconductor-biocparallel
-  - bioconductor-biostrings
-  - bioconductor-rsamtools
+  - bioconductor-biocparallel   # extend_consensus
+  - bioconductor-biostrings     # app + TE-Aid

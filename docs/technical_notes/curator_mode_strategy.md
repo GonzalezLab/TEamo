@@ -13,9 +13,9 @@ configured, shows a modal explaining how to configure it.
 | Module | Executables / files used | Python / R packages |
 |---|---|---|
 | **Core app** | `conda`, `node` (proxy), `unzip`, `wget`, `zip` (download button) | shiny, shinyjs, shinydashboard, plotly, dplyr, tidyr, tibble, purrr, ggplot2, DT, markdown, digest, Biostrings |
-| **Curation** | MCHelper.py: `blastn`, `blastx`, `makeblastdb`, `cd-hit(-est)`, `mafft`, `hmmscan`/`hmmpress`, `getorf` (emboss), `trf`, `CIAlign`; TE-Aid: `blastn`, `getorf`, `Rscript`; `scripts/*`: `bedtools`, `samtools`; `busco` CLI (lineage list/download) | biopython, numpy, pandas, scikit-learn, matplotlib, opencv, pdf2image, psutil, polars; R: Rsamtools, BiocParallel, rvest, reticulate |
+| **Curation** | MCHelper.py (`-r A`/`-r T`, `-a F`): `blastn`, `blastx`, `makeblastdb`, `cd-hit(-est)`, `mafft`, `hmmscan`/`hmmpress`, `getorf` (emboss), `trf`, `CIAlign`; TE-Aid: `blastn`, `makeblastdb`, `getorf`, `Rscript`; `scripts/*`: `bedtools`, `samtools`; `busco` CLI (lineage list/download) | numpy, pandas, biopython, scikit-learn (BEE extension), psutil, polars; R: Biostrings (app + TE-Aid), BiocParallel |
 | **Discovery** | `BuildDatabase`, `RepeatModeler` (+ repeatscout, recon, rmblast, trf, ltr_retriever, genometools, ucsc twoBit tools for `-LTRStruct`); Heliano: `gt`, `hmmsearch`, `cd-hit-est`, `mafft`, `blastn`, `bedtools`, `dialign2-2`, `rnabob`, `getorf` | pybedtools; R: seqinr, bedtoolsr, ade4 (Heliano checks) |
-| **Annotation** | `RepeatMasker` (+ rmblast), `perl` + `OneCodeToFindThemAll/*.pl` | R: JBrowseR |
+| **Annotation** | `RepeatMasker` (+ rmblast), `perl` + `OneCodeToFindThemAll/*.pl` | R: JBrowseR, Rsamtools (FASTA/GFF indexing) |
 | **Nextflow pipeline** | `nextflow`, `ncbi-datasets-cli`, `seqkit` + everything in Discovery + Curation; HiTE env | — |
 
 Packages in `TEamo.yml` with **no use found** in the app, scripts or submodules
@@ -120,3 +120,25 @@ detectTeamoModules()  # -> list(<module> = list(ok = TRUE/FALSE, missing = chr))
 3. Validation: build curator-only env from scratch and run toy data through all
    curation steps; then `--discovery` and `--annotation` upgrades on the same env;
    then Nextflow pipeline with `--nextflow`.
+
+## 7. Curator env reduction (Dec 2026)
+
+Audit of what MCHelper, TE-Aid, `scripts/` and the app actually execute:
+
+- MCHelper imports `opencv`, `pdf2image` and `matplotlib` only for the interactive
+  manual inspection (`-a` other than `F`); the app always uses `-a F`. These imports
+  were made lazy in `manual_inspection()` (MCHelper fork), so the packages are no
+  longer installed. `scikit-learn` **is** needed: the BEE consensus extension
+  (`extension_by_saturation` → `seq_clus` → `DBSCAN`) runs in `-r A`.
+- R packages dropped from the core: `rvest`, `purrr` (unused), `reticulate`
+  (BUSCO CLI is now called with `system2`), `Rsamtools` (moved to the annotation
+  layer, only used by the JBrowse viewer). `pip`/`setuptools`/`wheel` dropped.
+- TE-Aid only needs base R + Biostrings (`Rcpp` path is disabled by default).
+- Result: 374 packages / 6.6 GB installed vs 628 / 10.5 GB before (Qt, LLVM,
+  OpenCV, ffmpeg, poppler gone). Remaining heavy items: `emboss` (~1.3 GB, only
+  `getorf` used), `busco` (~1 GB: Java, augustus, bbmap, metaeuk...), the R
+  compiler toolchain pulled by `r-base`.
+- Validated by running the app's automatic curation chain (MCHelper `-r A`,
+  `complete_incomplete.py`, MCHelper `-r T` with TE-Aid/CIAlign,
+  `extend_consensus`, `curation_toolkit.py`) in a fresh curator env: identical
+  output to the full env on the dev dataset.

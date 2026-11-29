@@ -1,20 +1,23 @@
 # BUSCO lineages offered in the curation module (listed with the busco CLI).
 # Wrapped in tryCatch so a broken BUSCO install does not prevent the app from
 # starting; the curation module is then reported as not configured.
-# Use the base conda (CONDA_EXE) rather than letting reticulate pick a conda
-# binary installed inside the TEamo env (e.g. via mamba), which cannot activate envs.
+# Uses the base conda (CONDA_EXE) when available rather than a conda binary that
+# may be installed inside the TEamo env (e.g. via mamba), which cannot activate envs.
 busco_conda <- Sys.getenv("CONDA_EXE")
-if (!nzchar(busco_conda)) busco_conda <- "auto"
+if (!nzchar(busco_conda)) busco_conda <- "conda"
+
+run_busco_cli <- function(args) {
+  out <- suppressWarnings(system2(
+    busco_conda
+    , c("run", "-n", "TEamo", "--no-capture-output", "busco", args)
+    , stdout = TRUE, stderr = FALSE
+  ))
+  if (!is.null(attr(out, "status"))) stop("busco ", paste(args, collapse = " "), " failed")
+  out
+}
+
 busco_datasets <- tryCatch({
-  reticulate::conda_run2(
-    envname = "TEamo"
-    , conda = busco_conda
-    , cmd = "busco"
-    , args = c(
-      "--list-datasets"
-    )
-    , intern = TRUE
-  ) %>%
+  run_busco_cli("--list-datasets") %>%
     trimws() %>%
     grep(pattern = "odb", value = TRUE) %>%
     strsplit(" ", fixed = TRUE) %>% lapply("[[", 2) %>%
@@ -24,6 +27,6 @@ busco_datasets <- tryCatch({
   character(0)
 })
 busco_version <- tryCatch(
-  reticulate::conda_run2(cmd = "busco", args = c("--version"), envname = "TEamo", conda = busco_conda, intern = TRUE)
+  run_busco_cli("--version")[1]
   , error = function(e) "BUSCO"
 )

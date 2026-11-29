@@ -17,7 +17,7 @@ teamoModuleRequirements <- list(
       , "busco", "TE-Aid"
     )
     , files = c("MCHelper/MCHelper.py", "MCHelper/db/Pfam35.0.hmm")
-    , rpkgs = c("Rsamtools", "BiocParallel", "rvest", "reticulate")
+    , rpkgs = c("BiocParallel", "Biostrings")
   )
   , discovery = list(
     label = "TE discovery"
@@ -41,7 +41,7 @@ teamoModuleRequirements <- list(
       "OneCodeToFindThemAll/build_dictionary.pl"
       , "OneCodeToFindThemAll/one_code_to_find_them_all.pl"
     )
-    , rpkgs = "JBrowseR"
+    , rpkgs = c("JBrowseR", "Rsamtools")
   )
 )
 

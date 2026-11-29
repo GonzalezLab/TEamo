@@ -10,3 +10,4 @@ dependencies:
   - trf
   - perl
   - r-jbrowser
+  - bioconductor-rsamtools   # FASTA/GFF indexing for JBrowse
