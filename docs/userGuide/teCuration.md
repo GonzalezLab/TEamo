@@ -15,7 +15,7 @@ The body of the section is divided into five tabs:
 | Tab | Purpose | Help |
 |-----|---------|------|
 | **Select data** | Choose the assembly to curate, or upload a genome and a raw library | This page |
-| **1st MC** | Automatic curation (MCHelper) + manual inspection of the **complete** models | [Automatic pipelines](pipelineHelp.md) |
+| **1st MC** | Automatic curation with MCHelper (optional). Manual inspection of the **complete** models | [Automatic pipelines](pipelineHelp.md) |
 | **2nd MC** | 80-80-80 homology search; manual inspection of complete models **without** a known family | [Automatic pipelines](pipelineHelp.md) |
 | **3rd MC** | Optional: 80-80-80 homology search and manual inspection of **incomplete** models | [Automatic pipelines](pipelineHelp.md) |
 | **Finalize curation** | Join, de-duplicate and review the final library; name new families | [Finalize curation](finalCurationHelp.md) |
