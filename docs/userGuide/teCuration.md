@@ -62,9 +62,7 @@ is preserved when the app is restarted:
 
 ### Upload a raw TE library
 
-If you already have a raw TE library (for example from another discovery tool,
-or because TEamo was installed in *curator* mode without the TE discovery
-module), you can start the curation directly:
+If you already have a raw TE library, you can start the curation directly:
 
 1. Use the two **Browse** buttons to select the **genome file** and the
    **raw lib file**.
