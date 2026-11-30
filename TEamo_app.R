@@ -70,6 +70,17 @@ teClassification <- rbind(
 #check for MCHelper databases ----
 if(!file.exists("MCHelper/db/allDatabases.clustered_rename.fa")){
   cat("\nAdding MCHelper databases ----\n")
+  # Download git LFS files if the repository was cloned without git-lfs
+  lfsStatus <- system2("conda"
+    , args = c(
+      "run -n TEamo --no-capture-output python3 scripts/fetch_lfs_files.py MCHelper"
+      , Sys.glob("MCHelper/db/*.zip")
+    )
+  )
+  if (lfsStatus != 0) {
+    stop("Could not download the MCHelper databases stored with git LFS. ",
+         "Check your internet connection or run: git -C MCHelper lfs pull")
+  }
   system("unzip -o -d MCHelper/db/ 'MCHelper/db/*.zip'")
   system2("conda"
     , args = c(

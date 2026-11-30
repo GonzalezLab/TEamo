@@ -257,6 +257,10 @@ fi
 if [ ! -f "MCHelper/db/allDatabases.clustered_rename.fa" ]; then
     echo -e "\nAdding MCHelper databases ----"
 
+    # Some MCHelper databases are stored with git LFS: if the repository was
+    # cloned without git-lfs, replace the pointer files with the real content
+    $SOLVER run -n TEamo python3 scripts/fetch_lfs_files.py MCHelper MCHelper/db/*.zip
+
     $SOLVER run -n TEamo unzip -o -d MCHelper/db/ "MCHelper/db/*.zip"
 
     $SOLVER run -n TEamo \

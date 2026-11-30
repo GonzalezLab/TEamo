@@ -46,6 +46,11 @@ We encourage installing miniforge3, but any conda or miniconda should work.
 git clone --recurse-submodules https://github.com/GonzalezLab/TEamo.git
 ```
 
+!!! note
+    Some MCHelper databases are stored with [git LFS](https://git-lfs.com/). You do
+    not need to install git-lfs: if they are missing, `configure.sh` downloads them
+    from GitHub and checks their integrity.
+
 **2. Execute configuration script**. This might take a while, as the script will
 install miniforge (if no conda installation), create the `TEamo` conda environment
 (`TEamo.yml`), configure TE-Aid and prepare all databases needed by MCHelper.
