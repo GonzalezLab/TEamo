@@ -1,6 +1,6 @@
 # TEamo
 
-**TEamo** is a web application for the discovery,curation, and
+**TEamo** is a web application for the discovery, curation, and
 annotation of transposable elements (TEs) across eukaryotic species. By providing access to a streamlined,
 fully-interactive, manual curation workflow that can be learned rapidly, TEamo
 greatly lowers the barrier to TE curation by non-experts.
