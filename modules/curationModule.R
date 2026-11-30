@@ -595,7 +595,7 @@ curationServer <- function(
           , fileNames = fileNames
           , mchStatus = mchStatus
           , teLibs = teLibs
-          , md_path = "docs/appManual/manualInspectionHelp.md"
+          , md_path = "docs/userGuide/manualInspectionHelp.md"
         )
         miServerInitialized(TRUE)
       }

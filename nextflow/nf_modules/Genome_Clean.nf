@@ -2,7 +2,7 @@ process Genome_Clean {
     tag "$meta.id"
     label 'process_low'
 
-    conda '/hddraid5/home/dmckeown/.conda/envs/TEamo'
+    label 'teamo_env'
 
     storeDir "${params.outdir}/${meta.species}/${meta.strain}/0_raw"
 

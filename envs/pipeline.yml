@@ -1,0 +1,11 @@
+# Nextflow batch pipeline (nextflow/). Requires the discovery layer too.
+# Installed into the TEamo env with: bash configure.sh --nextflow
+name: TEamo
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - mamba
+  - bioconda::nextflow
+  - ncbi-datasets-cli
+  - seqkit

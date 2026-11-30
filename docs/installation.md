@@ -29,7 +29,9 @@ docker pull atsanchez/teamo:latest
 
 ## From source
 
-TEamo has dependencies on external programs (TE-Aid, MCHelper and HELIANO), and they should be added to work properly.
+TEamo has dependencies on external programs (MCHelper, TE-Aid, RepeatModeler2,
+HELIANO, RepeatMasker...). All of them are installed in a single conda environment
+(`TEamo`), built in layers so that only the modules you need are installed.
 
 **0. Prerequisites:** Install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour.
 We encourage installing miniforge3, but any conda or miniconda should work.
@@ -41,14 +43,37 @@ We encourage installing miniforge3, but any conda or miniconda should work.
 **1. Clone the repository with the submodules**
 
 ```bash
-git clone --recurse-submodules git@github.com:AdriTara/TEamo.git
+git clone --recurse-submodules https://github.com/GonzalezLab/TEamo.git
 ```
 
 **2. Execute configuration script**. This might take a while, as the script will
-install miniforge (if no conda installation), create the necessary conda environments
-(for HiTE and TEamo), configure all dependencies and prepare all databases needed by MCHelper.
+install miniforge (if no conda installation), create the `TEamo` conda environment
+(`TEamo.yml`), configure TE-Aid and prepare all databases needed by MCHelper.
+
+By default only the **curator** mode is installed: the app and the TE curation
+module (MCHelper + TE-Aid). In this mode, start the curation by uploading a
+genome assembly together with its raw TE library in the *TE curation > Select data* tab.
 
 ```bash
 cd TEamo
 bash configure.sh
 ```
+
+**3. (Optional) Add more modules.** Each option adds a layer (`envs/*.yml`) to the
+same `TEamo` environment, so they can be added at any time by re-running the script
+and restarting the app:
+
+| Option | Module | Tools |
+|---|---|---|
+| `--discovery` | TE discovery | RepeatModeler2, Heliano |
+| `--annotation` | TE annotation | RepeatMasker, OneCodeToFindThemAll, JBrowseR |
+| `--nextflow` | [Nextflow pipeline](how_to/runNextflow.md) (implies `--discovery`) | Nextflow, NCBI datasets, seqkit, HiTE (own conda env) |
+| `--all` | Everything | |
+
+```bash
+bash configure.sh --discovery --annotation
+```
+
+The app checks at startup which modules are configured. Modules that are not
+available are flagged as *not configured* in the sidebar, and trying to run them
+shows a message with the command needed to enable them.

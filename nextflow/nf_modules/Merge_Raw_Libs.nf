@@ -1,6 +1,7 @@
 process Merge_Raw_Libs {
     tag "$meta.id"
     label 'process_low'
+    label 'teamo_env'
 
     publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/RM2_output" }, mode: "copy"
 

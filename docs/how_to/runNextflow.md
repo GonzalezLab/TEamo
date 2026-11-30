@@ -2,8 +2,9 @@
 
 We provide a [nextflow](https://www.nextflow.io/) pipeline to run **in batch**
 the automatic steps (RepeatModeler2, Heliano, MCHelper automatic) needed for manual
-curation using the app. The only requirement is to have a conda flavour as Nextflow
-is already included in the TEamo environment (see [`TEamo.yml`](TEamo.yml)).
+curation using the app. The only requirement is to have a conda flavour and to
+install the pipeline layer of the TEamo environment with `bash configure.sh --nextflow`
+(see [`envs/pipeline.yml`](https://github.com/GonzalezLab/TEamo/blob/main/envs/pipeline.yml)).
 It is a vendorized version of the project [TEamo_nf](https://github.com/dmckeow/TEamo_nf) started by @dmckeow.
 
 At the moment, the nextflow pipeline is able to:
@@ -17,6 +18,13 @@ it can be configured for any other systems (we thank a lot PR!).
 
 ## Usage
 
+0. Configure the pipeline (only once). The default `configure.sh` performs a
+curator-only installation without TE discovery, the Nextflow pipeline and HiTE, so run:
+
+```
+bash configure.sh --nextflow
+```
+
 1. Activate conda environment
 
 ```
@@ -24,8 +32,8 @@ conda activate TEamo
 ```
 
 2. Create a `samplesheet.tsv` file as input. We provide a test file
-[samplesheet_test.tsv](samplesheet_test.tsv) and a template file 
-[samplesheet_template.tsv](samplesheet_template.tsv) as examples. This file is a
+[samplesheet_test.tsv](https://github.com/GonzalezLab/TEamo/blob/main/samplesheet_test.tsv) and a template file 
+[samplesheet_template.tsv](https://github.com/GonzalezLab/TEamo/blob/main/samplesheet_template.tsv) as examples. This file is a
 tab-separated file with headers and, at least, 6 columns:
 
 
@@ -49,6 +57,7 @@ with conda/mamba profiles as they need to be created by nextflow.
 | `--mem_per_cpu` | Amount of memory assigned per thread (default: 2.GB)  |
 | `--heliano` | If true, Heliano will also be run (default: true) |
 | `--hite` | If true, HiTE will be run (default: true) |
+| `--teamo_env` | Path to the existing TEamo conda environment (default: the active env if it is TEamo, otherwise `<conda base>/envs/TEamo`) |
 | `-stub-run` | Nextflow built-in option for development/testing; executes `stub:` blocks for quicker test runs |
 
 ### Running the example test pipeline

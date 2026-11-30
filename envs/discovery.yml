@@ -1,0 +1,27 @@
+# TE discovery module: RepeatModeler2 (+ LTR structural search) and Heliano.
+# Installed into the TEamo env with: bash configure.sh --discovery
+name: TEamo
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # --- RepeatModeler2 ---
+  - repeatmodeler
+  - repeatmasker
+  - repeatscout
+  - recon
+  - rmblast
+  - trf
+  - ltr_retriever
+  - genometools-genometools
+  - ucsc-fatotwobit
+  - ucsc-twobitinfo
+  - ucsc-twobittofa
+
+  # --- Heliano ---
+  - dialign2
+  - rnabob
+  - pybedtools
+  - r-seqinr
+  - r-bedtoolsr
+  - r-ade4

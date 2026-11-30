@@ -115,7 +115,8 @@ run_heliano <- function(teGenome, outDir, nCores, modal, logFile, libraryFile = 
       , "-n", nCores
       , ">>", logFile
       # Need to assign family
-      , "&& sed '/^>/ s@$@#CLASSII/HELITRON@'", paste0(outDir, "/heliano_cons/RC.representative.cons.fa")
+      # "." is a problematic character for MCHelper (same convention as nextflow/nf_modules/Heliano.nf)
+      , "&& sed '/^>/ { s@\\.@_@g; s@$@#CLASSII/HELITRON@ }'", paste0(outDir, "/heliano_cons/RC.representative.cons.fa")
       # Send sequences to final file (using dynamic library filename)
       , paste0(">> ", dirname(outDir), "/", libraryFile)
     )
