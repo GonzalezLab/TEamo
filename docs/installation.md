@@ -8,9 +8,9 @@ The app itself is lightweight and cross platform and has been tested to work in
 the main operating systems (Linux, Windows and MacOS). The minimum requirements
 are to have R and the packages in the r-requirements file.
 
-However, it is intended to be executed on servers or workstations with relatively high capacities,
-as it is heavily dependent on external tools and can be applied to all
-eukaryotic genomes, so it is difficult to set the exact minimum hardware requirements. 
+However, TEamo is intended to be executed on servers or workstations with relatively high capacities,
+as it is heavily dependent on external tools. Because TEamo can be applied to all
+eukaryotic genomes, it is difficult to set the exact minimum hardware requirements. 
 Indeed some dependencies (like bedtools) are not natively available for Windows and therefore can’t be executed. 
 Windows users are encouraged to use the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install)
 or the docker images. We recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with Windows installation.
