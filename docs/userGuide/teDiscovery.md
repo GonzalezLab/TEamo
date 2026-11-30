@@ -42,7 +42,7 @@ Helitron identification) and the number of CPU cores:
 
 When clicking on **Run**, the app runs the selected tools in the background. The
 user can use the app meanwhile (for instance, to add another genome or to curate
-an assembly already present). When finished, the raw TE library appears in the
+a library already present). When finished, the raw TE library appears in the
 master table with the status `To curate`.
 
 Output files are stored under `data/<species>/<strain>/RM2_output/` following the naming convention:
