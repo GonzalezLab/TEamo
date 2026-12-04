@@ -20,6 +20,8 @@ while TE+Aid (right panel) obtains ORFs longer than 400bp by executing `getorf` 
 </blockquote>
 </details>
 
+![type:video](imgs/TEamo-open_MI.gif)
+
 ---
 
 ## Left Panel: Controls and Sequence Metadata
