@@ -20,6 +20,8 @@ while TE+Aid (right panel) obtains ORFs longer than 400bp by executing `getorf` 
 </blockquote>
 </details>
 
+![](imgs/TEamo_MI-layout.png)
+
 ---
 
 ## Left Panel: Controls and Sequence Metadata
@@ -113,6 +115,8 @@ To reset the view (and the trim boundaries) to the full sequence, **double-click
 ---
 
 ## Extended MSA
+
+![](imgs/TEamo_MSA-layout.png)
 
 When you check **"Show extended MSA"** in the left panel, an additional alignment panel
 appears **above** the four TE+Aid plots. This panel shows a **Multiple Sequence Alignment

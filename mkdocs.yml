@@ -61,4 +61,6 @@ nav:
       - Add consensus to the reference TE DB: how_to/addTEtoDB.md
       - Modify file size upload limit: how_to/modifySizeLimit.md
       - Run nextflow: how_to/runNextflow.md
+      - Share your data with the developers: how_to/shareData.md
+  - Troubleshooting: troubleshooting.md
   - References: references.md

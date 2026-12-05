@@ -1,11 +1,7 @@
 # TEamo
 
 TEamo is a user-friendly app for transposable element discovery, curation, and
-annotation across eukaryotic species. It is a web application for the inspection, annotation, and
-manual curation of transposable elements (TEs). It brings together
-results from multiple TE identification and characterization tools in
-one interface, helping researchers review candidate elements, compare
-supporting evidence, and record curation decisions.
+annotation across eukaryotic species. The main feature of TEamo is a manual curation module that allows users to correct errors in TE libraries, including removing false positives, re-classifying TEs, and correcting TE boundaries. In addition, TEamo offers interactive modules for generating de novo TE libraries, and for TE annotation post-curation.  Learning how to use TEamo is aided by a detailed online documentation, training TE libraries, and a comprehensive guideline aimed at teaching non-experts the key properties for TE curation.
 
 
 ## Citation

@@ -2,12 +2,7 @@
 
 The **TE curation** section is the core of TEamo. It turns a raw TE library
 (the output of _de novo_ TE discovery tools or a library provided by the user)
-into a curated, non-redundant and classified TE library. Curation is a
-multi-step process: an automatic curation with
-[MCHelper](https://github.com/GonzalezLab/MCHelper) followed by several manual
-curation (MC) steps, in which the curator inspects each consensus sequence with
-the help of [TE+Aid](https://github.com/clemgoub/TE-Aid) plots and a multiple
-sequence alignment (MSA) of its genomic copies.
+into a curated, non-redundant and classified TE library. Raw TE libraries can contain highly fragmented, redundant and unclassified consensus. In the 1st manual curation step (MC), the user can decide between performing an initial automatic curation with [MCHelper](https://github.com/GonzalezLab/MCHelper) or skip the automatic curation and curate manually based on the [TE+Aid](https://github.com/clemgoub/TE-Aid) plots, multiple sequence alignments (MSA) and the ORFs detected. Users that upload a TE library curated by other tools can skip the MCHelper automatic curation. Remember that TEamo uses the Wicker nomenclature for TE classification.
 
 When _de novo_ TE discovery finishes, the raw library is created with the suffix
 `-rawLib.fa`, prefixed with the tools that were run (e.g. `RM2-Heliano-rawLib.fa`
@@ -20,7 +15,7 @@ The body of the section is divided into five tabs:
 | Tab | Purpose | Help |
 |-----|---------|------|
 | **Select data** | Choose the assembly to curate, or upload a genome and a raw library | This page |
-| **1st MC** | Automatic curation (MCHelper) + manual inspection of the **complete** models | [Automatic pipelines](pipelineHelp.md) |
+| **1st MC** | Automatic curation with MCHelper (optional). Manual inspection of the **complete** models | [Automatic pipelines](pipelineHelp.md) |
 | **2nd MC** | 80-80-80 homology search; manual inspection of complete models **without** a known family | [Automatic pipelines](pipelineHelp.md) |
 | **3rd MC** | Optional: 80-80-80 homology search and manual inspection of **incomplete** models | [Automatic pipelines](pipelineHelp.md) |
 | **Finalize curation** | Join, de-duplicate and review the final library; name new families | [Finalize curation](finalCurationHelp.md) |
@@ -67,9 +62,7 @@ is preserved when the app is restarted:
 
 ### Upload a raw TE library
 
-If you already have a raw TE library (for example from another discovery tool,
-or because TEamo was installed in *curator* mode without the TE discovery
-module), you can start the curation directly:
+If you already have a raw TE library, you can start the curation directly:
 
 1. Use the two **Browse** buttons to select the **genome file** and the
    **raw lib file**.
