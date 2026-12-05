@@ -1,0 +1,15 @@
+/* Use the full screen width */
+.md-grid {
+  max-width: 100%;
+}
+
+/* Full-width tables */
+.md-typeset table:not([class]) {
+  display: table;
+  width: 100%;
+}
+
+/* Rounded images */
+.md-typeset img {
+  border-radius: 4px;
+}
