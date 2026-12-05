@@ -2,7 +2,6 @@ shiny
 shinyjs
 shinydashboard
 digest
-reticulate
 plotly
 dplyr
 ggplot2
@@ -10,8 +9,4 @@ BiocParallel
 Biostrings
 tidyr
 DT
-rvest
-seqinr
 markdown
-JBrowseR
-Rsamtools

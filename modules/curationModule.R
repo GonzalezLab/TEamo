@@ -344,6 +344,66 @@ curationServer <- function(
       }
     })
     
+    # Value to control the automatic curation
+    mchAutoControl <- reactiveVal(FALSE)
+    
+    observeEvent(input$runMCHAuto, {
+      removeModal()
+      message("Using ", input$teBuscoLib, " BUSCO library")
+      emptyBusco <- input$teBuscoLib == "" # will be TRUE if the busco lib is empty
+      if(emptyBusco) {
+        showModal(modalDialog(
+          title = "Please select a busco library"
+          , easyClose = TRUE
+          , footer = modalButton(label = "Close")
+        ))
+      }
+      req(!emptyBusco)
+      run_MCH_automatic(
+        fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
+        , cores = input$teCores, mchDb = mchDb
+        , sParam = input$sParam
+        , eParam = input$eParam
+        , xParam = input$xParam
+      )
+      dummyState <- reactiveVal(FALSE)
+      # Set to
+      mchAutoControl(TRUE)
+    })
+    
+    observeEvent(input$skipMCHAuto, {
+      message("Automatic curation skipped")
+      removeModal()
+      # Create fake automchlog
+      writeLines("Automatic curation skipped", con = fileNames$teAutoMchLog)
+      # Set the clean library as the curated one
+      dir.create(fileNames$teAutoDir)
+      file.copy(from = fileNames$teCleanLib, to = fileNames$teAutoCuratedLib)
+      # Run complete/incomplete script
+      system2("conda"
+              , args = c("run -n TEamo --no-capture-output python3"
+      , "scripts/complete_incomplete.py"
+      , "-i", fileNames$teAutoCuratedLib
+      , "-o", fileNames$teCompIncompDir
+      , "-t", input$teCores, ">", fileNames$teComIncompLog
+      , "&& mkdir -p", fileNames$teCompleteKeptDir, fileNames$teIncompleteDir
+      , "&& cp", fileNames$teIncompleteLib, fileNames$teIncompleteKeptLib #make a copy for better app file organization
+      , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteDir #this copy is for the progress bar to work
+      , "&& cp", fileNames$teCompleteLib, fileNames$teCompleteTmpLib
+      ))
+      run_MCH_MI(
+        libPath = fileNames$teCompleteLib
+        , genome = fileNames$teGenome
+        , outDir = fileNames$teCompleteMiDir
+        , cores = input$teCores
+        , logFile = fileNames$teCompleteMiLog
+        , dbFile = mchDb
+        , tmpLib = fileNames$teCompleteTmpLib
+        , non80Lib = fileNames$teCompleteLib
+      )
+      mchAutoControl(TRUE)
+    })
+    
     observeEvent(input$run, {
       pressedStatus <- getMchStatus(fileNames)
       
@@ -356,36 +416,44 @@ curationServer <- function(
       if(id == "mchAuto") {
         # if(!dir.exists(fileNames$teKeptDir)) dir.create(fileNames$teKeptDir)
         validate_raw_lib(fileNames, teLibs)
-        message("Using ", input$teBuscoLib, " BUSCO library")
-        emptyBusco <- input$teBuscoLib == "" # will be TRUE if the busco lib is empty
-        if(emptyBusco) {
+        # Check if the automatic curation is already ran
+        if (pressedStatus == 2) {# if automatic curation has been run
           showModal(modalDialog(
-            title = "Please select a busco library"
+            title = "Run automatic curation??"
+            , tagList(
+              tags$strong("Run MCHelper if the raw library contains many
+                                 unclassified consensus. It will consume more time")
+              , p("Skip MCHelper if the input library has already been
+                         curated by other tools.")
+            )
+            , footer = tagList(
+              actionButton(
+                inputId = ns("runMCHAuto")
+                , label = "Run MCHelper"
+                , title = "Runs automatic curation by MCHelper"
+              )
+              , actionButton(
+                inputId = ns("skipMCHAuto")
+                , label = "Skip MCHelper"
+                , title = "Prepares for manual curation and skips automatic curation"
+              )
+            )
             , easyClose = TRUE
-            , footer = modalButton(label = "Close")
           ))
+        } else {
+          mchAutoControl(TRUE)
         }
-        req(!emptyBusco)
-        run_MCH_automatic(
-          fileNames, buscoLib = paste0("./data/BUSCO_libs/", input$teBuscoLib)
-          , cores = input$teCores, mchDb = mchDb
-          , sParam = input$sParam
-          , eParam = input$eParam
-          , xParam = input$xParam
-        )
-        dummyState <- reactiveVal(FALSE)
-        logPanelServer(
-          "mchAutoMi", log_path = fileNames$teCompleteMiLog
-          , title = "Log of MI for Complete seqs"
-          , finished_token = "Consensus were extended successfully!"
-          , trigger = logState
-        )
-        if (dev_mode) logPanelServer(
-          "mchAuto", log_path = fileNames$teAutoMchLog
-          , title = "MCH automatic curation log", finished_token = "MCHelper finished"
-          , trigger = dummyState
-        )
-        fileNameTmp(fileNames$teCompleteTmpLib)
+        observeEvent(mchAutoControl(), {
+          req(mchAutoControl())
+          # Set the name of the temporary file to load MI
+          logPanelServer(
+            "mchAutoMi", log_path = fileNames$teCompleteMiLog
+            , title = "Log of MI for Complete seqs"
+            , finished_token = "Consensus were extended successfully!"
+            , trigger = logState
+          )
+          fileNameTmp(fileNames$teCompleteTmpLib)
+        })
       }
       if(id == "mchManual") {
         run_808080_pipeline(
@@ -527,7 +595,7 @@ curationServer <- function(
           , fileNames = fileNames
           , mchStatus = mchStatus
           , teLibs = teLibs
-          , md_path = "docs/appManual/manualInspectionHelp.md"
+          , md_path = "docs/userGuide/manualInspectionHelp.md"
         )
         miServerInitialized(TRUE)
       }

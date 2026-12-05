@@ -2,7 +2,7 @@ process MCHelper_Auto_TEAid {
     tag "$meta.id"
     label 'process_high'
 
-    conda "${launchDir}/TEamo.yml"
+    label 'teamo_env'
 
     publishDir path: { "${params.outdir}/${meta.species}/${meta.strain}/MCH_output" },
         mode: 'copy'

@@ -88,7 +88,9 @@ def get_top_3_orfs(input_fa, output_fa, mapping):
             "orf2": lengths[1] if len(lengths) > 1 else 0,
             "orf3": lengths[2] if len(lengths) > 2 else 0,
         })
-
+    if len(rows) == 0:
+        print("No ORFs found in library, returning empty dataframe")
+        return pl.DataFrame(schema=["name", "orf1", "orf2", "orf3"])
     return pl.DataFrame(rows)
 
 
@@ -512,7 +514,7 @@ if __name__ == "__main__":
 
     # the loop to get the TE structs
     results = []
-
+    print("Getting TE structures...")
     for row in te_lengths.iter_rows(named=True):
 
         qseqid = row["qseqid"]
@@ -540,8 +542,16 @@ if __name__ == "__main__":
             "maxTR": maxTR,
             "blast_hits": hits
         })
+    print("Joining stats and writing to tmp file...")
     te_structs = pl.DataFrame(results)
-
+    if top3.height == 0:
+        print("No ORFs found in library, writing stats with ORF lengths as 0")
+        top3 = pl.DataFrame({
+            "name": list(seqs.keys()),
+            "orf1": [0] * len(seqs),
+            "orf2": [0] * len(seqs),
+            "orf3": [0] * len(seqs)
+        })
     stats_tmp = te_structs.join(top3, on="name", how="left").fill_null(0)
 
     stats_tmp.write_csv(stats_tmp_out, separator="\t")

@@ -1,11 +1,7 @@
 # TEamo
 
 TEamo is a user-friendly app for transposable element discovery, curation, and
-annotation across eukaryotic species. It is a web application for the inspection, annotation, and
-manual curation of transposable elements (TEs). It brings together
-results from multiple TE identification and characterization tools in
-one interface, helping researchers review candidate elements, compare
-supporting evidence, and record curation decisions.
+annotation across eukaryotic species. The main feature of TEamo is a manual curation module that allows users to correct errors in TE libraries, including removing false positives, re-classifying TEs, and correcting TE boundaries. In addition, TEamo offers interactive modules for generating de novo TE libraries, and for TE annotation post-curation.  Learning how to use TEamo is aided by a detailed online documentation, training TE libraries, and a comprehensive guideline aimed at teaching non-experts the key properties for TE curation.
 
 
 ## Citation
@@ -18,7 +14,7 @@ curation, and annotation across eukaryotic species.** (In preparation).
 Please visit the online [documentation](https://gonzalezlab.github.io/TEamo/) available in github pages.
 
 - [Installation instructions:](docs/installation.md). Read its dedicated [section](https://gonzalezlab.github.io/TEamo/installation/) in the documentation. For a quick and easy installation we encourage to use the testing docker image `docker pull atsanchez/teamo:test`, and run it with `docker run -p 3001:3001 atsanchez/teamo:test`.
-- [Running the App](docs/runningApp.md)
+- [Running the App](docs/userGuide/runningApp.md)
 - [Nextflow module](docs/how_to/runNextflow.md).
 - [Known bugs](https://github.com/GonzalezLab/TEamo/issues). Found a bug? Please report it as an issue
 in this repository. Please read the How To's section before asking for help, it might have been already addressed!

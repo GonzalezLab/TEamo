@@ -24,6 +24,12 @@ for (i in 1:length(pkgs.list)){
   #   # require(pkgs.list[i], character.only = TRUE)
   # }else{require(pkgs.list[1],character.only = TRUE)}
 }
+# Optional packages (only installed with some modules, e.g. JBrowseR for TE annotation)
+for (pkg in c("JBrowseR")) {
+  if (requireNamespace(pkg, quietly = TRUE)) {
+    suppressPackageStartupMessages(library(pkg, character.only = TRUE))
+  }
+}
 cat("Packages loaded\n")
 
 # Load app modules
@@ -43,6 +49,10 @@ invisible(
 )
 source("TEamo_functions.R")
 
+# Detect which modules (curation, discovery, annotation...) are configured ----
+teamoModules <- detectTeamoModules()
+reportTeamoModules(teamoModules)
+
 fileSizeLimit <- 10 #file upload size limit in GB
 options(shiny.maxRequestSize = fileSizeLimit*1024^3) 
 fileSizeLog <- paste0("###### ⚠️ Important #####
@@ -60,6 +70,17 @@ teClassification <- rbind(
 #check for MCHelper databases ----
 if(!file.exists("MCHelper/db/allDatabases.clustered_rename.fa")){
   cat("\nAdding MCHelper databases ----\n")
+  # Download git LFS files if the repository was cloned without git-lfs
+  lfsStatus <- system2("conda"
+    , args = c(
+      "run -n TEamo --no-capture-output python3 scripts/fetch_lfs_files.py MCHelper"
+      , Sys.glob("MCHelper/db/*.zip")
+    )
+  )
+  if (lfsStatus != 0) {
+    stop("Could not download the MCHelper databases stored with git LFS. ",
+         "Check your internet connection or run: git -C MCHelper lfs pull")
+  }
   system("unzip -o -d MCHelper/db/ 'MCHelper/db/*.zip'")
   system2("conda"
     , args = c(
@@ -95,9 +116,12 @@ mchelper_ui <- dashboardPage(
     sidebarMenu(
       id = "appSidebar"
       # menuItem("Genome assembly", tabName = "teGenomeAssembly", badgeColor = "red", badgeLabel = "dev"),
-      , menuItem("TE discovery", tabName = "teRepeatModelling")
-      , menuItem("TE curation", tabName = "teMchelper", selected = TRUE)
-      , menuItem("TE annotation", tabName = "teAnnotation", selected = FALSE, badgeColor = "orange", badgeLabel = "dev")
+      , moduleMenuItem("TE discovery", tabName = "teRepeatModelling", module = "discovery")
+      , moduleMenuItem("TE curation", tabName = "teMchelper", module = "curation", selected = TRUE)
+      , moduleMenuItem(
+        "TE annotation", tabName = "teAnnotation", module = "annotation", selected = FALSE
+        , default = list(label = "dev", color = "orange")
+      )
       , selectInput("fontSize", "Text size:",
                     choices = c("Normal" = "16px",
                                 "Large" = "20px",
@@ -338,11 +362,17 @@ mchelper_server <- function(input, output, session) {
 ###-
 initMainServer <- function(input, output, session) {
   
+  # TE curation is the core of the app: warn if the installation is incomplete
+  if (!isTeamoModuleAvailable("curation")) {
+    showModal(moduleNotConfiguredModal("curation"))
+  }
+  
   observe({
     session$sendCustomMessage("changeFontSize", input$fontSize)
   })
   
   observeEvent(input$load_toy, {
+    modalSpinner(title = "Loading toy datasets...")
     refreshedFiles <- initFiles(dev_mode = TRUE)
     fileNames$teGenomes <- refreshedFiles$teGenomes
     fileNames$teOriginalGenomes <- refreshedFiles$teOriginalGenomes
@@ -350,6 +380,7 @@ initMainServer <- function(input, output, session) {
     masterTable() # this is required to update the table
     message("Toy datasets loaded")
     showNotification("Toy datasets loaded", type = "message")
+    removeModal()
   })
   
   #Initialize internal objects----
@@ -442,9 +473,10 @@ initMainServer <- function(input, output, session) {
     
     updateFileNames(fileNames, tbl, i)
     status <- tbl[i, "Status"]
-    
+    species <- tbl[i, "Species"]
+    strain <- tbl[i, "Strain"]
     # Detect assembly change and clear state
-    newAssemblyKey <- paste(tbl[i, "Species"], tbl[i, "Strain"], sep = "/")
+    newAssemblyKey <- paste(species, strain, sep = "/")
     if (!is.null(currentAssembly()) && currentAssembly() != newAssemblyKey) {
       cat("Assembly changed from", currentAssembly(), "to", newAssemblyKey, "- clearing state\n")
       clearTeLibs()
@@ -456,6 +488,22 @@ initMainServer <- function(input, output, session) {
     if (action == "delete") {
       showModal(confirmModal())
       return()
+    }
+    
+    if (action == "download") {
+      
+      message("Download requested for row: ", i)
+      # check that curation has been finished
+      if (status < 9) {
+        showModal(modalDialog(
+          title = "Please finish the curation to download the data"
+          , footer = modalButton(label = "Close")
+          , easyClose = TRUE
+        ))
+      } else {# if curation is finished
+        # Open a spinnerDialog blocking the app temporarily
+        fileDownloadServer("test", species, strain)
+      }
     }
     
     if (action == "run") {
@@ -472,7 +520,7 @@ initMainServer <- function(input, output, session) {
             easyClose = TRUE
           ))
           
-        } else {
+        } else if (requireTeamoModule("discovery")) {
           repeatModellingServer(
             "runRepeat",
             fileNames = fileNames,
@@ -509,17 +557,25 @@ initMainServer <- function(input, output, session) {
               )
             }
           }
-        } else {
+        } else if (isTeamoModuleAvailable("discovery")) {
           showModal(modalDialog(
             title = "Please run TE discovery first",
             footer = modalButton("Ok")
           ))
           updateTabItems(session, "appSidebar", "teRepeatModelling")
+        } else {
+          # Curator-only installation: the raw library must be uploaded
+          showModal(modalDialog(
+            title = "No raw TE library for this assembly",
+            "TE discovery is not configured in this installation. Upload a raw TE library for this assembly in the 'Select data' tab, or configure TE discovery with: bash configure.sh --discovery",
+            footer = modalButton("Ok")
+          ))
         }
       } else if (context == "annotation") {
         
         # Allow annotation when curation is finished (status >= 9)
         if (status >= 9) {
+          if (!requireTeamoModule("annotation")) return()
           # Load libraries and update file paths
           loadLibs(fileNames, teLibs)
           updateTabItems(session, "appSidebar", "teAnnotation")
@@ -677,7 +733,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/appManual/pipelineHelp.md"
+    , md_path = "docs/userGuide/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
@@ -696,7 +752,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/appManual/pipelineHelp.md"
+    , md_path = "docs/userGuide/pipelineHelp.md"
     , mchDb = fileNames$teMchDb
     , currentAssembly = currentAssembly
   )
@@ -715,7 +771,7 @@ initMainServer <- function(input, output, session) {
     , showAnnotate = FALSE
     , showSave = TRUE
     , showDiscard = TRUE
-    , md_path = "docs/appManual/pipelineHelp.md"
+    , md_path = "docs/userGuide/pipelineHelp.md"
     , mchDb = fileNames$teMchTmpDb
     , currentAssembly = currentAssembly
   )
@@ -739,7 +795,7 @@ initMainServer <- function(input, output, session) {
     , showSave = FALSE
     , showDiscard = TRUE
     , showProgress = FALSE
-    , md_path = "docs/appManual/finalCurationHelp.md"
+    , md_path = "docs/userGuide/finalCurationHelp.md"
     , mchDb = fileNames$teMchDb # This is just for UI reasons, but in principle in this module only TE-aid is executed and database is not needed.
     , currentAssembly = currentAssembly
   )
@@ -754,7 +810,7 @@ initMainServer <- function(input, output, session) {
     nCores = nCores(),
     mchStatus = mchStatus,
     currentAssembly = currentAssembly,
-    md_path = "docs/appManual/annotationHelp.md"
+    md_path = "docs/userGuide/teAnnotation.md"
   )
 
   ###-

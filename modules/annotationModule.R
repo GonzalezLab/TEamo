@@ -120,6 +120,8 @@ annotationServer <- function(
     # Run annotation ----
     observeEvent(input$runAnnotation, {
       
+      if (!requireTeamoModule("annotation")) return()
+      
       # Validate that we have required inputs
       if (is.null(fileNames$teGenome) || !file.exists(fileNames$teGenome)) {
         showModal(modalDialog(
