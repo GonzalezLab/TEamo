@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - main
-      - test
-      - docs
-      - dev
   workflow_dispatch:
 
 permissions:
