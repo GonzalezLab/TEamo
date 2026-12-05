@@ -84,7 +84,7 @@ nextflow run nextflow/main.nf --input samplesheet_test.tsv -stub-run
 
 ## On HPC with SLURM
 
-**Warning:** The slurm configuration settings in /nextflow/conf/slurm.config must be adapted to match your specific slurm system, specifically, the time and partition settings must match your system configuration
+**Warning:** The slurm configuration settings in `nextflow/conf/slurm.config` must be adapted to match your specific slurm system; specifically, the time and partition settings must match your system configuration
 
 ```bash
 sbatch nextflow/sbatch.sh nextflow run nextflow/main.nf -profile standard,slurm
