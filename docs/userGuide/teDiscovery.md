@@ -25,6 +25,11 @@ to be uploaded to the app. To upload a genome assembly:
 
 ![TE discovery](imgs/TEamo_Repeat-finder.png)
 
+!!! tip "Example files"
+    To try the app without your own data, download one of the example genomes
+    (and the example raw library) listed in
+    [Toy datasets](../toyData.md#example-input-files).
+
 !!! info
     TEamo creates a copy of the genome named
     `data/<species>/<strain>/0_raw/assembly_for_TEamo.fasta` with sanitized

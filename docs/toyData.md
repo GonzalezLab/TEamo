@@ -4,6 +4,21 @@ TEamo includes two toy datasets that are added to the app by clicking
 **Load toy data** in the sidebar. They appear in the master tables as the
 species `dev` with the strains `dev` and `toy`.
 
+## Example input files
+
+The same files can be downloaded from the browser and uploaded through the
+app (TE discovery tab, or the TE curation tab for a raw library) to test it with
+your own hands:
+
+| Dataset | App field | File | Download |
+|---------|-----------|------|----------|
+| _C. elegans_ N2 subset (`dev` – `dev`) | Genome file | `N2_subset3.fna.gz` (0.4 MB), in the root of the TEamo repository | [Download](https://github.com/GonzalezLab/TEamo/raw/main/N2_subset3.fna.gz) |
+| _D. melanogaster_ (`dev` – `toy`) | Genome file | `Test_dir/fasta_input/Dmel_genome.fna.gz` (42 MB), in the MCHelper submodule | [Download](https://github.com/AdriTara/MCHelper/raw/f87321e07ebace90560c5f215d656b33929f79b5/Test_dir/fasta_input/Dmel_genome.fna.gz) |
+| _D. melanogaster_ (`dev` – `toy`) | Raw lib file | `Test_dir/fasta_input/TE_lib_toy.fa` (37 consensus sequences), in the MCHelper submodule | [Download](https://github.com/AdriTara/MCHelper/raw/f87321e07ebace90560c5f215d656b33929f79b5/Test_dir/fasta_input/TE_lib_toy.fa) |
+
+If you cloned TEamo with `--recurse-submodules`, the files are already in your
+local copy at `N2_subset3.fna.gz` and `MCHelper/Test_dir/fasta_input/`.
+
 ## a) Development / app testing dataset (`dev` – `dev`)
 
 A subset of the _Caenorhabditis elegans_ N2 genome

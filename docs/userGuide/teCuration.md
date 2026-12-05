@@ -73,6 +73,11 @@ The library file name is free: TEamo stores it as
 `data/<species>/<strain>/RM2_output/User-rawLib.fa` and the assembly appears in
 the master table with the progress `To curate`.
 
+!!! tip "Example files"
+    To try the app without your own data, download the example
+    _D. melanogaster_ genome and raw library listed in
+    [Toy datasets](../toyData.md#example-input-files).
+
 !!! warning "Library requirements"
     - Sequence IDs must follow the RepeatMasker format `name#classification`
       (e.g. `rnd-1_family-12#LTR/Gypsy`, or `#Unknown` when unclassified).
