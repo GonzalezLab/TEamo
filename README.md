@@ -12,13 +12,11 @@ curation, and annotation across eukaryotic species.** (In preparation).
 ## Useful content
 
 - [Installation](https://gonzalezlab.github.io/TEamo/installation/)
-
-  - Docker: For a quick and easy installation we encourage to use the testing docker image `docker pull atsanchez/teamo:test`, and run it with `docker run -p 3001:3001 atsanchez/teamo:test`.
-
+      - Docker: For a quick and easy installation we encourage to use the testing docker image `docker pull atsanchez/teamo:test`, and run it with `docker run -p 3001:3001 atsanchez/teamo:test`.
 - [User's guide](https://gonzalezlab.github.io/TEamo/userGuide/runningApp/)
 - [How to's](https://gonzalezlab.github.io/TEamo/how_to/overview/)
-- [Toy datasets](https://gonzalezlab.github.io/TEamo/toyData/): input example files are available for download and inspect.
-- [Known bugs](https://github.com/GonzalezLab/TEamo/issues): Found a bug? Please report it as an issue
+- [Toy datasets](https://gonzalezlab.github.io/TEamo/toyData/): input example files
+- [Known bugs](https://github.com/GonzalezLab/TEamo/issues). Found a bug? Please report it as an issue
 in this repository. Please read the How To's section before asking for help, it might have been already addressed!
 
 Please visit the online [documentation](https://gonzalezlab.github.io/TEamo/) available in github pages.
