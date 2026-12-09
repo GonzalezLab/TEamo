@@ -21,7 +21,7 @@ or the docker images. We recorded a [how to video](https://saco.csic.es/s/z8pxSy
 
 This is the easiest and safest installation mode. We provide a containerized image
 that is available in the [dockerhub repository](https://hub.docker.com/repository/docker/atsanchez/teamo/general). 
-The image is ~20 GB size and is pulled by executing:
+The image includes only the TE curation module and (~10 GB size) and is pulled by executing:
 
 ```bash
 docker pull atsanchez/teamo:latest
