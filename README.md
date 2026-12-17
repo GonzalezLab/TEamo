@@ -18,7 +18,7 @@ curation, and annotation across eukaryotic species.** (In preparation).
 - [User's guide](https://gonzalezlab.github.io/TEamo/userGuide/runningApp/)
 - [How to's](https://gonzalezlab.github.io/TEamo/how_to/overview/)
 - [Toy datasets](https://gonzalezlab.github.io/TEamo/toyData/): input example files for the app.
-- [Walk through video](https://vimeo.com/1256147697). A step-by-step guide that shows users how to navigate TEamo.
+- [Walkthrough video](https://vimeo.com/1256147697). A step-by-step guide that shows users how to navigate TEamo.
 - [Known bugs](https://github.com/GonzalezLab/TEamo/issues). Found a bug? Please report it as an issue
 in this repository. Please read the How To's section before asking for help, it might have been already addressed!
 
