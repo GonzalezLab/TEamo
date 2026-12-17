@@ -19,7 +19,7 @@ If you are new to TEamo, we recommend following this order:
     common issues.
 4.  **[Toy datasets](toyData.md)** --- practise with the datasets included in
     TEamo.
-5. **[Walk through video](https://vimeo.com/1256147697)**. A step-by-step guide that shows users how to navigate TEamo.
+5. **[Walkthrough video](https://vimeo.com/1256147697)**. A step-by-step guide that shows users how to navigate TEamo.
 
 ---
 
