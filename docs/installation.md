@@ -15,6 +15,9 @@ Indeed some dependencies (like bedtools) are not natively available for Windows 
 Windows users are encouraged to use the [Windows Subsystem for Linux (WSL)](https://learn.microsoft.com/en-us/windows/wsl/install)
 or the docker images. We recorded a [how to video](https://saco.csic.es/s/z8pxSyys4we6658) to help with Windows installation.
 
+!!! warning
+    The video is outdated. Please use the commands posted here in the documentation.
+
 ---
 
 ## Docker
@@ -33,8 +36,8 @@ TEamo has dependencies on external programs (MCHelper, TE-Aid, RepeatModeler2,
 HELIANO, RepeatMasker...). All of them are installed in a single conda environment
 (`TEamo`), built in layers so that only the modules you need are installed.
 
-**0. Prerequisites:** Install any [anaconda](https://anaconda.org/channels/anaconda/packages/conda/overview) flavour.
-We encourage installing miniforge3, but any conda or miniconda should work.
+**0. Prerequisites:** Install [miniforge3](https://conda-forge.org/download/) flavour.
+Any conda installation should work although we found some problems with anaconda + ZSH from MacOS.
 
 !!! warning
     Users have reported problems related to errors with the “defaults” channel enabled
